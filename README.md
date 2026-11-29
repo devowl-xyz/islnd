@@ -788,3 +788,9 @@ npm test
 
 **Inner corner stairs.** The concave counterpart of a corner stair: a half-block with three quarters standing on it, leaving one quarter open as a notch. Stand on any of the three solid quarters and you're a whole block up. Crafted from three planks (or three stone) in a 2x2 grid, four at a time, and turned to face you when you place them like the outer corners. Test: `node h/inner-corners.e2e.js`.
 
+**Up and down the sky.** Fall out of the sky's cloud islands and you come back down to the earth, landing on the spot you came up from. And a grapple fired almost straight up, with nothing to catch, carries an owl owner up into the sky, landing them on the big island. Test: `node h/sky-void.e2e.js`.
+
+**Iron gear.** Iron sits between stone and copper: an iron sword, spear and set of armour, made like the other tiers from iron. Mining iron ore gives iron. Test: `node h/iron-gear.e2e.js`.
+
+**/gamemode for others.** `/gamemode Name survival` (or `creative`) changes another player's mode in your room, for the host and admins, the same way `/pet` and `/kill` work. `/gamemode me survival` changes your own. Test: `node h/gamemode.e2e.js`.
+

@@ -642,6 +642,7 @@ function handle(peer, msg) {
       if (!target || target === peer) return;
       if (msg.act === 'kill') send(target.ws, { t: 'admin', act: 'kill', by: peer.name });
       else if (msg.act === 'pet' && SKIN_STYLES.pet.indexOf(msg.pet) >= 0) send(target.ws, { t: 'admin', act: 'pet', pet: msg.pet, by: peer.name });
+      else if (msg.act === 'gamemode' && (msg.mode === 'survival' || msg.mode === 'creative')) send(target.ws, { t: 'admin', act: 'gamemode', mode: msg.mode, by: peer.name });
       return;
     }
     // messages in bottles: kept by the room until someone finds them
