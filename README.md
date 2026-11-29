@@ -802,3 +802,7 @@ npm test
 
 **The bomber's guns, bombs and stealth.** Aboard the Sky Bomber, the mouse fires: **left click** a cannon shell (12 of them, about one every 1.2 seconds) and **right click** the machine gun (90 rounds, hold to keep firing). **N** drops a bomb from the bomb bay (6 of them, one every 1.5 seconds). Bombs fall under gravity and go off on impact, digging a crater and hurting wisps and dummies nearby. **V** turns stealth on: the bomber fades out of view, its label goes, and the grappling hook can't catch it. Test: `node h/bomber-guns.e2e.js`.
 
+**Proper Bedwars houses.** Each big island has a house: a 5 by 5 plank house with log corners, a glass window in each side, a door two high in the front, a stepped plank roof with a ridge, and a bed, a table with a lamp, and a ceiling lamp inside. The houses sit toward each island's edge, clear of the middle where the bots fight. Test: `node h/bedwars-houses.e2e.js`.
+
+**Flying the Sky Bomber yourself.** Walk forward from the deck, through the cabin, to the cockpit. Press **E** to take the controls: **W** and **S** set the throttle, **A** and **D** turn, **Space** climbs and **Shift** descends. Press **E** again to get up from the seat, and the bomber goes back to circling the island. Test: `node h/bomber-cockpit.e2e.js`.
+
