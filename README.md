@@ -784,3 +784,5 @@ npm test
 
 **Breaking blocks in survival.** Digging a block now shows it: cracks grow on the block through ten stages as the dig goes on, and fade a moment after you stop. Your arm swings down and back with each hit (and with each placement). The old progress bar is gone. Test: `node h/mining-animation.e2e.js`.
 
+**Even more pets.** **Otto** is a sleek brown otter who lives on the riverbank, where the water meets the grass. **Ziggy** is a fuzzy bumblebee who buzzes about the flower meadow near the hives, and flies like the owls do. **Ferdinand** is a green frog on a lily pad at the pond's edge, who puffs his throat. None of them gives its owner any perks. Test: `node h/more-pets-2.e2e.js`.
+
