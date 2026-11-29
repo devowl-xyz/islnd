@@ -55,7 +55,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // Space jumps off to skydive, and the parachute opens by itself after a few seconds
   await a.keyboard.down('Space'); await wait(200); await a.keyboard.up('Space');
   check('Space jumps off the bomber to skydive', (await I(() => window.__isle.skyb.ride())) === null);
-  check('a parachute is queued to open by itself', (await I(() => window.__isle.skyb.fallT())) > 0);
+  // the parachute opens by itself while you fall (checked after a few seconds of falling)
+  await wait(6000);
+  check('the parachute opens by itself after a few seconds', (await I(() => window.__isle.skyb.chute())) === true);
 
   // a turtle owner can board too
   await I(() => window.__isle.setSkin({ pet: 'turtle' }));
