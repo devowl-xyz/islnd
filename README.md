@@ -786,3 +786,5 @@ npm test
 
 **Even more pets.** **Otto** is a sleek brown otter who lives on the riverbank, where the water meets the grass. **Ziggy** is a fuzzy bumblebee who buzzes about the flower meadow near the hives, and flies like the owls do. **Ferdinand** is a green frog on a lily pad at the pond's edge, who puffs his throat. None of them gives its owner any perks. Test: `node h/more-pets-2.e2e.js`.
 
+**Inner corner stairs.** The concave counterpart of a corner stair: a half-block with three quarters standing on it, leaving one quarter open as a notch. Stand on any of the three solid quarters and you're a whole block up. Crafted from three planks (or three stone) in a 2x2 grid, four at a time, and turned to face you when you place them like the outer corners. Test: `node h/inner-corners.e2e.js`.
+

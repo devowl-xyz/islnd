@@ -734,6 +734,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Wisps</dt><dd>Emberwisps shoot fire (hit it back). Feed a Galewisp to ride it. Tidewisps pull you to the sea at night.</dd>
         <dt>Runway blocks</dt><dd>Craft four from four concrete (a 2×2 square). A straight, level row of twelve or more, one block wide, is a runway: the autopilot (J) can take off from it and land on it, like the airport runway.</dd>
         <dt>Autopilot</dt><dd>J (or /autopilot) while flying the jumbo, Bird Air Express or the Owl Hopper: on a runway it takes off and climbs out; in the air it flies a pattern and lands on the nearest runway. J or W/S takes back over.</dd>
+        <dt>Inner corner stairs</dt><dd>Three planks or stone in a 2x2 grid, four at a time. A half-block with three quarters on top, and one open notch.</dd>
         <dt>Ghost blocks</dt><dd>Wisps leave ectoplasm in survival. Two ectoplasm make four pale, see-through ghost blocks.</dd>
         <dt>Beacon</dt><dd>Glass around gold, in a 3x3 grid. Stand it on iron or gold to light a beam, and heal nearby in survival.</dd>
         <dt>Totem of undying</dt><dd>Only in the lab’s secret room, by the gold owl. Saves you once.</dd>
@@ -954,8 +955,10 @@ const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,LOG:5,LEAVES:6,PLANKS:7,BRICK:8,GLA
   /* ghost blocks: pale, see-through and glowing, made from the ectoplasm that wisps leave behind */
   GHOST:198,
   /* a beacon: glows and throws a beam up into the sky when it stands on a pyramid of iron or gold */
-  BEACON:199};
-const MAXB=88,LASTB=199;
+  BEACON:199,
+  /* inner corner stairs: a half block with three quarters standing on it, in wood (200-203) and stone (204-207) */
+  INNER_WOOD:200,INNER_STONE:204};
+const MAXB=88,LASTB=207;
 /* redstone's state: its parts, gate outputs, what's powered, lit TNT. Up here so the world can be built before it */
 const rs={cells:new Set(),scanned:false,t:0,out:new Map(),hist:new Map(),pow:new Map(),devOn:new Set(),doorBy:new Set(),tnt:new Map(),btn:new Map(),obs:new Map(),cool:new Map(),zap:new Map(),disp:new Map(),elevOn:new Set(),beltOn:new Set(),railOn:new Set(),tick:0,flights:0,notes:0,booms:0,pushes:0,ac:null};
 function isWireB(b){return b===B.WIRE||b===B.WIRE_ON;}
@@ -971,6 +974,15 @@ function cornerDir(b){return(b-B.CORNER_WOOD)%4;}
 function cornerBase(b){return b-cornerDir(b);}
 /* the raised quarter of a corner stair, in its cell: [x0,z0,x1,z1], for each of the four ways round */
 function cornerQuad(d){return[[0,0,0.5,0.5],[0.5,0,1,0.5],[0.5,0.5,1,1],[0,0.5,0.5,1]][d];}
+function isInner(b){return b>=B.INNER_WOOD&&b<B.INNER_WOOD+8;}
+function innerDir(b){return(b-B.INNER_WOOD)%4;}
+function innerBase(b){return b-innerDir(b);}
+/* the three solid quarters of an inner corner: everything in the cell except the notch (the quarter cornerQuad(d)),
+   as two boxes: the whole row on the far side of the notch, and the quarter beside the notch across from it */
+function innerRects(d){
+  const m=cornerQuad(d),ox=m[0]===0?[0.5,1]:[0,0.5],oz=m[1]===0?[0.5,1]:[0,0.5];
+  return[[0,oz[0],1,oz[1]],[ox[0],m[1],ox[1],m[3]]];
+}
 function isStair(b){return b>=B.STAIR_WOOD&&b<B.SLIDE;}
 function isSlide(b){return b>=B.SLIDE&&b<B.SLIDE+4;}
 function isWool(b){return b>=B.WOOL&&b<B.WOOL+12;}
@@ -987,7 +999,7 @@ function isDoor(b){return b>=B.DOOR&&b<=B.DOOR_TOP_OPEN;}
 function doorOpen(b){return b===B.DOOR_OPEN||b===B.DOOR_TOP_OPEN;}
 function doorTop(b){return b===B.DOOR_TOP||b===B.DOOR_TOP_OPEN;}
 /* blocks drawn as their own shapes rather than full cubes; they let light through and don't hide their neighbours */
-function isShape(b){return(b>=B.BED&&b<=B.DOOR_TOP_OPEN)||(b>=B.SLAB_WOOD_TOP&&b<=B.CORNER_STONE+3)||(b>=B.SIGN&&b<=MAXB&&!isWool(b))||isRSShape(b)||isMech(b)||b===B.RAIL||b===B.PRAIL||b===B.SDOOR_OPEN||b===B.DSENSOR||b===B.DISPLAY||b===B.PETBED;}
+function isShape(b){return(b>=B.BED&&b<=B.DOOR_TOP_OPEN)||(b>=B.SLAB_WOOD_TOP&&b<=B.CORNER_STONE+3)||(b>=B.INNER_WOOD&&b<=B.INNER_WOOD+7)||(b>=B.SIGN&&b<=MAXB&&!isWool(b))||isRSShape(b)||isMech(b)||b===B.RAIL||b===B.PRAIL||b===B.SDOOR_OPEN||b===B.DSENSOR||b===B.DISPLAY||b===B.PETBED;}
 /* how high a block stops you: beds are half height, open doors let you through */
 function cellTop(b){if(b===B.RAIL||b===B.PRAIL||b===B.SDOOR_OPEN)return 0;if(b===B.DSENSOR)return 0.375;return b===0||b===B.WATER||b===B.LAVA||b===B.SIGN||doorOpen(b)||(isRSShape(b)&&b!==B.PLATE&&b!==B.PLATE_ON)?0:(b===B.PLATE||b===B.PLATE_ON)?CARPET_H:(isBed(b)?0.5625:(isSlabTop(b)?1:(isSlab(b)||isSlide(b)?0.5:(isCarpet(b)?CARPET_H:1))));}
 const CARPET_H=0.0625;
@@ -996,6 +1008,7 @@ const NAMES=['Air','Grass','Dirt','Stone','Sand','Log','Leaves','Planks','Brick'
   'Bed','Bed','Door','Door','Door','Door'].concat(PAINTS.map(function(p){return p[1];}),['Ice','Sign','Fence','Wood slab','Stone slab','Wood stairs','Wood stairs','Wood stairs','Wood stairs','Stone stairs','Stone stairs','Stone stairs','Stone stairs','Slide','Slide','Slide','Slide'],PAINTS.map(function(p){return p[1]+' wool';}),PAINTS.map(function(p){return p[1]+' carpet';}),['Glass pane','Zip line post','Ostrich egg','Obsidian','Magma','Lava','Cracked stone','Spark wire','Spark wire','Lever','Lever','Button','Button','Pressure plate','Pressure plate','Spark block','Redstone lamp','Redstone lamp','NOT gate','NOT gate','NOT gate','NOT gate','Delay','Delay','Delay','Delay','TNT','Note block'].concat(Array(12).fill('Piston'),Array(12).fill('Sticky piston'),Array(12).fill('Piston head'),Array(6).fill('Observer'),['Slime block','Rail','Powered rail','Powered rail','Spark door','Spark door','Daylight sensor','Cyan glow block','Pink glow block','Gold glow block','Display','Elevator pad','Conveyor belt','Conveyor belt','Conveyor belt','Conveyor belt','Paint bucket','Beat block','Pet house','Cherry blossom','Crafting table','Glimmoss','Glimstone','Spark ore','Glimcrystal','Glimwood','Starleaf','Runway','Sponge','Wood top slab','Stone top slab','Wood corner stairs','Wood corner stairs','Wood corner stairs','Wood corner stairs','Stone corner stairs','Stone corner stairs','Stone corner stairs','Stone corner stairs','Cloud block','Skystone','Starlamp']));
 NAMES[B.GHOST]='Ghost block';
 NAMES[B.BEACON]='Beacon';
+for(let k=0;k<4;k++){NAMES[B.INNER_WOOD+k]='Wood inner corner';NAMES[B.INNER_STONE+k]='Stone inner corner';}
 /* the last slot (0) is the item slot: it holds an item, not a block */
 const HOTBAR=[B.GRASS,B.DIRT,B.STONE,B.SAND,B.PLANKS,B.BRICK,B.GLASS,B.WHITE,B.LAMP,B.AIR];
 /* everything in the block picker, in order */
@@ -1083,6 +1096,7 @@ function potOn(n){return performance.now()<(pot[n]||0);}
 /* how long a block takes to break in survival, in seconds */
 function hardness(b){
   if(b===B.BEDROCK)return 38;
+  if(isInner(b))return b<B.INNER_STONE?1:1.5;
   if(b===B.SLAB_WOOD_TOP||b===B.CORNER_WOOD||(b>=B.CORNER_WOOD&&b<B.CORNER_WOOD+4))return 1;if(b===B.SLAB_STONE_TOP||(b>=B.CORNER_STONE&&b<B.CORNER_STONE+4))return 1.5;
   if(b===B.LEAVES||b===B.BLOSSOM||b===B.STARLEAF)return 0.25;if(b===B.GLIMCRYSTAL)return 0.5;if(b===B.GLIMMOSS)return 0.7;if(b===B.GLIMWOOD)return 1;if(b===B.GLIMSTONE)return 1.5;if(b===B.SPARKORE)return 2;if(b===B.GLASS||b===B.PANE)return 0.3;
   if(isWool(b)||isCarpet(b))return 0.4;
@@ -1706,7 +1720,7 @@ BT[B.PANE]=[10,10,10];BT[B.ZIP]=[6,6,5];BT[B.EGG]=[61,61,61];BT[B.OBSIDIAN]=[62,
 BT[B.WIRE]=[79,79,79];BT[B.WIRE_ON]=[80,80,80];BT[B.LEVER]=BT[B.LEVER_ON]=BT[B.BUTTON]=BT[B.BUTTON_ON]=BT[B.PLATE]=BT[B.PLATE_ON]=[3,3,3];
 BT[B.RSBLOCK]=[66,66,66];BT[B.RLAMP]=[67,67,67];BT[B.RLAMP_ON]=[68,68,68];for(let k=0;k<8;k++)BT[B.NOTG+k]=[3,3,3];BT[B.TNT]=[70,70,69];BT[B.NOTE]=[71,71,71];
 for(let k=0;k<12;k++){BT[B.PISTON+k]=[8,73,72];BT[B.STICKY+k]=[74,73,72];BT[B.HEAD+k]=[8,8,8];}for(let k=0;k<6;k++)BT[B.OBSERVER+k]=[78,78,75];
-BT[B.GHOST]=[204,204,204];BT[B.BEACON]=[205,205,205];BT[B.SLIME]=[81,81,81];BT[B.RAIL]=[82,82,82];BT[B.PRAIL]=[88,88,88];BT[B.SDOOR]=BT[B.SDOOR_OPEN]=[92,92,92];BT[B.DSENSOR]=[93,8,8];BT[B.GLOW]=[94,94,94];BT[B.GLOW+1]=[95,95,95];BT[B.GLOW+2]=[96,96,96];BT[B.DISPLAY]=[113,113,97];BT[B.ELEV]=[114,3,3];for(let k=0;k<4;k++)BT[B.BELT+k]=[115+k,119,119];BT[B.PAINT]=[120,120,120];BT[B.BEAT]=[121,121,121];BT[B.PETBED]=[9,8,122];BT[B.BLOSSOM]=[123,123,123];BT[B.CRAFT]=[124,8,125];BT[B.GLIMMOSS]=[126,128,127];BT[B.GLIMSTONE]=[128,128,128];BT[B.SPARKORE]=[129,129,129];BT[B.GLIMCRYSTAL]=[130,130,130];BT[B.GLIMWOOD]=[131,131,132];BT[B.STARLEAF]=[133,133,133];BT[B.RUNWAY]=BT[B.WHITE];BT[B.SPONGE]=[200,200,200];BT[B.CLOUD]=[201,201,201];BT[B.SKYSTONE]=[202,202,202];BT[B.STARLAMP]=[203,203,203];BT[B.SLAB_WOOD_TOP]=[8,8,8];BT[B.SLAB_STONE_TOP]=[3,3,3];for(let k=0;k<4;k++){BT[B.CORNER_WOOD+k]=[8,8,8];BT[B.CORNER_STONE+k]=[3,3,3];}
+BT[B.GHOST]=[204,204,204];BT[B.BEACON]=[205,205,205];for(let k=0;k<4;k++){BT[B.INNER_WOOD+k]=[8,8,8];BT[B.INNER_STONE+k]=[3,3,3];}BT[B.SLIME]=[81,81,81];BT[B.RAIL]=[82,82,82];BT[B.PRAIL]=[88,88,88];BT[B.SDOOR]=BT[B.SDOOR_OPEN]=[92,92,92];BT[B.DSENSOR]=[93,8,8];BT[B.GLOW]=[94,94,94];BT[B.GLOW+1]=[95,95,95];BT[B.GLOW+2]=[96,96,96];BT[B.DISPLAY]=[113,113,97];BT[B.ELEV]=[114,3,3];for(let k=0;k<4;k++)BT[B.BELT+k]=[115+k,119,119];BT[B.PAINT]=[120,120,120];BT[B.BEAT]=[121,121,121];BT[B.PETBED]=[9,8,122];BT[B.BLOSSOM]=[123,123,123];BT[B.CRAFT]=[124,8,125];BT[B.GLIMMOSS]=[126,128,127];BT[B.GLIMSTONE]=[128,128,128];BT[B.SPARKORE]=[129,129,129];BT[B.GLIMCRYSTAL]=[130,130,130];BT[B.GLIMWOOD]=[131,131,132];BT[B.STARLEAF]=[133,133,133];BT[B.RUNWAY]=BT[B.WHITE];BT[B.SPONGE]=[200,200,200];BT[B.CLOUD]=[201,201,201];BT[B.SKYSTONE]=[202,202,202];BT[B.STARLAMP]=[203,203,203];BT[B.SLAB_WOOD_TOP]=[8,8,8];BT[B.SLAB_STONE_TOP]=[3,3,3];for(let k=0;k<4;k++){BT[B.CORNER_WOOD+k]=[8,8,8];BT[B.CORNER_STONE+k]=[3,3,3];}
 
 /* ---------- world data and generation ---------- */
 const vox=new Uint8Array(W*H*D);
@@ -3631,12 +3645,13 @@ function addShape(out,b,x,y,z,x0,z0){
     else addBox(out,x,y,z,x0,z0,[0.05,0.5,0.455],[0.95,1,0.545],wood,lt);
     return;
   }
-  if(isSlab(b)||isStair(b)||isCorner(b)){
+  if(isSlab(b)||isStair(b)||isCorner(b)||isInner(b)){
     const t=BT[b][0],tl=[t,t,t,t,t,t];
     if(isSlabTop(b))addBox(out,x,y,z,x0,z0,[0,0.5,0],[1,1,1],tl,lt);
     else addBox(out,x,y,z,x0,z0,[0,0,0],[1,0.5,1],tl,lt);
     if(isStair(b)){const d=stairDir(b);addBox(out,x,y,z,x0,z0,[d===1?0.5:0,0.5,d===2?0.5:0],[d===3?0.5:1,1,d===0?0.5:1],tl,lt);}
     if(isCorner(b)){const q=cornerQuad(cornerDir(b));addBox(out,x,y,z,x0,z0,[q[0],0.5,q[1]],[q[2],1,q[3]],tl,lt);}
+    if(isInner(b)){for(const r of innerRects(innerDir(b)))addBox(out,x,y,z,x0,z0,[r[0],0.5,r[1]],[r[2],1,r[3]],tl,lt);}
     return;
   }
   if(isSlide(b)){addWedge(out,x,y,z,x0,z0,slideDir(b),BT[b][0],lt);return;}
@@ -3880,6 +3895,7 @@ function inTHZone(x,y,z){const Z=TH_ZONE;return x+PR>Z.x0&&x-PR<Z.x1&&z+PR>Z.z0&
 function shapeHits(b,cx,cy,cz,ax0,ax1,ay0,az0,az1){
   const lx0=ax0-cx,lx1=ax1-cx,lz0=az0-cz,lz1=az1-cz,ly0=ay0-cy;
   if(isCorner(b)){if(ly0<0.5-1e-4)return true;const q=cornerQuad(cornerDir(b));return ly0<1-1e-4&&lx1>q[0]&&lx0<q[2]&&lz1>q[1]&&lz0<q[3];}
+  if(isInner(b)){if(ly0<0.5-1e-4)return true;return ly0<1-1e-4&&innerRects(innerDir(b)).some(function(q){return lx1>q[0]&&lx0<q[2]&&lz1>q[1]&&lz0<q[3];});}
   if(isStair(b)){
     if(ly0<0.5-1e-4)return true;
     const d=stairDir(b);let hx0=0,hx1=1,hz0=0,hz1=1;
@@ -3913,7 +3929,7 @@ function boxHits(x,y,z){
   if(libHoleZone(x,y,z)&&!libOpen())return true;
   if(realmBlocked(x,y,z)||atlBlocked(x,y,z)){zoneBlocked='realm';return true;}
   const x0=Math.floor(x-PR),x1=Math.floor(x+PR),y0=Math.floor(y),y1=Math.floor(y+bodyH()-1e-4),z0=Math.floor(z-PR),z1=Math.floor(z+PR);
-  for(let yy=y0;yy<=y1;yy++)for(let zz=z0;zz<=z1;zz++)for(let xx=x0;xx<=x1;xx++){const b=get(xx,yy,zz);if(b!==0&&b!==B.WATER&&b!==B.LAVA){if(isStair(b)||isSlide(b)||isCorner(b)){if(shapeHits(b,xx,yy,zz,x-PR,x+PR,y,z-PR,z+PR))return true;continue;}const tp=cellTop(b);if(tp>=1||(tp>0&&y<yy+tp-1e-4))return true;}}
+  for(let yy=y0;yy<=y1;yy++)for(let zz=z0;zz<=z1;zz++)for(let xx=x0;xx<=x1;xx++){const b=get(xx,yy,zz);if(b!==0&&b!==B.WATER&&b!==B.LAVA){if(isStair(b)||isSlide(b)||isCorner(b)||isInner(b)){if(shapeHits(b,xx,yy,zz,x-PR,x+PR,y,z-PR,z+PR))return true;continue;}const tp=cellTop(b);if(tp>=1||(tp>0&&y<yy+tp-1e-4))return true;}}
   /* a fence reaches half a block higher than its cell, so you can't hop over it */
   if(y<y0+FENCE_H-1-1e-4)for(let zz=z0;zz<=z1;zz++)for(let xx=x0;xx<=x1;xx++)if(get(xx,y0-1,zz)===B.FENCE)return true;
   return false;
@@ -4622,6 +4638,7 @@ function placeBlock(){
   if((b===B.SLAB_WOOD||b===B.SLAB_STONE)&&target.ny<0)b=b===B.SLAB_WOOD?B.SLAB_WOOD_TOP:B.SLAB_STONE_TOP;
   if(isStair(b)||isSlide(b)||isGate(b))b=familyBase(b)+facingDir();
   else if(isCorner(b))b=cornerBase(b)+facingDir();
+  else if(isInner(b))b=innerBase(b)+facingDir();
   else if(isMech(b))b=familyBase(b)+dir6Place();
   else if(b>=B.BELT&&b<=B.BELT+3)b=B.BELT+facingDir();
   if(cur!==0&&cur!==B.WATER&&cur!==B.LAVA)return;
@@ -19942,6 +19959,8 @@ const RECIPES=[
   {id:'slab_double_stone',pat:['SS'],keys:{S:[String(B.SLAB_STONE)]},out:{k:String(B.STONE),n:1}},
   {id:'corner_wood',pat:['P ','PP'],keys:{P:[K_P]},out:{k:String(B.CORNER_WOOD),n:4}},
   {id:'corner_stone',pat:['C ','CC'],keys:{C:K_STONE},out:{k:String(B.CORNER_STONE),n:4}},
+  {id:'inner_wood',pat:[' P','PP'],keys:{P:[K_P]},out:{k:String(B.INNER_WOOD),n:4}},
+  {id:'inner_stone',pat:[' C','CC'],keys:{C:K_STONE},out:{k:String(B.INNER_STONE),n:4}},
   {id:'stairs_stone',pat:['C  ','CC ','CCC'],keys:{C:K_STONE},out:{k:String(B.STAIR_STONE),n:4}},
   {id:'fence',pat:['PSP','PSP'],keys:{P:[K_P],S:['stick']},out:{k:String(B.FENCE),n:3}},
   {id:'door',pat:['PP','PP','PP'],keys:{P:[K_P]},out:{k:String(B.DOOR),n:3}},
