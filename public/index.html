@@ -4050,9 +4050,11 @@ function update(dt){
     if(jump)a+=14;
     if(sprintKey)a-=16;
     P.vy+=a*dt;P.vy*=Math.exp(-2.6*dt);
-    if(P.vy>6)P.vy=6;if(P.vy<-6)P.vy=-6;
+    /* holding Space near the surface is a leap: a faster cap, and a push that carries you up and out of the water */
+    if(jump&&sub>0.3)P.vy=Math.max(P.vy,9);
+    if(P.vy>(jump?9:6))P.vy=jump?9:6;if(P.vy<-6)P.vy=-6;
     /* climb out onto a ledge */
-    if(jump&&lastHitH&&sub<0.9)P.vy=Math.max(P.vy,6.8);
+    if(jump&&lastHitH&&sub<0.9)P.vy=Math.max(P.vy,8.5);
   }else{
     /* under a parachute you sink at a steady pace */
     if(P.chute)P.vy+=(CHUTE_VY-P.vy)*Math.min(1,dt*6);
@@ -4060,6 +4062,8 @@ function update(dt){
     /* the owl lets you down gently */
     if(P.lift&&P.vy<-3.2)P.vy=-3.2;
     if(jump&&P.onGround){P.vy=P.ride?11.6:8.3;P.onGround=false;}
+    /* wading: a jump in shallow water lifts you clear of the water, instead of sinking you back in */
+    if(wet&&jump&&!P.chute&&!P.lift&&!fl)P.vy=Math.max(P.vy,8.5);
   }
   const wasGround=P.onGround;
   P.onGround=false;hitH=null;

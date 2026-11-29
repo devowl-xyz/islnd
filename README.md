@@ -794,3 +794,5 @@ npm test
 
 **/gamemode for others.** `/gamemode Name survival` (or `creative`) changes another player's mode in your room, for the host and admins, the same way `/pet` and `/kill` work. `/gamemode me survival` changes your own. Test: `node h/gamemode.e2e.js`.
 
+**Getting out of water.** Holding Space in the sea lifts you up to the surface, and at the surface a jump carries you clear, so you no longer sink back in. A jump in shallow water also lifts you out, and climbing a ledge out of the water gets a stronger push. Test: `node h/swim-exit.e2e.js`.
+
