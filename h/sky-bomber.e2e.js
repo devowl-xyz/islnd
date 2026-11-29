@@ -42,7 +42,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await wait(400);
   const pose = await I(() => window.__isle.skyb.pose());
   const me = await I(() => window.__isle.player.y);
-  check('you stand on the deck, high up with the bomber', Math.abs(me - (pose.y + 1.6)) < 0.5, { me: me, deck: pose.y + 1.6 });
+  check('you stand on the deck, high up with the bomber', Math.abs(me - (pose.y - 1.1)) < 0.5, { me: me, deck: pose.y - 1.1 });
   const dCraft = await I((p) => Math.hypot(window.__isle.player.x - p.x, window.__isle.player.z - p.z), pose);
   check('the deck moves with the bomber (you stay within its length)', dCraft < 8, dCraft);
 

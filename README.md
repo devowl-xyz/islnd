@@ -798,3 +798,5 @@ npm test
 
 **The Sky Bomber.** A slow bomber circles the island high up, at about 6 blocks a second, with an open deck on its rear. Owl owners and turtle owners hook on to it with the grappling hook and climb aboard. On the deck you walk about (W/A/S/D) and the deck carries you round; click throws grenades and fires the bow as usual. Space jumps off to skydive, and a parachute opens by itself after a few seconds (or sooner if you press Space again). Test: `node h/sky-bomber.e2e.js`.
 
+**The Sky Bomber, rebuilt and under control.** The bomber is now a proper aircraft: a tapered hull with windows, a high wing with roundels, four engines with turning propellers, bombs slung under the belly, a tall fin and tailplanes. Its open gunner's deck sits at the rear, with a wooden floor and rails, clear of the wing and tail. From the pilot's seat on the deck, holding **Shift** speeds the bomber up, and letting go slows it back down. **/tail Name** makes it loop round that player in the room (the pilot aboard sends it), and **/tail off** sends it back to circling the island. Test: `node h/bomber-tail.e2e.js`.
+
