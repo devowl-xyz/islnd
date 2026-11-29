@@ -796,3 +796,5 @@ npm test
 
 **Getting out of water.** Holding Space in the sea lifts you up to the surface, and at the surface a jump carries you clear, so you no longer sink back in. A jump in shallow water also lifts you out, and climbing a ledge out of the water gets a stronger push. Test: `node h/swim-exit.e2e.js`.
 
+**The Sky Bomber.** A slow bomber circles the island high up, at about 6 blocks a second, with an open deck on its rear. Owl owners and turtle owners hook on to it with the grappling hook and climb aboard. On the deck you walk about (W/A/S/D) and the deck carries you round; click throws grenades and fires the bow as usual. Space jumps off to skydive, and a parachute opens by itself after a few seconds (or sooner if you press Space again). Test: `node h/sky-bomber.e2e.js`.
+
