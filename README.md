@@ -806,3 +806,5 @@ npm test
 
 **Flying the Sky Bomber yourself.** Walk forward from the deck, through the cabin, to the cockpit. Press **E** to take the controls: **W** and **S** set the throttle, **A** and **D** turn, **Space** climbs and **Shift** descends. Press **E** again to get up from the seat, and the bomber goes back to circling the island. Test: `node h/bomber-cockpit.e2e.js`.
 
+**Yasha the yak.** A big, shaggy yak with a hump on his shoulders, a long skirt of hair, a fringe over his eyes, curved horns and a bushy tail. He grazes on the high meadow, and when he's standing still his head dips down to the grass. He has no extra perks for his owner. Test: `node h/yak.e2e.js`.
+

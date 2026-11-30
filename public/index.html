@@ -783,6 +783,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Otto the otter</dt><dd>On the riverbank. A pet with no perks.</dd>
         <dt>Ziggy the bee</dt><dd>Over the flower meadow. Flies like the owls. A pet with no perks.</dd>
         <dt>Ferdinand the frog</dt><dd>On a lily pad at the pond. A pet with no perks.</dd>
+        <dt>Yasha the yak</dt><dd>On the high meadow, grazing. A pet with no perks.</dd>
         <dt>Island Shuttle</dt><dd>Biplane. North Shore to the Mini Isle. E to board.</dd>
         <dt>Island Seaplane</dt><dd>A biplane on floats, from the sea off West Bay to the Mini Isle. E to board when it's down on the water.</dd>
         <dt>Air traffic</dt><dd>Planes that come too close are kept apart: a timetable plane climbs or descends out of the way.</dd>
@@ -1879,6 +1880,7 @@ function placePetHomes(){
   {const c=nearestCell(150,150,SEA+2,SEA+14,null);if(c)PET_HOME.hedgehog={x:c.x+0.5,y:c.h+1,z:c.z+0.5,yaw:2.4};}
   {const c=nearestCell(60,130,SEA+1,SEA+6,byWater);if(c)PET_HOME.otter={x:c.x+0.5,y:c.h+1,z:c.z+0.5,yaw:-1.2};}
   {const c=nearestCell(120,40,SEA+3,SEA+12,null);if(c)PET_HOME.bee={x:c.x+0.5,y:c.h+3,z:c.z+0.5,yaw:0};}
+  {const c=nearestCell(40,170,SEA+4,SEA+20,null);if(c)PET_HOME.yak={x:c.x+0.5,y:c.h+1,z:c.z+0.5,yaw:-2.2};}
   {const c=nearestCell(190,120,SEA-1,SEA+1,byWater);if(c)PET_HOME.frog={x:c.x+0.5,y:c.h+1,z:c.z+0.5,yaw:0.3};}
   buildShelter();
   buildLair();
@@ -5055,7 +5057,7 @@ const SKIN_STYLES={
   headWrap:['front','all'],
   rodStyle:['pillars','swirl','tendrils','legs'],
   effect:['none','embers','wind','bubbles','sparkles','smoke'],
-  pet:['none','hoot','snowy','goldie','biscuit','mochi','cinder','horse','slinky','goat','axel','fox','chimp','turtle','rat','bunny','penguin','hedgehog','otter','bee','frog'],
+  pet:['none','hoot','snowy','goldie','biscuit','mochi','cinder','horse','slinky','goat','axel','fox','chimp','turtle','rat','bunny','penguin','hedgehog','otter','bee','frog','yak'],
   petHatStyle:['none','top','party','crown','bow','beanie','witch','santa','sparkler'],petCollarStyle:['none','plain','bell','bandana','robe'],petSaddleStyle:['none','plain','fancy']
 };
 const STYLE_NAMES={witch:'Witch hat',santa:'Santa hat',sparkler:'Sparkler',robe:'Bathrobe',flame:'Flame hat',dragon:'Dragon helm',short:'Short',long:'Long',none:'None',eyes:'Eyes',smile:'Smile',visor:'Visor',cap:'Cap',beanie:'Beanie',crown:'Crown',
@@ -7371,7 +7373,7 @@ function heliLoad(){
     if(s&&[s.x,s.y,s.z,s.h].every(isFinite)){heli.x=s.x;heli.y=s.y;heli.z=s.z;heli.h=s.h;}
     if(s&&s.bridge&&[s.bridge.x,s.bridge.y,s.bridge.z,s.bridge.h].every(isFinite))heli.bridge=s.bridge;
     /* (this runs before the pet list further down exists, so the names are spelled out here) */
-    heli.pets=s&&Array.isArray(s.pets)?s.pets.filter(function(id){return['hoot','snowy','goldie','biscuit','mochi','cinder','horse','slinky','goat','axel','fox','chimp','turtle','rat','bunny','penguin','hedgehog','otter','bee','frog'].indexOf(id)>=0;}):[];
+    heli.pets=s&&Array.isArray(s.pets)?s.pets.filter(function(id){return['hoot','snowy','goldie','biscuit','mochi','cinder','horse','slinky','goat','axel','fox','chimp','turtle','rat','bunny','penguin','hedgehog','otter','bee','frog','yak'].indexOf(id)>=0;}):[];
     heli.skis=s&&Array.isArray(s.skis)?s.skis.filter(function(k,i,a){return Number.isInteger(k)&&k>=0&&k<5&&a.indexOf(k)===i;}):[];
   }catch(e){heli.pets=[];heli.skis=[];}
   heli.pilot=null;heli.seat=false;heli.rope=0;heli.down=false;heli.captives=[];heli.dummies=[];heli.remote=null;heli.vx=heli.vy=heli.vz=0;
@@ -8004,7 +8006,8 @@ const PETS={
   hedgehog:{name:'Spike',kind:'hedgehog',col:'#8a5a34',move:'ground',off:[0.2,0,1.8],scale:0.8},
   otter:{name:'Otto',kind:'otter',col:'#7a5a3a',move:'ground',off:[-1.6,0,0.6],scale:1.0},
   bee:{name:'Ziggy',kind:'bee',col:'#f5c518',move:'air',off:[1.0,2.0,0.2],scale:0.7},
-  frog:{name:'Ferdinand',kind:'frog',col:'#4caf50',move:'ground',off:[-0.3,0,-1.8],scale:0.9}
+  frog:{name:'Ferdinand',kind:'frog',col:'#4caf50',move:'ground',off:[-0.3,0,-1.8],scale:0.9},
+  yak:{name:'Yasha',kind:'yak',col:'#3a2a1e',move:'ground',off:[2.2,0,-1.6],scale:1.4}
 };
 const PET_IDS=Object.keys(PETS);
 function petHint(id){
@@ -8020,6 +8023,7 @@ function petHint(id){
   if(id==='otter')return'On the riverbank, where the water meets the grass.';
   if(id==='bee')return'Over the flower meadow, near the hives.';
   if(id==='frog')return'On a lily pad at the edge of the pond.';
+  if(id==='yak')return'On the high meadow, grazing.';
   if(id==='axel')return'Somewhere under the sea…';
   if(id==='slinky')return'Under the treehouse roots.';
   if(id==='hoot'||id==='snowy')return'On the treehouse roof.';
@@ -8442,6 +8446,20 @@ function makePetModel(id,food){
     const throat=sph(head,0.1,1,0.8,1,grn2,0,-0.12,-0.02);P.bubble=throat;
     [-1,1].forEach(function(s){const f=piv(body,s*0.22,0.1,0.14);const ff=sph(f,0.1,1,0.5,1.8,grn,0,0,0.12);P.legs.push([f,s]);});
     [-1,1].forEach(function(s){const f=piv(body,s*0.2,0.04,-0.16);sph(f,0.07,1,0.5,1.2,grn2,0,0,-0.06);P.legs.push([f,-s]);});
+  }else if(d.kind==='yak'){
+    /* Yasha: a big shaggy yak, with a hump on the shoulders, a long skirt of hair, a fringe over the eyes, curved horns and
+       a bushy tail */
+    const hair=lam(0x3a2a1e),hair2=lam(0x6a4e36),skirt=lam(0x5a4028),horn=lam(0xe8dcc0),hoof=lam(0x1d1714),nose=lam(0x8a7060),eyeM=lam(0x14141a);
+    sph(body,0.55,1,0.9,1.25,hair,0,0.7,0.05);
+    sph(body,0.32,1,0.9,0.9,hair,0,1.05,-0.45);
+    for(let k=0;k<7;k++)sph(body,0.2,1,0.9,1,skirt,-0.4+k*0.13,0.25,0.05+Math.sin(k)*0.05);
+    const head=piv(body,0,0.95,-0.9);P.head=head;
+    sph(head,0.3,1,0.95,1.1,hair2,0,0,0);
+    sph(head,0.22,1.1,0.5,0.6,hair,0,0.14,-0.22);
+    sph(head,0.16,1,0.8,1,nose,0,-0.14,-0.3);
+    [-1,1].forEach(function(s){eye(head,s*0.14,0.02,-0.26,0.04,eyeM,false);cone(head,0.06,0.45,horn,s*0.25,0.28,-0.02,0.5,s*-0.9);});
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){const l=piv(body,c[0]*0.32,-0.5,c[1]*0.4);sph(l,0.18,1,1.5,1,hair,0,-0.25,0);sph(l,0.1,1,0.5,1,hoof,0,-0.5,0);P.legs.push([l,c[0]*c[1]]);});
+    const tail=piv(body,0,0.55,0.9);P.tail=tail;sph(tail,0.14,0.8,1.6,0.8,hair2,0,-0.2,0.1);sph(tail,0.18,1,1,1,hair,0,-0.5,0.12);
   }else{
     /* a little dragon: green scales over golden belly plates, a curving neck, swept horns, amber slit eyes,
        a ridge of spikes down its back and tail, bony wings with a see-through membrane, and claws */
@@ -8615,6 +8633,12 @@ function animatePet(P,dt,moving,flying,home,wet){
     P.legs.forEach(function(l){l[0].rotation.x=moving?Math.sin(t*12)*0.6*l[1]:0;});
     P.head.rotation.x=Math.sin(t*0.9)*0.06;
     P.body.position.y+=wet?-0.1:0;
+  }else if(d.kind==='yak'){
+    /* Yasha: the legs walk, the head grazes when standing still, the tail swings and the body breathes */
+    P.legs.forEach(function(l){l[0].rotation.x=moving?Math.sin(t*5)*0.4*l[1]:0;});
+    P.head.rotation.x=moving?-0.1+Math.sin(t*5)*0.05:0.5*Math.max(0,Math.sin(t*0.35));
+    P.tail.rotation.y=Math.sin(t*2)*0.35;
+    P.body.position.y=wet?-0.1:Math.sin(t*(moving?5:1.2))*0.015;
   }else{
     const asleep=home;
     const flap=flying?Math.sin(t*7)*0.8:(asleep?-0.5:-0.2);
