@@ -816,3 +816,5 @@ npm test
 
 **The bomber fleet.** A wingman bomber flies in formation with yours, 20 blocks behind and 7 to the right, with its propellers turning. It's a copy of your bomber, so it fades with it in stealth. Test: `node h/bomber-fleet.e2e.js`.
 
+**Riding Yasha.** Once Yasha is your pet, walk up to him and press **E** to ride him, the same as Clover. He's a sturdier, slower ride: about 6.5 blocks a second at a walk, and 10 at a trot with Shift. Test: `node h/yak-ride.e2e.js`.
+
