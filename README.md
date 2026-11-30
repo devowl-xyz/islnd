@@ -822,3 +822,5 @@ npm test
 
 **The haunted house.** On a flat patch of the island, a house of ghost blocks rises when night falls: translucent walls and roof, a door at the front, and a beacon burning inside on an iron floor. It fades away at dawn. Test: `node h/ghost-house.e2e.js`.
 
+**Fishing off the bomber.** From the deck, press **H** over the sea to cast a line down. Press **H** again once you feel a bite, and reel in a fish. Cast over land and there's nothing to catch. Test: `node h/bomber-fishing.e2e.js`.
+
