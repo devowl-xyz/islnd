@@ -810,3 +810,5 @@ npm test
 
 **Cockpit readout.** At the controls, the status line shows the bomber's speed in blocks a second, its altitude, and the compass point it's flying towards. Test: `node h/bomber-cockpit.e2e.js`.
 
+**Bedwars house upgrades.** Each team's house has a furnace (brick, with a lamp for the fire) and a chest (brown), and in a round a team's members respawn at their house, just outside the door. Test: `node h/bedwars-upgrades.e2e.js`.
+
