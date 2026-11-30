@@ -820,3 +820,5 @@ npm test
 
 **Bombers on the map, and in rooms.** Your bomber shows on the map, and in a room its place is sent to everyone else twice a second, so others see it fly over and show it on their maps. Stealth hides it from both: it's gone from the map, and from other players' games, until you switch stealth off. Tests: `node h/bomber-map.e2e.js` and `node h/bomber-room.e2e.js`.
 
+**The haunted house.** On a flat patch of the island, a house of ghost blocks rises when night falls: translucent walls and roof, a door at the front, and a beacon burning inside on an iron floor. It fades away at dawn. Test: `node h/ghost-house.e2e.js`.
+
