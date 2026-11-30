@@ -812,3 +812,5 @@ npm test
 
 **Bedwars house upgrades.** Each team's house has a furnace (brick, with a lamp for the fire) and a chest (brown), and in a round a team's members respawn at their house, just outside the door. Test: `node h/bedwars-upgrades.e2e.js`.
 
+**Night patrols in Bedwars.** While a round runs at night, up to three hostile Emberwisps circle the arena, and they're removed when the round ends. Test: `node h/bedwars-patrols.e2e.js`.
+
