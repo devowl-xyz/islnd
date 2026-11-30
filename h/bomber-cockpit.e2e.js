@@ -54,6 +54,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const y1 = await I(() => window.__isle.skyb.pose().y);
   check('Space climbs', y1 > y0 + 1, { before: y0, after: y1 });
 
+  const hud = await I(() => window.__isle.skyb.hud());
+  check('the cockpit shows speed, altitude and heading', /blocks\/s · altitude \d+ · heading (N|NE|E|SE|S|SW|W|NW)/.test(hud), hud);
   // get up from the seat
   await a.keyboard.press('KeyE');
   check('E gets you up from the controls', (await I(() => window.__isle.skyb.pilot())) === false);

@@ -808,3 +808,5 @@ npm test
 
 **Yasha the yak.** A big, shaggy yak with a hump on his shoulders, a long skirt of hair, a fringe over his eyes, curved horns and a bushy tail. He grazes on the high meadow, and when he's standing still his head dips down to the grass. He has no extra perks for his owner. Test: `node h/yak.e2e.js`.
 
+**Cockpit readout.** At the controls, the status line shows the bomber's speed in blocks a second, its altitude, and the compass point it's flying towards. Test: `node h/bomber-cockpit.e2e.js`.
+
