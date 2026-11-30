@@ -814,3 +814,5 @@ npm test
 
 **Night patrols in Bedwars.** While a round runs at night, up to three hostile Emberwisps circle the arena, and they're removed when the round ends. Test: `node h/bedwars-patrols.e2e.js`.
 
+**The bomber fleet.** A wingman bomber flies in formation with yours, 20 blocks behind and 7 to the right, with its propellers turning. It's a copy of your bomber, so it fades with it in stealth. Test: `node h/bomber-fleet.e2e.js`.
+
