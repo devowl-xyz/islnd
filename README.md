@@ -818,3 +818,5 @@ npm test
 
 **Riding Yasha.** Once Yasha is your pet, walk up to him and press **E** to ride him, the same as Clover. He's a sturdier, slower ride: about 6.5 blocks a second at a walk, and 10 at a trot with Shift. Test: `node h/yak-ride.e2e.js`.
 
+**Bombers on the map, and in rooms.** Your bomber shows on the map, and in a room its place is sent to everyone else twice a second, so others see it fly over and show it on their maps. Stealth hides it from both: it's gone from the map, and from other players' games, until you switch stealth off. Tests: `node h/bomber-map.e2e.js` and `node h/bomber-room.e2e.js`.
+

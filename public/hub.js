@@ -1238,6 +1238,13 @@ function handle(peer, msg) {
       broadcast(room, Object.assign({ t: 'jet', id: peer.id }, room.jet.last), peer.id);
       return;
     }
+    // the bomber's place, for the others in the room (position, heading, and whether it's stealthed)
+    case 'bomb': {
+      if (!room) return;
+      const n = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v * 100) / 100 : 0);
+      broadcast(room, { t: 'bomb', id: peer.id, x: n(msg.x), y: n(msg.y), z: n(msg.z), h: n(msg.h), st: msg.st ? 1 : 0 }, peer.id);
+      return;
+    }
     case 'pos': {
       if (!room) return;
       const n = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v * 100) / 100 : 0);
