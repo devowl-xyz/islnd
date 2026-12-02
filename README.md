@@ -824,3 +824,5 @@ npm test
 
 **Fishing off the bomber.** From the deck, press **H** over the sea to cast a line down. Press **H** again once you feel a bite, and reel in a fish. Cast over land and there's nothing to catch. Test: `node h/bomber-fishing.e2e.js`.
 
+**Phone controls show their keys.** Each touch button is labelled with the key it stands for (Space, LMB, RMB, 2× Space, Shift, V, Q, M, Enter, X, Y, E, Z, C, H, J, B). The action name is in its tooltip and for screen readers. All of them are always shown, including the vehicle buttons. Test: `node h/touch-keys.e2e.js`.
+

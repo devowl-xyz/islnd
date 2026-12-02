@@ -292,10 +292,11 @@ body.touch #touch{display:block}
 body.touch #cross{opacity:.8}
 #stick{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px solid rgba(255,255,255,.35);border-radius:50%;display:none}
 #stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.4)}
-.tbtns{position:absolute;right:16px;bottom:84px;display:grid;grid-template-columns:repeat(2,64px);gap:10px}
+.tbtns{position:absolute;right:16px;bottom:84px;display:grid;grid-template-columns:repeat(4,56px);gap:8px}
+.tb.long{font-size:10px;letter-spacing:0}
 .tb{pointer-events:auto;touch-action:none;width:64px;height:64px;box-sizing:border-box;border:2px solid var(--edge);background:var(--panel);color:#fff;font:700 14px/1 var(--display);letter-spacing:.02em;padding:0;margin:0;appearance:none;-webkit-appearance:none}
 .tb.on{background:rgba(255,212,94,.35);border-color:var(--gold)}
-@media (max-height:560px){.tbtns{grid-template-columns:repeat(5,52px);gap:6px;bottom:calc(env(safe-area-inset-bottom) + 76px);right:calc(env(safe-area-inset-right) + 12px)}.tb{width:52px;height:52px;font-size:12px}}
+@media (max-height:560px){.tbtns{grid-template-columns:repeat(6,46px);gap:5px;bottom:calc(env(safe-area-inset-bottom) + 76px);right:calc(env(safe-area-inset-right) + 12px)}.tb{width:46px;height:46px;font-size:12px}}
 @media (max-width:560px) and (min-height:561px){.tbtns{grid-template-columns:repeat(3,56px);gap:8px}.tb{width:56px;height:56px;font-size:13px}}
 body:not(.touch) .tch{display:none}
 body.touch .desk{display:none}
@@ -590,23 +591,23 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
   <div id="touch">
     <div id="stick"><i id="knob"></i></div>
     <div class="tbtns">
-      <button class="tb" id="bJump" type="button">Jump</button>
-      <button class="tb" id="bBreak" type="button">Break</button>
-      <button class="tb" id="bPlace" type="button">Place</button>
-      <button class="tb" id="bFly" type="button">Fly</button>
-      <button class="tb" id="bDown" type="button">Down</button>
-      <button class="tb" id="bView" type="button">View</button>
-      <button class="tb" id="bFish" type="button">Fish</button>
-      <button class="tb" id="bMap" type="button">Map</button>
-      <button class="tb" id="bChat" type="button">Chat</button>
-      <button class="tb" id="bEmote" type="button">Emote</button>
-      <button class="tb" id="bTrick" type="button">Trick</button>
-      <button class="tb" id="bBoard" type="button" hidden>Board</button>
-      <button class="tb" id="bSpy" type="button" hidden>Zoom</button>
-      <button class="tb" id="bHook" type="button" hidden>Hook</button>
-      <button class="tb" id="bRope" type="button" hidden>Rope</button>
-      <button class="tb" id="bLetGo" type="button" hidden>Let go</button>
-      <button class="tb" id="bBridge" type="button" hidden>Bridge</button>
+      <button class="tb long" id="bJump" type="button" title="Jump" aria-label="Jump (Space)">Space</button>
+      <button class="tb" id="bBreak" type="button" title="Break" aria-label="Break (LMB)">LMB</button>
+      <button class="tb" id="bPlace" type="button" title="Place" aria-label="Place (RMB)">RMB</button>
+      <button class="tb long" id="bFly" type="button" title="Fly" aria-label="Fly (2× Space)">2× Space</button>
+      <button class="tb long" id="bDown" type="button" title="Down" aria-label="Down (Shift)">Shift</button>
+      <button class="tb" id="bView" type="button" title="View" aria-label="View (V)">V</button>
+      <button class="tb" id="bFish" type="button" title="Fish" aria-label="Fish (Q)">Q</button>
+      <button class="tb" id="bMap" type="button" title="Map" aria-label="Map (M)">M</button>
+      <button class="tb long" id="bChat" type="button" title="Chat" aria-label="Chat (Enter)">Enter</button>
+      <button class="tb" id="bEmote" type="button" title="Emote" aria-label="Emote (X)">X</button>
+      <button class="tb" id="bTrick" type="button" title="Trick" aria-label="Trick (Y)">Y</button>
+      <button class="tb" id="bBoard" type="button" title="Board" aria-label="Board (E)">E</button>
+      <button class="tb" id="bSpy" type="button" title="Zoom" aria-label="Zoom (Z)">Z</button>
+      <button class="tb" id="bHook" type="button" title="Hook" aria-label="Hook (C)">C</button>
+      <button class="tb" id="bRope" type="button" title="Rope" aria-label="Rope (H)">H</button>
+      <button class="tb" id="bLetGo" type="button" title="Let go" aria-label="Let go (J)">J</button>
+      <button class="tb" id="bBridge" type="button" title="Bridge" aria-label="Bridge (B)">B</button>
     </div>
   </div>
   <div id="overlay">
@@ -7310,8 +7311,8 @@ function updateJetHint(){
   else if(playing&&!P.ride&&foodNear(true))h='<b>E</b> to eat the '+foodName(foodNear(true).id)+'\u2026';
   /* the helicopter's own buttons, while you fly it */
   const hk=touch?(heli.seat?1:0)+':'+(heli.down?1:0)+':'+(heli.bridge?1:0)+':'+mySkin.pet:'';
-  if(hk!==heliBtnKey){heliBtnKey=hk;if(touch){$('bSpy').hidden=!spyMay();$('bHook').hidden=!grapMay();['bRope','bLetGo','bBridge'].forEach(function(id){$(id).hidden=!heli.seat;});$('bRope').textContent=heli.down?'Rope up':'Rope';$('bBridge').textContent=heli.bridge?'Bridge in':'Bridge';}}
-  if(h!==hintLast){hintLast=h;const el=$('jethint');el.innerHTML=h;el.classList.toggle('on',!!h);if(touch)$('bBoard').hidden=!h;$('bBoard').textContent=jet.seat?'Leave':(P.ride?'Get off':(foodNear()?'Eat':petNear()?'Adopt':(canMount()?'Ride':(nearJet()?'Board':(dockHere()!==null?'Call':'Use')))));}
+  if(hk!==heliBtnKey)heliBtnKey=hk;
+  if(h!==hintLast){hintLast=h;const el=$('jethint');el.innerHTML=h;el.classList.toggle('on',!!h);}
 }
 /* ---------- the helicopter at North Shore ----------
    It's parked on a helipad built out from the North Shore jet dock. Only Hoot's and Snowy's owners can fly it (E).
