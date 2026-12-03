@@ -1805,6 +1805,9 @@ function columnHeight(x,z){
   const fd=Math.pow(Math.pow(Math.abs(x-FX),4)+Math.pow(Math.abs(z-FZ),4),0.25);
   const t=1-smooth(24,38,fd);
   h=h*(1-t)+FIELD_Y*t;
+  /* the army base's ocean: the land round its site (112,278) is turned to open sea, with a soft edge (see ARMY) */
+  const pr=Math.hypot(x-112,z-278);
+  if(pr<46&&h>SEA-2){const cap=pr<=40?SEA-2:SEA-2+(pr-40)*1.5;h=Math.min(h,cap);}
   return Math.max(2,Math.min(LAND_TOP,Math.floor(h)));
 }
 function surfaceBlock(x,z,ht){
@@ -9234,7 +9237,7 @@ function tpPlace(w){
   if(id==='shuttle')return hopTp(SHUTTLE);
   if(id==='mini')return miniTp();
   if(id==='owlisle'){if(!OWLI.stork)return false;const s=OWLI.stork;return tpTo(s.x,s.y,s.z-2.5,'Owl Island');}
-  if(id==='army'){if(!armyMay()){toast('🔒 The army base is for owl owners and turtle owners only.');return true;}return tpTo(ARMY.x+0.5,SEA+8,184.5,'the army base');}
+  if(id==='army'){if(!armyMay()){toast('🔒 The army base is for owl owners and turtle owners only.');return true;}return tpTo(ARMY.x+0.5,SEA+8,ARMY.z-22.5,'the army base');}
   if(id==='skyp'){if(!SKYP.on)return false;return tpTo(SKYP.cx+0.5,SKYP.FY,SKYP.cz+9.5,'the Sky Palace');}
   if(id==='volcano')return tpTo(VOL.cx+0.5,SEA+1,VOL.cz-VOL.R+2.5,'Volcano Island');
   if(id==='wreck'){P.fly=false;return tpTo(SHIP.x+0.5,SEA+1,SHIP.z-7.5,'the shipwreck');}
@@ -18696,16 +18699,16 @@ const SHUTTLE=LINES[0],OWLH=LINES[1],SIGHT=LINES[2],SEAP=LINES[3],SKYD=LINES[4];
    off to skydive: a parachute opens by itself after a few seconds, or sooner if you press Space again. */
 /* the army base (see buildArmyBase): a hangar on a rock in the sea, on the Sky Bomber's own ring, for owl owners and
    turtle owners. Its shell is fixed; the hangar inside is the owners' to build in. */
-const ARMY={x:60,z:207,ang:165*Math.PI/180,deployAng:175*Math.PI/180,F:SEA+4,top:SEA+16,parkAlt:SEA+8,R:38,grp:null,built:false};
-ARMY.con={x:41.5,y:SEA+5.5,z:213.5};
-const HANGAR={x0:38,x1:82,z0:189,z1:225,y0:SEA+5,y1:SEA+15};
-const ARMY_SHELL={x0:36,x1:84,z0:187,z1:227};
-const ARMY_DOOR={x0:51,x1:69,z0:187,z1:188,y0:SEA+5,y1:SEA+14};
+const ARMY={x:112,z:278,ang:122*Math.PI/180,deployAng:140*Math.PI/180,F:SEA+4,top:SEA+16,parkAlt:SEA+8,R:38,grp:null,built:false};
+ARMY.con={x:93.5,y:SEA+5.5,z:284.5};
+const HANGAR={x0:90,x1:134,z0:260,z1:296,y0:SEA+5,y1:SEA+15};
+const ARMY_SHELL={x0:88,x1:136,z0:258,z1:298};
+const ARMY_DOOR={x0:103,x1:121,z0:258,z1:259,y0:SEA+5,y1:SEA+14};
 /* the Sky Bomber is drawn at 1.5 times its model size: every offset its flight code uses is scaled by this */
 const SKYB_K=1.5;
 const SKYB={cx:176,cz:176,R:120,alt:18,w:0.05,base:6,deck:-1.1,props:[],ride:null,jumpWas:false,obj:null,fallT:0,
   /* its flight: where it is, its heading and speed, its angle round the circle (when circling), and who it's tailing */
-  a:0,x:60,z:207,h:-Math.PI/2,spd:0,tail:null,fakeTail:null,remote:new Map(),mode:'parked',wingOn:true,lights:true,retStage:0};
+  a:0,x:112,z:278,h:-Math.PI/2,spd:0,tail:null,fakeTail:null,remote:new Map(),mode:'parked',wingOn:true,lights:true,retStage:0};
 /* where the bomber is: its position, its heading (the way it flies) and its velocity */
 function skybPose(){
   return{x:SKYB.x,y:SKYB.alt,z:SKYB.z,h:SKYB.h,vx:Math.cos(SKYB.h)*SKYB.spd,vz:Math.sin(SKYB.h)*SKYB.spd};
@@ -20234,7 +20237,7 @@ function buildArmyBase(){
   }
   /* the hidden door: the opening in the north wall, which a grey panel covers until it slides up */
   for(let z=ARMY_DOOR.z0;z<=ARMY_DOOR.z1;z++)for(let x=ARMY_DOOR.x0;x<=ARMY_DOOR.x1;x++)for(let y=ARMY_DOOR.y0;y<=ARMY_DOOR.y1;y++)S(x,y,z,0);
-  S(41,HANGAR.y1,190,B.LAMP);S(79,HANGAR.y1,222,B.LAMP);
+  S(93,HANGAR.y1,261,B.LAMP);S(131,HANGAR.y1,293,B.LAMP);
   ARMY.built=true;
 }
 /* where the army base's rock is (its disc), and where its hangar is inside it */
