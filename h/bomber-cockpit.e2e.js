@@ -19,6 +19,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await a.evaluate(() => { if (!document.getElementById('overlay').classList.contains('hidden')) document.getElementById('play').click(); });
   await wait(900);
   const I = (fn, arg) => a.evaluate(fn, arg);
+  // the bomber starts parked in the army base's hangar; take it out on its ring for these checks
+  await I(() => window.__isle.skyb.deployNow());
   // n frames, counted in the page, so the result doesn't depend on how fast the headless browser runs
   const frames = (n) => a.evaluate((n) => new Promise((r) => { let k = 0; const step = () => (++k >= n ? r() : requestAnimationFrame(step)); requestAnimationFrame(step); }), n);
   const holdKey = (code, on) => I(([c, o]) => window.__isle.skyb.keyset(c, o), [code, on]);

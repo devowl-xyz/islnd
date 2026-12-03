@@ -20,6 +20,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await a.evaluate(() => { if (!document.getElementById('overlay').classList.contains('hidden')) document.getElementById('play').click(); });
   await wait(900);
   const I = (fn, arg) => a.evaluate(fn, arg);
+  // the bomber starts parked in the army base's hangar; take it out on its ring for these checks
+  await I(() => window.__isle.skyb.deployNow());
 
   // it circles the island slowly, at a steady distance from its centre
   const p1 = await I(() => window.__isle.skyb.pose());
@@ -42,9 +44,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await wait(400);
   const pose = await I(() => window.__isle.skyb.pose());
   const me = await I(() => window.__isle.player.y);
-  check('you stand on the deck, high up with the bomber', Math.abs(me - (pose.y - 1.1)) < 0.5, { me: me, deck: pose.y - 1.1 });
+  /* the bomber is drawn at 1.5 times its model size, so its deck and length are 1.5 times the model's numbers */
+  check('you stand on the deck, high up with the bomber', Math.abs(me - (pose.y - 1.65)) < 0.5, { me: me, deck: pose.y - 1.65 });
   const dCraft = await I((p) => Math.hypot(window.__isle.player.x - p.x, window.__isle.player.z - p.z), pose);
-  check('the deck moves with the bomber (you stay within its length)', dCraft < 8, dCraft);
+  check('the deck moves with the bomber (you stay within its length)', dCraft < 12, dCraft);
 
   // walk forwards along the deck
   const before = await I(() => window.__isle.skyb.ride().lx);

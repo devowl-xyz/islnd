@@ -19,6 +19,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await a.evaluate(() => { if (!document.getElementById('overlay').classList.contains('hidden')) document.getElementById('play').click(); });
   await wait(900);
   const I = (fn, arg) => a.evaluate(fn, arg);
+  // the bomber starts parked in the army base's hangar; take it out on its ring for these checks
+  await I(() => window.__isle.skyb.deployNow());
   await I(() => { window.__isle.setSkin({ pet: 'hoot' }); window.__isle.skyb.arrive(); });
   await wait(300);
   const before = await I(() => window.__isle.fishing.fish());

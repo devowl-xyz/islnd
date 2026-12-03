@@ -135,9 +135,16 @@ const BMB = { x0: 38, x1: 50, z0: 260, z1: 273, y0: 2, y1: 7, ix0: 39, ix1: 49, 
 const UNH = { x0: 50, x1: 72, z0: 100, z1: 116, y0: 2, y1: 11, sx0: 61, sx1: 62, sz0: 91, top: 14 };
 // the sky course's floating platforms over the meadow (same numbers as public/index.html): nobody can change them
 const COURSE = (() => { const a = []; for (let r = 0; r < 4; r++) { const z = 84 + 8 * r, y = 42 + r; for (let k = 0; k < 10; k++) a.push({ x: r % 2 ? 98 - 4 * k : 62 + 4 * k, y, z, s: 1 }); if (r < 3) a.push({ x: r % 2 ? 62 : 98, y, z: z + 4, s: 1 }); } return a; })();
+// the army base's rock and hangar (same numbers as public/index.html)
+const ARMY = { x: 60, z: 207, R: 38 };
+const ARMY_HANGAR = { x0: 38, x1: 82, z0: 189, z1: 225, y0: 15, y1: 25 };
 // own: a house's frame counts as its owners' (they may change any block of their own house) instead of 'base'
 function thCell(x, y, z, L, own) {
   L = L || LAYOUTS.spread;
+  // the army base (same numbers as public/index.html): its rock is fixed, its hangar is built in by owl and turtle owners
+  if (Math.hypot(x + 0.5 - ARMY.x, z + 0.5 - ARMY.z) <= ARMY.R && y >= 0 && y <= 40) {
+    return x >= ARMY_HANGAR.x0 && x <= ARMY_HANGAR.x1 && z >= ARMY_HANGAR.z0 && z <= ARMY_HANGAR.z1 && y >= ARMY_HANGAR.y0 && y <= ARMY_HANGAR.y1 ? 'army' : 'base';
+  }
   const TH = L.TH, TH_ROOMS = L.TH_ROOMS, COT = L.COT, COT_ROOMS = L.COT_ROOMS;
   if (x >= PADDOCK.x0 && x <= PADDOCK.x1 && z >= PADDOCK.z0 && z <= PADDOCK.z1 && y >= PADDOCK.G - 1 && y <= PADDOCK.G + 5) return own ? 'horse' : 'base';
   if (x >= CAMP.x0 && x <= CAMP.x1 && z >= CAMP.z0 && z <= CAMP.z1 && y >= CAMP.G - 1 && y <= CAMP.G + 4) return 'base';
@@ -168,6 +175,7 @@ function thCell(x, y, z, L, own) {
   return null;
 }
 function thMay(id, pet) {
+  if (id === 'army') return pet === 'hoot' || pet === 'snowy' || pet === 'slinky' || pet === 'turtle';
   if (id === 'shared') return pet === 'hoot' || pet === 'snowy' || pet === 'slinky';
   if (id === 'cottage') return pet === 'biscuit' || pet === 'mochi';
   if (id === 'lounge') return LOUNGE_PETS.includes(pet);

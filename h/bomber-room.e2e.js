@@ -29,7 +29,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await guest.waitForFunction(() => window.__isle.net.code);
   await guest.waitForFunction(() => window.__isle.isReady(), null, { timeout: 120000 });
 
-  await host.evaluate(() => { window.__isle.setSkin({ pet: 'hoot' }); window.__isle.skyb.arrive(); });
+  await host.evaluate(() => { window.__isle.setSkin({ pet: 'hoot' }); window.__isle.skyb.deployNow(); window.__isle.skyb.arrive(); });
   await guest.waitForFunction(() => window.__isle.skyb.remoteCount() >= 1, null, { timeout: 90000, polling: 300 }).catch(() => {});
   check('the guest sees the host’s bomber', (await guest.evaluate(() => window.__isle.skyb.remoteCount())) >= 1);
   check('the guest’s map shows it', (await guest.evaluate(() => window.__isle.skyb.mapHas())) === true);
