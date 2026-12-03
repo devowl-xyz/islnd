@@ -51,6 +51,7 @@ Type `/help` in chat for the full list. The useful ones:
 - **Pets:** 21 of them, each with a home. Some have powers: the owls lift you into the sky, Goldie swims in a bubble, Cinder flies you.
 - **Survival:** switch to it with `/gamemode survival` for mining, Minecraft-style crafting, hunger, drowning, weapons and potions.
 - **Redstone:** wire, levers, buttons, pistons, observers, TNT, rails and minecarts.
+- **The haunted house:** a house of walk-through ghost blocks rises on the island at night, with a beacon inside, and fades at dawn.
 - **Secret bases:** the owls' lab, B&M HQ, the Hidden Hollow, and the Sunken Realm with Atlantis beneath it.
 - **Dimensions:** the Glimmer and the sky, through portals made of spark or cloud blocks.
 - **Bedwars:** a team game in the sky arena. Start it with `/bedwars`.
