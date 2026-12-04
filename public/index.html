@@ -19005,16 +19005,23 @@ function skybRideTick(dt){
    and the hook can't catch it. */
 Object.assign(SKYB,{ammo:{shell:12,bomb:6,mg:90},shots:[],cool:0,bombT:0,stealth:false,label:null,pilot:false,throttle:6,fish:{cast:false,bite:0}});
 const SHOT_GRAV={bomb:16,shell:7,mg:0},SHOT_LIFE={bomb:14,shell:6,mg:1.6};
+/* the shots' geometry and materials are made once and shared: a shot is only a small group of them, so firing a lot
+   doesn't pile up GPU buffers (on an iPad a long session of firing used to run the tab out of memory) */
+const SHOT_RES={};
+function shotRes(key,make){return SHOT_RES[key]||(SHOT_RES[key]=make());}
 function skybShotMesh(kind){
   const g=new THREE.Group();
+  const LM=function(c){return shotRes('L'+c,function(){return new THREE.MeshLambertMaterial({color:c});});};
+  const BM=function(c){return shotRes('B'+c,function(){return new THREE.MeshBasicMaterial({color:c});});};
   if(kind==='bomb'){
-    const body=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.24,1.2,10),new THREE.MeshLambertMaterial({color:0x59604e}));body.rotation.x=Math.PI/2;g.add(body);
-    const nose=new THREE.Mesh(new THREE.ConeGeometry(0.24,0.45,10),new THREE.MeshLambertMaterial({color:0x8a2a1a}));nose.rotation.x=-Math.PI/2;nose.position.z=0.8;g.add(nose);
-    [0,1,2,3].forEach(function(k){const f=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.36,0.36),new THREE.MeshLambertMaterial({color:0x3f4538}));f.position.z=-0.6;f.rotation.z=k*Math.PI/2;g.add(f);});
+    const body=new THREE.Mesh(shotRes('bombBody',function(){return new THREE.CylinderGeometry(0.24,0.24,1.2,10);}),LM(0x59604e));body.rotation.x=Math.PI/2;g.add(body);
+    const nose=new THREE.Mesh(shotRes('bombNose',function(){return new THREE.ConeGeometry(0.24,0.45,10);}),LM(0x8a2a1a));nose.rotation.x=-Math.PI/2;nose.position.z=0.8;g.add(nose);
+    const fin=shotRes('bombFin',function(){return new THREE.BoxGeometry(0.03,0.36,0.36);});
+    [0,1,2,3].forEach(function(k){const f=new THREE.Mesh(fin,LM(0x3f4538));f.position.z=-0.6;f.rotation.z=k*Math.PI/2;g.add(f);});
   } else if(kind==='shell'){
-    const sh=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.7,8),new THREE.MeshBasicMaterial({color:0xffd24a}));sh.rotation.x=Math.PI/2;g.add(sh);
+    const sh=new THREE.Mesh(shotRes('shellGeo',function(){return new THREE.CylinderGeometry(0.13,0.13,0.7,8);}),BM(0xffd24a));sh.rotation.x=Math.PI/2;g.add(sh);
   } else {
-    const tr=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.05,0.9),new THREE.MeshBasicMaterial({color:0xff9a3a}));g.add(tr);
+    const tr=new THREE.Mesh(shotRes('mgGeo',function(){return new THREE.BoxGeometry(0.05,0.05,0.9);}),BM(0xff9a3a));g.add(tr);
   }
   scene.add(g);return g;
 }
