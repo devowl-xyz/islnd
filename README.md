@@ -56,7 +56,7 @@ Type `/help` in chat for the full list. The useful ones:
 - **Dimensions:** the Glimmer and the sky, through portals made of spark or cloud blocks.
 - **Bedwars:** a team game in the sky arena. Start it with `/bedwars`.
 - **The Sky Bomber:** a bomber with cannons, a machine gun and bombs. Owl and turtle owners can climb aboard.
-- **The army base:** a hidden hangar on a rock out at sea, for owl owners, Slinky’s owner and Shelly’s owner. The bomber is parked there until you deploy it from the console (E); Tab opens its control panel.
+- **The army base:** a hidden hangar far out to sea under camouflage netting, behind sandbags and watchtowers, for owl owners, Slinky’s owner and Shelly’s owner. The bomber is parked there until you deploy it from the console (E); Tab opens its control panel.
 - **Games:** tag, hide and seek, build battle, races, and capture the flag.
 
 ## Multiplayer

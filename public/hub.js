@@ -136,8 +136,8 @@ const UNH = { x0: 50, x1: 72, z0: 100, z1: 116, y0: 2, y1: 11, sx0: 61, sx1: 62,
 // the sky course's floating platforms over the meadow (same numbers as public/index.html): nobody can change them
 const COURSE = (() => { const a = []; for (let r = 0; r < 4; r++) { const z = 84 + 8 * r, y = 42 + r; for (let k = 0; k < 10; k++) a.push({ x: r % 2 ? 98 - 4 * k : 62 + 4 * k, y, z, s: 1 }); if (r < 3) a.push({ x: r % 2 ? 62 : 98, y, z: z + 4, s: 1 }); } return a; })();
 // the army base's rock and hangar (same numbers as public/index.html)
-const ARMY = { x: 112, z: 278, R: 38 };
-const ARMY_HANGAR = { x0: 90, x1: 134, z0: 260, z1: 296, y0: 15, y1: 25 };
+const ARMY = { x: 54, z: 288, R: 38 };
+const ARMY_HANGAR = { x0: 32, x1: 76, z0: 270, z1: 306, y0: 15, y1: 25 };
 // own: a house's frame counts as its owners' (they may change any block of their own house) instead of 'base'
 function thCell(x, y, z, L, own) {
   L = L || LAYOUTS.spread;
