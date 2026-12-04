@@ -736,7 +736,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Runway blocks</dt><dd>Craft four from four concrete (a 2×2 square). A straight, level row of twelve or more, one block wide, is a runway: the autopilot (J) can take off from it and land on it, like the airport runway.</dd>
         <dt>Autopilot</dt><dd>J (or /autopilot) while flying the jumbo, Bird Air Express or the Owl Hopper: on a runway it takes off and climbs out; in the air it flies a pattern and lands on the nearest runway. J or W/S takes back over.</dd>
         <dt>Sky Bomber</dt><dd>A bomber, parked in the army base’s hangar until you deploy it from the console (E). Owl and turtle owners hook on and walk its deck. Shift speeds it up, /tail Name loops it round a player, Space jumps out to skydive. Left click cannon, right click machine gun, N bombs, V stealth. Tab opens its control panel (speed, altitude, lights, wingman, rearm, return to base).</dd>
-        <dt>Army base</dt><dd>A hidden hangar far out to sea, south-west of the island, under camouflage netting and behind sandbags. Four watchtowers with searchlights watch the rock, and a flagpole and a helipad stand beside it. Only owl owners, Slinky’s owner and Shelly’s owner may go in. Walk to the console and press E to deploy the Sky Bomber; its north door slides up and out it goes. Owners can build inside the hangar; the rock itself is fixed. <code>/tp army base</code> takes you there.</dd>
+        <dt>Army base</dt><dd>A hidden hangar far out to sea, south-east of the island, under camouflage netting and behind sandbags. Four watchtowers with searchlights watch the rock, and a flagpole and a helipad stand beside it. Only owl owners, Slinky’s owner and Shelly’s owner may go in. Walk to the console and press E to deploy the Sky Bomber; its north door slides up and out it goes. Owners can build inside the hangar; the rock itself is fixed. <code>/tp army base</code> takes you there.</dd>
         <dt>Bedwars houses</dt><dd>A proper house on each big island: log corners, glass windows, a door, a stepped roof, a bed and a lamp inside.</dd>
         <dt>Fly the bomber</dt><dd>Walk forward to the cockpit and press E. W/S throttle, A/D turn, Space climbs, Shift descends. E again gets up.</dd>
         <dt>Iron gear</dt><dd>Mine iron ore for iron: swords, spears and armour between stone and copper.</dd>
@@ -1806,7 +1806,7 @@ function columnHeight(x,z){
   const fd=Math.pow(Math.pow(Math.abs(x-FX),4)+Math.pow(Math.abs(z-FZ),4),0.25);
   const t=1-smooth(24,38,fd);
   h=h*(1-t)+FIELD_Y*t;
-  /* the army base's first site, (112,278), was cut out of the land to make open sea with a soft edge; the base has since moved to (54,288), see ARMY */
+  /* the army base's first site, (112,278), was cut out of the land to make open sea with a soft edge; the base has since moved far out to (308,308), see ARMY */
   const pr=Math.hypot(x-112,z-278);
   if(pr<46&&h>SEA-2){const cap=pr<=40?SEA-2:SEA-2+(pr-40)*1.5;h=Math.min(h,cap);}
   return Math.max(2,Math.min(LAND_TOP,Math.floor(h)));
@@ -18733,16 +18733,16 @@ const SHUTTLE=LINES[0],OWLH=LINES[1],SIGHT=LINES[2],SEAP=LINES[3],SKYD=LINES[4];
    off to skydive: a parachute opens by itself after a few seconds, or sooner if you press Space again. */
 /* the army base (see buildArmyBase): a hangar on a rock in the sea, on the Sky Bomber's own ring, for owl owners and
    turtle owners. Its shell is fixed; the hangar inside is the owners' to build in. */
-const ARMY={x:54,z:288,ang:122*Math.PI/180,deployAng:140*Math.PI/180,F:SEA+4,top:SEA+16,parkAlt:SEA+8,R:38,grp:null,built:false};
-ARMY.con={x:35.5,y:SEA+5.5,z:294.5};
-const HANGAR={x0:32,x1:76,z0:270,z1:306,y0:SEA+5,y1:SEA+15};
-const ARMY_SHELL={x0:30,x1:78,z0:268,z1:308};
-const ARMY_DOOR={x0:45,x1:63,z0:268,z1:269,y0:SEA+5,y1:SEA+14};
+const ARMY={x:308,z:308,ang:122*Math.PI/180,deployAng:140*Math.PI/180,F:SEA+4,top:SEA+16,parkAlt:SEA+8,R:38,grp:null,built:false};
+ARMY.con={x:ARMY.x-18.5,y:SEA+5.5,z:ARMY.z+6.5};
+const HANGAR={x0:ARMY.x-22,x1:ARMY.x+22,z0:ARMY.z-18,z1:ARMY.z+18,y0:SEA+5,y1:SEA+15};
+const ARMY_SHELL={x0:ARMY.x-24,x1:ARMY.x+24,z0:ARMY.z-20,z1:ARMY.z+20};
+const ARMY_DOOR={x0:ARMY.x-9,x1:ARMY.x+9,z0:ARMY.z-20,z1:ARMY.z-19,y0:SEA+5,y1:SEA+14};
 /* the Sky Bomber is drawn at 1.5 times its model size: every offset its flight code uses is scaled by this */
 const SKYB_K=1.5;
 const SKYB={cx:176,cz:176,R:120,alt:18,w:0.05,base:6,deck:-1.1,props:[],ride:null,jumpWas:false,obj:null,fallT:0,
   /* its flight: where it is, its heading and speed, its angle round the circle (when circling), and who it's tailing */
-  a:0,x:112,z:278,h:-Math.PI/2,spd:0,tail:null,fakeTail:null,remote:new Map(),mode:'parked',wingOn:true,lights:true,retStage:0};
+  a:0,x:ARMY.x,z:ARMY.z,h:-Math.PI/2,spd:0,tail:null,fakeTail:null,remote:new Map(),mode:'parked',wingOn:true,lights:true,retStage:0};
 /* where the bomber is: its position, its heading (the way it flies) and its velocity */
 function skybPose(){
   return{x:SKYB.x,y:SKYB.alt,z:SKYB.z,h:SKYB.h,vx:Math.cos(SKYB.h)*SKYB.spd,vz:Math.sin(SKYB.h)*SKYB.spd};
@@ -20278,7 +20278,7 @@ function buildArmyBase(){
   }
   /* the hidden door: the opening in the north wall, which a grey panel covers until it slides up */
   for(let z=ARMY_DOOR.z0;z<=ARMY_DOOR.z1;z++)for(let x=ARMY_DOOR.x0;x<=ARMY_DOOR.x1;x++)for(let y=ARMY_DOOR.y0;y<=ARMY_DOOR.y1;y++)S(x,y,z,0);
-  S(35,HANGAR.y1,271,B.LAMP);S(73,HANGAR.y1,303,B.LAMP);
+  S(cx-19,HANGAR.y1,cz-17,B.LAMP);S(cx+19,HANGAR.y1,cz+15,B.LAMP);
   /* the look: dappled camouflage netting over the hangar roof, sandbags round the shell (with a gap at the door),
      four watchtowers with searchlights at its corners, a flagpole, and a helipad with steel barrels on the rock outside */
   const SH=ARMY_SHELL;
@@ -20295,16 +20295,16 @@ function buildArmyBase(){
     for(let k=1;k<=4;k++)S(q[0],ARMY.top+k,q[1],B.STONE);
     S(q[0],ARMY.top+5,q[1],B.LAMP);
   }
-  for(let k=1;k<=7;k++)S(54,ARMY.top+k,300,B.LOG);
-  for(let z=300;z<=301;z++)for(let x=55;x<=57;x++)for(let k=5;k<=7;k++)S(x,ARMY.top+k,z,B.BRICK);
-  const PAD={x:86,z:288,r:5};
+  for(let k=1;k<=7;k++)S(cx,ARMY.top+k,cz+12,B.LOG);
+  for(let z=cz+12;z<=cz+13;z++)for(let x=cx+1;x<=cx+3;x++)for(let k=5;k<=7;k++)S(x,ARMY.top+k,z,B.BRICK);
+  const PAD={x:cx+32,z:cz,r:5};
   for(let z=PAD.z-PAD.r;z<=PAD.z+PAD.r;z++)for(let x=PAD.x-PAD.r;x<=PAD.x+PAD.r;x++){
     if(Math.hypot(x-PAD.x,z-PAD.z)>PAD.r)continue;
     for(let y=1;y<=SEA+5;y++)S(x,y,z,B.BASALT);
     S(x,SEA+6,z,B.WHITE);
     for(let y=SEA+7;y<=SEA+10;y++)S(x,y,z,0);
   }
-  S(84,SEA+7,284,B.IRON);S(84,SEA+8,284,B.IRON);S(85,SEA+7,284,B.IRON);
+  S(cx+30,SEA+7,cz-4,B.IRON);S(cx+30,SEA+8,cz-4,B.IRON);S(cx+31,SEA+7,cz-4,B.IRON);
   ARMY.built=true;
 }
 /* where the army base's rock is (its disc), and where its hangar is inside it */
