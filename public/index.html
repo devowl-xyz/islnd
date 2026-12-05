@@ -736,7 +736,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Runway blocks</dt><dd>Craft four from four concrete (a 2×2 square). A straight, level row of twelve or more, one block wide, is a runway: the autopilot (J) can take off from it and land on it, like the airport runway.</dd>
         <dt>Autopilot</dt><dd>J (or /autopilot) while flying the jumbo, Bird Air Express or the Owl Hopper: on a runway it takes off and climbs out; in the air it flies a pattern and lands on the nearest runway. J or W/S takes back over.</dd>
         <dt>Sky Bomber</dt><dd>A bomber, parked in the army base’s hangar until you deploy it from the console (E). Owl and turtle owners hook on and walk its deck. Shift speeds it up, /tail Name loops it round a player, Space jumps out to skydive. Left click cannon, right click machine gun, N bombs, V stealth. Tab opens its control panel (speed, altitude, lights, wingman, rearm, return to base).</dd>
-        <dt>Army base</dt><dd>A hidden hangar far out to sea, south-east of the island, under camouflage netting and behind sandbags. Four watchtowers with searchlights watch the rock, and a flagpole and a helipad stand beside it. Only owl owners, Slinky’s owner and Shelly’s owner may go in. Walk to the console and press E to deploy the Sky Bomber; its north door slides up and out it goes. Owners can build inside the hangar; the rock itself is fixed. <code>/tp army base</code> takes you there.</dd>
+        <dt>Army base</dt><dd>A hidden hangar far out to sea, south-east of the island, under camouflage netting and behind sandbags. Four watchtowers with searchlights watch the rock, and a flagpole and a helipad stand beside it. Only owl owners, Slinky’s owner and Shelly’s owner may go in. Walk to the console and press E to deploy the Sky Bomber; its north door slides up and out it goes. Owners can build inside the hangar; the rock itself is fixed. The base sits in its own patch of open sea, carved out of the land. The control panel (Tab at the console) is split into Flight, Mission and Systems, with a line saying what the bomber is doing and why a button is greyed out. <code>/tp army base</code> takes you there.</dd>
         <dt>Bedwars houses</dt><dd>A proper house on each big island: log corners, glass windows, a door, a stepped roof, a bed and a lamp inside.</dd>
         <dt>Fly the bomber</dt><dd>Walk forward to the cockpit and press E. W/S throttle, A/D turn, Space climbs, Shift descends. E again gets up.</dd>
         <dt>Iron gear</dt><dd>Mine iron ore for iron: swords, spears and armour between stone and copper.</dd>
@@ -1806,9 +1806,11 @@ function columnHeight(x,z){
   const fd=Math.pow(Math.pow(Math.abs(x-FX),4)+Math.pow(Math.abs(z-FZ),4),0.25);
   const t=1-smooth(24,38,fd);
   h=h*(1-t)+FIELD_Y*t;
-  /* the army base's first site, (112,278), was cut out of the land to make open sea with a soft edge; the base has since moved far out to (308,308), see ARMY */
-  const pr=Math.hypot(x-112,z-278);
-  if(pr<46&&h>SEA-2){const cap=pr<=40?SEA-2:SEA-2+(pr-40)*1.5;h=Math.min(h,cap);}
+  /* two sea pockets, each cut out of the land with a soft edge: the army base's first site (112,278), and its current site far out at (308,308) (ARMY, kept as a literal here because ARMY is declared later) */
+  for(const c of [[112,278],[308,308]]){
+    const pr=Math.hypot(x-c[0],z-c[1]);
+    if(pr<46&&h>SEA-2){const cap=pr<=40?SEA-2:SEA-2+(pr-40)*1.5;h=Math.min(h,cap);}
+  }
   return Math.max(2,Math.min(LAND_TOP,Math.floor(h)));
 }
 function surfaceBlock(x,z,ht){
@@ -19222,26 +19224,37 @@ function skybPanRender(){
   if(!skybPanOn())return;
   const aboard=!!SKYB.ride,m=SKYB.mode,near=skybNearConsole();
   const names={parked:'Parked in the hangar',deploy:'Doors open, taking off',flying:'Flying over the island',return:'Heading back to the hangar'};
+  const hints={
+    parked:near?'Deploy sends the bomber out through the hidden door. Rearm refills its ammo.':'Walk back to the console to deploy or rearm.',
+    deploy:'The doors are opening and the bomber takes off on its own.',
+    flying:SKYB.pilot?'A pilot is flying, so climb and descend are locked.':'Use Return to base to bring it home to the hangar.',
+    return:'The bomber is heading home and will park itself in the hangar.'};
   const btn=function(act,label,on){return '<button data-act="'+act+'"'+(on?'':' disabled')+' style="margin:4px 4px 0 0;padding:6px 9px;border-radius:7px;border:1px solid #3d4a57;background:'+(on?'#24313d':'#14181d')+';color:'+(on?'#e9eef5':'#5d6774')+';font:inherit;cursor:'+(on?'pointer':'default')+'">'+label+'</button>';};
+  const head=function(t){return '<div style="margin-top:10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0b3">'+t+'</div>';};
   skybPanEl.innerHTML=
-    '<div style="font-weight:700;font-size:15px;margin-bottom:4px">💣 Sky Bomber control panel</div>'+
-    '<div>Status: <b>'+names[m]+'</b></div>'+
-    '<div>Speed '+(Math.round(SKYB.spd*10)/10)+' · cruise '+SKYB.base+' · altitude '+Math.round(SKYB.alt)+'</div>'+
-    '<div>Stealth '+(SKYB.stealth?'on':'off')+' · lights '+(SKYB.lights?'on':'off')+' · wingman '+(SKYB.wingOn?'on':'off')+'</div>'+
-    '<div>Shells '+SKYB.ammo.shell+' · bombs '+SKYB.ammo.bomb+' · rounds '+SKYB.ammo.mg+'</div>'+
-    '<div style="margin-top:8px">'+
+    '<div style="font-weight:700;font-size:15px">💣 Sky Bomber control panel</div>'+
+    '<div style="margin-top:4px">Status: <b>'+names[m]+'</b></div>'+
+    '<div style="opacity:.75;font-size:12px">'+hints[m]+'</div>'+
+    head('Flight')+
+    '<div>Cruise speed '+(Math.round(SKYB.spd*10)/10)+' (set to '+SKYB.base+') · altitude '+Math.round(SKYB.alt)+'</div>'+
+    '<div>'+
+      btn('faster','Faster',true)+btn('slower','Slower',true)+
+      btn('climb','Climb',m==='flying'&&!SKYB.pilot)+btn('dive','Descend',m==='flying'&&!SKYB.pilot)+
+    '</div>'+
+    head('Mission')+
+    '<div>Cannon shells '+SKYB.ammo.shell+' · bombs '+SKYB.ammo.bomb+' · machine-gun rounds '+SKYB.ammo.mg+'</div>'+
+    '<div>'+
       btn('deploy','Deploy',m==='parked'&&near&&!aboard)+
       btn('return','Return to base',m==='flying'&&!aboard)+
       btn('rearm','Rearm',m==='parked'&&near)+
     '</div>'+
-    '<div>'+
-      btn('faster','Cruise +',true)+btn('slower','Cruise −',true)+
-      btn('climb','Climb',m==='flying'&&!SKYB.pilot)+btn('dive','Descend',m==='flying'&&!SKYB.pilot)+
-    '</div>'+
+    head('Systems')+
+    '<div>Lights '+(SKYB.lights?'on':'off')+' · wingman '+(SKYB.wingOn?'on':'off')+' · stealth '+(SKYB.stealth?'on':'off')+'</div>'+
     '<div>'+
       btn('lights','Lights',true)+btn('wing','Wingman',true)+btn('stealth','Stealth',aboard)+
     '</div>'+
-    '<div style="margin-top:8px"><button data-act="close" style="padding:6px 12px;border-radius:7px;border:1px solid #3d4a57;background:#24313d;color:#e9eef5;font:inherit;cursor:pointer">Close</button></div>';
+    (aboard?'':'<div style="opacity:.6;font-size:11px;margin-top:4px">Stealth works only when you are flying aboard.</div>')+
+    '<div style="margin-top:10px"><button data-act="close" style="padding:6px 12px;border-radius:7px;border:1px solid #3d4a57;background:#24313d;color:#e9eef5;font:inherit;cursor:pointer">Close</button></div>';
 }
 function skybPanAct(act){
   if(act==='close'){skybPanelClose();return;}

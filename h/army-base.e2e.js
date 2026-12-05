@@ -73,6 +73,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await a.keyboard.press('Tab');
   await wait(300);
   check('Tab opens it again at the console', await a.evaluate(() => { const p = document.getElementById('skybPanel'); return !!p && p.style.display === 'block'; }));
+  const panel = await a.evaluate(() => { const p = document.getElementById('skybPanel'); return p ? p.textContent : ''; });
+  check('the panel shows its status and the three sections', /Status:/.test(panel) && /Flight/.test(panel) && /Mission/.test(panel) && /Systems/.test(panel), panel.slice(0, 200));
+  check('the panel says what the bomber is doing', /Parked in the hangar|Walk back/.test(panel), panel.slice(0, 200));
   check('the wingman flies with the lead by default', (await I(() => window.__isle.skyb.wingOn())) === true);
 
   // deploy: the doors slide up, and the bomber rolls out and circles the island at its radius
