@@ -202,13 +202,25 @@ const EDIT_RATE = 25, EDIT_BURST = 60; // per player, tokens per second
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 const rooms = new Map(); // code -> room
+/* sessions: each room has a code no other room has had (in this server's lifetime, or on the PeerJS network for a
+   room in a host's browser) and a random uid. A room outlives its players: when the host leaves, the next player
+   becomes the host, and when the last one leaves it waits GRACE_MS for someone to come back to the same code.
+   Players carry a client id (cid), so coming back after a dropped connection replaces their old, dead connection
+   (a ghost that would otherwise stand there frozen) and gets their role back. */
+const clock = typeof opts.now === 'function' ? opts.now : Date.now;
+const GRACE_MS = 15 * 60 * 1000;   // an empty room is kept this long
+const STALE_MS = 45 * 1000;        // a player we've heard nothing from for this long has gone (clients ping every 4 s)
+const usedCodes = new Set();       // every code handed out, so none is ever given to a second room
+function cleanKey(v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(v) ? v : null; }
+function newUid() { let u = ''; const b = randomBytes(12); for (let i = 0; i < 12; i++) u += CODE_CHARS[b[i] % CODE_CHARS.length]; return u; }
+function codeFree(c) { return !rooms.has(c) && !usedCodes.has(c); }
 
 function makeCode() {
   for (let tries = 0; tries < 50; tries++) {
     let c = '';
     const bytes = randomBytes(5);
     for (let i = 0; i < 5; i++) c += CODE_CHARS[bytes[i] % CODE_CHARS.length];
-    if (!rooms.has(c)) return c;
+    if (codeFree(c)) return c;
   }
   return null;
 }
@@ -306,11 +318,13 @@ function sendSnapshot(room, peer) {
     send(peer.ws, { t: 'snap', part: k, parts, edits: flat.slice(k * SNAP_CHUNK * 2, (k + 1) * SNAP_CHUNK * 2) });
   }
   // the room's Glimmer (the other dimension) is a world of its own, with its own edits
-  if (room.glim && room.glim.size) {
+  // and so is the sky: each is sent with d saying which
+  [['glim', room.glim], ['sky', room.sky]].forEach(([d, map]) => {
+    if (!map || !map.size) return;
     const g = [];
-    room.glim.forEach((b, i) => { g.push(i, b); });
-    for (let k = 0; k < g.length; k += SNAP_CHUNK * 2) send(peer.ws, { t: 'glimsnap', edits: g.slice(k, k + SNAP_CHUNK * 2) });
-  }
+    map.forEach((b, i) => { g.push(i, b); });
+    for (let k = 0; k < g.length; k += SNAP_CHUNK * 2) send(peer.ws, { t: 'glimsnap', d, edits: g.slice(k, k + SNAP_CHUNK * 2) });
+  });
   // portals to the Glimmer that someone in the room has lit
   if (room.portals && room.portals.length) send(peer.ws, { t: 'portals', list: room.portals });
   room.peers.forEach((p) => {
@@ -351,7 +365,14 @@ function leave(peer) {
   unboard(room, peer);
   peer.room = null;
   room.peers.delete(peer.id);
-  if (peer.id === room.hostId) { if (room.tagTimer) clearTimeout(room.tagTimer); closeRoom(room, 'The host left, so the room closed.'); return; }
+  if (peer.cid && room.roles) room.roles.set(peer.cid, { admin: !!peer.admin });
+  /* the host left: the room carries on, with the player who's been in it longest as the host */
+  if (peer.id === room.hostId) {
+    const next = room.peers.values().next().value;
+    if (next) { room.hostId = next.id; next.admin = false; broadcast(room, { t: 'newhost', id: next.id, name: next.name }); }
+  }
+  /* nobody left: keep the room for GRACE_MS, for anyone coming back to it */
+  if (room.peers.size === 0) room.emptyAt = clock();
   broadcast(room, { t: 'left', id: peer.id, name: peer.name });
   if (room.palace && room.palace.guests.delete(peer.id)) palaceNews(room, { act: 'left', peer: peer.id });
   if (room.skis && room.skis.some((q) => q.rider === peer.id)) { room.skis.forEach((q) => { if (q.rider === peer.id) q.rider = null; }); skisNews(room); }
@@ -372,6 +393,23 @@ function leave(peer) {
     else { const ids = [...room.peers.keys()]; room.tag.it = ids[Math.floor(Math.random() * ids.length)]; room.tag.since = Date.now(); room.tag.last = null; tagNews(room); }
   }
 }
+/* put a player out of the room: a dead connection, or their own old one when they come back */
+function evict(room, p, reason, kind) {
+  send(p.ws, { t: 'closed', reason, evicted: kind || 'stale' });
+  leave(p);
+  try { if (p.ws && typeof p.ws.terminate === 'function') p.ws.terminate(); else if (p.ws && typeof p.ws.close === 'function') p.ws.close(); } catch (e) { /* already gone */ }
+}
+/* every few seconds: players gone silent are put out, and rooms empty for GRACE_MS are closed for good */
+function sweep() {
+  const t = clock();
+  rooms.forEach((r) => {
+    r.peers.forEach((p) => { if (!p.local && p.seen && t - p.seen > STALE_MS) evict(r, p, 'Your connection to the room timed out.'); });
+    if (r.peers.size === 0 && r.emptyAt !== null && r.emptyAt !== undefined && t - r.emptyAt > GRACE_MS) rooms.delete(r.code);
+  });
+}
+let sweepIv = null;
+if (opts.sweep !== false) { sweepIv = setInterval(sweep, 5000); if (sweepIv && sweepIv.unref) sweepIv.unref(); }
+function stop() { if (sweepIv) clearInterval(sweepIv); sweepIv = null; }
 /* tag: one player is it; touching someone passes it on; least time as it wins */
 const TAG_MS = 120000;
 function tagNews(room, by) { const t = room.tag; broadcast(room, { t: 'tag', it: t.it, ends: t.ends, scores: t.scores, by: by || null }); }
@@ -414,13 +452,18 @@ function handle(peer, msg) {
       if (room) return;
       if (rooms.size >= MAX_ROOMS) return send(peer.ws, { t: 'error', msg: 'The server is full right now. Try again soon.' });
       // In a room run by the host's own browser, the host picks the code (it is also the host's address).
+      /* a room run by the host's own browser takes the code the host picked (PeerJS keeps it unique); on a server, a
+         code can be asked for only to reopen a room the server no longer has (it restarted), never one in use or used */
       const want = String(msg.code || '').toUpperCase();
-      const code = opts.hostCode && /^[A-Z0-9]{5}$/.test(want) && !rooms.has(want) ? want : makeCode();
+      const wantOk = /^[A-Z0-9]{5}$/.test(want) && (opts.hostCode ? !rooms.has(want) : (codeFree(want) && !!cleanKey(msg.uid)));
+      const code = wantOk ? want : makeCode();
       if (!code) return send(peer.ws, { t: 'error', msg: 'Could not make a room code.' });
       peer.name = cleanName(msg.name);
       peer.skin = cleanSkin(msg.skin);
       peer.admin = false;
-      const r = { code, hostId: peer.id, peers: new Map(), edits: new Map(), glim: new Map(), portals: [], seeding: true, jet: { pilot: null, pass: [], last: null, release: null, call: null, park: null } };
+      peer.cid = cleanKey(msg.cid);
+      usedCodes.add(code);
+      const r = { code, uid: (wantOk && cleanKey(msg.uid)) || newUid(), ownerKey: cleanKey(msg.ownerKey), roles: new Map(), emptyAt: null, created: clock(), hostId: peer.id, peers: new Map(), edits: new Map(), glim: new Map(), sky: new Map(), portals: [], seeding: true, jet: { pilot: null, pass: [], last: null, release: null, call: null, park: null } };
       const hp = cleanPose(msg.heli, HELI_HOME);
       r.dummies = []; r.dummySeq = 1;
       r.heli = Object.assign(hp, { pilot: null, rope: 0, down: false, captives: [], dummies: [], bridge: msg.heli && msg.heli.bridge ? cleanPose(msg.heli.bridge, hp) : null,
@@ -437,7 +480,7 @@ function handle(peer, msg) {
       r.peers.set(peer.id, peer);
       rooms.set(code, r);
       peer.room = r;
-      send(peer.ws, { t: 'hosted', code, you: peer.id, peers: peerList(r), now: Date.now(), jet: r.jet, layout: r.layout, palace: palaceState(r), heli: heliState(r), dummies: dummyList(r), env: r.env, locks: r.locks, skis: skiState(r), signs: signList(r), bikes: bikeState(r), potty: r.potty, ctf: ctfState(r), hollowPw: r.hollowPw || null, teams: teamState(r), bottles: r.bottles || [] });
+      send(peer.ws, { t: 'hosted', code, uid: r.uid, you: peer.id, peers: peerList(r), now: Date.now(), jet: r.jet, layout: r.layout, palace: palaceState(r), heli: heliState(r), dummies: dummyList(r), env: r.env, locks: r.locks, skis: skiState(r), signs: signList(r), bikes: bikeState(r), potty: r.potty, ctf: ctfState(r), hollowPw: r.hollowPw || null, teams: teamState(r), bottles: r.bottles || [] });
       return;
     }
     case 'seed': {
@@ -451,19 +494,45 @@ function handle(peer, msg) {
       if (room) return;
       const code = String(msg.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       const r = rooms.get(code);
-      if (!r) return send(peer.ws, { t: 'error', msg: 'No room with code ' + (code || '(blank)') + '.' });
+      if (!r) return send(peer.ws, { t: 'error', msg: 'No room with code ' + (code || '(blank)') + '.', noroom: true, code });
+      peer.cid = cleanKey(msg.cid);
+      /* coming back: your old connection (if the room still thinks you're here) goes, so there's only one of you */
+      if (peer.cid) [...r.peers.values()].forEach((p) => { if (p !== peer && p.cid === peer.cid) evict(r, p, 'You joined this room again from another connection.', 'dup'); });
       if (r.peers.size >= MAX_PLAYERS) return send(peer.ws, { t: 'error', msg: 'That room is full.' });
       peer.name = cleanName(msg.name);
       peer.skin = cleanSkin(msg.skin);
-      peer.admin = false;
+      const role = peer.cid && r.roles ? r.roles.get(peer.cid) : null;
+      peer.admin = !!(role && role.admin);
       peer.pos = null;
       claimPet(r, peer);
       r.peers.set(peer.id, peer);
       peer.room = r;
-      send(peer.ws, { t: 'joined', code, you: peer.id, peers: peerList(r), now: Date.now(), jet: r.jet, layout: r.layout, tag: r.tag ? { it: r.tag.it, ends: r.tag.ends, scores: r.tag.scores } : null, palace: palaceState(r), heli: heliState(r), dummies: dummyList(r), env: r.env, locks: r.locks, skis: skiState(r), signs: signList(r), bikes: bikeState(r), potty: r.potty, ctf: ctfState(r), hollowPw: r.hollowPw || null });
+      r.emptyAt = null;
+      /* the room's maker coming back gets the room back (on a server; in a host's browser the browser is the host),
+         and anyone joining a room with nobody hosting it becomes the host */
+      const owner = !opts.hostCode && !!r.ownerKey && cleanKey(msg.ownerKey) === r.ownerKey;
+      const hostless = !r.peers.has(r.hostId) || r.hostId === peer.id;
+      if (owner || hostless) { r.hostId = peer.id; peer.admin = false; }
+      send(peer.ws, { t: 'joined', code, uid: r.uid, host: r.hostId === peer.id, owner, admin: peer.admin, you: peer.id, peers: peerList(r), now: Date.now(), jet: r.jet, layout: r.layout, tag: r.tag ? { it: r.tag.it, ends: r.tag.ends, scores: r.tag.scores } : null, palace: palaceState(r), heli: heliState(r), dummies: dummyList(r), env: r.env, locks: r.locks, skis: skiState(r), signs: signList(r), bikes: bikeState(r), potty: r.potty, ctf: ctfState(r), hollowPw: r.hollowPw || null });
       if (r.tag) r.tag.scores[peer.id] = r.tag.scores[peer.id] || 0;
       sendSnapshot(r, peer);
-      broadcast(r, { t: 'peer', id: peer.id, name: peer.name, host: false, admin: false, skin: peer.skin }, peer.id);
+      broadcast(r, { t: 'peer', id: peer.id, name: peer.name, host: r.hostId === peer.id, admin: peer.admin, skin: peer.skin }, peer.id);
+      if (r.hostId === peer.id) broadcast(r, { t: 'newhost', id: peer.id, name: peer.name }, peer.id);
+      return;
+    }
+    case 'ping': {
+      // keeps you counted as here, and times the round trip
+      send(peer.ws, { t: 'pong', t0: typeof msg.t0 === 'number' ? msg.t0 : 0 });
+      return;
+    }
+    case 'seeddim': {
+      // a reopened room's host brings back its Glimmer and sky builds, before the island's own edits
+      if (!room || peer.id !== room.hostId || !room.seeding || !Array.isArray(msg.edits)) return;
+      const map = msg.d === 'sky' ? room.sky : room.glim;
+      for (let k = 0; k + 1 < msg.edits.length && map.size < VOX; k += 2) {
+        const i = msg.edits[k], b = msg.edits[k + 1];
+        if (Number.isInteger(i) && i >= 0 && i < VOX && Number.isInteger(b) && b >= 0 && b <= MAX_BLOCK) map.set(i, b);
+      }
       return;
     }
     case 'leave': {
@@ -513,9 +582,10 @@ function handle(peer, msg) {
       peer.tokT = now;
       if (peer.tokens < 1) return;
       peer.tokens -= 1;
-      if (!room.glim) room.glim = new Map();
-      room.glim.set(idxOf(x, y, z), b);
-      broadcast(room, { t: 'glimedit', x, y, z, b, by: peer.id }, peer.id);
+      const d = msg.d === 'sky' ? 'sky' : 'glim';
+      if (!room[d]) room[d] = new Map();
+      room[d].set(idxOf(x, y, z), b);
+      broadcast(room, { t: 'glimedit', x, y, z, b, d, by: peer.id }, peer.id);
       return;
     }
     // a portal to the Glimmer lit by one person is lit for everyone in the room
@@ -1267,14 +1337,15 @@ function handle(peer, msg) {
 
 
 function newPeer(ws) {
-  return { id: nextId++, ws, name: 'Player', skin: {}, admin: false, room: null, pos: null, tokens: EDIT_BURST, tokT: Date.now() };
+  return { id: nextId++, ws, name: 'Player', skin: {}, admin: false, room: null, pos: null, tokens: EDIT_BURST, tokT: Date.now(), seen: clock(), local: !!(ws && ws.local), cid: null };
 }
 function receive(peer, data) {
   let msg;
   try { msg = typeof data === 'string' ? JSON.parse(data) : data; } catch (e) { return; }
+  peer.seen = clock();
   try { handle(peer, msg); } catch (e) { console.error(e); }
 }
-return { handle, receive, leave, newPeer, rooms, onField };
+return { handle, receive, leave, newPeer, rooms, onField, sweep, stop, GRACE_MS, STALE_MS };
 }
 return { createHub };
 });

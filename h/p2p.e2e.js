@@ -94,15 +94,63 @@ const stat = http.createServer((req, res) => {
   check('a wrong code says there is no such room', /No room with code ZZZZZ|Could not reach room/.test(await lost.textContent('#nMsg')), await lost.textContent('#nMsg'));
   check('and does not join', !(await lost.evaluate(() => window.__isle.net.code)));
 
-  // host leaves: the room closes for the guest
-  await host.evaluate(() => document.getElementById('nLeave').click());
-  await guest.waitForFunction(() => !window.__isle.net.code, null, { timeout: 15000 }).catch(() => {});
-  check('when the host leaves, the guest is told the room closed', !(await guest.evaluate(() => window.__isle.net.code)) && /host left|Lost the connection/.test(await guest.textContent('#nMsg')), await guest.textContent('#nMsg'));
+  // a third player joins
+  const cat = await open('Cat');
+  await cat.fill('#nCode', code); await cat.click('#nJoin');
+  await cat.waitForFunction(() => window.__isle.net.code, null, { timeout: 30000 }).catch(() => {});
+  await cat.waitForFunction(() => window.__isle.isReady() && window.__isle.get(80, 13, 90) === 8, null, { timeout: 120000 }).catch(() => {});
+  check('a third player joins', (await cat.evaluate(() => window.__isle.net.code)) === code);
+  check('every room has its own session id', /^[A-Z0-9]{12}$/.test(await cat.evaluate(() => window.__isle.net.uid) || '') && (await cat.evaluate(() => window.__isle.net.uid)) === (await host.evaluate(() => window.__isle.net.uid)));
 
-  // the host can open another room right away
-  await host.evaluate(() => window.__isle && window.__isle.more(true)); await host.click('#nHost');
-  await host.waitForFunction(() => window.__isle.net.code, null, { timeout: 30000 }).catch(() => {});
-  check('the host can open a new room after', /^[A-Z0-9]{5}$/.test((await host.evaluate(() => window.__isle.net.code)) || ''));
+  // Gus's link goes dead without closing (the room still thinks he's there): he comes back, and there's one Gus
+  await guest.evaluate(() => { const w = window.__isle.net.ws; w.close = function () {}; window.__isle.netLostNow(w); });
+  check('a dead link keeps Gus in the room’s world, reconnecting', await guest.evaluate(() => !!window.__isle.net.rc && window.__isle.get(80, 13, 90) === 8));
+  await guest.waitForFunction(() => !window.__isle.net.rc && window.__isle.net.ws && window.__isle.net.ws.readyState === 1, null, { timeout: 30000 }).catch(() => {});
+  check('Gus is back in the same room', (await guest.evaluate(() => window.__isle.net.code)) === code && !(await guest.evaluate(() => window.__isle.net.rc)));
+  await wait(800);
+  const gusCount = (p) => p.evaluate(() => { let n = 0; window.__isle.net.peers.forEach((q) => { if (q.name === 'Gus') n++; }); return n; });
+  check('the host has one Gus, not a frozen copy as well', (await gusCount(host)) === 1, await gusCount(host));
+  check('and so does Cat', (await gusCount(cat)) === 1, await gusCount(cat));
+  await cat.evaluate(() => { const P = window.__isle.player; P.x = 83.5; P.z = 99.5; });
+  await guest.waitForFunction(() => { let ok = false; window.__isle.net.peers.forEach((p) => { if (p.name === 'Cat' && p.tgt && p.tgt.x === 83.5) ok = true; }); return ok; }, null, { timeout: 10000 }).catch(() => {});
+  check('Gus sees Cat moving (not idle) after coming back', await guest.evaluate(() => { let ok = false; window.__isle.net.peers.forEach((p) => { if (p.name === 'Cat' && p.tgt && p.tgt.x === 83.5) ok = true; }); return ok; }));
+  await guest.evaluate(() => { const P = window.__isle.player; P.x = 79.5; P.z = 98.5; });
+  await cat.waitForFunction(() => { let ok = false; window.__isle.net.peers.forEach((p) => { if (p.name === 'Gus' && p.tgt && p.tgt.x === 79.5) ok = true; }); return ok; }, null, { timeout: 10000 }).catch(() => {});
+  check('and Cat sees Gus moving', await cat.evaluate(() => { let ok = false; window.__isle.net.peers.forEach((p) => { if (p.name === 'Gus' && p.tgt && p.tgt.x === 79.5) ok = true; }); return ok; }));
+
+  // the host leaves (their browser was running the room): Gus opens it again with the same code, Cat follows
+  await host.evaluate(() => document.getElementById('nLeave').click());
+  // whoever has been in the room longest (Cat: Gus rejoined after her) reopens it; the other joins them
+  const settled = (p) => p.waitForFunction(() => !window.__isle.net.rc && window.__isle.net.ws && window.__isle.net.ws.readyState === 1 && window.__isle.net.peers.size >= 1, null, { timeout: 45000 }).catch(() => {});
+  // first they notice the room's gone (its browser shuts the links a moment after leaving)
+  await guest.waitForFunction(() => !!window.__isle.net.rc, null, { timeout: 20000 }).catch(() => {});
+  await cat.waitForFunction(() => !!window.__isle.net.rc, null, { timeout: 20000 }).catch(() => {});
+  check('both guests notice and stay in the room’s world, reconnecting', await guest.evaluate(() => !!window.__isle.net.rc && window.__isle.get(80, 13, 90) === 8) && await cat.evaluate(() => !!window.__isle.net.rc));
+  await settled(guest); await settled(cat);
+  await wait(1000);
+  const st = async (p) => p.evaluate(() => ({ code: window.__isle.net.code, host: window.__isle.net.host, rc: !!window.__isle.net.rc, peers: [...window.__isle.net.peers.values()].map((q) => q.name + (q.host ? '*' : '')) }));
+  const sg = await st(guest), sc = await st(cat);
+  check('the host left: the room is reopened with the same code', sg.code === code && sc.code === code, [sg, sc]);
+  check('by Cat, who had been in it longest, and everyone agrees', sc.host && !sg.host && sg.peers.includes('Cat*'), [sg, sc]);
+  check('the same session (same session id)', (await cat.evaluate(() => window.__isle.net.uid)) === (await guest.evaluate(() => window.__isle.net.uid)));
+  check('the island is still the room’s island, builds and all', (await cell(cat, 80, 13, 90)) === 8 && (await cell(cat, 81, 13, 92)) === 7 && (await cell(guest, 82, 13, 92)) === 9);
+
+  // the sky is one sky: Gus builds up there, Cat sees it
+  const sky = await guest.evaluate(() => { window.__isle.skyEnter(); const P = window.__isle.player; const x = Math.floor(P.x) + 2, y = Math.floor(P.y) + 3, z = Math.floor(P.z); window.__isle.setBlock(x, y, z, 8); return [x, y, z]; });
+  await cat.waitForFunction(() => window.__isle.dims().sky > 0, null, { timeout: 10000 }).catch(() => {});
+  await cat.evaluate(() => window.__isle.skyEnter());
+  check('a block built in the sky is in the room’s sky for everyone', (await cell(cat, sky[0], sky[1], sky[2])) === 8);
+  check('and not in the Glimmer', (await cat.evaluate(() => window.__isle.dims().glim)) === 0);
+
+  // the host comes back to the same code and finds everyone
+  await host.fill('#nCode', code); await host.click('#nJoin');
+  await host.waitForFunction(() => window.__isle.net.code && window.__isle.net.peers.size >= 2, null, { timeout: 30000 }).catch(() => {});
+  check('the old host rejoins the same code and finds Gus and Cat', (await host.evaluate(() => window.__isle.net.code)) === code && (await host.evaluate(() => window.__isle.net.peers.size)) === 2);
+
+  // a new room never gets a code that's in use
+  await lost.evaluate(() => window.__isle && window.__isle.more(true)); await lost.click('#nHost');
+  await lost.waitForFunction(() => window.__isle.net.code, null, { timeout: 30000 }).catch(() => {});
+  check('a new room gets its own code', /^[A-Z0-9]{5}$/.test((await lost.evaluate(() => window.__isle.net.code)) || '') && (await lost.evaluate(() => window.__isle.net.code)) !== code);
 
   await browser.close();
   stat.close();

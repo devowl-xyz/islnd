@@ -42,6 +42,7 @@ Type `/help` in chat for the full list. The useful ones:
 - `/tp <name>`, `/tp <x> <y> <z>`, `/home` (back to your bed or the meadow), `/fly`.
 - `/spawn jet`, `/spawn heli`, `/jet <dock>` bring the planes to you.
 - `/gamemode creative` or `/gamemode survival` (or `/gm c` and `/gm s`).
+- `/debug` (or F3) opens the debug screen. See [Debug screen](#debug-screen).
 - In a room, the host and admins can also use `/time`, `/weather`, `/announce`, `/freeze`, `/give` and `/kill`.
 
 ## What's in the game
@@ -53,7 +54,7 @@ Type `/help` in chat for the full list. The useful ones:
 - **Redstone:** wire, levers, buttons, pistons, observers, TNT, rails and minecarts.
 - **The haunted house:** a house of walk-through ghost blocks rises on the island at night, with a beacon inside, and fades at dawn.
 - **Secret bases:** the owls' lab, B&M HQ, the Hidden Hollow, and the Sunken Realm with Atlantis beneath it.
-- **Dimensions:** the Glimmer and the sky, through portals made of spark or cloud blocks.
+- **Dimensions:** the Glimmer and the sky, through portals made of spark or cloud blocks. Each one keeps what you build there, saved apart from the island and from each other. The sky is the same sky everywhere: when you host a room, your sky and Glimmer builds come with you, and what anyone builds up there in your room saves to your own sky.
 - **Bedwars:** a team game in the sky arena. Start it with `/bedwars`.
 - **PvP arena:** a floating fighting ground in the sky, a main platform with four satellites joined by plank bridges. `/pvp` takes you there, and sword hits land on other players; `/pvp leave` takes you out.
 - **The Sky Bomber:** a bomber with cannons, a machine gun and bombs. Owl and turtle owners can climb aboard.
@@ -63,9 +64,28 @@ Type `/help` in chat for the full list. The useful ones:
 ## Multiplayer
 
 - **Host a room** from the start card. You get a 5-character code and an invite link (`?room=CODE`). Others join with the code.
+- **Every room is its own session.** A code is never given to a second room, and each room also has a session id, shown on the debug screen.
 - The host and admins can build anywhere. Other players can build only on the meadow. The host makes admins from the pause menu.
-- **With the server** (`npm start`), rooms run on `server.js` for up to 16 players. Rooms live in memory, so restarting the server closes them.
-- **Without a server**, rooms run peer to peer through PeerJS. The room lasts while the host has the game open.
+- **Rooms outlast their players.** When the host leaves, the player who has been in the room longest becomes the host and the room carries on. When everyone has left, the room waits 15 minutes for someone to come back to the same code, with its builds intact.
+- **Dropped connections:** you stay in the room's world and keep playing while the game reconnects to the same code, for up to 15 minutes. A bar at the top says so and has a **Leave room** button. If the page reloads, it goes straight back to the room. Coming back replaces your old, dead connection, so nobody sees a frozen copy of you, and you see everyone else where they really are. You get your admin role back, and the room's maker gets the host role back.
+- Each player pings the room every 4 seconds. A player not heard from for 45 seconds is taken out of the room, and their avatar goes with them.
+- **With the server** (`npm start`), rooms run on `server.js` for up to 16 players. Rooms live in memory. If the server restarts, the first player back opens the room again with the same code and the world they have.
+- **Without a server**, rooms run peer to peer through PeerJS, in the host's browser. If the host's browser goes, the player first in line (the one who has been in the room longest) opens it again with the same code and the island as it was, and everyone else rejoins them.
+
+## Debug screen
+
+Press **F3**, type `/debug`, or tick **Debug screen** in Settings (handy on a tablet). It shows:
+
+- **Speed:** frames per second, average and slowest frame, the 1% low, how long the game's own work takes each frame, a count of slow frames (over 50 ms), and a graph of recent frame times.
+- **You:** position, block and chunk, which way you're facing, speed, what you're standing on, the block you're looking at (and which face), and whether the sky is open above you.
+- **The world:** which world you're in, layout, game mode, how you're moving, the arena, time and weather, chunks (meshed and waiting), the water, lava, fire and TNT queues, edits, and how many things are in the scene.
+- **The machine:** WebGL version and graphics card, draw calls and triangles, geometries, textures and shaders in memory, screen size, JavaScript memory (where the browser reports it), cores and device memory.
+- **The network:** room code and session id, your role, the link's state, ping, messages in and out per second, every player and when each last moved, and the reconnecting state.
+- **Checks:** things that should never happen, such as two rides at once, a position that isn't a number, your head inside a block, a link that's down without reconnecting, a player gone silent, edits the room never confirmed, a graphics card reset, or the game running slowly.
+- **Errors:** every error, failed load, rejected promise and console error or warning since the page started, with where it came from.
+- **Crashes:** every 5 seconds the game notes how it's doing. If a session ends without the page closing properly (a crash), the next one shows a warning with those last notes.
+
+**Copy report** puts all of it on the clipboard, with stack traces, ready to paste into a bug report.
 
 ## Accounts
 

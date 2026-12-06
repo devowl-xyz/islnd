@@ -142,10 +142,33 @@ const idx = (x, y, z) => (y * 160 + z) * 160 + x;
   await wait(300);
   check('host list drops guest', !(await host.textContent('#nPeers')).includes('Gus'));
 
-  // Host leaves: room closes for others, host keeps the builds.
+  // A dropped connection: the late joiner's link dies without a word. They stay in the room's world, reconnect
+  // to the same code, and there's still only one of them (no frozen copy left behind)
+  const lateCode = await late.evaluate(() => window.__isle.net.code);
+  await late.evaluate(() => { const w = window.__isle.net.ws; w.onclose = null; w.close(); window.__isle.netLostNow(w); });
+  check('a dropped link keeps you in the room, reconnecting', await late.evaluate(() => !!window.__isle.net.rc && window.__isle.net.code !== null));
+  await late.waitForFunction(() => !window.__isle.net.rc && window.__isle.net.ws && window.__isle.net.ws.readyState === 1, null, { timeout: 20000 }).catch(() => {});
+  check('and gets back into the same room', (await late.evaluate(() => window.__isle.net.code)) === lateCode && !(await late.evaluate(() => window.__isle.net.rc)));
+  await wait(600);
+  const names = await host.evaluate(() => { const a = []; window.__isle.net.peers.forEach((p) => a.push(p.name)); return a; });
+  check('the host sees one of them, not two: ' + names.join(','), names.filter((n) => n === 'Lia').length === 1);
+  await host.evaluate(() => { const P = window.__isle.player; P.x = 86.5; P.z = 95.5; });
+  await late.waitForFunction(() => { let ok = false; window.__isle.net.peers.forEach((p) => { if (p.tgt && p.tgt.x === 86.5) ok = true; }); return ok; }, null, { timeout: 8000 }).catch(() => {});
+  check('and sees the others moving again', await late.evaluate(() => { let ok = false; window.__isle.net.peers.forEach((p) => { if (p.tgt && p.tgt.x === 86.5) ok = true; }); return ok; }));
+  await late.evaluate(() => { const P = window.__isle.player; P.x = 84.5; P.z = 97.5; });
+  await host.waitForFunction(() => { let ok = false; window.__isle.net.peers.forEach((p) => { if (p.name === 'Lia' && p.tgt && p.tgt.x === 84.5) ok = true; }); return ok; }, null, { timeout: 8000 }).catch(() => {});
+  check('and the others see them move', await host.evaluate(() => { let ok = false; window.__isle.net.peers.forEach((p) => { if (p.name === 'Lia' && p.tgt && p.tgt.x === 84.5) ok = true; }); return ok; }));
+
+  // Host leaves: the room carries on with the late joiner as host, and the host keeps the builds.
   await host.evaluate(() => window.__isle && window.__isle.more(true)); await host.click('#nLeave');
-  await late.waitForFunction(() => !window.__isle.net.code);
-  check('room closed for late joiner', true);
+  await late.waitForFunction(() => window.__isle.net.host, null, { timeout: 8000 }).catch(() => {});
+  check('the host left: the room is still open, and the late joiner is the host now', (await late.evaluate(() => window.__isle.net.code)) === lateCode && (await late.evaluate(() => window.__isle.net.host)));
+  // the host comes back with the same code, and gets the room back
+  await host.fill('#nCode', lateCode); await host.click('#nJoin');
+  await host.waitForFunction(() => window.__isle.net.code && window.__isle.net.host, null, { timeout: 15000 }).catch(() => {});
+  check('the room’s maker rejoins the same code and is the host again', (await host.evaluate(() => window.__isle.net.code)) === lateCode && (await host.evaluate(() => window.__isle.net.host)));
+  await host.evaluate(() => window.__isle && window.__isle.more(true)); await host.click('#nLeave');
+  await late.evaluate(() => window.__isle && window.__isle.more(true)); await late.click('#nLeave');
   await wait(1800);
   const saved = await host.evaluate(() => JSON.parse(localStorage.getItem('voxel-isle-edits-v3') || '[]'));
   check('host island kept room builds', saved.includes((13 * 352 + 92) * 352 + 80));
