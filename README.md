@@ -55,6 +55,7 @@ Type `/help` in chat for the full list. The useful ones:
 - **Secret bases:** the owls' lab, B&M HQ, the Hidden Hollow, and the Sunken Realm with Atlantis beneath it.
 - **Dimensions:** the Glimmer and the sky, through portals made of spark or cloud blocks.
 - **Bedwars:** a team game in the sky arena. Start it with `/bedwars`.
+- **PvP arena:** a floating fighting ground in the sky, a main platform with four satellites joined by plank bridges. `/pvp` takes you there, and sword hits land on other players; `/pvp leave` takes you out.
 - **The Sky Bomber:** a bomber with cannons, a machine gun and bombs. Owl and turtle owners can climb aboard.
 - **The army base:** a hidden hangar far out to sea under camouflage netting, behind sandbags and watchtowers, for owl owners, Slinky’s owner and Shelly’s owner. The bomber is parked there until you deploy it from the console (E); Tab opens its control panel (flight, mission and systems sections, with a status line saying what it is doing). The base sits in its own sea pocket, cut out of the land in the far south-east.
 - **Games:** tag, hide and seek, build battle, races, and capture the flag.
