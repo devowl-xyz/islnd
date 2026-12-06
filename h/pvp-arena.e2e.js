@@ -24,6 +24,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await wait(2500);
   check('/pvp takes you into the PvP arena', await a.evaluate(() => window.__isle.pvp.on()));
 
+  // only one arena game at a time: Bedwars can't start while you're in the PvP arena
+  await a.evaluate(() => window.__isle.cmd('/bedwars start'));
+  await wait(300);
+  check('Bedwars will not start while you are in the PvP arena', (await a.evaluate(() => window.__isle.bw.state().on)) === false && (await a.evaluate(() => window.__isle.pvp.on())) === true);
   const sats = await a.evaluate(() => window.__isle.pvp.sats());
   const pos = await a.evaluate(() => window.__isle.pvp.at());
   const nearSat = sats.some((s) => Math.hypot(pos[0] - (s.x + 0.5), pos[2] - (s.z + 0.5)) < 7);
