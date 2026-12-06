@@ -47,7 +47,7 @@ Type `/help` in chat for the full list. The useful ones:
 ## What's in the game
 
 - **The island:** meadow, mountains, lakes, caves, the sea, and islands to explore.
-- **Planes and transport:** Bird Air's jumbo on a timed tour, the Express, the helicopter, jet skis, a cable car, and autopilot for take-off and landing.
+- **Planes and transport:** Bird Air's jumbo on a timed tour, the Express, the helicopter, jet skis, a cable car, and autopilot for take-off and landing. You ride one thing at a time: getting on something gets you off whatever you were on, and a teleport, a knock-out or a trip to another world gets you off everything.
 - **Pets:** 21 of them, each with a home. Some have powers: the owls lift you into the sky, Goldie swims in a bubble, Cinder flies you.
 - **Survival:** switch to it with `/gamemode survival` for mining, Minecraft-style crafting, hunger, drowning, weapons and potions.
 - **Redstone:** wire, levers, buttons, pistons, observers, TNT, rails and minecarts.
