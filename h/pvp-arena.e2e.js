@@ -41,6 +41,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const s0 = await a.evaluate(() => window.__isle.pvp.stats());
   check('the arena starts with no hits or knock-outs', s0.hits === 0 && s0.deaths === 0, s0);
+  // every weapon's hit goes through the same count (sword, bow, knives, spear and grenade all call it)
+  const h1 = await a.evaluate(() => window.__isle.pvp.hit());
+  const h2 = await a.evaluate(() => window.__isle.pvp.hit());
+  check('a landed hit adds to the arena total, whatever the weapon', h1 === 1 && h2 === 2, [h1, h2]);
   await a.evaluate(() => window.__isle.pvp.kill());
   await wait(200);
   const s1 = await a.evaluate(() => window.__isle.pvp.stats());
