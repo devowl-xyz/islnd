@@ -845,6 +845,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Sky Palace</dt><dd>East, high up. Owl Hopper only.</dd>
         <dt>Helicopter</dt><dd>E at North Shore. H rope, J let go, K bridge.</dd>
         <dt>Jet skis</dt><dd>E at the campsite jetty.</dd>
+        <dt>Uncharted Seas</dt><dd>Swim or sail past the edge of the map. E in the water whistles up your skiff. M or /chart shows the sea chart.</dd>
         <dt>One ride at a time</dt><dd>Getting on something gets you off whatever you were on. A teleport, a knock-out or a trip to another world gets you off everything.</dd>
         <dt>Cable car</dt><dd>E at the summit or the cottage.</dd>
         <dt>Signs</dt><dd>Right click a sign to change it.</dd>
@@ -1017,8 +1018,15 @@ const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,LOG:5,LEAVES:6,PLANKS:7,BRICK:8,GLA
   /* a beacon: glows and throws a beam up into the sky when it stands on a pyramid of iron or gold */
   BEACON:199,
   /* inner corner stairs: a half block with three quarters standing on it, in wood (200-203) and stone (204-207) */
-  INNER_WOOD:200,INNER_STONE:204};
-const MAXB=88,LASTB=207;
+  INNER_WOOD:200,INNER_STONE:204,
+  /* 2.0, the Uncharted Seas: four blocks from each kind of island out past the edge of the map.
+     Jungle: jungle log, jungle leaves, bamboo, mossy brick. Ice: packed ice, froststone, snow brick, ice lamp.
+     Mushroom: mycelium, mushroom stem, mushroom cap, glowcap. Desert: red sand, cactus, sand brick, turquoise.
+     Sky archipelago: skygrass, floatstone, cloudwood, sunstone */
+  JLOG:208,JLEAVES:209,BAMBOO:210,MOSSY:211,PICE:212,FROST:213,SNOWBRICK:214,ICELAMP:215,
+  MYCEL:216,MSTEM:217,MCAP:218,GLOWCAP:219,REDSAND:220,CACTUS:221,SANDBRICK:222,TURQ:223,
+  SKYGRASS:224,FLOAT:225,CLOUDWOOD:226,SUNSTONE:227};
+const MAXB=88,LASTB=227;
 /* redstone's state: its parts, gate outputs, what's powered, lit TNT. Up here so the world can be built before it */
 const rs={cells:new Set(),scanned:false,t:0,out:new Map(),hist:new Map(),pow:new Map(),devOn:new Set(),doorBy:new Set(),tnt:new Map(),btn:new Map(),obs:new Map(),cool:new Map(),zap:new Map(),disp:new Map(),elevOn:new Set(),beltOn:new Set(),railOn:new Set(),tick:0,flights:0,notes:0,booms:0,pushes:0,ac:null};
 function isWireB(b){return b===B.WIRE||b===B.WIRE_ON;}
@@ -1069,11 +1077,16 @@ const NAMES=['Air','Grass','Dirt','Stone','Sand','Log','Leaves','Planks','Brick'
 NAMES[B.GHOST]='Ghost block';
 NAMES[B.BEACON]='Beacon';
 for(let k=0;k<4;k++){NAMES[B.INNER_WOOD+k]='Wood inner corner';NAMES[B.INNER_STONE+k]='Stone inner corner';}
+[['JLOG','Jungle log'],['JLEAVES','Jungle leaves'],['BAMBOO','Bamboo'],['MOSSY','Mossy brick'],['PICE','Packed ice'],['FROST','Froststone'],['SNOWBRICK','Snow brick'],['ICELAMP','Ice lamp'],
+  ['MYCEL','Mycelium'],['MSTEM','Mushroom stem'],['MCAP','Mushroom cap'],['GLOWCAP','Glowcap'],['REDSAND','Red sand'],['CACTUS','Cactus'],['SANDBRICK','Sand brick'],['TURQ','Turquoise'],
+  ['SKYGRASS','Skygrass'],['FLOAT','Floatstone'],['CLOUDWOOD','Cloudwood'],['SUNSTONE','Sunstone']].forEach(function(q){NAMES[B[q[0]]]=q[1];});
+/* the island blocks, by kind (the picker lists them after the sky's) */
+const SEA_BLOCKS=[B.JLOG,B.JLEAVES,B.BAMBOO,B.MOSSY,B.PICE,B.FROST,B.SNOWBRICK,B.ICELAMP,B.MYCEL,B.MSTEM,B.MCAP,B.GLOWCAP,B.REDSAND,B.CACTUS,B.SANDBRICK,B.TURQ,B.SKYGRASS,B.FLOAT,B.CLOUDWOOD,B.SUNSTONE];
 /* the last slot (0) is the item slot: it holds an item, not a block */
 const HOTBAR=[B.GRASS,B.DIRT,B.STONE,B.SAND,B.PLANKS,B.BRICK,B.GLASS,B.WHITE,B.LAMP,B.AIR];
 /* everything in the block picker, in order */
 const PICKS=[B.GRASS,B.DIRT,B.STONE,B.SAND,B.SANDSTONE,B.SNOW,B.LOG,B.PLANKS,B.LEAVES,B.BRICK,B.WHITE,B.GLASS,B.GHOST,B.BEACON,B.LAMP,B.WATER,B.LAVA,B.BED,B.DOOR,B.SIGN,B.FENCE,B.SLAB_WOOD,B.SLAB_STONE,B.STAIR_WOOD,B.STAIR_STONE,B.SLIDE,B.PANE,B.ZIP,
-  B.CLAY,B.GRAVEL,B.GRANITE,B.MARBLE,B.BASALT,B.DEEP,B.COAL,B.COPPER,B.IRON,B.GOLD,B.CRYSTAL,B.ICE,B.OBSIDIAN,B.MAGMA,B.WIRE,B.LEVER,B.BUTTON,B.PLATE,B.RSBLOCK,B.RLAMP,B.NOTG,B.DELAY,B.TNT,B.NOTE,B.PISTON,B.STICKY,B.OBSERVER,B.SLIME,B.RAIL,B.PRAIL,B.SDOOR,B.DSENSOR,B.DISPLAY,B.ELEV,B.BELT,B.BEAT,B.PETBED,B.PAINT,B.RUNWAY,B.SPONGE,B.BEDROCK,B.SLAB_WOOD_TOP,B.SLAB_STONE_TOP,B.CORNER_WOOD,B.CORNER_STONE,B.CLOUD,B.SKYSTONE,B.STARLAMP].concat(PAINTS.map(function(p){return p[0];}),PAINTS.map(function(p,i){return B.WOOL+i;}),PAINTS.map(function(p,i){return B.CARPET+i;}));
+  B.CLAY,B.GRAVEL,B.GRANITE,B.MARBLE,B.BASALT,B.DEEP,B.COAL,B.COPPER,B.IRON,B.GOLD,B.CRYSTAL,B.ICE,B.OBSIDIAN,B.MAGMA,B.WIRE,B.LEVER,B.BUTTON,B.PLATE,B.RSBLOCK,B.RLAMP,B.NOTG,B.DELAY,B.TNT,B.NOTE,B.PISTON,B.STICKY,B.OBSERVER,B.SLIME,B.RAIL,B.PRAIL,B.SDOOR,B.DSENSOR,B.DISPLAY,B.ELEV,B.BELT,B.BEAT,B.PETBED,B.PAINT,B.RUNWAY,B.SPONGE,B.BEDROCK,B.SLAB_WOOD_TOP,B.SLAB_STONE_TOP,B.CORNER_WOOD,B.CORNER_STONE,B.CLOUD,B.SKYSTONE,B.STARLAMP].concat(SEA_BLOCKS,PAINTS.map(function(p){return p[0];}),PAINTS.map(function(p,i){return B.WOOL+i;}),PAINTS.map(function(p,i){return B.CARPET+i;}));
 /* ---------- game modes and your inventory ----------
    Creative (the default) is the island as it's always been: every block, as many as you like, flying, and
    blocks break at a touch. Survival is the Minecraft way: you only have the blocks you've mined (placing
@@ -1151,6 +1164,7 @@ const POTIONS={
 };
 ITEM_INFO.ectoplasm={n:'Ectoplasm',i:'👻'};
 ITEM_INFO.iron={n:'Iron',i:'🔩'};
+ITEM_INFO.compass={n:'Compass',i:'🧭'};
 Object.keys(POTIONS).forEach(function(k){ITEM_INFO['potion_'+k]={n:POTIONS[k].n,i:POTIONS[k].i};});
 const pot={};
 function potOn(n){return performance.now()<(pot[n]||0);}
@@ -1751,6 +1765,56 @@ paint(201,function(u,v){const n=pf(u,v,2011);return mixc([236,244,255],[196,220,
 paint(202,function(u,v){const n=pf(u,v,2021),fl=pn(u,v,10,2023);return mulc(mixc(mixc([150,178,204],[190,212,232],n),[236,246,255],fl>0.7?0.5:0),bev(u,v,1.2));});
 /* starlamp: a warm white glow in a pale rim */
 paint(205,function(u,v){const e=Math.min(u,v,1-u,1-v),n=pf(u,v,2051);return e<0.08?mixc([230,255,255],[200,250,255],n):mixc([150,240,236],[210,255,252],n*0.6);});
+/* ---- 2.0: the Uncharted Seas' island blocks ---- */
+/* jungle log: dark rings on the cut ends; bark streaked with moss */
+paint(140,function(u,v){const r=Math.hypot(u-0.5,v-0.5),ring=0.5+0.5*Math.sin(r*46+pf(u,v,1401)*3);return r>0.42?mulc([70,52,30],bev(u,v,1)):mulc(mixc([150,112,64],[178,138,84],ring*0.7),1-0.25*smooth(0.36,0.42,r));});
+paint(141,function(u,v){const g=0.5+0.5*Math.sin((u*6+pf(u,v*0.4,1411)*2.2)*Math.PI*2),moss=pf(u,v,1413)>0.62;return mulc(moss?mixc([70,128,52],[96,156,64],pf(u,v,1415)):mixc([88,64,38],[116,86,52],g*0.7),bev(u,v,1));});
+/* jungle leaves: big glossy leaves in deep greens, with a few yellow flowers */
+paint(142,function(u,v){const vo=vor(u,v,4,1421),lit=1-smooth(0.05,0.6,vo.d1),t=ihash(vo.id,4,1423),fl=ihash(vo.id,5,1425)>0.9&&vo.d1<0.16;const base=t<0.5?[28,104,44]:[40,126,52];return fl?[250,214,64]:mulc(mixc(mulc(base,0.6),mixc(base,[110,190,90],0.4),lit),bev(u,v,0.6));});
+/* bamboo: green rings on the ends, tall stalks with knots */
+paint(143,function(u,v){const r=Math.hypot(u-0.5,v-0.5);return r>0.36?mulc([96,150,60],bev(u,v,1)):(r>0.28?[150,200,96]:[214,226,150]);});
+paint(144,function(u,v){const knot=Math.abs(v-0.5)<0.04||v<0.03,stripe=Math.abs(((u*3)%1)-0.5)<0.06;return mulc(knot?[86,128,48]:(stripe?[112,168,62]:mixc([128,186,72],[150,204,88],pf(u,v,1441))),bev(u,v,0.9));});
+/* mossy brick: old grey bricks, half grown over */
+function brickTile(u,v,c0,c1,mortar,seed){const row=Math.floor(v*4),off=(row%2)*0.25,bx=((u+off)*2)%1,by=(v*4)%1,m=bx<0.06||by<0.1;return m?mortar:mixc(c0,c1,pf(u,v,seed)*0.8+0.2*ihash(Math.floor((u+off)*2),row,seed+1));}
+paint(145,function(u,v){const c=brickTile(u,v,[118,120,112],[146,148,138],[80,82,76],1451),moss=pf(u,v,1453)+0.25*(1-v);return mulc(moss>0.78?mixc([70,124,52],[96,150,64],pf(u,v,1455)):c,bev(u,v,0.8));});
+/* packed ice: deep blue, cloudy, with pale cracks */
+paint(146,function(u,v){const vo=vor(u,v,3,1461),cr=1-smooth(0.0,0.04,vo.d2-vo.d1);return mulc(mixc(mixc([120,170,232],[160,206,250],pf(u,v,1463)),[236,248,255],cr*0.8),bev(u,v,0.5));});
+/* froststone: blue-grey stone rimed with frost */
+paint(147,function(u,v){const c=stoneBase(u,v),fr=smooth(0.55,0.8,pf(u,v,1471))*0.7;return mixc([c[0]*0.82,c[1]*0.9,c[2]*1.06],[220,236,252],fr);});
+/* snow brick: white bricks with blue-grey mortar */
+paint(148,function(u,v){return mulc(brickTile(u,v,[232,238,246],[248,250,255],[150,168,190],1481),bev(u,v,0.7));});
+/* ice lamp: a glowing pale blue crystal */
+paint(149,function(u,v){const vo=vor(u,v,3,1491),f=1-smooth(0,0.5,vo.d1);return mixc([150,214,255],[250,254,255],f*0.85);});
+/* mycelium: dusty violet top; its side is dirt with the violet hanging over */
+paint(150,function(u,v){const n=pf(u,v,1501),sp=ihash(Math.floor(u*14),Math.floor(v*14),1503)>0.92;return mulc(sp?[214,196,224]:mixc([126,100,132],[152,124,158],n),bev(u,v,0.5));});
+paint(151,function(u,v){const drip=0.18+0.1*Math.sin(u*27)+0.06*pf(u,0,1511);return v<drip?mulc(mixc([126,100,132],[152,124,158],pf(u,v,1501)),bev(u,v,0.6)):mulc(dirtCol(u,v),bev(u,v,1));});
+/* mushroom stem: creamy, fibrous */
+paint(152,function(u,v){const f=0.5+0.5*Math.sin((u*9+pf(u,v*0.3,1521)*2)*Math.PI*2);return mulc(mixc([214,206,186],[236,230,212],f*0.6),bev(u,v,0.8));});
+/* mushroom cap: red with white spots */
+paint(153,function(u,v){const vo=vor(u,v,3,1531),spot=vo.d1<0.14&&ihash(vo.id,2,1533)>0.35;return mulc(spot?[246,240,230]:mixc([196,42,40],[222,64,52],pf(u,v,1535)),bev(u,v,0.7));});
+/* glowcap: a glowing blue-green cap */
+paint(154,function(u,v){const vo=vor(u,v,4,1541),f=1-smooth(0,0.45,vo.d1);return mixc([40,170,190],[170,255,240],f*0.8);});
+/* red sand: rippled rusty sand */
+paint(155,function(u,v){const r=0.5+0.5*Math.sin((v*3+pf(u,v,1551)*1.2)*Math.PI*2);return mulc(mixc([196,104,58],[218,130,76],r*0.6+pf(u,v,1553)*0.4),bev(u,v,0.15));});
+/* cactus: a pale top, ribbed green sides with tiny spines */
+paint(156,function(u,v){const r=Math.hypot(u-0.5,v-0.5);return mulc(r>0.4?[60,120,50]:mixc([150,190,96],[120,170,80],r*2),bev(u,v,0.6));});
+paint(157,function(u,v){const rib=Math.abs(((u*4)%1)-0.5),spine=ihash(Math.floor(u*16),Math.floor(v*16),1571)>0.9;return mulc(spine?[236,228,180]:mixc([54,128,58],[84,160,70],smooth(0.1,0.45,rib)),bev(u,v,0.8));});
+/* sand brick: warm sandstone bricks */
+paint(158,function(u,v){return mulc(brickTile(u,v,[214,180,120],[232,202,140],[160,126,82],1581),bev(u,v,0.8));});
+/* turquoise: sky-blue stone with dark veins */
+paint(159,function(u,v){const vo=vor(u,v,4,1591),vein=1-smooth(0.0,0.05,vo.d2-vo.d1);return mulc(mixc(mixc([62,190,184],[100,220,206],pf(u,v,1593)),[40,60,64],vein*0.8),bev(u,v,0.7));});
+/* skygrass: pale mint grass; its side is floatstone with the grass over the top */
+function skyGrassCol(u,v){return mixc([150,224,170],[190,240,196],pf(u,v,1601));}
+function floatBase(u,v){const vo=vor(u,v,4,1621),gap=smooth(0.02,0.08,vo.d2-vo.d1),t=0.9+0.16*ihash(vo.id,3,1623);return mulc(mixc([150,140,190],mulc(mixc([206,200,236],[226,222,248],pf(u,v,1625)),t),gap),bev(u,v,0.9));}
+paint(160,function(u,v){return mulc(skyGrassCol(u,v),bev(u,v,0.4));});
+paint(161,function(u,v){const drip=0.2+0.1*Math.sin(u*29)+0.06*pf(u,0,1611);return v<drip?mulc(skyGrassCol(u,v),bev(u,v,0.5)):floatBase(u,v);});
+/* floatstone: pale lilac stone, light as a feather */
+paint(162,floatBase);
+/* cloudwood: white wood with silver-blue grain */
+paint(163,function(u,v){const r=Math.hypot(u-0.5,v-0.5),ring=0.5+0.5*Math.sin(r*40+pf(u,v,1631)*3);return mulc(mixc([214,222,236],[240,244,252],ring*0.7),bev(u,v,1));});
+paint(164,function(u,v){const g=0.5+0.5*Math.sin((u*7+pf(u,v*0.4,1641)*2.5)*Math.PI*2);return mulc(mixc([200,208,226],[236,240,250],g*0.7),bev(u,v,1));});
+/* sunstone: warm golden crystal that glows */
+paint(165,function(u,v){const vo=vor(u,v,3,1651),f=1-smooth(0,0.5,vo.d1);return mixc([255,190,70],[255,246,200],f*0.85);});
 paint(204,function(u,v){
   /* a pale teal ghost: bright, nearly solid edges and a faint, shimmering see-through middle */
   const e=Math.min(u,v,1-u,1-v),n=pf(u,v,2041),band=pn(u,v,8,2043);
@@ -1784,6 +1848,11 @@ BT[B.PANE]=[10,10,10];BT[B.ZIP]=[6,6,5];BT[B.EGG]=[61,61,61];BT[B.OBSIDIAN]=[62,
 BT[B.WIRE]=[79,79,79];BT[B.WIRE_ON]=[80,80,80];BT[B.LEVER]=BT[B.LEVER_ON]=BT[B.BUTTON]=BT[B.BUTTON_ON]=BT[B.PLATE]=BT[B.PLATE_ON]=[3,3,3];
 BT[B.RSBLOCK]=[66,66,66];BT[B.RLAMP]=[67,67,67];BT[B.RLAMP_ON]=[68,68,68];for(let k=0;k<8;k++)BT[B.NOTG+k]=[3,3,3];BT[B.TNT]=[70,70,69];BT[B.NOTE]=[71,71,71];
 for(let k=0;k<12;k++){BT[B.PISTON+k]=[8,73,72];BT[B.STICKY+k]=[74,73,72];BT[B.HEAD+k]=[8,8,8];}for(let k=0;k<6;k++)BT[B.OBSERVER+k]=[78,78,75];
+BT[B.JLOG]=[140,140,141];BT[B.JLEAVES]=[142,142,142];BT[B.BAMBOO]=[143,143,144];BT[B.MOSSY]=[145,145,145];
+BT[B.PICE]=[146,146,146];BT[B.FROST]=[147,147,147];BT[B.SNOWBRICK]=[148,148,148];BT[B.ICELAMP]=[149,149,149];
+BT[B.MYCEL]=[150,2,151];BT[B.MSTEM]=[152,152,152];BT[B.MCAP]=[153,153,153];BT[B.GLOWCAP]=[154,154,154];
+BT[B.REDSAND]=[155,155,155];BT[B.CACTUS]=[156,156,157];BT[B.SANDBRICK]=[158,158,158];BT[B.TURQ]=[159,159,159];
+BT[B.SKYGRASS]=[160,162,161];BT[B.FLOAT]=[162,162,162];BT[B.CLOUDWOOD]=[163,163,164];BT[B.SUNSTONE]=[165,165,165];
 BT[B.GHOST]=[204,204,204];BT[B.BEACON]=[205,205,205];for(let k=0;k<4;k++){BT[B.INNER_WOOD+k]=[8,8,8];BT[B.INNER_STONE+k]=[3,3,3];}BT[B.SLIME]=[81,81,81];BT[B.RAIL]=[82,82,82];BT[B.PRAIL]=[88,88,88];BT[B.SDOOR]=BT[B.SDOOR_OPEN]=[92,92,92];BT[B.DSENSOR]=[93,8,8];BT[B.GLOW]=[94,94,94];BT[B.GLOW+1]=[95,95,95];BT[B.GLOW+2]=[96,96,96];BT[B.DISPLAY]=[113,113,97];BT[B.ELEV]=[114,3,3];for(let k=0;k<4;k++)BT[B.BELT+k]=[115+k,119,119];BT[B.PAINT]=[120,120,120];BT[B.BEAT]=[121,121,121];BT[B.PETBED]=[9,8,122];BT[B.BLOSSOM]=[123,123,123];BT[B.CRAFT]=[124,8,125];BT[B.GLIMMOSS]=[126,128,127];BT[B.GLIMSTONE]=[128,128,128];BT[B.SPARKORE]=[129,129,129];BT[B.GLIMCRYSTAL]=[130,130,130];BT[B.GLIMWOOD]=[131,131,132];BT[B.STARLEAF]=[133,133,133];BT[B.RUNWAY]=BT[B.WHITE];BT[B.SPONGE]=[200,200,200];BT[B.CLOUD]=[201,201,201];BT[B.SKYSTONE]=[202,202,202];BT[B.STARLAMP]=[203,203,203];BT[B.SLAB_WOOD_TOP]=[8,8,8];BT[B.SLAB_STONE_TOP]=[3,3,3];for(let k=0;k<4;k++){BT[B.CORNER_WOOD+k]=[8,8,8];BT[B.CORNER_STONE+k]=[3,3,3];}
 
 /* ---------- world data and generation ---------- */
@@ -3149,8 +3218,8 @@ function simWake(i){
   lavaQ.add(i);if(x>0)lavaQ.add(i-1);if(x<W-1)lavaQ.add(i+1);if(z>0)lavaQ.add(i-W);if(z<D-1)lavaQ.add(i+W);if(y>0)lavaQ.add(i-SLAB);if(y<H-1)lavaQ.add(i+SLAB);
 }
 /* the one place a cell changes: keeps water levels, meshes and the simulation in step */
-function passLight(b){return b===0||b===B.GLASS||b===B.GHOST||b===B.WATER||b===B.LEAVES||b===B.BLOSSOM||b===B.STARLEAF||isShape(b);}
-function emitOf(b){if(b>=B.GLOW&&b<=B.GLOW+2)return 15;if(b===B.STARLAMP||b===B.BEACON)return 15;if(b===B.GHOST)return 6;if(b===B.GLIMCRYSTAL)return 13;if(b===B.SPARKORE)return 6;return b===B.LAMP||b===B.RLAMP_ON?15:(b===B.CRYSTAL?11:(b===B.MAGMA?13:(b===B.LAVA?15:(b===B.RSBLOCK?7:0))));}
+function passLight(b){return b===0||b===B.GLASS||b===B.GHOST||b===B.WATER||b===B.LEAVES||b===B.BLOSSOM||b===B.STARLEAF||b===B.JLEAVES||isShape(b);}
+function emitOf(b){if(b===B.ICELAMP||b===B.SUNSTONE)return 14;if(b===B.GLOWCAP)return 12;if(b>=B.GLOW&&b<=B.GLOW+2)return 15;if(b===B.STARLAMP||b===B.BEACON)return 15;if(b===B.GHOST)return 6;if(b===B.GLIMCRYSTAL)return 13;if(b===B.SPARKORE)return 6;return b===B.LAMP||b===B.RLAMP_ON?15:(b===B.CRYSTAL?11:(b===B.MAGMA?13:(b===B.LAVA?15:(b===B.RSBLOCK?7:0))));}
 const LM=8; /* how far light reaches, in blocks */
 function markArea(x,z,r){
   const a=Math.max(0,Math.floor((x-r)/CH)),b=Math.min(NC-1,Math.floor((x+r)/CH));
@@ -3203,7 +3272,7 @@ function setBlock(x,y,z,b){
   const i=(y*D+z)*W+x;
   if(vox[i]===b&&!((b===B.WATER||b===B.LAVA)&&wl[i]!==WMAX))return false;
   /* the Glimmer has none of the island's rules; in a room its edits go to everyone there */
-  if(dim.on){if(y<1)return false;writeCell(i,b);dim.edits.set(i,b);if(inRoom())netSend({t:'glimedit',x:x,y:y,z:z,b:b,d:dimKind()});glimSave();return true;}
+  if(dim.on){if(y<1)return false;writeCell(i,b);if(dim.kind==='sea'){seaEdit(i,b);return true;}dim.edits.set(i,b);if(inRoom())netSend({t:'glimedit',x:x,y:y,z:z,b:b,d:dimKind()});glimSave();return true;}
   if(isFloor(x,y,z)){toast('The meadow floor can\u2019t be dug. Dig down beside the meadow and tunnel under it.');return false;}
   const th=thCell(x,y,z,false,true);
   if(th==='base'){toast(fixedMsg(x,y,z));return false;}
@@ -4121,7 +4190,8 @@ const MOVES=[
   {k:'wisp',on:function(){return!!wisps.ride;},drop:function(){wispDismount();}},
   {k:'wheel',on:function(){return!!fest.ride;},drop:function(){festLeave();}},
   {k:'car',on:function(){return!!car.ride;},drop:function(){carOut();}},
-  {k:'chute',on:function(){return!!P.chute;},drop:function(){P.chute=null;}}
+  {k:'chute',on:function(){return!!P.chute;},drop:function(){P.chute=null;}},
+  {k:'skiff',on:function(){return!!sea.ride;},drop:function(){skiffLeave(true);}}
 ];
 function moveNow(){for(let i=0;i<MOVES.length;i++)if(MOVES[i].on())return MOVES[i].k;return'walk';}
 /* every mode that's on (there should never be more than one) */
@@ -4229,6 +4299,7 @@ function update(dt){
   if(P.cable){cableRide(dt);return;}
   if(P.zip){zipRide(dt);return;}
   if(P.ski!==null){skiDrive(dt);return;}
+  if(sea.ride){skiffDrive(dt);return;}
   /* frozen by the host: stuck fast, wherever you are */
   if(iceMe){P.vx=P.vy=P.vz=0;P.grap=null;mode='Frozen';return;}
   if(P.grap){const jp=keys.has('Space')||touchJump;if(P.grap.phase==='pull'&&jp&&!jumpWas)P.grap=null;else if(grapTick(dt)){jumpWas=jp;thTick();return;}}
@@ -5750,8 +5821,8 @@ function updateAvatars(dt){
     /* a cloaked player is invisible to everyone else: no body, name, bubbles or effects */
     if(p.tgt.iv)p.av.g.visible=false;
     /* someone in the other world (the island or the Glimmer) isn't here */
-    if(((p.tgt.dm|0)===1)!==dim.on)p.av.g.visible=false;else if(dim.on)dimLayer(p.av.g);
-    peerCar(p);
+    if(peerAway(p.tgt))p.av.g.visible=false;else if(dim.on)dimLayer(p.av.g);
+    peerCar(p);peerSkiff(p);
     if(p.tgt.rs&&p.tgt.rs!==p.reactSeen){if(p.reactSeen!==undefined)spawnReact(p.av,p.tgt.rc-1);p.reactSeen=p.tgt.rs;}
     if(p.tgt.bk){p.av.g.position.y=p.cur.y+0.4;animateFigure(p.av,p.cur.yaw,p.cur.pitch,0,false,dt);bikePose(p.av,(bikes[p.tgt.bk-1]||{spin:0}).spin*0.5);}
     if(p.tgt.cl&&!p.cloudFx){p.cloudFx=makeCloud(1.1);scene.add(p.cloudFx);}
@@ -5770,7 +5841,7 @@ function netTick(dt){
   if(posT<0.1)return;
   posT=0;
   const r=function(v){return Math.round(v*100)/100;};
-  const m={t:'pos',x:r(P.x),y:r(P.y),z:r(P.z),yaw:r(P.yaw),pitch:r(P.pitch),rd:P.ride?1:0,pc:P.chute?1:0,js:P.ski!==null?1:0,sk:P.skis?1:0,bk:P.bike!==null?P.bike+1:0,zp:P.zip?P.zip.k+1:0,pp:P.splat?1:0,bl:balloonOn()?1:0,iv:performance.now()<labState.cloak?1:0,po:potatoPet()?1:0,hi:inHand()?ITEM_IDS.indexOf(inHand())+1:0,dd:dead?1:0,hu:gear.hurtN||0,sd:hasShield()?(blocking()?2:1):0,dw:gear.drawing?1:0,fi:gear.burnUntil?1:0,dm:dim.on?1:0,cr:car.ride?1:0,cy:car.ride?r(car.yaw):0,ar:(!gear.noArmor&&wornArmor())?TIERS.indexOf(wornArmor())+1:0,sw:gear.swing,dg:disguise.mode==='pemb'?1:0,sx:sec.decoy?Math.round(sec.decoy.x):0,sz:sec.decoy?Math.round(sec.decoy.z):0,ty:myTyping?1:0,rc:myReact?myReact.i+1:0,rs:myReact?myReact.seq:0,sg:spyK>0.5?1:0,gp:P.grap?1:0,gx:P.grap?r(grapEnd().x):0,gy:P.grap?r(grapEnd().y):0,gz:P.grap?r(grapEnd().z):0,sl:P.sleep?1:0,lf:P.lift?1:0,fr:frost?1:0,gd:P.dash?1:0,fb:fire2?1:0,em:P.emote?P.emote.i+1:0,es:P.emote?P.emote.seq:0,pk:myTrick?myTrick.seq:0,pi:myTrick?myTrick.i:0,fx:fishing?r(fishing.bob.x):0,fy:fishing?r(fishing.bob.y):0,fz:fishing?r(fishing.bob.z):0,cl:P.cloud?1:0,kd:heliCaptive()?(heliHanging()?1:2):0};
+  const m={t:'pos',wd:myWorld(),sf:sea.ride?1:0,x:r(P.x),y:r(P.y),z:r(P.z),yaw:r(P.yaw),pitch:r(P.pitch),rd:P.ride?1:0,pc:P.chute?1:0,js:P.ski!==null?1:0,sk:P.skis?1:0,bk:P.bike!==null?P.bike+1:0,zp:P.zip?P.zip.k+1:0,pp:P.splat?1:0,bl:balloonOn()?1:0,iv:performance.now()<labState.cloak?1:0,po:potatoPet()?1:0,hi:inHand()?ITEM_IDS.indexOf(inHand())+1:0,dd:dead?1:0,hu:gear.hurtN||0,sd:hasShield()?(blocking()?2:1):0,dw:gear.drawing?1:0,fi:gear.burnUntil?1:0,dm:dim.on?1:0,cr:car.ride?1:0,cy:car.ride?r(car.yaw):0,ar:(!gear.noArmor&&wornArmor())?TIERS.indexOf(wornArmor())+1:0,sw:gear.swing,dg:disguise.mode==='pemb'?1:0,sx:sec.decoy?Math.round(sec.decoy.x):0,sz:sec.decoy?Math.round(sec.decoy.z):0,ty:myTyping?1:0,rc:myReact?myReact.i+1:0,rs:myReact?myReact.seq:0,sg:spyK>0.5?1:0,gp:P.grap?1:0,gx:P.grap?r(grapEnd().x):0,gy:P.grap?r(grapEnd().y):0,gz:P.grap?r(grapEnd().z):0,sl:P.sleep?1:0,lf:P.lift?1:0,fr:frost?1:0,gd:P.dash?1:0,fb:fire2?1:0,em:P.emote?P.emote.i+1:0,es:P.emote?P.emote.seq:0,pk:myTrick?myTrick.seq:0,pi:myTrick?myTrick.i:0,fx:fishing?r(fishing.bob.x):0,fy:fishing?r(fishing.bob.y):0,fz:fishing?r(fishing.bob.z):0,cl:P.cloud?1:0,kd:heliCaptive()?(heliHanging()?1:2):0};
   const key=m.x+','+m.y+','+m.z+','+m.yaw+','+m.pitch+','+m.rd+','+m.sl+','+m.lf+','+m.fr+','+m.gd+','+m.fb+','+m.em+','+m.es+','+m.pk+','+m.fx+','+m.fz+','+m.cl+','+m.pc+','+m.js+','+m.sk+','+m.bk+','+m.zp+','+m.pp+','+m.bl+','+m.iv+','+m.dg+','+m.sx+','+m.sz+','+m.ty+','+m.rs+','+m.sg+','+m.gp+','+m.gx+','+m.gy+','+m.gz+','+m.po+','+m.hi+','+m.ar+','+m.sw+','+m.dd+','+m.hu+','+m.sd+','+m.dw+','+m.fi+','+m.dm+','+m.cr+','+m.cy;
   if(key===lastSent)return;
   lastSent=key;netSend(m);
@@ -5894,6 +5965,8 @@ function rcHosted(m){
   const rc=net.rc,was=inRoom();
   enteredRoom(m,true,'rehost');
   if(!was&&rc&&rc.mine)['glim','sky'].forEach(function(d){dimLoad(d).forEach(function(b,i){dim.room[d].set(i,b);});});
+  if(rc&&rc.mine&&!net.seaSeed)net.seaSeed=seaOwnSeed();
+  {const f=[];dim.room.sea.forEach(function(b,k){f.push(k,b);});for(let k=0;k<f.length;k+=6000)netSend({t:'seeddim',d:'sea',edits:f.slice(k,k+6000)});}
   ['glim','sky'].forEach(function(d){const f=[];dim.room[d].forEach(function(b,i){f.push(i,b);});for(let k=0;k<f.length;k+=6000)netSend({t:'seeddim',d:d,edits:f.slice(k,k+6000)});});
   const lit=was?dim.portals.filter(function(q){return!q.glim;}):(rc&&rc.mine?portalsLoad().filter(function(q){return portalArrive(q,true);}):[]);
   lit.forEach(function(q){netSend({t:'portal',x:q.x,y:q.y,z:q.z,ax:q.ax});});
@@ -5925,7 +5998,7 @@ function ownedAll(){try{const o=JSON.parse(localStorage.getItem(OWNED_KEY)||'{}'
 function ownedKey(code){const o=ownedAll()[code];return o&&o.k?o.k:undefined;}
 function ownedSet(code,k){const o=ownedAll();o[code]={k:k,at:Date.now()};Object.keys(o).forEach(function(c){if(Date.now()-(o[c].at||0)>864e5)delete o[c];});try{localStorage.setItem(OWNED_KEY,JSON.stringify(o));}catch(e){}}
 function hostMsg(extra){
-  return Object.assign({t:'host',name:myName(),skin:mySkin,cid:net.cid,ownerKey:net.ownerKey||undefined,layout:LAYOUT,palace:[...palace.mine],heli:{x:heli.x,y:heli.y,z:heli.z,h:heli.h,bridge:heli.bridge,pets:heli.pets,skis:heli.skis},env:{time:envHour(),weather:env.weather,cycle:env.cycle},signs:signsList(),skis:skis.map(function(q){return{x:q.x,z:q.z,h:q.h,y:q.y};}),bikes:bikes.map(function(b){return{x:b.x,y:b.y,z:b.z,yaw:b.yaw};})},extra||{});
+  return Object.assign({t:'host',sea:net.seaSeed||seaOwnSeed(),name:myName(),skin:mySkin,cid:net.cid,ownerKey:net.ownerKey||undefined,layout:LAYOUT,palace:[...palace.mine],heli:{x:heli.x,y:heli.y,z:heli.z,h:heli.h,bridge:heli.bridge,pets:heli.pets,skis:heli.skis},env:{time:envHour(),weather:env.weather,cycle:env.cycle},signs:signsList(),skis:skis.map(function(q){return{x:q.x,z:q.z,h:q.h,y:q.y};}),bikes:bikes.map(function(b){return{x:b.x,y:b.y,z:b.z,yaw:b.yaw};})},extra||{});
 }
 /* what a reload needs to go back: the room, and (for a room that isn't your island) its world, in case you
    are the one who has to reopen it */
@@ -6091,7 +6164,8 @@ function enteredRoom(m,host,mode){
   /* mode: 'host' (a new room from your island), 'join', 'rejoin' (back after a dropped link), 'rehost' (reopening it) */
   mode=mode||(host?'host':'join');
   const back=mode==='rejoin'||mode==='rehost',was=inRoom();
-  if(!was)glimRoomSwap(true);else if(mode==='rejoin'){dim.room.glim.clear();dim.room.sky.clear();}
+  if(!was)glimRoomSwap(true);else if(mode==='rejoin'){dim.room.glim.clear();dim.room.sky.clear();dim.room.sea.clear();}
+  if(typeof m.sea==='number'&&m.sea>0)net.seaSeed=m.sea;else if(!host||mode!=='host')net.seaSeed=net.seaSeed||null;
   if(saveTimer){clearTimeout(saveTimer);saveNow();}
   if(jet.seat)leaveJetLocal();
   if(typeof m.now==='number')net.tOff=m.now-Date.now();
@@ -6170,6 +6244,7 @@ function onNet(m){
       enteredRoom(m,true,'host');
       if(net.ownerKey)ownedSet(m.code,net.ownerKey);
       /* your sky and Glimmer builds come too, so they're the same in your room as on your own */
+      seaHostSeed();
       ['glim','sky'].forEach(function(d){const a=dimLoad(d);a.forEach(function(b,i){dim.room[d].set(i,b);});const f=[];a.forEach(function(b,i){f.push(i,b);});for(let k=0;k<f.length;k+=6000)netSend({t:'seeddim',d:d,edits:f.slice(k,k+6000)});});
       /* the room starts as a copy of the host's island, lit portals and all */
       portalsLoad().forEach(function(q){if(portalArrive(q,true))netSend({t:'portal',x:q.x,y:q.y,z:q.z,ax:q.ax});});
@@ -6261,6 +6336,8 @@ function onNet(m){
     case 'portals':(Array.isArray(m.list)?m.list:[]).forEach(function(q){portalArrive(q,true);});break;
     case 'glimsnap':{const d=m.d==='sky'?'sky':'glim',a=Array.isArray(m.edits)?m.edits:[];for(let k=0;k+1<a.length;k+=2){const i=a[k],b=a[k+1];if(i>=0&&i<vox.length&&b>=0&&b<=LASTB){dim.room[d].set(i,b);if(dim.on&&dimKind()===d)writeCell(i,b);}}dimRoomSave(d);break;}
     case 'glimedit':{const d=m.d==='sky'?'sky':'glim',i=(m.y*D+m.z)*W+m.x;if(!(i>=0&&i<vox.length)||!(m.b>=0&&m.b<=LASTB))break;dim.room[d].set(i,m.b);if(dim.on&&dimKind()===d)writeCell(i,m.b);dimRoomSave(d);break;}
+    case 'seaedit':seaArrive(m);break;
+    case 'seasnap':seaSnap(m);break;
     case 'pong':if(typeof m.t0==='number'&&m.t0>0)net.rtt=Math.max(0,performance.now()-m.t0);break;
     case 'newhost':{
       /* the host left (or the room's maker came back): someone else runs the room now */
@@ -6279,7 +6356,7 @@ function onNet(m){
     case 'jetCall':if(m.dock>=0&&m.dock<DOCKS.length)onJetCall(m);break;
     case 'callNo':toast(m.why==='pilot'?'Someone is flying the jet right now.':m.why==='atc'?'Only the host and admins can be air traffic control.':m.why==='held'?'The host is holding the jet. Only the host or an admin can send it on.':'The jet was only just called. Try again in a moment.');break;
     case 'boardNo':toast(m.why==='full'?'The jet is full.':'Only the host or an admin can fly the jet.');break;
-    case 'pos':{const p=net.peers.get(m.id);if(p)p.seenT=performance.now();if(p)p.tgt={x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,rd:!!m.rd,sl:!!m.sl,lf:!!m.lf,fr:!!m.fr,gd:!!m.gd,fb:!!m.fb,em:m.em|0,es:m.es|0,pk:m.pk|0,pi:m.pi|0,fx:+m.fx||0,fy:+m.fy||0,fz:+m.fz||0,cl:!!m.cl,kd:m.kd|0,pc:!!m.pc,js:!!m.js,sk:!!m.sk,bk:m.bk|0,zp:m.zp|0,pp:!!m.pp,bl:!!m.bl,iv:!!m.iv,po:!!m.po,dd:!!m.dd,hu:m.hu|0,sd:m.sd|0,dw:!!m.dw,fi:!!m.fi,dm:m.dm|0,cr:!!m.cr,cy:+m.cy||0,hi:m.hi|0,ar:m.ar|0,sw:m.sw|0,dg:!!m.dg,sx:m.sx|0,sz:m.sz|0,ty:!!m.ty,rc:m.rc|0,rs:m.rs|0,sg:!!m.sg,gp:!!m.gp,gx:+m.gx||0,gy:+m.gy||0,gz:+m.gz||0};break;}
+    case 'pos':{const p=net.peers.get(m.id);if(p)p.seenT=performance.now();if(p)p.tgt={wd:typeof m.wd==='string'?m.wd.slice(0,4):'',sf:!!m.sf,x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,rd:!!m.rd,sl:!!m.sl,lf:!!m.lf,fr:!!m.fr,gd:!!m.gd,fb:!!m.fb,em:m.em|0,es:m.es|0,pk:m.pk|0,pi:m.pi|0,fx:+m.fx||0,fy:+m.fy||0,fz:+m.fz||0,cl:!!m.cl,kd:m.kd|0,pc:!!m.pc,js:!!m.js,sk:!!m.sk,bk:m.bk|0,zp:m.zp|0,pp:!!m.pp,bl:!!m.bl,iv:!!m.iv,po:!!m.po,dd:!!m.dd,hu:m.hu|0,sd:m.sd|0,dw:!!m.dw,fi:!!m.fi,dm:m.dm|0,cr:!!m.cr,cy:+m.cy||0,hi:m.hi|0,ar:m.ar|0,sw:m.sw|0,dg:!!m.dg,sx:m.sx|0,sz:m.sz|0,ty:!!m.ty,rc:m.rc|0,rs:m.rs|0,sg:!!m.sg,gp:!!m.gp,gx:+m.gx||0,gy:+m.gy||0,gz:+m.gz||0};break;}
     case 'game':gameMsg(m);break;
     case 'letter':if(m.text)letterArrive(String(m.name||'Someone').slice(0,16),String(m.text).slice(0,200));break;
     case 'gift':giftArrive(m);break;
@@ -7735,6 +7812,7 @@ function updateJetHint(){
     h=(C&&C.dock===dk&&nowS()<C.tLand)?'The jet is on its way to '+DOCKS[dk].name:(jet.pilot!==null?'Someone is flying the jet':'<b>E</b> to call the jet to '+DOCKS[dk].name)+' \u00b7 <b>Q</b> to fish';
   }
   else if(playing&&!P.ride&&foodNear(true))h='<b>E</b> to eat the '+foodName(foodNear(true).id)+'\u2026';
+  {const xh=x2Hint(h);if(xh!==null)h=xh;}
   /* the helicopter's own buttons, while you fly it */
   const hk=touch?(heli.seat?1:0)+':'+(heli.down?1:0)+':'+(heli.bridge?1:0)+':'+mySkin.pet:'';
   if(hk!==heliBtnKey)heliBtnKey=hk;
@@ -8269,6 +8347,7 @@ function toggleBoard(){
   if(P.ski!==null){if(cargoMay()){cargoLoad();return;}skiLeave();return;}
   if(P.bike!==null){bikeLeave();return;}
   if(sub.on){subLeave();return;}
+  if(x2Use())return;
   if(hb.ride){hbLeave();return;}
   if(hbNear()){hbBoard();return;}
   if(fest.ride){festLeave();return;}
@@ -9323,12 +9402,15 @@ const COMMANDS=[
   ['wave, /dance, /sit, /cheer, /clap','','emotes'],
   ['react','like | love | laugh | wow | party | sad','pop an emoji over your head (or open the emotes bar with X and press 6 to 0)'],
   ['seeds','','scatter pigeon seed in front of you (or press N): the pigeons crowd round'],
-  ['photo','','photo mode: hide the screen, swing the camera round, pick the time of day and save a picture (or press O)']
+  ['photo','','photo mode: hide the screen, swing the camera round, pick the time of day and save a picture (or press O)'],
+  ['chart','','the sea chart: the Uncharted Seas and the islands you’ve found out there (M shows it when you’re at sea)'],
+  ['compass','','show or hide your compass (it points to the nearest uncharted island)']
 ];
 function cmdAdmin(){return!inRoom()||net.host||net.admin;}
 function runCommand(t){
   const parts=t.slice(1).trim().split(/\s+/),c=(parts.shift()||'').toLowerCase(),arg=parts.join(' ').trim();
   const needAdmin=function(){if(cmdAdmin())return false;sysChat('Only the host and admins can /'+c+' in a room.');return true;};
+  if(Object.prototype.hasOwnProperty.call(X2.cmd,c))return X2.cmd[c](arg,needAdmin);
   if(c==='autopilot'||c==='ap'){if(!apPlane()){sysChat('The autopilot works when you’re flying the jumbo, Bird Air Express or the Owl Hopper.');return true;}apToggle();return true;}
   if(c==='debug'||c==='f3'){dbgToggle();return true;}
   if(c==='pvp'){const sub=arg.toLowerCase().trim();if(sub==='leave'||sub==='stop'){pvpLeave();return true;}return pvpEnter();}
@@ -9379,6 +9461,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
+      sysChat('2.0: /chart, /compass. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -10136,13 +10219,17 @@ function atcClick(e){
   drawMap();atcPanel();
 }
 function toggleMap(v){
-  /* the Glimmer has no map: you find your own way there */
-  if(dim.on&&v!==false){if(mapOpen){mapOpen=false;const e0=$('map');if(e0)e0.hidden=true;}toast('🗺️ '+(dim.kind==='sky'?'The sky has no map':'The Glimmer has no map')+'. You’ll have to find your own way.');return;}
+  /* the Glimmer has no map: you find your own way there (the seas have their chart) */
+  if(dim.on&&dim.kind==='sea'&&v!==false&&!mapOpen)sea.chart=true;
+  if(dim.on&&dim.kind!=='sea'&&v!==false){if(mapOpen){mapOpen=false;const e0=$('map');if(e0)e0.hidden=true;}toast('🗺️ '+(dim.kind==='sky'?'The sky has no map':'The Glimmer has no map')+'. You’ll have to find your own way.');return;}
   mapOpen=v===undefined?!mapOpen:v;
   if(!mapOpen&&atcOn){atcOn=false;atcRoute=[];atcPanel();}
   const el=$('map');if(!el)return;
   el.hidden=!mapOpen;
-  if(mapOpen&&(!mapImg||performance.now()-mapT>8000)){mapImg=mapBase();mapT=performance.now();}
+  if(mapOpen&&!dim.on&&(!mapImg||performance.now()-mapT>8000)){mapImg=mapBase();mapT=performance.now();}
+  if(!mapOpen)sea.chart=false;
+  const hn=$('mapHint');if(hn)hn.innerHTML=(sea.chart?'Sea chart':'Island map')+' &middot; <b>M</b> or <b>Esc</b> to close &middot; <a href="#" id="mapSwap">'+(sea.chart?(dim.on?'':'Island map'):'🧭 Sea chart')+'</a>';
+  const sw=$('mapSwap');if(sw)sw.onclick=function(e){e.preventDefault();sea.chart=!sea.chart;toggleMap(true);};
   if(mapOpen)drawMap();
 }
 function mapPlaces(){
@@ -10168,6 +10255,8 @@ function mapPlaces(){
 function drawMap(){
   const cv=$('mapCanvas');if(!cv||!cv.getContext)return;
   const c=cv.getContext('2d');if(!c||!c.drawImage)return;
+  if(sea.chart||dim.on){seaChartDraw(c,cv.width);return;}
+  if(!mapImg)return;
   const S=cv.width,k=S/W;
   c.imageSmoothingEnabled=false;c.drawImage(mapImg,0,0,S,S);
   c.font='600 '+Math.round(11*k*0.5+8)+'px "ISLND Body", "Lexend Giga", system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';
@@ -10202,7 +10291,7 @@ function drawMap(){
   if(!labHidden(heli.x,heli.y+1,heli.z)){c.save();c.translate(heli.x*k,heli.z*k);c.rotate(heli.h);c.fillStyle='#d23a32';c.beginPath();c.arc(0,0,5,0,Math.PI*2);c.fill();c.fillRect(-11,-1.5,8,3);c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.moveTo(-7,-7);c.lineTo(7,7);c.moveTo(-7,7);c.lineTo(7,-7);c.stroke();c.restore();}
   /* other players (owl owners in the lab, and anyone cloaked, don't show) */
   /* (anyone in the lab's secret room shows at the spot farthest from everyone else instead) */
-  net.peers.forEach(function(p){if(!p.cur)return;const dc=p.tgt&&p.tgt.sx?p.tgt:null,px=dc?dc.sx:p.cur.x,pz=dc?dc.sz:p.cur.z;if(!dc&&(labHidden(p.cur.x,p.cur.y+0.5,p.cur.z)||(p.tgt&&p.tgt.iv)))return;if(p.tgt&&((p.tgt.dm|0)===1)!==dim.on)return;c.fillStyle=skinSwatch(p.skin);c.beginPath();c.arc(px*k,pz*k,5,0,Math.PI*2);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();c.fillStyle='#fff';c.fillText(p.name,px*k,pz*k+13);});
+  net.peers.forEach(function(p){if(!p.cur)return;const dc=p.tgt&&p.tgt.sx?p.tgt:null,px=dc?dc.sx:p.cur.x,pz=dc?dc.sz:p.cur.z;if(!dc&&(labHidden(p.cur.x,p.cur.y+0.5,p.cur.z)||(p.tgt&&p.tgt.iv)))return;if(p.tgt&&peerAway(p.tgt))return;c.fillStyle=skinSwatch(p.skin);c.beginPath();c.arc(px*k,pz*k,5,0,Math.PI*2);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();c.fillStyle='#fff';c.fillText(p.name,px*k,pz*k+13);});
   if(sec.decoy){c.save();c.strokeStyle='#b48aff';c.lineWidth=2;if(c.setLineDash)c.setLineDash([4,3]);c.beginPath();c.arc(sec.decoy.x*k,sec.decoy.z*k,8,0,Math.PI*2);c.stroke();c.restore();c.fillStyle='#b48aff';c.fillText('🤫 where they see you',sec.decoy.x*k,sec.decoy.z*k-14);}
   /* you: an arrow the way you face */
   c.save();c.translate(P.x*k,P.z*k);c.rotate(-P.yaw);c.fillStyle='#ffd45e';c.beginPath();c.moveTo(0,-10);c.lineTo(7,7);c.lineTo(0,3);c.lineTo(-7,7);c.closePath();c.fill();c.strokeStyle='#14202a';c.lineWidth=2;c.stroke();c.restore();
@@ -10934,7 +11023,7 @@ function updatePets(dt){
     else f.yaw+=angDiff(f.yaw,st.yaw)*Math.min(1,dt*2);
     f.P.g.position.set(f.x,f.y,f.z);f.P.g.rotation.y=f.yaw;
     /* a cloaked player's pet vanishes with them */
-    f.P.g.visible=!(st.inJet&&d.move==='ground')&&!(o!=='me'&&o&&o.tgt&&o.tgt.iv)&&!(o!=='me'&&o&&o.tgt&&((o.tgt.dm|0)===1)!==dim.on);
+    f.P.g.visible=!(st.inJet&&d.move==='ground')&&!(o!=='me'&&o&&o.tgt&&o.tgt.iv)&&!(o!=='me'&&o&&o.tgt&&peerAway(o.tgt));
     animatePet(f.P,dt,moving,d.move==='air'&&!(perched&&dist<0.3),id==='cinder'&&perched&&dist<0.5,wet);
     if(perched&&dist<0.6)f.yaw+=angDiff(f.yaw,(COT_SPOT[id]&&COT_SPOT[id].yaw)||Math.PI)*Math.min(1,dt*3);
     applyTrick(f,o==='me'?myTrick:peerTrick(o));
@@ -11029,6 +11118,7 @@ function frameBody(now){
     if(dirty.size)processDirty(10);
   }
   netTick(rawDt);
+  if(ready)x2Tick(rawDt);
   spyTick(rawDt);
   cullT+=rawDt;
   if(cullT>0.4){
@@ -17223,7 +17313,7 @@ function wireLinks(i){
   for(let d=0;d<4;d++){const j=rsDirIdx(i,d);if(j<0)continue;a.push(j);if(y>0)a.push(j-SLAB);if(y<H-1)a.push(j+SLAB);}
   return a;
 }
-function rsScan(){rs.cells.clear();for(let i=0;i<vox.length;i++){const b=vox[i];if(b>=B.WIRE&&b<=LASTB)rs.cells.add(i);}}
+function rsScan(){rs.cells.clear();for(let i=0;i<vox.length;i++){const b=vox[i];if(b>=B.WIRE&&b<=B.PETBED)rs.cells.add(i);}}
 function rsLocal(i,b){if(vox[i]!==b)writeCell(i,b);}
 function rsDoorBottom(i){return doorTop(vox[i])?i-SLAB:i;}
 function rsStep(){
@@ -18025,9 +18115,10 @@ function gameMsg(m){const d=m.data||{};if(m.kind==='hs')hsMsg(m.by,d);else if(m.
 function gamesTick(){const a=hsTick(),b=bbTick(),c=boatTick();gHud(playing?[a,b,c].filter(Boolean).join('<br>'):'');}
 
 function renderAchievements(){
-  const el=$('achList');if(!el)return;el.innerHTML='';let n=0;
+  const el=$('achList');if(!el)return;el.innerHTML='';let n=0,grp='';
   ACH.forEach(function(a){
     const got=!!achs[a[0]];if(got)n++;
+    if((a[3]||'')!==grp){grp=a[3]||'';if(grp){const h=document.createElement('div');h.className='achgrp';h.textContent=grp+' · '+ACH.filter(function(q){return q[3]===grp&&achs[q[0]];}).length+' of '+ACH.filter(function(q){return q[3]===grp;}).length;h.style.cssText='font:700 13px var(--display);margin:10px 0 4px;color:#ffd45e';el.appendChild(h);}}
     const r=document.createElement('div');r.className='petrow ach'+(got?' got':'');
     const sw=document.createElement('span');sw.className='sw';sw.textContent='';sw.style.background=got?'#000':'#fff';
     const nm=document.createElement('span');nm.className='pn';nm.textContent=(got?'✓ ':'')+a[1];
@@ -21799,7 +21890,7 @@ function burnOthersTick(){
   });
   net.peers.forEach(function(p){if(p.tgt&&p.tgt.fi&&p.cur&&p.av&&p.av.g.visible)burnFlames(p.cur.x,p.cur.y,p.cur.z);});
 }
-function arrowArrive(m){const p=net.peers.get(m.by);if(p&&p.tgt&&((p.tgt.dm|0)===1)!==dim.on)return;spawnArrow({knife:ITEM_IDS[(m.sp|0)-1]==='knives',gren:ITEM_IDS[(m.sp|0)-1]==='grenades',spear:isSpear(ITEM_IDS[(m.sp|0)-1])?ITEM_IDS[(m.sp|0)-1]:null,x:+m.x,y:+m.y,z:+m.z,vx:+m.vx,vy:+m.vy,vz:+m.vz,fire:!!m.fire,mine:false,from:p||null,stuck:0,t:performance.now()});}
+function arrowArrive(m){const p=net.peers.get(m.by);if(p&&p.tgt&&peerAway(p.tgt))return;spawnArrow({knife:ITEM_IDS[(m.sp|0)-1]==='knives',gren:ITEM_IDS[(m.sp|0)-1]==='grenades',spear:isSpear(ITEM_IDS[(m.sp|0)-1])?ITEM_IDS[(m.sp|0)-1]:null,x:+m.x,y:+m.y,z:+m.z,vx:+m.vx,vy:+m.vy,vz:+m.vz,fire:!!m.fire,mine:false,from:p||null,stuck:0,t:performance.now()});}
 function arrowsTick(dt){
   if(!arrows.list.length)return;
   const now=performance.now();dt=Math.min(dt,0.05);
@@ -22333,7 +22424,7 @@ const GLIM_KEY='voxel-isle-glimmer',PORTAL_KEY='voxel-isle-portals',GLIM_LOOT_KE
 const GLIM={cx:176,cz:176,y:40,spawn:null,portal:null,temple:null,islands:[]};
 const dim={on:false,ov:null,ovWl:null,ovEdits:null,edits:new Map(),from:null,inT:0,travel:0,fx:null,group:null,portals:[],t:0};
 dim.portals=portalsLoad();
-dim.room={glim:new Map(),sky:new Map()};/* in a room: the room's Glimmer and sky builds */
+dim.room={glim:new Map(),sky:new Map(),sea:new Map()};/* in a room: the room's Glimmer, sky and sea builds */
 /* the frame of spark blocks round a 2×3 gap whose bottom-left inside cell is (x,y,z); axis 'x' runs along x */
 /* the frame is spark blocks (the teal ones) */
 const PORTAL_B=B.RSBLOCK;
@@ -22398,9 +22489,9 @@ function inPortal(f){
   return me[0]>lo[0]&&me[0]<lo[0]+2&&me[1]>lo[1]-0.1&&me[1]<lo[1]+1.1&&P.y>=f.y-0.2&&P.y<f.y+2.5;
 }
 /* ----- the sky: a second dimension of floating cloud islands, reached by a portal of cloud blocks ----- */
-function dimName(){return dim.kind==='sky'?'the sky':'the Glimmer';}
+function dimName(){return dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas':'the Glimmer';}
 const SKY={cx:200,cz:200,spawn:null,portal:null};
-function dimSpawn(){return dim.kind==='sky'?SKY.spawn:GLIM.spawn;}
+function dimSpawn(){return dim.kind==='sky'?SKY.spawn:dim.kind==='sea'?{x:P.x,y:SEA+2,z:P.z}:GLIM.spawn;}
 function skyGen(){
   vox.fill(0);wl.fill(0);
   const r=mulberry32(7741),S=function(x,y,z,b){if(x<0||z<0||x>=W||z>=D||y<1||y>=H)return;vox[(y*D+z)*W+x]=b;};
@@ -22591,15 +22682,15 @@ function glimGen(){
 }
 /* each other world's builds are saved under its own key */
 const SKY_KEY='voxel-isle-sky';
-function dimKind(){return dim.kind==='sky'?'sky':'glim';}
+function dimKind(){return dim.kind==='sky'?'sky':dim.kind==='sea'?'sea':'glim';}
 function dimKey(d){return d==='sky'?SKY_KEY:GLIM_KEY;}
 function dimLoad(d){const m=new Map();try{const a=JSON.parse(localStorage.getItem(dimKey(d))||'[]');for(let k=0;k+1<a.length;k+=2)m.set(a[k]|0,a[k+1]|0);}catch(e){}return m;}
 function dimWrite(d,map){const a=[];map.forEach(function(b,i){a.push(i,b);});try{localStorage.setItem(dimKey(d),JSON.stringify(a));}catch(e){}}
 const dimSaveT={glim:0,sky:0};
 /* saves the world you're in (a moment later, so a burst of building is one save). In a room it's the room's,
    which is saved only when the room is your own island */
-function glimSave(){if(!dim.on)return;const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=setTimeout(function(){dimSaveT[d]=0;dimWrite(d,map);},800);}
-function glimSaveNow(){const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=0;dimWrite(d,map);}
+function glimSave(){if(!dim.on)return;if(dim.kind==='sea'){seaSave();return;}const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=setTimeout(function(){dimSaveT[d]=0;dimWrite(d,map);},800);}
+function glimSaveNow(){if(dim.kind==='sea'){seaSaveNow();return;}const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=0;dimWrite(d,map);}
 /* someone else built in your room's sky or Glimmer: it's your world, so it saves too */
 function dimRoomSave(d){if(!inRoom()||!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=setTimeout(function(){dimSaveT[d]=0;dimWrite(d,dim.room[d]);},1500);}
 /* ----- going there and back ----- */
@@ -22652,6 +22743,7 @@ function glimLeave(){
 }
 /* the Glimmer's own sky and light, put on just before each frame is drawn (after the island's day and night) */
 function glimSky(){
+  if(dim.kind==='sea')return;
   if(dim.kind==='sky'){envL.value=0.95;envTint.value.set(1,1,1.05);dome.material.color.setRGB(0.55,0.8,1);scene.fog.color.setRGB(0.7,0.88,1);scene.fog.near=60;scene.fog.far=220;if(renderer)renderer.setClearColor(0x9fd8ff);return;}
   envL.value=0.72;envTint.value.set(0.92,0.8,1.08);
   dome.material.color.setRGB(0.42,0.2,0.7);scene.fog.color.setRGB(0.24,0.1,0.4);scene.fog.near=40;scene.fog.far=170;
@@ -22675,7 +22767,7 @@ function dimTick(dt){
   else dim.inT=0;
   const tv=$('travel');
   if(tv&&tv.classList.contains('on')){processDirty(30);if(nearDirty()===0||now-dim.travel>8000)tv.classList.remove('on');}
-  if(GLIM.frFx)GLIM.frFx.visible=dim.on;
+  if(GLIM.frFx)GLIM.frFx.visible=dim.on&&dim.kind==='glim';
   if(!dim.on)return;
   frDecor();
   dimLayer(dome);dimLayer(hemiLight);dimLayer(sunLight);if(selfFig)dimLayer(selfFig.g);if(fwPts)dimLayer(fwPts);dimLayer(hl);
@@ -22693,7 +22785,7 @@ function glimRoomSwap(joining){
   if(dim.on)glimLeave();
   dim.portals.forEach(function(q){if(q.mesh){scene.remove(q.mesh);q.mesh=null;}});
   dim.portals=joining?[]:portalsLoad();
-  if(!joining)dim.room={glim:new Map(),sky:new Map()};
+  if(!joining){dim.room={glim:new Map(),sky:new Map(),sea:new Map()};net.seaSeed=null;}
 }
 /* ---------- the French island (in the Glimmer) ----------
    A little school on a pink island next to the Glimmer's main one. E at the lectern starts a quiz on the
@@ -22725,7 +22817,7 @@ function frSay(text){
 try{if(typeof speechSynthesis!=='undefined'&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',function(){frVoice();});}catch(e){}
 const fr=(function(){let o={};try{o=JSON.parse(localStorage.getItem(FR_KEY)||'{}')||{};}catch(e){o={};}return{right:o.right&&typeof o.right==='object'?o.right:{},total:o.total|0,wrong:o.wrong|0,best:o.best|0,won:!!o.won,streak:0,q:null,open:false,lock:false,sess:{right:0,asked:0},line:'',adv:0};})();
 function frSave(){try{localStorage.setItem(FR_KEY,JSON.stringify({right:fr.right,total:fr.total,wrong:fr.wrong,best:fr.best,won:fr.won}));}catch(e){}}
-function frNear(){return dim.on&&GLIM.fr&&Math.hypot(P.x-GLIM.fr.lect.x,P.z-GLIM.fr.lect.z)<2.8&&Math.abs(P.y-GLIM.fr.y)<2.5;}
+function frNear(){return dim.on&&dim.kind==='glim'&&GLIM.fr&&Math.hypot(P.x-GLIM.fr.lect.x,P.z-GLIM.fr.lect.z)<2.8&&Math.abs(P.y-GLIM.fr.y)<2.5;}
 function frKnown(){return FR_WORDS.filter(function(w){return(fr.right[w[0]]|0)>=FR_EACH;}).length;}
 function frDone(){return fr.total>=FR_GOAL&&frKnown()===FR_WORDS.length;}
 function frCanWin(){return mySkin.pet==='biscuit'||mySkin.pet==='mochi';}
@@ -22888,7 +22980,7 @@ function minouModel(){
 }
 /* the French island's sign, the signpost by the bridge, the parked car and Madame Minou, drawn in the Glimmer */
 function frDecor(){
-  if(!dim.on||!GLIM.fr)return;
+  if(!dim.on||dim.kind!=='glim'||!GLIM.fr)return;
   if(!GLIM.frFx){const g=new THREE.Group();const lb=makeLabel('🇫🇷 Île du Français');lb.position.set(GLIM.fr.cx+0.5,GLIM.fr.top+11,GLIM.fr.cz-6.5);lb.scale.set(4.6,1.15,1);g.add(lb);
     if(GLIM.frBridge){const sg=makeLabel('🇫🇷 Île du Français ↑ (French practice)');sg.position.set(GLIM.frBridge.x,GLIM.frBridge.y+3,GLIM.frBridge.z);sg.scale.set(5,1,1);g.add(sg);}
     const c=carModel();c.position.set(GLIM.fr.cx-7.5,GLIM.fr.top+1,GLIM.fr.cz+0.5);c.rotation.y=-0.4;g.add(c);
@@ -22910,7 +23002,7 @@ function glimBlocksUnlock(){
 }
 try{if(localStorage.getItem(GLIM_PICK_KEY)==='1')GLIM_BLOCKS.forEach(function(b){if(PICKS.indexOf(b)<0)PICKS.push(b);});}catch(e){}
 /* the temple's treasure, once */
-function glimLootNear(){return dim.on&&GLIM.temple&&Math.hypot(P.x-GLIM.temple.x,P.z-GLIM.temple.z)<2.5&&Math.abs(P.y-GLIM.temple.y)<3;}
+function glimLootNear(){return dim.on&&dim.kind==='glim'&&GLIM.temple&&Math.hypot(P.x-GLIM.temple.x,P.z-GLIM.temple.z)<2.5&&Math.abs(P.y-GLIM.temple.y)<3;}
 function glimLoot(){
   let got=false;try{got=localStorage.getItem(GLIM_LOOT_KEY)==='1';}catch(e){}
   if(got){toast('🏛️ The altar is empty. You’ve had its treasure.');return false;}
@@ -23281,9 +23373,10 @@ function wispTick(dt){
   /* spawning: now and then on the island, far more often in the Glimmer */
   wisps.spawnT-=dt;
   if(wisps.auto&&wisps.spawnT<=0){
-    wisps.spawnT=dim.on?0.8:4;
-    const near=wisps.list.filter(function(w){return!w.tame;}).length,cap=dim.on?10:3;
-    if(near<cap&&Math.random()<(dim.on?0.85:0.25)){
+    const wildDim=dim.on&&dim.kind!=='sea';
+    wisps.spawnT=wildDim?0.8:4;
+    const near=wisps.list.filter(function(w){return!w.tame&&!w.nest;}).length,cap=wildDim?10:3;
+    if(near<cap&&Math.random()<(wildDim?0.85:0.25)){
       let kind;
       if(dim.on)kind=Math.random()<0.55?'ember':'gale';
       else if(night)kind=Math.random()<0.5?'tide':(Math.random()<0.6?'ember':'gale');
@@ -23337,6 +23430,703 @@ function wispTick(dt){
   wispBallsTick(dt);
   if(dim.on){wisps.list.forEach(function(w){dimLayer(w.m);});wisps.balls.forEach(function(b){dimLayer(b.m);});}
 }
+/* ====================== ISLND 2.0 ======================
+   The 2.0 features hang off these hooks instead of being threaded through the old code:
+   X2.e: E (the use key) handlers, tried in order, each returns true if it did something
+   X2.hint: (h) -> a hint to show instead of h, or null ({t, pri}: pri wins over the island's own hints)
+   X2.tick: run every frame with the real time step
+   X2.cmd: chat commands, by name (arg, needAdmin) */
+const X2={e:[],hint:[],tick:[],cmd:{}};
+function x2Use(){for(let i=0;i<X2.e.length;i++){try{if(X2.e[i]())return true;}catch(e){console.error(e);}}return false;}
+function x2Hint(h){
+  for(let i=0;i<X2.hint.length;i++){
+    let r=null;try{r=X2.hint[i]();}catch(e){r=null;}
+    if(r&&(r.pri||!h))return r.t;
+  }
+  return null;
+}
+function x2Tick(dt){for(let i=0;i<X2.tick.length;i++){try{X2.tick[i](dt);}catch(e){if(!X2.tick[i].bad){X2.tick[i].bad=1;console.error(e);}}}}
+/* which world you're in, as the other players see it: h the island, g the Glimmer, k the sky, s0-s24 a sea sector */
+function myWorld(){return!dim.on?'h':dim.kind==='sky'?'k':dim.kind==='sea'?'s'+sea.s:'g';}
+/* is someone (their last position message) in another world from you? Older players only say island or not */
+function peerAway(t){if(!t)return false;if(typeof t.wd==='string'&&t.wd)return t.wd!==myWorld();return((t.dm|0)===1)!==dim.on;}
+
+/* ====================== the Uncharted Seas ======================
+   Past the edge of the island's map lie the Uncharted Seas: a five by five grid of sea sectors, each as big as
+   the island's whole map, with the island itself in the middle one. Sail (or swim, or fly) into the edge of the
+   map and keep going to cross into the next sector; the seas swap in sector by sector as you go (islands load
+   and unload by distance), and the far edge of the grid is open ocean too rough to cross.
+   - Every sector has one or two islands, each of one of five kinds: jungle, ice, mushroom, desert and a sky
+     archipelago. Each has its own four blocks, a ruin with a loot chest, its own creature and a wisp nest.
+   - The islands come from a seed: yours on your own, the host's in a room (so everyone sails the same seas).
+   - Builds out there are kept per sector, like the sky's: saved on your own, shared in a room.
+   - Islands you find are charted: M in the seas (or /chart anywhere) shows the sea chart, and the island map
+     marks which way they lie. Finding them earns the Discovered islands badges.
+   - The skiff: E in the water out there whistles up your own little sailing boat. W and S for the sail,
+     A and D (or the stick) to steer, E to step off.
+   - The compass: shows which way you face and points to the nearest uncharted island (/compass shows or
+     hides it). You're given one the first time you sail out. */
+const SEA_KEY='voxel-isle-sea',SEA_LOG_KEY='voxel-isle-sea-log',SEA_N=5,SEA_HOME=12,SEA_VOX=W*H*D;
+const BIOMES={
+  jungle:{name:'jungle',icon:'🌴',col:'#3fae4a',top:B.GRASS,soil:B.DIRT,rock:B.STONE,beach:B.SAND,amp:10,wall:B.MOSSY,pillar:B.JLOG,accent:B.BAMBOO,wisp:'gale',mob:'parrot',
+    names:['Parrot Cay','Vinewood Isle','Monkeypuzzle Key','Emerald Tangle','Orchid Isle','Liana Point']},
+  ice:{name:'ice',icon:'🧊',col:'#9fd8ff',top:B.SNOW,soil:B.PICE,rock:B.FROST,beach:B.SNOW,amp:13,wall:B.SNOWBRICK,pillar:B.FROST,accent:B.ICELAMP,wisp:'tide',mob:'penguin',
+    names:['Frostfang Isle','Penguin Point','Glacier Key','Rime Rock','Icicle Isle','Snowdrift Cay']},
+  mush:{name:'mushroom',icon:'🍄',col:'#b07ac8',top:B.MYCEL,soil:B.DIRT,rock:B.STONE,beach:B.SAND,amp:7,wall:B.MSTEM,pillar:B.MSTEM,accent:B.GLOWCAP,wisp:'tide',mob:'sporeling',
+    names:['Toadstool Isle','Sporewick','Capcap Island','Puffball Key','Gilly Isle','Morel Rock']},
+  desert:{name:'desert',icon:'🏜️',col:'#e08a4c',top:B.REDSAND,soil:B.REDSAND,rock:B.SANDSTONE,beach:B.REDSAND,amp:6,wall:B.SANDBRICK,pillar:B.SANDBRICK,accent:B.TURQ,wisp:'ember',mob:'camel',
+    names:['Dune Key','Scorpion Sands','Mirage Isle','Sunbaked Cay','Oasis Rock','Camelback Isle']},
+  sky:{name:'sky archipelago',icon:'☁️',col:'#c8b8ff',top:B.SKYGRASS,soil:B.FLOAT,rock:B.FLOAT,beach:B.SAND,amp:3,wall:B.FLOAT,pillar:B.CLOUDWOOD,accent:B.SUNSTONE,wisp:'gale',mob:'skyray',
+    names:['Cloudcrown','Windward Stacks','Featherfall Isles','Zephyr Steps','Highwind Isles','Aerie Rocks']}
+};
+const BIOME_IDS=['jungle','ice','mush','desert','sky'];
+const sea={s:SEA_HOME,seed:0,isl:[],objs:[],mobs:[],nests:[],ride:false,skiff:null,edgeT:0,edgeDir:null,chart:false,compass:null,cmpOn:true,lastFound:null,busy:false,trip:0};
+/* the log of what you've found and looted, kept per seed */
+const seaLog=(function(){try{const o=JSON.parse(localStorage.getItem(SEA_LOG_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return{};}})();
+['found','loot','met','nest'].forEach(function(k){if(!seaLog[k]||typeof seaLog[k]!=='object')seaLog[k]={};});
+function seaLogSave(){try{localStorage.setItem(SEA_LOG_KEY,JSON.stringify(seaLog));}catch(e){}}
+/* your own seed, made once */
+function seaOwnSeed(){
+  let st=null;try{st=JSON.parse(localStorage.getItem(SEA_KEY)||'null');}catch(e){st=null;}
+  if(st&&Number.isInteger(st.seed)&&st.seed>0)return st.seed;
+  const seed=1+Math.floor(Math.random()*2147483000);
+  try{localStorage.setItem(SEA_KEY,JSON.stringify({seed:seed,s:(st&&st.s)||{}}));}catch(e){}
+  return seed;
+}
+function seaHashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0)%2147483000+1;}
+/* the seas you sail: the room's (the host's own seed, or made from the room's session), or your own */
+function seaSeed(){if(inRoom())return net.seaSeed||seaHashSeed(String(net.uid||net.code||'room'));return seaOwnSeed();}
+function seaSid(sx,sz){return(sz+2)*SEA_N+(sx+2);}
+function seaSxz(s){return[s%SEA_N-2,Math.floor(s/SEA_N)-2];}
+function seaRing(s){const q=seaSxz(s);return Math.max(Math.abs(q[0]),Math.abs(q[1]));}
+/* ----- the islands of a sector (the same for everyone with the same seed) ----- */
+const seaPlanCache=new Map();
+function seaPlan(seed,s){
+  const key=seed+':'+s;if(seaPlanCache.has(key))return seaPlanCache.get(key);
+  const out=[];
+  if(s!==SEA_HOME){
+    const r=mulberry32((seed^Math.imul(s+1,2654435761))>>>0);
+    /* every kind turns up in the first ring round the island: deal the five kinds (and three more) to its sectors */
+    const deal=mulberry32(seed>>>0),order=BIOME_IDS.concat([BIOME_IDS[Math.floor(deal()*5)],BIOME_IDS[Math.floor(deal()*5)],BIOME_IDS[Math.floor(deal()*5)]]);
+    for(let i=order.length-1;i>0;i--){const j=Math.floor(deal()*(i+1));const t=order[i];order[i]=order[j];order[j]=t;}
+    const ring1=[];for(let q=0;q<SEA_N*SEA_N;q++)if(seaRing(q)===1)ring1.push(q);
+    const n=seaRing(s)===1?2:(r()<0.5?1:2);
+    for(let k=0;k<n;k++){
+      let I=null;
+      for(let t=0;t<30&&!I;t++){
+        const rad=20+Math.floor(r()*12),c={cx:70+Math.floor(r()*(W-140)),cz:70+Math.floor(r()*(D-140)),r:rad};
+        if(out.every(function(o){return Math.hypot(o.cx-c.cx,o.cz-c.cz)>o.r+c.r+36;}))I=c;
+      }
+      if(!I)continue;
+      I.kind=k===0&&seaRing(s)===1?order[ring1.indexOf(s)]:BIOME_IDS[Math.floor(r()*5)];
+      I.id=s*4+k;I.s=s;I.k=k;I.seed=Math.floor(r()*1e9);
+      out.push(I);
+    }
+    /* names: a kind's names in turn across the whole sea, so two islands never share one */
+    out.forEach(function(I){const B0=BIOMES[I.kind];I.name=B0.names[(I.seed+I.id)%B0.names.length];});
+  }
+  seaPlanCache.set(key,out);
+  return out;
+}
+/* every island in the seas, for the chart */
+function seaAll(seed){const a=[];for(let s=0;s<SEA_N*SEA_N;s++)seaPlan(seed,s).forEach(function(I){a.push(I);});
+  /* same name twice: the later one gets a II */
+  const seen={},ROM=['','',' II',' III',' IV',' V',' VI',' VII',' VIII'];a.forEach(function(I){const n=I.base||(I.base=I.name);seen[n]=(seen[n]||0)+1;I.name=n+(seen[n]>1?(ROM[seen[n]]||' '+seen[n]):'');});return a;}
+/* ----- building a sector ----- */
+function seaGen(s){
+  vox.fill(0);wl.fill(0);
+  const seed=sea.seed,S=function(x,y,z,b){if(x<0||z<0||x>=W||z>=D||y<1||y>=H)return;vox[(y*D+z)*W+x]=b;};
+  const G=function(x,y,z){if(x<0||z<0||x>=W||z>=D||y<0||y>=H)return 0;return vox[(y*D+z)*W+x];};
+  /* the sea floor, gently rolling, and the sea over it */
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){
+    const fy=SEA-9+Math.floor(n3(x*0.04,s*7.3,z*0.04,811)*4);
+    for(let y=0;y<=fy;y++)S(x,y,z,y===0?B.BEDROCK:(y<fy-2?B.STONE:(n3(x*0.2,1,z*0.2,813)>0.6?B.GRAVEL:B.SAND)));
+    for(let y=fy+1;y<=SEA;y++){S(x,y,z,B.WATER);wl[(y*D+z)*W+x]=WMAX;}
+  }
+  sea.isl=seaPlan(seed,s).map(function(I){return Object.assign({},I);});
+  sea.isl.forEach(function(I){seaIsland(I,S,G);});
+}
+function seaIsland(I,S,G){
+  const K=BIOMES[I.kind],r=mulberry32(I.seed>>>0),R=I.r,sky=I.kind==='sky';
+  const hmap=new Map(),land=[];
+  /* the land: a rounded hill, wobbly at the edge, with a shelf of shallows round it */
+  for(let z=I.cz-R-8;z<=I.cz+R+8;z++)for(let x=I.cx-R-8;x<=I.cx+R+8;x++){
+    if(x<2||z<2||x>=W-2||z>=D-2)continue;
+    const wob=(n3(x*0.09,I.id*1.7,z*0.09,821)-0.5)*0.45,d=Math.hypot(x-I.cx,z-I.cz)/(sky?R*0.55:R)+wob;
+    if(d>=1.3)continue;
+    if(d>=1){/* shallows: sand rising toward the beach */
+      const fy=Math.min(SEA-1,SEA-2-Math.floor((d-1)*14));for(let y=1;y<=fy;y++)if(G(x,y,z)===B.WATER||G(x,y,z)===0){S(x,y,z,K.beach===B.SNOW?B.SAND:K.beach);wl[(y*D+z)*W+x]=0;}
+      continue;
+    }
+    const top=SEA+1+Math.floor(Math.pow(1-d,0.8)*K.amp+n3(x*0.15,I.id,z*0.15,823)*2);
+    for(let y=1;y<=top;y++){
+      const dd=top-y,b=dd===0?(d>0.82?K.beach:K.top):(dd<3?K.soil:K.rock);
+      S(x,y,z,b);wl[(y*D+z)*W+x]=0;
+    }
+    hmap.set(x+','+z,top);if(d<0.8)land.push([x,z,top]);
+  }
+  I.top=function(x,z){return hmap.get(x+','+z);};
+  /* the ruin: near the middle, on the flat */
+  const rx=I.cx+Math.round((r()-0.5)*R*0.4),rz=I.cz+Math.round((r()-0.5)*R*0.4);
+  let ry=sky?0:(hmap.get(rx+','+rz)||SEA+2);
+  if(sky){
+    /* the sky archipelago: the low island is only a landing; the ruin stands on the biggest of the floating
+       islands above, up a spiral of floatstone steps */
+    const fl=[];
+    const disc=function(cx,cz,cy,rad){
+      for(let z=cz-rad-2;z<=cz+rad+2;z++)for(let x=cx-rad-2;x<=cx+rad+2;x++){
+        const d=Math.hypot(x-cx,z-cz)/rad+(n3(x*0.2,cy,z*0.2,827)-0.5)*0.3;if(d>=1)continue;
+        const depth=Math.max(1,Math.round((1-d)*rad*0.9));
+        for(let k=0;k<depth;k++)S(x,cy-k,z,k===0?B.SKYGRASS:(k===depth-1&&r()<0.2?B.SUNSTONE:B.FLOAT));
+      }
+      fl.push({cx:cx,cz:cz,y:cy,r:rad});
+    };
+    const big={cx:I.cx,cz:I.cz,y:SEA+30,r:9};disc(big.cx,big.cz,big.y,big.r);
+    for(let k=0;k<4;k++){const a=k/4*Math.PI*2+r(),d=16+r()*8;disc(Math.round(I.cx+Math.cos(a)*d),Math.round(I.cz+Math.sin(a)*d),SEA+22+Math.floor(r()*18),4+Math.floor(r()*3));}
+    /* the spiral stair from the landing up to the big island */
+    const base=(hmap.get(I.cx+','+I.cz)||SEA+3);
+    for(let y=base+1;y<big.y;y++){const a=(y-base)*0.42,x=Math.round(I.cx+Math.cos(a)*4),z=Math.round(I.cz+Math.sin(a)*4);S(x,y,z,B.FLOAT);S(x+(Math.cos(a)>0?1:-1),y,z,B.FLOAT);}
+    /* cloudwood trees on the landing */
+    for(let k=0;k<4;k++){const p=land[Math.floor(r()*land.length)];if(!p||Math.hypot(p[0]-I.cx,p[1]-I.cz)<6)continue;for(let y=1;y<=4;y++)S(p[0],p[2]+y,p[1],B.CLOUDWOOD);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=4;dy<=6;dy++)if(Math.hypot(dx,dz,dy-5)<2.6&&!G(p[0]+dx,p[2]+dy,p[1]+dz))S(p[0]+dx,p[2]+dy,p[1]+dz,B.CLOUD);}
+    I.floats=fl;
+    ry=big.y;
+    I.rx=big.cx+3;I.rz=big.cz-2;
+  }else{I.rx=rx;I.rz=rz;}
+  /* the scatter: trees, spikes, mushrooms, cacti */
+  const sc=function(n,f){for(let k=0;k<n;k++){const p=land[Math.floor(r()*land.length)];if(!p)continue;if(Math.hypot(p[0]-I.rx,p[1]-I.rz)<8)continue;f(p[0],p[2],p[1]);}};
+  if(I.kind==='jungle'){
+    sc(Math.round(R*0.9),function(x,y,z){const h=6+Math.floor(r()*4);for(let k=1;k<=h;k++)S(x,y+k,z,B.JLOG);for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)for(let dy=-1;dy<=2;dy++){if(Math.hypot(dx,dz,dy*1.4)<3.3&&!G(x+dx,y+h+dy,z+dz))S(x+dx,y+h+dy,z+dz,B.JLEAVES);}
+      for(let k=0;k<3;k++){const vx=x+(r()<0.5?-3:3),vz=z+Math.round((r()-0.5)*4);for(let dy=0;dy<2+Math.floor(r()*3);dy++)if(!G(vx,y+h-dy-1,vz))S(vx,y+h-dy-1,vz,B.JLEAVES);}});
+    sc(Math.round(R*0.6),function(x,y,z){for(let k=0;k<4;k++){const bx=x+Math.round((r()-0.5)*3),bz=z+Math.round((r()-0.5)*3),bt=I.top(bx,bz);if(bt===undefined)continue;const h=3+Math.floor(r()*5);for(let q=1;q<=h;q++)S(bx,bt+q,bz,B.BAMBOO);}});
+  }else if(I.kind==='ice'){
+    sc(Math.round(R*0.45),function(x,y,z){const h=4+Math.floor(r()*8);for(let k=1;k<=h;k++){const rad=Math.max(0,(h-k)/h*2.2);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.hypot(dx,dz)<=rad)S(x+dx,y+k,z+dz,B.PICE);}if(r()<0.6)S(x,y+h+1,z,B.ICELAMP);});
+    sc(Math.round(R*0.5),function(x,y,z){S(x,y+1,z,r()<0.3?B.ICELAMP:B.PICE);});
+  }else if(I.kind==='mush'){
+    sc(Math.round(R*0.4),function(x,y,z){const h=4+Math.floor(r()*4),cr=2+Math.floor(r()*2);for(let k=1;k<=h;k++)S(x,y+k,z,B.MSTEM);for(let dx=-cr;dx<=cr;dx++)for(let dz=-cr;dz<=cr;dz++){const d=Math.hypot(dx,dz);if(d>cr+0.4)continue;S(x+dx,y+h+1,z+dz,B.MCAP);if(d>cr-0.6)S(x+dx,y+h,z+dz,B.MCAP);else if(dx||dz)S(x+dx,y+h,z+dz,r()<0.25?B.GLOWCAP:0);}});
+    sc(Math.round(R*1.2),function(x,y,z){S(x,y+1,z,r()<0.5?B.GLOWCAP:B.MCAP);});
+  }else if(I.kind==='desert'){
+    sc(Math.round(R*0.8),function(x,y,z){const h=2+Math.floor(r()*3);for(let k=1;k<=h;k++)S(x,y+k,z,B.CACTUS);});
+    sc(3,function(x,y,z){for(let k=1;k<=6;k++)S(x,y+k,z,B.LOG);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.abs(dx)+Math.abs(dz)<=2&&(dx||dz))S(x+dx,y+6+(Math.abs(dx)+Math.abs(dz)===2?-1:0),z+dz,B.LEAVES);S(x,y+7,z,B.LEAVES);});
+    sc(Math.round(R*0.3),function(x,y,z){S(x,y,z,B.TURQ);});
+  }
+  /* the ruin: a floor, broken walls, four pillars and the chest in the middle */
+  if(!sky)ry=hmap.get(I.rx+','+I.rz)||ry;
+  for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++){
+    const x=I.rx+dx,z=I.rz+dz;
+    S(x,ry,z,(dx+dz)&1?K.wall:(sky?B.FLOAT:K.rock));
+    for(let y=ry+1;y<=ry+7;y++)if(G(x,y,z)!==B.WATER)S(x,y,z,0);
+    if(!sky)for(let y=ry-1;y>=ry-4;y--)if(!G(x,y,z)||G(x,y,z)===B.WATER){S(x,y,z,K.rock);wl[(y*D+z)*W+x]=0;}
+    const edge=Math.abs(dx)===4||Math.abs(dz)===4,corner=Math.abs(dx)===4&&Math.abs(dz)===4;
+    if(corner){const h=3+Math.floor(r()*3);for(let y=1;y<=h;y++)S(x,ry+y,z,K.pillar);if(K.accent===B.ICELAMP||K.accent===B.SUNSTONE||K.accent===B.GLOWCAP)S(x,ry+h+1,z,K.accent);}
+    else if(edge&&!(Math.abs(dx)<=1||Math.abs(dz)<=1)){const h=Math.floor(r()*3);for(let y=1;y<=h;y++)S(x,ry+y,z,y===h&&r()<0.3?K.accent:K.wall);}
+  }
+  I.ry=ry;
+  I.chest={x:I.rx+0.5,y:ry+1,z:I.rz+0.5};
+  /* the wisp nest: on the far side of the island from the ruin */
+  let nb=null,bd=-1;
+  for(let k=0;k<20;k++){const p=sky?null:land[Math.floor(r()*land.length)];if(!p)break;const d=Math.hypot(p[0]-I.rx,p[1]-I.rz);if(d>bd){bd=d;nb=p;}}
+  if(sky&&I.floats&&I.floats.length>1){const f=I.floats[1];nb=[f.cx,f.y,f.cz];}
+  if(nb)I.nest={x:nb[0]+0.5,y:(sky?nb[1]:nb[2])+1,z:(sky?nb[2]:nb[1])+0.5};
+}
+/* ----- the edits made in a sector ----- */
+function seaStore(){let st=null;try{st=JSON.parse(localStorage.getItem(SEA_KEY)||'null');}catch(e){st=null;}if(!st||typeof st!=='object')st={seed:seaOwnSeed(),s:{}};if(!st.s||typeof st.s!=='object')st.s={};return st;}
+function seaLoadEdits(s){
+  const m=new Map();
+  if(inRoom()){const o=s*SEA_VOX;dim.room.sea.forEach(function(b,k){if(k>=o&&k<o+SEA_VOX)m.set(k-o,b);});return m;}
+  const a=seaStore().s[s];if(Array.isArray(a))for(let k=0;k+1<a.length;k+=2)m.set(a[k]|0,a[k+1]|0);
+  return m;
+}
+let seaSaveT=0;
+function seaSaveNow(){
+  clearTimeout(seaSaveT);seaSaveT=0;
+  if(!dim.on||dim.kind!=='sea')return;
+  if(inRoom()&&!net.mine)return;
+  seaWriteSector(sea.s,dim.edits);
+}
+function seaWriteSector(s,map){const st=seaStore(),a=[];map.forEach(function(b,i){a.push(i,b);});if(a.length)st.s[s]=a;else delete st.s[s];try{localStorage.setItem(SEA_KEY,JSON.stringify(st));}catch(e){}}
+function seaSave(){if(inRoom()&&!net.mine)return;clearTimeout(seaSaveT);seaSaveT=setTimeout(seaSaveNow,800);}
+/* someone built out at sea in your room: your island's room, so it saves to your seas too */
+let seaRoomT=0;
+function seaRoomSave(){if(!inRoom()||!net.mine)return;clearTimeout(seaRoomT);seaRoomT=setTimeout(function(){const by={};dim.room.sea.forEach(function(b,k){const s=Math.floor(k/SEA_VOX);(by[s]=by[s]||new Map()).set(k-s*SEA_VOX,b);});Object.keys(by).forEach(function(s){seaWriteSector(+s,by[s]);});},1500);}
+function seaEdit(i,b){
+  dim.edits.set(i,b);
+  if(inRoom()){dim.room.sea.set(sea.s*SEA_VOX+i,b);const x=i%W,z=Math.floor(i/W)%D,y=Math.floor(i/SLAB);netSend({t:'seaedit',x:x,y:y,z:z,b:b,s:sea.s});}
+  seaSave();
+}
+function seaArrive(m){
+  const s=m.s|0;if(s<0||s>=SEA_N*SEA_N||s===SEA_HOME)return;
+  const i=(m.y*D+m.z)*W+m.x;if(!(i>=0&&i<SEA_VOX)||!(m.b>=0&&m.b<=LASTB))return;
+  dim.room.sea.set(s*SEA_VOX+i,m.b);
+  if(dim.on&&dim.kind==='sea'&&sea.s===s){dim.edits.set(i,m.b);writeCell(i,m.b);}
+  seaRoomSave();
+}
+function seaSnap(m){
+  const a=Array.isArray(m.edits)?m.edits:[];
+  for(let k=0;k+1<a.length;k+=2){const key=a[k],b=a[k+1];if(Number.isInteger(key)&&key>=0&&key<SEA_N*SEA_N*SEA_VOX&&b>=0&&b<=LASTB){dim.room.sea.set(key,b);const s=Math.floor(key/SEA_VOX);if(dim.on&&dim.kind==='sea'&&sea.s===s){dim.edits.set(key-s*SEA_VOX,b);writeCell(key-s*SEA_VOX,b);}}}
+  if(typeof m.seed==='number'&&m.seed>0&&!net.seaSeed)net.seaSeed=m.seed;
+  seaRoomSave();
+}
+/* what a new room gets from its host: the seed, and the builds out at sea */
+function seaHostSeed(){
+  net.seaSeed=seaOwnSeed();
+  const st=seaStore(),f=[];
+  Object.keys(st.s).forEach(function(s){const a=st.s[s];if(!Array.isArray(a))return;for(let k=0;k+1<a.length;k+=2){f.push((+s)*SEA_VOX+(a[k]|0),a[k+1]|0);dim.room.sea.set((+s)*SEA_VOX+(a[k]|0),a[k+1]|0);}});
+  for(let k=0;k<f.length;k+=6000)netSend({t:'seeddim',d:'sea',edits:f.slice(k,k+6000)});
+}
+/* ----- going out, across and home ----- */
+function seaGo(s,ex,ez,yaw){
+  if(sea.busy)return false;
+  const fromHome=!dim.on;
+  if(dim.on&&dim.kind!=='sea')return false;
+  const wasSkiff=sea.ride,y0=P.y,flying=P.fly;
+  sea.busy=true;
+  try{
+    moveLeaveAll('skiff');
+    if(fromHome){
+      dim.ov=vox.slice();dim.ovWl=wl.slice();dim.ovEdits=new Map(edits);
+      saveNow();
+      /* if you have to be brought home some other way (joining a room), you come back to where you left */
+      dim.from={x:Math.max(4,Math.min(W-5,P.x)),y:Math.max(SEA+1,P.y),z:Math.max(4,Math.min(D-5,P.z))};
+      camera.layers.set(1);
+    }else seaSaveNow();
+    seaUnload();
+    sea.seed=seaSeed();sea.s=s;seaAll(sea.seed);/* (names every island in the seas, so a repeated name gets its II) */
+    dim.kind='sea';dim.on=true;dim.inT=0;
+    dim.edits=seaLoadEdits(s);
+    seaGen(s);
+    dim.edits.forEach(function(b,i){if(i>=0&&i<vox.length){vox[i]=b;wl[i]=b===B.WATER||b===B.LAVA?WMAX:0;}});
+    P.x=ex;P.z=ez;P.vx=P.vy=P.vz=0;if(yaw!==undefined)P.yaw=yaw;
+    P.y=flying?y0:Math.max(SEA+0.2,Math.min(y0,SEA+2));
+    worldSwapped();
+    if(wasSkiff||!flying)skiffAt(P.x,P.z,wasSkiff?sea.skiff.h:skiffHeadingIn(ex,ez),true);
+    sea.trip++;
+    travelShow('⛵ '+(fromHome?'Out into the Uncharted Seas…':'Sailing on… '+seaSectorName(s)));
+    if(fromHome){
+      toast('🧭 The Uncharted Seas! Islands lie out here somewhere. M shows your sea chart; sail back the way you came to go home.');
+      achieve('seas');
+      if(invGet('compass')<1){invAdd('compass',1);setTimeout(function(){toast('🧭 You find a compass in your pocket. It points to the nearest uncharted island (/compass hides it).');},2600);}
+    }
+    return true;
+  }finally{sea.busy=false;}
+}
+function seaSectorName(s){const q=seaSxz(s),ns=q[1]<0?'north':q[1]>0?'south':'',ew=q[0]>0?'east':q[0]<0?'west':'';return(ns+(ns&&ew?'-':'')+ew)+' seas'+(seaRing(s)===2?' (far)':'');}
+function skiffHeadingIn(ex,ez){/* facing away from the edge you came in by */return ex<8?0:ex>W-8?Math.PI:ez<8?Math.PI/2:-Math.PI/2;}
+/* home from the seas, coming in at the edge you sailed in by */
+function seaHome(ex,ez){
+  if(!dim.on||dim.kind!=='sea')return false;
+  const wasSkiff=sea.ride,h=sea.skiff?sea.skiff.h:0,flying=P.fly,y0=P.y;
+  seaSaveNow();
+  seaUnload();
+  sea.ride=false;
+  glimLeave();
+  P.x=ex;P.z=ez;P.vx=P.vy=P.vz=0;
+  const g=groundAt(ex,ez);
+  P.y=flying?Math.max(y0,g+2):Math.max(SEA+0.2,g);
+  if(wasSkiff&&skiWater(ex,ez))skiffAt(ex,ez,h,true);else if(sea.skiff)sea.skiff.w=null;
+  return true;
+}
+/* the edge: in the seas you just sail over it; from the island you push on at it for a moment */
+function seaEdgeTick(dt,force){
+  if((!playing&&!force)||dead||sea.busy)return;
+  const ins=dim.on&&dim.kind==='sea';
+  if(dim.on&&!ins){sea.edgeT=0;return;}
+  const m=moveNow(),ok=m==='walk'||m==='skiff'||m==='ski';
+  if(!ok){sea.edgeT=0;sea.edgeDir=null;return;}
+  const lim=ins?1.2:3.2,x=P.x,z=P.z;
+  let dir=null;
+  if(x<lim)dir='w';else if(x>W-lim)dir='e';else if(z<lim)dir='n';else if(z>D-lim)dir='s';
+  sea.edgeDir=dir;
+  if(!dir){sea.edgeT=0;return;}
+  if(!ins&&P.y>SEA+30){sea.edgeT=0;return;}
+  /* moving out (or pushing out with the keys) */
+  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),out=dir==='w'?[-1,0]:dir==='e'?[1,0]:dir==='n'?[0,-1]:[0,1];
+  const push=!!force||(keys.has('KeyW')||keys.has('ArrowUp')||mv.z>0.3||(sea.ride&&sea.skiff&&sea.skiff.v>1)||(P.ski!==null))&&(fx*out[0]+fz*out[1]>0.2||(sea.ride&&sea.skiff&&Math.cos(sea.skiff.h)*out[0]+Math.sin(sea.skiff.h)*out[1]>0.2));
+  if(!ins){if(push)sea.edgeT+=dt;else sea.edgeT=Math.max(0,sea.edgeT-dt);if(sea.edgeT<1.1)return;}
+  else if(!push&&!(x<0.6||x>W-0.6||z<0.6||z>D-0.6))return;
+  sea.edgeT=0;
+  const cur=ins?seaSxz(sea.s):[0,0],nx=cur[0]+out[0],nz=cur[1]+out[1];
+  if(Math.abs(nx)>2||Math.abs(nz)>2){
+    if(!sea.roughT||performance.now()-sea.roughT>4000){sea.roughT=performance.now();toast('🌊 The open ocean past here is too rough to cross. Turn back.');}
+    if(sea.ride&&sea.skiff){const k=sea.skiff;k.v=-Math.abs(k.v)*0.3;k.x=Math.max(1.8,Math.min(W-1.8,k.x));k.z=Math.max(1.8,Math.min(D-1.8,k.z));}
+    P.x=Math.max(1.5,Math.min(W-1.5,P.x));P.z=Math.max(1.5,Math.min(D-1.5,P.z));
+    return;
+  }
+  const ex=dir==='w'?W-4.5:dir==='e'?4.5:x,ez=dir==='n'?D-4.5:dir==='s'?4.5:z;
+  if(nx===0&&nz===0)seaHome(ex,ez);else seaGo(seaSid(nx,nz),ex,ez,P.yaw);
+}
+X2.hint.push(function(){
+  if(!playing||dim.on||!sea.edgeDir)return null;
+  const m=moveNow();if(!(m==='walk'||m==='skiff'||m==='ski'))return null;
+  return{t:'🧭 The Uncharted Seas lie beyond · keep going '+{n:'north',s:'south',e:'east',w:'west'}[sea.edgeDir]+' to sail out',pri:true};
+});
+/* ----- the things on the islands: chests, nests and creatures (loaded near you, dropped when far) ----- */
+function seaUnload(){
+  sea.objs.forEach(function(o){scene.remove(o);});sea.objs=[];
+  sea.mobs.forEach(function(m){scene.remove(m.g);});sea.mobs=[];
+  sea.nests=[];
+  sea.isl.forEach(function(I){I.loaded=false;I.chestObj=null;});
+}
+function seaAdd(o){scene.add(o);dimLayer(o);sea.objs.push(o);return o;}
+function lam(c,o){return new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));}
+function boxM(par,w,h,d,x,y,z,m){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);par.add(b);return b;}
+function chestModel(col){
+  const g=new THREE.Group(),wood=lam(col||0x9a6a3a),band=lam(0xe8c25a),dark=lam(0x4a3220);
+  boxM(g,0.9,0.5,0.62,0,0.25,0,wood);
+  const lid=new THREE.Group();lid.position.set(0,0.5,-0.31);g.add(lid);
+  boxM(lid,0.92,0.22,0.64,0,0.11,0.31,wood);
+  [-0.3,0.3].forEach(function(x){boxM(g,0.08,0.52,0.64,x,0.25,0,band);boxM(lid,0.08,0.24,0.66,x,0.11,0.31,band);});
+  boxM(g,0.14,0.16,0.04,0,0.42,0.33,band);boxM(g,0.06,0.06,0.02,0,0.4,0.355,dark);
+  g.userData.lid=lid;
+  return g;
+}
+function nestModel(kind){
+  const g=new THREE.Group(),tw=lam(0x7a5530),tw2=lam(0x5e3f22);
+  for(let k=0;k<14;k++){const a=k/14*Math.PI*2,b=boxM(g,0.7,0.12,0.14,Math.cos(a)*0.62,0.12+(k%2)*0.1,Math.sin(a)*0.62,k%2?tw:tw2);b.rotation.y=-a+Math.PI/2+(k%3-1)*0.3;}
+  boxM(g,1.1,0.1,1.1,0,0.04,0,tw2);
+  const W0=WISPS[kind]||WISPS.gale,egg=boxM(g,0.34,0.44,0.34,0,0.36,0,new THREE.MeshLambertMaterial({color:W0.col,emissive:W0.col,emissiveIntensity:0.7}));
+  g.userData.egg=egg;
+  return g;
+}
+function seaLoadTick(dt){
+  if(!dim.on||dim.kind!=='sea')return;
+  sea.isl.forEach(function(I){
+    const d=Math.hypot(P.x-I.cx,P.z-I.cz);
+    if(!I.loaded&&d<I.r+110){
+      I.loaded=true;I.objs=[];
+      const c=chestModel(I.kind==='ice'?0x8aa8c8:I.kind==='sky'?0xd8d0f0:0x9a6a3a);c.position.set(I.chest.x,I.chest.y,I.chest.z);c.rotation.y=Math.PI;
+      if(seaLog.loot[seaKey(I)])c.userData.lid.rotation.x=-1.9;
+      I.chestObj=seaAdd(c);I.objs.push(c);
+      const lb=makeLabel(BIOMES[I.kind].icon+' '+I.name);lb.position.set(I.chest.x,I.chest.y+3.2,I.chest.z);lb.scale.set(3.8,0.95,1);I.objs.push(seaAdd(lb));
+      if(I.nest){const kind=BIOMES[I.kind].wisp,n=nestModel(kind);n.position.set(I.nest.x,I.nest.y,I.nest.z);I.objs.push(seaAdd(n));sea.nests.push({I:I,kind:kind,g:n,t:2,ws:[]});}
+      seaMobsFor(I);
+    }else if(I.loaded&&d>I.r+150){
+      I.loaded=false;(I.objs||[]).forEach(function(o){scene.remove(o);sea.objs=sea.objs.filter(function(q){return q!==o;});});I.objs=[];I.chestObj=null;
+      sea.mobs=sea.mobs.filter(function(m){if(m.I===I){scene.remove(m.g);return false;}return true;});
+      sea.nests=sea.nests.filter(function(n){if(n.I===I){n.ws.forEach(function(w){if(wisps.list.indexOf(w)>=0)wispRemove(w);});return false;}return true;});
+    }
+  });
+  /* discovering: close enough to see it properly */
+  sea.isl.forEach(function(I){if(Math.hypot(P.x-I.cx,P.z-I.cz)<I.r+18)seaDiscover(I);});
+  /* the nests: a wisp or two about them while you're near */
+  sea.nests.forEach(function(n){
+    n.ws=n.ws.filter(function(w){return wisps.list.indexOf(w)>=0;});
+    if(n.g.userData.egg)n.g.userData.egg.rotation.y+=dt*1.5;
+    const d=Math.hypot(P.x-n.I.nest.x,P.z-n.I.nest.z);
+    n.t-=dt;
+    if(d<34&&n.ws.length<2&&n.t<=0){n.t=20;n.ws.push(wispSpawn(n.kind,n.I.nest.x,n.I.nest.y+2.5,n.I.nest.z,{hx:n.I.nest.x,hz:n.I.nest.z,nest:true}));}
+  });
+}
+function seaKey(I){return sea.seed+':'+I.id;}
+function seaFoundList(seed){return Object.keys(seaLog.found).filter(function(k){return k.indexOf(seed+':')===0;}).map(function(k){return+k.split(':')[1];});}
+function seaDiscover(I){
+  const k=seaKey(I);if(seaLog.found[k])return false;
+  seaLog.found[k]={t:Date.now(),kind:I.kind,name:I.name};seaLogSave();
+  sea.lastFound=I;
+  showAnnounce(BIOMES[I.kind].icon+' '+I.name,'You discovered a '+BIOMES[I.kind].name+' island! It’s on your sea chart now.');
+  try{sndBurst(523,0.25,0.08,'triangle');setTimeout(function(){sndBurst(784,0.3,0.08,'triangle');},160);}catch(e){}
+  achieve({jungle:'isl_jungle',ice:'isl_ice',mush:'isl_mush',desert:'isl_desert',sky:'isl_sky'}[I.kind]);
+  const kinds={};let n=0;Object.keys(seaLog.found).forEach(function(q){n++;kinds[seaLog.found[q].kind]=1;});
+  if(BIOME_IDS.every(function(b){return kinds[b];}))achieve('isl_five');
+  if(n>=10)achieve('isl_ten');
+  return true;
+}
+/* ----- the loot chests ----- */
+function seaChestNear(){
+  if(!dim.on||dim.kind!=='sea')return null;
+  return sea.isl.filter(function(I){return I.loaded&&Math.hypot(P.x-I.chest.x,P.z-I.chest.z)<2.4&&Math.abs(P.y-I.chest.y)<2.5;})[0]||null;
+}
+function seaLoot(I){
+  const k=seaKey(I);
+  if(seaLog.loot[k]){toast('📦 This chest is empty: you’ve already taken what was in it.');return true;}
+  seaLog.loot[k]=Date.now();seaLogSave();
+  if(I.chestObj)I.chestObj.userData.lid.rotation.x=-1.9;
+  const r=mulberry32((I.seed^0x5eed)>>>0),K=BIOMES[I.kind],got=[];
+  const blocks=SEA_BLOCKS.slice(BIOME_IDS.indexOf(I.kind)*4,BIOME_IDS.indexOf(I.kind)*4+4);
+  blocks.forEach(function(b,j){if(j<2||r()<0.5){const n=8+Math.floor(r()*9);invAdd(String(b),n);got.push(n+' '+NAMES[b].toLowerCase());}});
+  const coins=15+Math.floor(r()*20);addCoins(coins);got.push(coins+' coins');
+  const extra=[['spark',2,'spark dust'],['diamond',1,'a diamond'],['golden_apple',1,'a golden apple'],['ectoplasm',2,'ectoplasm'],['iron',3,'iron']][Math.floor(r()*5)];
+  invAdd(extra[0],extra[1]);got.push(extra[2]);
+  showAnnounce('📦 '+I.name+'’s ruin chest',got.join(', '));
+  achieve('sealoot');
+  try{sndBurst(392,0.3,0.1,'square');}catch(e){}
+  return true;
+}
+X2.e.push(function(){const I=seaChestNear();if(!I)return false;return seaLoot(I);});
+X2.hint.push(function(){const I=seaChestNear();if(!I)return null;return{t:seaLog.loot[seaKey(I)]?'📦 The ruin’s chest (empty)':'<b>E</b> 📦 Open the ruin’s chest'};});
+/* the nest: E gathers ectoplasm from it, once in a while */
+function seaNestNear(){return sea.nests.filter(function(n){return Math.hypot(P.x-n.I.nest.x,P.z-n.I.nest.z)<2.2&&Math.abs(P.y-n.I.nest.y)<2.5;})[0]||null;}
+X2.e.push(function(){
+  const n=seaNestNear();if(!n)return false;
+  const k=seaKey(n.I),last=seaLog.nest[k]||0;
+  if(n.ws.length){toast('🪺 The '+WISPS[n.kind].name+'s won’t let you near their nest while they’re about.');return true;}
+  if(Date.now()-last<120000){toast('🪺 The nest is bare for now. Come back in a little while.');return true;}
+  seaLog.nest[k]=Date.now();seaLogSave();invAdd('ectoplasm',2);addCoins(5);
+  toast('🪺 You gather 2 ectoplasm from the '+WISPS[n.kind].name+' nest (+5 coins).');
+  return true;
+});
+X2.hint.push(function(){const n=seaNestNear();if(!n)return null;return{t:'<b>E</b> 🪺 '+WISPS[n.kind].name+' nest'};});
+/* ----- the creatures: one kind for each kind of island ----- */
+const SEA_MOBS={
+  parrot:{name:'Parrot',fact:'Parrots copy the sounds they hear. This one has learned the jet’s horn.',fly:true},
+  penguin:{name:'Penguin',fact:'Penguins can’t fly, but they swim like little torpedoes.',swim:true},
+  sporeling:{name:'Sporeling',fact:'Sporelings puff out glowing spores when they’re happy.'},
+  camel:{name:'Camel',fact:'Camels keep fat in their humps, not water.'},
+  skyray:{name:'Sky ray',fact:'Sky rays glide on warm air, round and round the floating isles.',fly:true}
+};
+function mobModel(kind){
+  const g=new THREE.Group(),b=new THREE.Group();g.add(b);
+  const parts={};
+  if(kind==='parrot'){
+    const red=lam(0xe43a32),blue=lam(0x2a6fd6),yel=lam(0xffd23a),beak=lam(0x2a2a2a);
+    boxM(b,0.34,0.38,0.5,0,0.4,0,red);boxM(b,0.3,0.3,0.3,0,0.68,-0.22,red);boxM(b,0.12,0.14,0.14,0,0.64,-0.42,beak);
+    parts.wl=boxM(b,0.06,0.26,0.4,-0.2,0.42,0.02,blue);parts.wr=boxM(b,0.06,0.26,0.4,0.2,0.42,0.02,blue);
+    boxM(b,0.18,0.08,0.4,0,0.32,0.36,yel);[-0.09,0.09].forEach(function(x){boxM(b,0.06,0.06,0.02,x,0.74,-0.37,beak);});
+  }else if(kind==='penguin'){
+    const blk=lam(0x23272e),wht=lam(0xf4f4f4),org=lam(0xff9a2a);
+    boxM(b,0.5,0.7,0.42,0,0.45,0,blk);boxM(b,0.38,0.56,0.06,0,0.42,-0.22,wht);boxM(b,0.42,0.36,0.38,0,0.96,0,blk);
+    boxM(b,0.14,0.08,0.16,0,0.92,-0.26,org);[-0.12,0.12].forEach(function(x){boxM(b,0.16,0.06,0.22,x,0.05,-0.06,org);boxM(b,0.06,0.06,0.02,x,1.02,-0.2,wht);});
+    parts.wl=boxM(b,0.08,0.44,0.24,-0.29,0.5,0,blk);parts.wr=boxM(b,0.08,0.44,0.24,0.29,0.5,0,blk);
+  }else if(kind==='sporeling'){
+    const cap=lam(0x2ab8c8,{emissive:0x1a8090,emissiveIntensity:0.5}),stem=lam(0xe8e0c8),eye=lam(0x14202a);
+    boxM(b,0.36,0.42,0.36,0,0.3,0,stem);boxM(b,0.72,0.28,0.72,0,0.62,0,cap);boxM(b,0.5,0.12,0.5,0,0.8,0,cap);
+    [-0.09,0.09].forEach(function(x){boxM(b,0.06,0.08,0.02,x,0.38,-0.19,eye);});
+    parts.wl=boxM(b,0.1,0.14,0.1,-0.1,0.05,0,stem);parts.wr=boxM(b,0.1,0.14,0.1,0.1,0.05,0,stem);
+  }else if(kind==='camel'){
+    const tan=lam(0xc89a5a),dk=lam(0x8a6236);
+    boxM(b,0.7,0.6,1.5,0,1.2,0,tan);boxM(b,0.5,0.4,0.6,0,1.62,0.1,tan);boxM(b,0.28,0.9,0.3,0,1.6,-0.85,tan);boxM(b,0.34,0.3,0.5,0,2.05,-1.0,tan);
+    parts.legs=[[-0.24,-0.55],[0.24,-0.55],[-0.24,0.55],[0.24,0.55]].map(function(p){return boxM(b,0.18,0.92,0.18,p[0],0.46,p[1],dk);});
+  }else{
+    const top=lam(0x8a6fd8),und=lam(0xf0eaff),eye=lam(0x14202a);
+    boxM(b,0.7,0.16,1.0,0,0,0,top);boxM(b,0.66,0.06,0.94,0,-0.1,0,und);boxM(b,0.08,0.06,0.9,0,0,0.9,top);
+    parts.wl=boxM(b,1.1,0.08,0.7,-0.85,0,0.05,top);parts.wr=boxM(b,1.1,0.08,0.7,0.85,0,0.05,top);
+    [-0.18,0.18].forEach(function(x){boxM(b,0.06,0.06,0.02,x,0.06,-0.51,eye);});
+  }
+  g.userData=parts;g.userData.body=b;
+  return g;
+}
+function seaMobsFor(I){
+  const kind=BIOMES[I.kind].mob,r=mulberry32((I.seed^0xbeef)>>>0);
+  for(let k=0;k<3;k++){
+    const a=r()*6.28,d=r()*I.r*0.6,x=I.cx+Math.cos(a)*d,z=I.cz+Math.sin(a)*d;
+    const g=mobModel(kind);dimLayer(g);scene.add(g);
+    const fly=SEA_MOBS[kind].fly;
+    const y=kind==='skyray'?SEA+26+r()*10:(fly?groundAt(x,z)+3:groundAt(x,z));
+    const m={kind:kind,I:I,g:g,x:x,y:y,z:z,h:r()*6.28,t:r()*10,tx:x,tz:z,wait:r()*3,id:I.id*10+k,happy:0};
+    g.position.set(x,y,z);sea.mobs.push(m);
+  }
+}
+function seaMobTick(dt){
+  if(!dim.on||dim.kind!=='sea')return;
+  sea.mobs.forEach(function(m){
+    m.t+=dt;const u=m.g.userData,I=m.I;
+    if(m.kind==='skyray'){
+      const R0=14+(m.id%3)*5,a=m.t*0.25+m.id;m.x=I.cx+Math.cos(a)*R0;m.z=I.cz+Math.sin(a)*R0;m.y=SEA+28+Math.sin(m.t*0.7+m.id)*4;m.h=a+Math.PI;
+      u.wl.rotation.z=Math.sin(m.t*2)*0.35;u.wr.rotation.z=-Math.sin(m.t*2)*0.35;
+    }else if(m.kind==='parrot'){
+      const R0=6+(m.id%3)*3,a=m.t*0.6+m.id;m.x=I.cx+Math.cos(a)*R0+(m.id%2?4:-4);m.z=I.cz+Math.sin(a)*R0;
+      const g0=groundAt(m.x,m.z);m.y+=(g0+5+Math.sin(m.t*1.3)*1.5-m.y)*Math.min(1,dt*2);m.h=a+Math.PI;
+      u.wl.rotation.z=Math.sin(m.t*18)*0.8;u.wr.rotation.z=-Math.sin(m.t*18)*0.8;
+    }else{
+      m.wait-=dt;
+      const dx=m.tx-m.x,dz=m.tz-m.z,l=Math.hypot(dx,dz);
+      if(m.wait<=0&&l<0.3){const a=Math.random()*6.28,d=Math.random()*I.r*0.6;m.tx=I.cx+Math.cos(a)*d;m.tz=I.cz+Math.sin(a)*d;m.wait=2+Math.random()*4;}
+      const sp=m.kind==='camel'?1.1:m.kind==='penguin'?1.3:1.6;
+      if(l>0.3&&m.wait<=0){const nx=m.x+dx/l*sp*dt,nz=m.z+dz/l*sp*dt,gy=groundAt(nx,nz),wet=get(Math.floor(nx),SEA,Math.floor(nz))===B.WATER&&gy<=SEA+1;
+        if(!wet||m.kind==='penguin'){m.x=nx;m.z=nz;m.h=Math.atan2(dx,dz)+Math.PI;}else{m.tx=m.x;m.tz=m.z;}
+        const w=Math.sin(m.t*9);if(u.wl){u.wl.rotation.x=w*0.4;u.wr.rotation.x=-w*0.4;}if(u.legs)u.legs.forEach(function(lg,i){lg.rotation.x=(i%2?1:-1)*w*0.45;});}
+      const gy=groundAt(m.x,m.z);m.y=m.kind==='penguin'&&gy<=SEA+1?WATER_Y-0.5:gy;
+      if(m.kind==='sporeling')u.body.position.y=Math.abs(Math.sin(m.t*5))*0.15;
+      if(m.kind==='penguin')u.body.rotation.z=Math.sin(m.t*8)*0.08*(l>0.3?1:0);
+    }
+    if(m.happy>0){m.happy-=dt;if(Math.random()<dt*6){try{if(!fwPts)fwInit();fwSpark(m.x,m.y+1.2,m.z,(Math.random()-0.5)*0.6,1.2,(Math.random()-0.5)*0.6,m.kind==='sporeling'?[0.4,1,0.9]:[1,0.45,0.6],0.7,0);}catch(e){}}}
+    m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.h;
+  });
+}
+function seaMobNear(){if(!dim.on||dim.kind!=='sea')return null;let best=null,bd=3;sea.mobs.forEach(function(m){const d=Math.hypot(P.x-m.x,P.z-m.z,(P.y-m.y)*0.5);if(d<bd){bd=d;best=m;}});return best;}
+X2.e.push(function(){
+  const m=seaMobNear();if(!m)return false;
+  m.happy=2;const M=SEA_MOBS[m.kind];
+  if(!seaLog.met[m.kind]){seaLog.met[m.kind]=Date.now();seaLogSave();showAnnounce('🐾 '+M.name,M.fact);}
+  else toast('🐾 The '+M.name.toLowerCase()+' is pleased to see you.');
+  if(m.kind==='sporeling'&&survival())gainItem(String(B.GLOWCAP),1);
+  return true;
+});
+X2.hint.push(function(){const m=seaMobNear();if(!m)return null;return{t:'<b>E</b> 🐾 Say hello to the '+SEA_MOBS[m.kind].name.toLowerCase()};});
+/* ----- the skiff: your own little sailing boat ----- */
+function skiffModel(){
+  const g=new THREE.Group(),wood=lam(0xa8733f),dark=lam(0x6e4826),sail=lam(0xfaf4e6,{side:THREE.DoubleSide}),gold=lam(0xffd45e);
+  boxM(g,1.2,0.34,2.6,0,0.1,0,wood);boxM(g,0.9,0.1,2.2,0,0.3,0,dark);
+  boxM(g,0.8,0.3,0.6,0,0.12,-1.45,wood);boxM(g,0.5,0.26,0.4,0,0.14,-1.8,wood);
+  boxM(g,1.26,0.1,0.12,0,0.3,0.6,dark);boxM(g,1.26,0.1,0.12,0,0.3,-0.4,dark);
+  boxM(g,0.1,2.6,0.1,0,1.5,-0.3,dark);
+  const s=boxM(g,0.04,1.9,1.4,0,1.65,0.42,sail);
+  /* an owl on the sail */
+  boxM(g,0.06,0.5,0.5,0.02,1.8,0.42,gold);[-0.1,0.1].forEach(function(dz){boxM(g,0.08,0.12,0.12,0.03,1.9,0.42+dz,lam(0x14202a));});
+  g.userData.sail=s;
+  return g;
+}
+function skiffAt(x,z,h,board){
+  if(!sea.skiff)sea.skiff={x:x,z:z,h:h,v:0,w:null,obj:null};
+  const k=sea.skiff;k.x=x;k.z=z;k.h=h||0;k.v=0;k.w=myWorld();
+  if(!k.obj){k.obj=skiffModel();scene.add(k.obj);}
+  dimLayer(k.obj);
+  if(board)skiffBoard();
+}
+function skiffBoard(){
+  if(!sea.skiff)return false;
+  moveEnter('skiff');
+  sea.ride=true;P.fly=false;P.vx=P.vy=P.vz=0;
+  if(!sea.boardedOnce){sea.boardedOnce=true;toast('⛵ Your skiff! W to sail, S to slow down, A and D (or the stick) to steer. E to step off.');}
+  return true;
+}
+function skiffLeave(quiet){
+  if(!sea.ride)return;
+  sea.ride=false;const k=sea.skiff;k.v=0;
+  /* step off to the side: on to land if it's there */
+  for(const sd of[1,-1]){const lx=k.x+Math.sin(k.h)*1.4*sd,lz=k.z-Math.cos(k.h)*1.4*sd,g=groundAt(lx,lz);if(get(Math.floor(lx),g-1,Math.floor(lz))!==B.WATER&&g>SEA&&g<SEA+5){P.x=lx;P.z=lz;P.y=g;P.vx=P.vy=P.vz=0;return;}}
+  P.y=WATER_Y+0.3;P.vx=P.vy=P.vz=0;
+  if(!quiet)toast('You step off the skiff. E by it to get back in.');
+}
+function skiffWater(x,z){const xi=Math.floor(x),zi=Math.floor(z);if(xi<0||zi<0||xi>=W||zi>=D)return true;return get(xi,SEA,zi)===B.WATER&&get(xi,SEA+1,zi)===0;}
+function skiffDrive(dt){
+  const k=sea.skiff;if(!k){sea.ride=false;return;}
+  const thr=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)+mv.z;
+  const turn=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+mv.x;
+  const want=thr>0.1?12*Math.min(1,thr):(thr<-0.1?-3*Math.min(1,-thr):0);
+  k.v+=(want-k.v)*(1-Math.exp(-(thr>0.1?0.8:1.6)*dt));
+  k.h+=Math.max(-1,Math.min(1,turn))*dt*(0.7+Math.min(1,Math.abs(k.v)/8))*(k.v<0?-1:1);
+  const c=Math.cos(k.h),sn=Math.sin(k.h),nx=k.x+c*k.v*dt,nz=k.z+sn*k.v*dt,f=k.v>=0?1.4:-1.4;
+  if(skiffWater(nx+c*f,nz+sn*f)&&skiffWater(nx,nz)){k.x=Math.max(0.3,Math.min(W-0.3,nx));k.z=Math.max(0.3,Math.min(D-0.3,nz));}
+  else{if(Math.abs(k.v)>4)splash(k.x+c*f,WATER_Y,k.z+sn*f,8,0.5);k.v=-k.v*0.2;}
+  if(Math.abs(k.v)>4&&Math.random()<dt*Math.abs(k.v)*0.8)splash(k.x-c*1.4,WATER_Y,k.z-sn*1.4,2,0.4);
+  P.yaw+=angDiff(P.yaw,figYaw(k.h))*Math.min(1,dt*2);
+  P.x=k.x-c*0.2;P.z=k.z-sn*0.2;P.y=WATER_Y+0.05;P.vx=P.vy=P.vz=0;P.onGround=true;
+  mode='Sailing the skiff';
+}
+function skiffTick(dt){
+  const k=sea.skiff;if(!k||!k.obj)return;
+  const here=k.w===myWorld();
+  k.obj.visible=here;
+  if(!here)return;
+  const bob=Math.sin(clock*1.8)*0.05;
+  k.obj.position.set(k.x,WATER_Y-0.25+bob,k.z);k.obj.rotation.set(0,-k.h-Math.PI/2,Math.min(0.1,Math.abs(k.v)*0.01));
+  if(k.obj.userData.sail)k.obj.userData.sail.scale.z=0.8+Math.min(0.3,Math.abs(k.v)*0.03);
+  if(sea.ride)k.w=myWorld();
+}
+function skiffNear(){const k=sea.skiff;return!!(k&&k.w===myWorld()&&!sea.ride&&Math.hypot(P.x-k.x,P.z-k.z)<3&&Math.abs(P.y-WATER_Y)<3);}
+/* E in the water out at sea: your skiff comes to you */
+function skiffWhistle(){
+  if(!dim.on||dim.kind!=='sea'||sea.ride)return false;
+  const xi=Math.floor(P.x),zi=Math.floor(P.z);
+  if(!(get(xi,SEA,zi)===B.WATER&&P.y<SEA+2.2&&P.y>SEA-1.5))return false;
+  skiffAt(P.x,P.z,figYaw(P.yaw)||0,true);
+  toast('⛵ You whistle, and your skiff comes gliding up.');
+  return true;
+}
+X2.e.push(function(){if(sea.ride){skiffLeave();return true;}if(skiffNear()){skiffBoard();return true;}return skiffWhistle();});
+X2.hint.push(function(){
+  if(sea.ride)return{t:'⛵ <b>W</b>/<b>S</b> sail · <b>A</b>/<b>D</b> steer · <b>E</b> to step off',pri:true};
+  if(skiffNear())return{t:'<b>E</b> ⛵ Get in your skiff'};
+  if(dim.on&&dim.kind==='sea'&&get(Math.floor(P.x),SEA,Math.floor(P.z))===B.WATER&&P.y<SEA+2.2&&P.y>SEA-1.5&&moveNow()==='walk')return{t:'<b>E</b> ⛵ Whistle for your skiff'};
+  return null;
+});
+/* someone else in a skiff: a boat under them */
+function peerSkiff(p){
+  const on=!!(p.tgt&&p.tgt.sf)&&!peerAway(p.tgt);
+  if(on&&!p.skiffFx){p.skiffFx=skiffModel();scene.add(p.skiffFx);}
+  if(p.skiffFx){p.skiffFx.visible=on;if(on){dimLayer(p.skiffFx);p.skiffFx.position.set(p.cur.x,WATER_Y-0.25,p.cur.z);p.skiffFx.rotation.y=p.cur.yaw;p.av.g.position.y=WATER_Y+0.05;ridePose(p.av,true);}}
+}
+/* ----- the compass ----- */
+function seaTarget(){
+  /* the nearest island you haven't found, in this sector; else toward the nearest sector that still has one */
+  const seed=dim.on&&dim.kind==='sea'?sea.seed:seaSeed(),cur=dim.on&&dim.kind==='sea'?sea.s:SEA_HOME;
+  if(dim.on&&dim.kind==='sea'){
+    let best=null,bd=1e9;
+    sea.isl.forEach(function(I){if(seaLog.found[seed+':'+I.id])return;const d=Math.hypot(P.x-I.cx,P.z-I.cz);if(d<bd){bd=d;best=I;}});
+    if(best)return{x:best.cx,z:best.cz,label:'uncharted island',d:bd};
+  }
+  if(dim.on&&dim.kind!=='sea')return null;
+  const q=seaSxz(cur);let best=null,bd=1e9;
+  for(let s=0;s<SEA_N*SEA_N;s++){
+    if(s===cur||s===SEA_HOME)continue;
+    const left=seaPlan(seed,s).some(function(I){return!seaLog.found[seed+':'+I.id];});if(!left)continue;
+    const t=seaSxz(s),dx=(t[0]-q[0]),dz=(t[1]-q[1]),d=Math.abs(dx)+Math.abs(dz);
+    if(d<bd){bd=d;best=[dx,dz];}
+  }
+  if(!best)return null;
+  return{x:P.x+best[0]*W,z:P.z+best[1]*D,label:'uncharted seas',d:null};
+}
+function cmpTick(){
+  let el=$('compass');
+  const show=sea.cmpOn&&playing&&invGet('compass')>0&&!(dim.on&&dim.kind!=='sea');
+  if(!el){if(!show)return;el=document.createElement('div');el.id='compass';el.innerHTML='<div class="cmpStrip"></div><i class="cmpMark"></i><b class="cmpTxt"></b>';$('app').appendChild(el);}
+  el.hidden=!show;if(!show)return;
+  const yawDeg=((-P.yaw*180/Math.PI)%360+360)%360;
+  const strip=el.firstChild;
+  if(!strip.childNodes.length){['N','NE','E','SE','S','SW','W','NW'].forEach(function(t,i){const s=document.createElement('span');s.textContent=t;s.dataset.a=i*45;strip.appendChild(s);});}
+  /* heading 0 is north (-z); turning right (yaw down) goes east */
+  const head=(yawDeg+360)%360;
+  strip.childNodes.forEach(function(s){let d=((+s.dataset.a-head+540)%360)-180;s.style.left=(50+d/90*50)+'%';s.style.opacity=Math.abs(d)<90?1:0;});
+  const T=seaTarget(),mk=el.childNodes[1],tx=el.childNodes[2];
+  if(T){const a=(Math.atan2(T.x-P.x,-(T.z-P.z))*180/Math.PI+360)%360;let d=((a-head+540)%360)-180;mk.style.left=(50+Math.max(-90,Math.min(90,d))/90*50)+'%';mk.hidden=false;tx.textContent=T.d!==null?Math.round(T.d)+' m to an '+T.label:'→ '+T.label;}
+  else{mk.hidden=true;tx.textContent=sea.isl.length||dim.on?'every island here is charted':'';}
+}
+(function(){const st=document.createElement('style');st.textContent='#compass{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);width:min(320px,calc(100vw - 200px));height:34px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;overflow:hidden;z-index:3;pointer-events:none}#compass .cmpStrip{position:absolute;inset:0}#compass .cmpStrip span{position:absolute;top:3px;transform:translateX(-50%);font:700 12px var(--display);color:#fff}#compass .cmpMark{position:absolute;top:0;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid #ffd45e;transform:translateX(-50%)}#compass .cmpTxt{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:600 10px var(--body);color:#ffd45e}';document.head.appendChild(st);})();
+X2.cmd.compass=function(){if(invGet('compass')<1){sysChat('You don’t have a compass. You get one the first time you sail out into the Uncharted Seas.');return true;}sea.cmpOn=!sea.cmpOn;try{localStorage.setItem('voxel-isle-compass',sea.cmpOn?'1':'0');}catch(e){}sysChat('🧭 Compass '+(sea.cmpOn?'shown':'hidden')+'.');return true;};
+try{sea.cmpOn=localStorage.getItem('voxel-isle-compass')!=='0';}catch(e){}
+/* ----- the sea chart ----- */
+function seaChartDraw(c,S){
+  const seed=dim.on&&dim.kind==='sea'?sea.seed:seaSeed(),cell=S/SEA_N,k=cell/W;
+  c.fillStyle='#1c5a8c';c.fillRect(0,0,S,S);
+  /* a faint grid of the sectors */
+  c.strokeStyle='rgba(255,255,255,.15)';c.lineWidth=1;
+  for(let i=1;i<SEA_N;i++){c.beginPath();c.moveTo(i*cell,0);c.lineTo(i*cell,S);c.stroke();c.beginPath();c.moveTo(0,i*cell);c.lineTo(S,i*cell);c.stroke();}
+  /* the island, in the middle */
+  if(mapImg&&!dim.on)c.drawImage(mapImg,2*cell,2*cell,cell,cell);else{c.fillStyle='#5fae4a';c.beginPath();c.arc(2.5*cell,2.5*cell,cell*0.32,0,Math.PI*2);c.fill();}
+  c.font='700 12px "ISLND Body", system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='#fff';c.fillText('🏝️ Home',2.5*cell,2.5*cell+cell*0.42);
+  /* the islands you've found */
+  let found=0,total=0;
+  seaAll(seed).forEach(function(I){
+    total++;
+    const q=seaSxz(I.s),ox=(q[0]+2)*cell,oz=(q[1]+2)*cell;
+    if(!seaLog.found[seed+':'+I.id])return;
+    found++;
+    c.fillStyle=BIOMES[I.kind].col;c.beginPath();c.arc(ox+I.cx*k,oz+I.cz*k,Math.max(4,I.r*k*1.2),0,Math.PI*2);c.fill();
+    c.strokeStyle='#000';c.lineWidth=1.5;c.stroke();
+    c.fillStyle='#000';const w=c.measureText(I.name).width+8;c.fillRect(ox+I.cx*k-w/2,oz+I.cz*k-20,w,14);c.fillStyle='#fff';c.fillText((seaLog.loot[seed+':'+I.id]?'':'📦')+I.name,ox+I.cx*k,oz+I.cz*k-13);
+  });
+  /* you */
+  const ws=dim.on&&dim.kind==='sea'?seaSxz(sea.s):[0,0];
+  if(!dim.on||dim.kind==='sea'){c.save();c.translate((ws[0]+2)*cell+P.x*k,(ws[1]+2)*cell+P.z*k);c.rotate(-P.yaw);c.fillStyle='#ffd45e';c.beginPath();c.moveTo(0,-8);c.lineTo(6,6);c.lineTo(0,3);c.lineTo(-6,6);c.closePath();c.fill();c.strokeStyle='#14202a';c.lineWidth=2;c.stroke();c.restore();}
+  c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,S-26,S,26);c.fillStyle='#fff';c.font='600 13px "ISLND Body", system-ui, sans-serif';
+  c.fillText('🧭 Sea chart · '+found+' of '+total+' islands charted'+(inRoom()?' · the room’s seas':''),S/2,S-13);
+}
+function seaChartOpen(on){sea.chart=on===undefined?!sea.chart:!!on;if(sea.chart)toggleMap(true);else if(mapOpen)drawMap();}
+X2.cmd.chart=function(){seaChartOpen(true);return true;};
+/* ----- the world swap's loose ends ----- */
+function seaTick(dt){
+  seaEdgeTick(dt);skiffTick(dt);
+  if(!dim.on||dim.kind!=='sea'){cmpT+=dt;if(cmpT>0.12){cmpT=0;cmpTick();}return;}
+  seaLoadTick(dt);seaMobTick(dt);
+  /* clouds overhead out at sea too */
+  for(let i=0;i<clouds.length;i++)dimLayer(clouds[i]);
+  cmpT+=dt;if(cmpT>0.12){cmpT=0;cmpTick();}
+}
+let cmpT=0;
+X2.tick.push(seaTick);
+/* test hooks */
+if(window.__isle)window.__isle.sea={state:function(){return{s:sea.s,seed:sea.seed,on:dim.on&&dim.kind==='sea',ride:sea.ride,isl:sea.isl.map(function(I){return{id:I.id,kind:I.kind,name:I.name,loaded:!!I.loaded,cx:I.cx,cz:I.cz,chest:I.chest,nest:I.nest};}),mobs:sea.mobs.length,nests:sea.nests.length,cmp:!!$('compass')&&$('compass').style.display!=='none'};},
+  go:function(s,x,z){return seaGo(s,x===undefined?W/2:x,z===undefined?D/2:z);},home:function(x,z){return seaHome(x===undefined?W/2:x,z===undefined?D-6:z);},
+  plan:function(seed,s){return seaPlan(seed,s).map(function(I){return{id:I.id,kind:I.kind,name:I.name,cx:I.cx,cz:I.cz};});},all:function(seed){return seaAll(seed||seaSeed()).map(function(I){return{s:I.s,kind:I.kind,name:I.name};});},
+  seed:function(){return seaSeed();},sid:function(x,z){return seaSid(x,z);},log:function(){return JSON.parse(JSON.stringify(seaLog));},
+  load:function(){for(let i=0;i<400;i++)seaLoadTick(0.05);return sea.isl.filter(function(I){return I.loaded;}).length;},
+  tp:function(x,y,z){P.x=x;P.y=y;P.z=z;P.vx=P.vy=P.vz=0;if(sea.ride&&sea.skiff){sea.skiff.x=x;sea.skiff.z=z;sea.skiff.v=0;}},chestNear:function(){const I=seaChestNear();return I?I.id:null;},
+  edge:function(dt){seaEdgeTick(dt,true);return{on:dim.on&&dim.kind==='sea',s:sea.s};},whistle:function(){return skiffWhistle();},board:function(){return skiffBoard();},leave:function(){return skiffLeave();},
+  play:function(v){setPlaying(!!v);return playing;},why:function(){return{m:moveNow(),dead:!!dead,busy:sea.busy,playing:playing,x:P.x,y:P.y,dir:sea.edgeDir,ride:sea.ride};},
+  use:function(){return x2Use();},inv:function(k){return invGet(k);},ach:function(id){return!!achs[id];},peerVis:function(){const o={};net.peers.forEach(function(p){o[p.name]=!!(p.av&&p.av.g.visible);});return o;},
+  target:function(){return seaTarget();},chart:function(on){seaChartOpen(on);return sea.chart;},blocks:function(){return SEA_BLOCKS.slice();}};
+
 /* ---------- achievements ----------
    Little badges for doing things around the island, kept in this browser and listed on the Paused page */
 const ACH=[['express','Crashed the Express','Take Bird Air Express down.'],['axel','Found Axel','Find the secret axolotl.'],['business','Business class','Sit in a business pod on the jumbo.'],
@@ -23346,6 +24136,12 @@ const ACH=[['express','Crashed the Express','Take Bird Air Express down.'],['axe
   ['market','Night shopper','Buy a glow block at the night market.'],['lightning','Struck','See lightning strike nearby.'],['lookout','Goat’s eye view','Reach Gruff’s lookout.'],
   ['trolley','Snack attack','Buy a snack from the jumbo’s trolley.'],['seek','Found you','Find someone in hide and seek.'],['battle','Master builder','Win a build battle.'],
   ['pethouse','Home sweet home','Move a pet into a pet house.'],['petpals','Pet pals','Introduce your pet to five friends.'],['boatrace','Full throttle','Finish the speedboat race.'],['balloon','Up, up and away','Fly the hot-air balloon.'],['hopper','Island hopper','Fly the Owl Hopper to the Mini Isle.'],['saboteur','Owl mischief','Send the stork on a sabotage job.'],['bottle','Message in a bottle','Find and read a message in a bottle.'],['festival','Fun of the fair','Have a go at a festival stall.'],['cave','Spelunker','Find the treasure in a mystery cave.'],['quests','Polly’s helper','Finish all three of Polly’s quests in a day.'],['disco','Night fever','Dance at DJ Bazza’s disco.']];
+/* 2.0: the Discovered islands set (a fourth entry puts a badge in a set, shown under its own heading) */
+ACH.push(['seas','Uncharted','Sail past the edge of the map into the Uncharted Seas.','Discovered islands'],
+  ['isl_jungle','Jungle charted','Discover a jungle island.','Discovered islands'],['isl_ice','Ice charted','Discover an ice island.','Discovered islands'],
+  ['isl_mush','Mushroom charted','Discover a mushroom island.','Discovered islands'],['isl_desert','Desert charted','Discover a desert island.','Discovered islands'],
+  ['isl_sky','Sky charted','Discover a sky archipelago.','Discovered islands'],['isl_five','Five seas','Discover an island of every kind.','Discovered islands'],
+  ['isl_ten','Cartographer','Discover ten islands.','Discovered islands'],['sealoot','Ruin raider','Open a ruin’s loot chest out at sea.','Discovered islands']);
 const ACH_KEY='voxel-isle-achievements';
 const achs=(function(){try{const q=JSON.parse(localStorage.getItem(ACH_KEY)||'{}');return q&&typeof q==='object'?q:{};}catch(e){return{};}})();
 function achieve(id){
@@ -23727,7 +24523,7 @@ function dbgLines(){
   let open=true;for(let y=by+2;y<H;y++){const b=get(bx,y,bz);if(b&&b!==B.WATER&&b!==B.GLASS&&b!==B.LEAVES){open=false;break;}}
   L.push('Sky above: '+(open?'open':'covered'));
   L.push('');
-  L.push('World: '+(dim.on?(dim.kind==='sky'?'the sky':'the Glimmer'):'the island')+'  ·  layout '+LAYOUT+'  ·  '+gameMode+(survival()?' ('+hp+' hearts)':''));
+  L.push('World: '+(dim.on?(dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas, '+seaSectorName(sea.s)+' (seed '+sea.seed+')':'the Glimmer'):'the island')+'  ·  layout '+LAYOUT+'  ·  '+gameMode+(survival()?' ('+hp+' hearts)':''));
   let mv='walk';try{mv=moveNow();}catch(e){}
   L.push('Moving by: '+mv+'  ·  Arena: '+ARENA.k+'  ·  '+(playing?'playing':'menu open')+(document.hidden?' (tab hidden)':''));
   L.push('Time: '+dbgTime(envHour())+(env.cycle?' (day runs on)':'')+'  ·  weather '+env.weather);
@@ -23757,7 +24553,7 @@ function dbgLines(){
     R.push('Ping '+(net.rtt?net.rtt.toFixed(0)+' ms':'—')+'  ·  last heard '+(net.heard?((now-net.heard)/1000).toFixed(1)+' s ago':'—'));
     R.push('Messages: in '+DBG.netRate.inN.toFixed(0)+'/s ('+(DBG.netRate.inB/1024).toFixed(1)+' KB/s), out '+DBG.netRate.outN.toFixed(0)+'/s ('+(DBG.netRate.outB/1024).toFixed(1)+' KB/s)');
     R.push('Players here: '+(net.peers.size+1)+'  ·  edits waiting '+net.pending.size);
-    net.peers.forEach(function(p){R.push('  #'+p.id+' '+p.name+(p.host?' (host)':p.admin?' (admin)':'')+' — '+(p.seenT?'moved '+dbgAgo(p.seenT):'not moved yet')+((p.tgt&&(p.tgt.dm|0)===1)!==dim.on?', other world':''));});
+    net.peers.forEach(function(p){R.push('  #'+p.id+' '+p.name+(p.host?' (host)':p.admin?' (admin)':'')+' — '+(p.seenT?'moved '+dbgAgo(p.seenT):'not moved yet')+(p.tgt&&peerAway(p.tgt)?', other world ('+(p.tgt.wd||'?')+')':''));});
     if(net.rc)R.push('Reconnecting: '+net.rc.phase+', try '+net.rc.tries+', place in line '+net.rc.rank+', for '+Math.round((Date.now()-net.rc.since)/1000)+' s');
   }
   let ls=0;try{for(let k=0;k<localStorage.length;k++){const key=localStorage.key(k);ls+=key.length+(localStorage.getItem(key)||'').length;}}catch(e){}

@@ -64,3 +64,60 @@ changes, the first baseline run measured 3.7 / 3.2 / 1.6 fps; the run-to-run spr
   the game.
 - The debug screen (F3) already existed from 1.x; it gained the *Far detail* line.
 
+### Phase 2 — Uncharted Seas
+
+**What's new**
+
+- **The Uncharted Seas** past the edge of the map: a 5×5 grid of sea *sectors* round the island, each the size of
+  the island's map. Push past the island's edge on foot, swimming, on a jet ski or in your skiff and you sail out;
+  push past a sector's edge and you sail into the next. The outer ring's far edges are "too rough to cross".
+- **39–42 islands**, made from a seed (each sector gets one or two). Five kinds, and all five are always in the
+  first ring round home:
+  - **Jungle:** jungle log, jungle leaves, bamboo, mossy cobble. Parrots.
+  - **Ice:** packed ice, froststone, snow brick, ice lamp. Penguins.
+  - **Mushroom:** mycelium, mushroom stem, mushroom cap, glowcap. Sporelings.
+  - **Desert:** red sand, cactus, sandstone brick, turquoise. Camels.
+  - **Sky archipelago:** sky grass, float stone, cloudwood, sunstone. Skyrays. Floating rocks over a small island,
+    with a spiral stair up to them.
+  - Each island has a **ruin with a loot chest** (its kind's blocks, coins and one extra), a **wisp nest** (wisps
+    hang about it; E gathers ectoplasm now and then) and its **creature** (E says hello). Islands have names
+    (Toadstool Isle, Frostfang Isle…), and a name used twice gets a II.
+- **Loading by distance:** an island's chest, nest, label and creatures are built when you come within about 110
+  blocks of it and taken down past about 150.
+- **Discovering** an island (coming close) announces it, puts it on the chart and counts toward a new
+  **Discovered islands** badge set on the pause page: Uncharted, one per kind, Five seas, Cartographer (ten
+  islands) and Ruin raider.
+- **Your skiff:** a small sailing boat that only you use. E in the water whistles it up, E gets in and out, and it
+  sails with WASD or the mobile stick. Other players see you in it.
+- **Compass:** a new item (🧭) given on your first trip out. A strip at the top of the screen points to the nearest
+  island you haven't found, or toward the sector that still has one. `/compass` shows or hides it.
+- **Sea chart:** M at sea, `/chart`, or the *Sea chart* link on the island map. It shows home, the sectors, and
+  each island you've found with its kind's icon and name.
+- **Builds at sea are saved** per sector (`voxel-isle-sea`), apart from the island, the Glimmer and the sky.
+- **Multiplayer:** a room sails the host's seas: the host's seed and their builds out there come with them, and
+  what anyone builds out at sea is shared and saved to the host's seas. Each player's position says which world
+  and sector they're in, and you only see (and are hit by) players in the same one.
+- 20 new blocks (ids 208–227) in the block picker, and `/help`, the guide and the README cover all of it.
+
+**Decisions**
+
+- **Sectors, not one endless world.** The island's world is a fixed 352×80×352 box, and the rest of the game
+  (lighting, saving, rooms, the map) assumes that. Rather than make the world bigger, each sea sector is its own
+  world of the same size, swapped in when you cross its edge, the way the Glimmer and the sky already work. The
+  island is held in memory while you're out and comes back exactly as it was. A sector's ground is built in one go when
+  you cross; the islands' props and creatures load by distance.
+- **New messages for the seas.** Builds at sea travel as `seaedit` and `seasnap`, not as the Glimmer's messages,
+  so a player on an older version in the same room never gets sea blocks written into their Glimmer.
+- **Your own skiff instead of the island's jet skis**, so every player has a boat out there and nobody's is left
+  behind in another sector.
+- **The compass is given, not crafted,** on your first trip out, so everyone who reaches the seas has one.
+- **The seed in a room** is the host's own seed, sent through the server (or the host's browser in peer-to-peer
+  rooms). If it ever goes missing, it's made from the room's session id, so everyone in the room still agrees.
+- **The map key (M)** opens the sea chart while you're at sea. On the island it still opens the island map, with
+  a link across to the chart.
+
+**Tests:** `h/seas.e2e.js` (47 checks: the plan, the biomes' blocks, loading, discovery and badges, the chest, the
+skiff, the compass, the chart, sailing between sectors and home, builds kept after a reload, a two-player room, an
+old save). The existing tests that touch worlds and rooms (`sessions`, `p2p`, `sky-dimension`) still pass.
+`glimmer-mapless` has one check ("on the island, M opens the map") that fails the same way on `main`, so it isn't
+from 2.0; it's looked at again in Phase 7.

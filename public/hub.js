@@ -20,7 +20,9 @@ opts = opts || {};
 /* World rules, kept in step with the client (public/index.html). */
 const W = 352, D = 352, H = 80;
 const FX = 80, FZ = 92, FIELD_R = 24;
-const MAX_BLOCK = 207; // 200-207 inner corner stairs (wood, stone); 198-199 ghost block, beacon; 185-197 top slabs, corner stairs, sky blocks; 183-184 runway, sponge; 177-182 the Glimmer's blocks (glimmoss, glimstone, spark ore, glimcrystal, glimwood, starleaf); 176 crafting table; 175 cherry blossom; 166-174 display, elevator, belts, paint bucket (tool), beat block, pet house; 156-165 slime, rails, spark doors, daylight sensor, glow blocks; 114-155 pistons, sticky pistons, their heads and observers, 93-113 redstone (wire, lever, button, plate, redstone block, lamp, NOT gates, delays, TNT, note block), 92 cracked stone (hides the tunnels), 91 lava, 90 magma, 89 obsidian, 88 Bazza's ostrich egg, 12 is water, 13 to 23 underground blocks, 24 marble, 25 gold, 26 snow, 27-28 bed, 29-32 door, 33-44 colours, 45 ice, 46 sign, 47 fence, 48-49 slabs, 50-57 stairs, 58-61 slides, 62-73 wool, 74-85 carpets, 86 glass pane, 87 zip line post
+const SEA_SECTORS = 25, SEA_HOME = 12; // the Uncharted Seas: a 5x5 grid of sectors, the island in the middle
+function cleanSeed(v) { return Number.isInteger(v) && v > 0 && v < 2147483648 ? v : null; }
+const MAX_BLOCK = 227; // 208-227 the Uncharted Seas' island blocks (2.0); 200-207 inner corner stairs (wood, stone); 198-199 ghost block, beacon; 185-197 top slabs, corner stairs, sky blocks; 183-184 runway, sponge; 177-182 the Glimmer's blocks (glimmoss, glimstone, spark ore, glimcrystal, glimwood, starleaf); 176 crafting table; 175 cherry blossom; 166-174 display, elevator, belts, paint bucket (tool), beat block, pet house; 156-165 slime, rails, spark doors, daylight sensor, glow blocks; 114-155 pistons, sticky pistons, their heads and observers, 93-113 redstone (wire, lever, button, plate, redstone block, lamp, NOT gates, delays, TNT, note block), 92 cracked stone (hides the tunnels), 91 lava, 90 magma, 89 obsidian, 88 Bazza's ostrich egg, 12 is water, 13 to 23 underground blocks, 24 marble, 25 gold, 26 snow, 27-28 bed, 29-32 door, 33-44 colours, 45 ice, 46 sign, 47 fence, 48-49 slabs, 50-57 stairs, 58-61 slides, 62-73 wool, 74-85 carpets, 86 glass pane, 87 zip line post
 const SIGN = 46, SIGN_MAX = 60, EGG = 88;
 // Doors: bottom and top, shut or open. Anyone may open or shut one, even in a building that can't be changed.
 const DOOR = 29, DOOR_TOP = 30, DOOR_OPEN = 31, DOOR_TOP_OPEN = 32;
@@ -325,6 +327,12 @@ function sendSnapshot(room, peer) {
     map.forEach((b, i) => { g.push(i, b); });
     for (let k = 0; k < g.length; k += SNAP_CHUNK * 2) send(peer.ws, { t: 'glimsnap', d, edits: g.slice(k, k + SNAP_CHUNK * 2) });
   });
+  // the Uncharted Seas (2.0): the seed everyone sails by, and the builds out there (keyed by sector * VOX + cell)
+  if (room.sea && room.sea.size) {
+    const g = [];
+    room.sea.forEach((b, i) => { g.push(i, b); });
+    for (let k = 0; k < g.length; k += SNAP_CHUNK * 2) send(peer.ws, { t: 'seasnap', seed: room.seaSeed || null, edits: g.slice(k, k + SNAP_CHUNK * 2) });
+  }
   // portals to the Glimmer that someone in the room has lit
   if (room.portals && room.portals.length) send(peer.ws, { t: 'portals', list: room.portals });
   room.peers.forEach((p) => {
@@ -463,7 +471,7 @@ function handle(peer, msg) {
       peer.admin = false;
       peer.cid = cleanKey(msg.cid);
       usedCodes.add(code);
-      const r = { code, uid: (wantOk && cleanKey(msg.uid)) || newUid(), ownerKey: cleanKey(msg.ownerKey), roles: new Map(), emptyAt: null, created: clock(), hostId: peer.id, peers: new Map(), edits: new Map(), glim: new Map(), sky: new Map(), portals: [], seeding: true, jet: { pilot: null, pass: [], last: null, release: null, call: null, park: null } };
+      const r = { code, uid: (wantOk && cleanKey(msg.uid)) || newUid(), ownerKey: cleanKey(msg.ownerKey), roles: new Map(), emptyAt: null, created: clock(), hostId: peer.id, peers: new Map(), edits: new Map(), glim: new Map(), sky: new Map(), sea: new Map(), seaSeed: cleanSeed(msg.sea), portals: [], seeding: true, jet: { pilot: null, pass: [], last: null, release: null, call: null, park: null } };
       const hp = cleanPose(msg.heli, HELI_HOME);
       r.dummies = []; r.dummySeq = 1;
       r.heli = Object.assign(hp, { pilot: null, rope: 0, down: false, captives: [], dummies: [], bridge: msg.heli && msg.heli.bridge ? cleanPose(msg.heli.bridge, hp) : null,
@@ -480,7 +488,7 @@ function handle(peer, msg) {
       r.peers.set(peer.id, peer);
       rooms.set(code, r);
       peer.room = r;
-      send(peer.ws, { t: 'hosted', code, uid: r.uid, you: peer.id, peers: peerList(r), now: Date.now(), jet: r.jet, layout: r.layout, palace: palaceState(r), heli: heliState(r), dummies: dummyList(r), env: r.env, locks: r.locks, skis: skiState(r), signs: signList(r), bikes: bikeState(r), potty: r.potty, ctf: ctfState(r), hollowPw: r.hollowPw || null, teams: teamState(r), bottles: r.bottles || [] });
+      send(peer.ws, { t: 'hosted', code, uid: r.uid, sea: r.seaSeed, you: peer.id, peers: peerList(r), now: Date.now(), jet: r.jet, layout: r.layout, palace: palaceState(r), heli: heliState(r), dummies: dummyList(r), env: r.env, locks: r.locks, skis: skiState(r), signs: signList(r), bikes: bikeState(r), potty: r.potty, ctf: ctfState(r), hollowPw: r.hollowPw || null, teams: teamState(r), bottles: r.bottles || [] });
       return;
     }
     case 'seed': {
@@ -513,7 +521,7 @@ function handle(peer, msg) {
       const owner = !opts.hostCode && !!r.ownerKey && cleanKey(msg.ownerKey) === r.ownerKey;
       const hostless = !r.peers.has(r.hostId) || r.hostId === peer.id;
       if (owner || hostless) { r.hostId = peer.id; peer.admin = false; }
-      send(peer.ws, { t: 'joined', code, uid: r.uid, host: r.hostId === peer.id, owner, admin: peer.admin, you: peer.id, peers: peerList(r), now: Date.now(), jet: r.jet, layout: r.layout, tag: r.tag ? { it: r.tag.it, ends: r.tag.ends, scores: r.tag.scores } : null, palace: palaceState(r), heli: heliState(r), dummies: dummyList(r), env: r.env, locks: r.locks, skis: skiState(r), signs: signList(r), bikes: bikeState(r), potty: r.potty, ctf: ctfState(r), hollowPw: r.hollowPw || null });
+      send(peer.ws, { t: 'joined', code, uid: r.uid, sea: r.seaSeed || null, host: r.hostId === peer.id, owner, admin: peer.admin, you: peer.id, peers: peerList(r), now: Date.now(), jet: r.jet, layout: r.layout, tag: r.tag ? { it: r.tag.it, ends: r.tag.ends, scores: r.tag.scores } : null, palace: palaceState(r), heli: heliState(r), dummies: dummyList(r), env: r.env, locks: r.locks, skis: skiState(r), signs: signList(r), bikes: bikeState(r), potty: r.potty, ctf: ctfState(r), hollowPw: r.hollowPw || null });
       if (r.tag) r.tag.scores[peer.id] = r.tag.scores[peer.id] || 0;
       sendSnapshot(r, peer);
       broadcast(r, { t: 'peer', id: peer.id, name: peer.name, host: r.hostId === peer.id, admin: peer.admin, skin: peer.skin }, peer.id);
@@ -528,6 +536,14 @@ function handle(peer, msg) {
     case 'seeddim': {
       // a reopened room's host brings back its Glimmer and sky builds, before the island's own edits
       if (!room || peer.id !== room.hostId || !room.seeding || !Array.isArray(msg.edits)) return;
+      if (msg.d === 'sea') {
+        if (!room.sea) room.sea = new Map();
+        for (let k = 0; k + 1 < msg.edits.length && room.sea.size < VOX; k += 2) {
+          const i = msg.edits[k], b = msg.edits[k + 1];
+          if (Number.isInteger(i) && i >= 0 && i < SEA_SECTORS * VOX && Math.floor(i / VOX) !== SEA_HOME && Number.isInteger(b) && b >= 0 && b <= MAX_BLOCK) room.sea.set(i, b);
+        }
+        return;
+      }
       const map = msg.d === 'sky' ? room.sky : room.glim;
       for (let k = 0; k + 1 < msg.edits.length && map.size < VOX; k += 2) {
         const i = msg.edits[k], b = msg.edits[k + 1];
@@ -586,6 +602,24 @@ function handle(peer, msg) {
       if (!room[d]) room[d] = new Map();
       room[d].set(idxOf(x, y, z), b);
       broadcast(room, { t: 'glimedit', x, y, z, b, d, by: peer.id }, peer.id);
+      return;
+    }
+    // building out in the Uncharted Seas (2.0): s is the sector (0-24, 12 is the island itself)
+    case 'seaedit': {
+      if (!room) return;
+      const { x, y, z, b, s } = msg;
+      if (![x, y, z, b, s].every(Number.isInteger)) return;
+      if (s < 0 || s >= SEA_SECTORS || s === SEA_HOME) return;
+      if (x < 0 || z < 0 || x >= W || z >= D || y < 1 || y >= H || b < 0 || b > MAX_BLOCK) return;
+      const now = Date.now();
+      peer.tokens = Math.min(EDIT_BURST, peer.tokens + (now - peer.tokT) / 1000 * EDIT_RATE);
+      peer.tokT = now;
+      if (peer.tokens < 1) return;
+      peer.tokens -= 1;
+      if (!room.sea) room.sea = new Map();
+      if (room.sea.size >= VOX) return;
+      room.sea.set(s * VOX + idxOf(x, y, z), b);
+      broadcast(room, { t: 'seaedit', x, y, z, b, s, by: peer.id }, peer.id);
       return;
     }
     // a portal to the Glimmer lit by one person is lit for everyone in the room

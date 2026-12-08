@@ -43,6 +43,7 @@ Type `/help` in chat for the full list. The useful ones:
 - `/spawn jet`, `/spawn heli`, `/jet <dock>` bring the planes to you.
 - `/gamemode creative` or `/gamemode survival` (or `/gm c` and `/gm s`).
 - `/debug` (or F3) opens the debug screen. See [Debug screen](#debug-screen).
+- `/chart` opens the sea chart, and `/compass` shows or hides your compass. See [The Uncharted Seas](#the-uncharted-seas).
 - In a room, the host and admins can also use `/time`, `/weather`, `/announce`, `/freeze`, `/give` and `/kill`.
 
 ## What's in the game
@@ -60,6 +61,28 @@ Type `/help` in chat for the full list. The useful ones:
 - **The Sky Bomber:** a bomber with cannons, a machine gun and bombs. Owl and turtle owners can climb aboard.
 - **The army base:** a hidden hangar far out to sea under camouflage netting, behind sandbags and watchtowers, for owl owners, Slinky’s owner and Shelly’s owner. The bomber is parked there until you deploy it from the console (E); Tab opens its control panel (flight, mission and systems sections, with a status line saying what it is doing). The base sits in its own sea pocket, cut out of the land in the far south-east.
 - **Games:** tag, hide and seek, build battle, races, and capture the flag.
+
+## The Uncharted Seas
+
+Swim, ski or sail past the edge of the map and you come out into the Uncharted Seas: a 5 by 5 grid of open
+sea, with the island in the middle. Each square (a *sector*) is the size of the island's map, and you sail into
+the next one when you reach its edge. Past the outer ring the sea is too rough to go on.
+
+- **Islands:** 39 to 42 of them, made from a seed. There are five kinds: jungle, ice, mushroom, desert and sky
+  archipelago (floating rocks over a little island, with a spiral stair up). Every kind is in the first ring round
+  home. Each kind has four blocks of its own (20 new blocks in all), a creature you can say hello to (E), a ruin
+  with a loot chest, and a wisp nest.
+- **Islands load as you come near and unload as you sail away,** so far islands cost nothing.
+- **Discovering an island** (sailing close to it) puts it on your sea chart and counts toward the *Discovered
+  islands* badges on the pause page.
+- **Your skiff:** press E in the water to whistle it up, E to get in, WASD (or the stick on mobile) to sail and E
+  to step off.
+- **Compass:** you get one on your first trip. It sits at the top of the screen and points to the nearest island you
+  haven't found yet. `/compass` hides or shows it.
+- **Sea chart:** M at sea, `/chart`, or the *Sea chart* link on the island map.
+- **Builds at sea are kept**, per sector, apart from the island and the other worlds.
+- **In a room** everyone sails the host's seas (the same seed) and sees the same builds out there. You only see the
+  players in the same world and sector as you.
 
 ## Multiplayer
 
