@@ -22,7 +22,7 @@ const W = 352, D = 352, H = 80;
 const FX = 80, FZ = 92, FIELD_R = 24;
 const SEA_SECTORS = 25, SEA_HOME = 12; // the Uncharted Seas: a 5x5 grid of sectors, the island in the middle
 function cleanSeed(v) { return Number.isInteger(v) && v > 0 && v < 2147483648 ? v : null; }
-const MAX_BLOCK = 227; // 208-227 the Uncharted Seas' island blocks (2.0); 200-207 inner corner stairs (wood, stone); 198-199 ghost block, beacon; 185-197 top slabs, corner stairs, sky blocks; 183-184 runway, sponge; 177-182 the Glimmer's blocks (glimmoss, glimstone, spark ore, glimcrystal, glimwood, starleaf); 176 crafting table; 175 cherry blossom; 166-174 display, elevator, belts, paint bucket (tool), beat block, pet house; 156-165 slime, rails, spark doors, daylight sensor, glow blocks; 114-155 pistons, sticky pistons, their heads and observers, 93-113 redstone (wire, lever, button, plate, redstone block, lamp, NOT gates, delays, TNT, note block), 92 cracked stone (hides the tunnels), 91 lava, 90 magma, 89 obsidian, 88 Bazza's ostrich egg, 12 is water, 13 to 23 underground blocks, 24 marble, 25 gold, 26 snow, 27-28 bed, 29-32 door, 33-44 colours, 45 ice, 46 sign, 47 fence, 48-49 slabs, 50-57 stairs, 58-61 slides, 62-73 wool, 74-85 carpets, 86 glass pane, 87 zip line post
+const MAX_BLOCK = 229; // 228-229 the Kraken trophy and ink block (2.0); 208-227 the Uncharted Seas' island blocks (2.0); 200-207 inner corner stairs (wood, stone); 198-199 ghost block, beacon; 185-197 top slabs, corner stairs, sky blocks; 183-184 runway, sponge; 177-182 the Glimmer's blocks (glimmoss, glimstone, spark ore, glimcrystal, glimwood, starleaf); 176 crafting table; 175 cherry blossom; 166-174 display, elevator, belts, paint bucket (tool), beat block, pet house; 156-165 slime, rails, spark doors, daylight sensor, glow blocks; 114-155 pistons, sticky pistons, their heads and observers, 93-113 redstone (wire, lever, button, plate, redstone block, lamp, NOT gates, delays, TNT, note block), 92 cracked stone (hides the tunnels), 91 lava, 90 magma, 89 obsidian, 88 Bazza's ostrich egg, 12 is water, 13 to 23 underground blocks, 24 marble, 25 gold, 26 snow, 27-28 bed, 29-32 door, 33-44 colours, 45 ice, 46 sign, 47 fence, 48-49 slabs, 50-57 stairs, 58-61 slides, 62-73 wool, 74-85 carpets, 86 glass pane, 87 zip line post
 const SIGN = 46, SIGN_MAX = 60, EGG = 88;
 // Doors: bottom and top, shut or open. Anyone may open or shut one, even in a building that can't be changed.
 const DOOR = 29, DOOR_TOP = 30, DOOR_OPEN = 31, DOOR_TOP_OPEN = 32;
@@ -234,7 +234,7 @@ function cleanName(s) {
 const SKIN_COLORS = ['skin', 'hair', 'shirt', 'pants', 'shoes', 'hat', 'rod', 'petHat', 'petCollar', 'petSaddle'];
 const SKIN_STYLES = {
   kind: ['person', 'rod'],
-  hairStyle: ['short', 'long', 'none'], face: ['eyes', 'smile', 'visor'], hatStyle: ['none', 'cap', 'beanie', 'crown', 'top', 'party', 'pirate', 'cowboy', 'flame', 'dragon'],
+  hairStyle: ['short', 'long', 'none'], face: ['eyes', 'smile', 'visor'], hatStyle: ['none', 'cap', 'beanie', 'crown', 'top', 'party', 'pirate', 'cowboy', 'flame', 'dragon', 'kraken'],
   headWrap: ['front', 'all'],
   rodStyle: ['pillars', 'swirl', 'tendrils', 'legs'],
   effect: ['none', 'embers', 'wind', 'bubbles', 'sparkles', 'smoke'],

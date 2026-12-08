@@ -44,6 +44,7 @@ Type `/help` in chat for the full list. The useful ones:
 - `/gamemode creative` or `/gamemode survival` (or `/gm c` and `/gm s`).
 - `/debug` (or F3) opens the debug screen. See [Debug screen](#debug-screen).
 - `/chart` opens the sea chart, and `/compass` shows or hides your compass. See [The Uncharted Seas](#the-uncharted-seas).
+- `/kraken` calls up the Kraken. See [The Kraken raid](#the-kraken-raid).
 - In a room, the host and admins can also use `/time`, `/weather`, `/announce`, `/freeze`, `/give` and `/kill`.
 
 ## What's in the game
@@ -83,6 +84,15 @@ the next one when you reach its edge. Past the outer ring the sea is too rough t
 - **Builds at sea are kept**, per sector, apart from the island and the other worlds.
 - **In a room** everyone sails the host's seas (the same seed) and sees the same builds out there. You only see the
   players in the same world and sector as you.
+
+## The Kraken raid
+
+`/kraken` calls up a co-op boss in the deep water just east of Atlantis, off the north coast (in a room, the host
+or an admin calls it; `/tp kraken` takes you there). It can also rise by itself in a storm, unless that's turned
+off in Settings. It has three phases: tentacles that grab boats and players (hit the tentacle to free them), then
+ink clouds and whirlpools, then its head surfaces with a glowing gem that takes double damage. Bows, spears, knives,
+swords, the trident, torpedoes, TNT, grenades and pet powers all hurt it, and its health grows with the number of
+players. Beat it for a Kraken trophy, ink blocks, the Kraken hat and the Krakenslayer badge.
 
 ## Multiplayer
 

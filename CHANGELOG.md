@@ -121,3 +121,58 @@ skiff, the compass, the chart, sailing between sectors and home, builds kept aft
 old save). The existing tests that touch worlds and rooms (`sessions`, `p2p`, `sky-dimension`) still pass.
 `glimmer-mapless` has one check ("on the island, M opens the map") that fails the same way on `main`, so it isn't
 from 2.0; it's looked at again in Phase 7.
+
+### Phase 3 — Kraken raid
+
+**What's new**
+
+- **The Kraken raid:** a co-op boss fight in the deep water just east of Atlantis, off the north coast. `/kraken`
+  calls it up (in a room, the host or an admin), `/kraken stop` sends it away, and `/tp kraken` takes you there.
+  It can also rise by itself: each storm has a 30% chance, once someone is within 120 blocks of its waters, at most
+  once every 15 minutes.
+- **Three phases**, by its health:
+  1. **Tentacles** (above two thirds): six tentacles circle it. One picks a player, a red ring warns for 1.5
+     seconds, then it grabs them if they're still there. You're pulled off whatever you were riding, and a jet ski
+     or skiff is flung away. After a few seconds it throws you (two hearts in survival), unless someone frees you
+     by hitting that tentacle. A tentacle that misses slaps the water.
+  2. **Ink and whirlpools** (one third to two thirds): ink clouds land on players and black out the view, and two
+     whirlpools circle it, dragging swimmers, jet skis and skiffs round and in (a heart at the centre in survival).
+  3. **The head surfaces** (below a third): a glowing gem on its brow is the weak point, taking double damage, while
+     the tentacles take a little less. It slams the sea every few seconds; a ring warns first, then a wave knocks
+     everyone near back.
+- **What hurts it:** arrows (4, fire arrows 6), thrown spears (2.5× the spear), throwing knives (3), swords and
+  spears up close (2× their damage), the King's trident (a jab 7, its wave 15), submarine torpedoes (12), TNT (25),
+  grenades (15) and pet powers used nearby (10, once every 5 seconds). The head shrugs off hits until phase 3.
+- **Health grows with the room:** 300 for one player, and 75% more for each extra player in the island world.
+  When someone joins or leaves mid-fight, its health is rescaled and keeps the same fraction.
+- **A health bar** at the top with the phase and the numbers. **Boss music** (drums, bass and a minor riff, made in
+  the browser) plays within 150 blocks and gets faster in the last phase. **Screen shake** on grabs, slams and its
+  defeat.
+- **Rewards** for everyone who fought (who hit it, or was in its waters): a **Kraken trophy** block, 16 **ink
+  blocks**, 100 coins, the **Kraken hat** (the first time; it's in the skin menu, and other players see it) and the
+  **Krakenslayer** badge. Once you've won, the trophy and ink are in the block picker too.
+- **Settings:** *The Kraken can rise in storms* and *Boss music*, both on by default.
+- **Multiplayer:** the host runs the fight and sends its state four times a second. Everyone else sends their hits to
+  the host, and a guest's hit shows straight away. If the host leaves mid-fight, the new host carries on from the
+  last state. It travels as a room `game` message, so older servers relay it unchanged and older clients ignore it.
+- **For the story:** `krStart({story, x, z})` calls it up anywhere with win and end callbacks, ready for Chapter 5.
+
+**Decisions**
+
+- **East of Atlantis, not right over it.** The sea surface over the lost city is walled off by its "cold current",
+  which keeps out everyone who hasn't found the way in. Moving that wall would change how Atlantis works, so the
+  Kraken rises in the open deep water just east of it (around x 150, z 18) instead.
+- **The old storm kraken by the shipwreck stays as it was.** It's a different, harmless one (it only bucks jet skis
+  and frightens off), and the trident and torpedoes still scare it away.
+- **A room's host or an admin calls it up**, like `/weather` and `/time`, because it affects everyone in the room.
+- **TNT is counted once.** Every player whose game sees the blast reports it, so the host counts each TNT block
+  once.
+- **No time limit**, but if nobody is within its waters for 90 seconds it sinks away, with no reward.
+- Two new blocks (ids 228–229). The room server's block limit goes up to match; an older server would drop them
+  from room builds, as it does for any block it doesn't know.
+
+**Tests:** `h/kraken.e2e.js` (45 checks: every kind of hit, the grab and freeing, the three phases, the music and
+its setting, winning and its rewards, storms with the setting on and off, settings and rewards after a reload, and a
+two-player room: a guest can't call it up, health for two, a guest's hit counts, the phase is shared, both are
+rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas.e2e.js` and the hub tests still pass.
+

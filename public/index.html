@@ -845,6 +845,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Sky Palace</dt><dd>East, high up. Owl Hopper only.</dd>
         <dt>Helicopter</dt><dd>E at North Shore. H rope, J let go, K bridge.</dd>
         <dt>Jet skis</dt><dd>E at the campsite jetty.</dd>
+        <dt>The Kraken</dt><dd>/kraken calls it up by Atlantis, off the north coast. Hit its tentacles, then the gem on its head. Tridents, torpedoes, spears, bows, TNT and pet powers all work.</dd>
         <dt>Uncharted Seas</dt><dd>Swim or sail past the edge of the map. E in the water whistles up your skiff. M or /chart shows the sea chart.</dd>
         <dt>One ride at a time</dt><dd>Getting on something gets you off whatever you were on. A teleport, a knock-out or a trip to another world gets you off everything.</dd>
         <dt>Cable car</dt><dd>E at the summit or the cottage.</dd>
@@ -1025,8 +1026,10 @@ const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,LOG:5,LEAVES:6,PLANKS:7,BRICK:8,GLA
      Sky archipelago: skygrass, floatstone, cloudwood, sunstone */
   JLOG:208,JLEAVES:209,BAMBOO:210,MOSSY:211,PICE:212,FROST:213,SNOWBRICK:214,ICELAMP:215,
   MYCEL:216,MSTEM:217,MCAP:218,GLOWCAP:219,REDSAND:220,CACTUS:221,SANDBRICK:222,TURQ:223,
-  SKYGRASS:224,FLOAT:225,CLOUDWOOD:226,SUNSTONE:227};
-const MAXB=88,LASTB=227;
+  SKYGRASS:224,FLOAT:225,CLOUDWOOD:226,SUNSTONE:227,
+  /* 2.0: the Kraken raid's rewards */
+  KTROPHY:228,INK:229};
+const MAXB=88,LASTB=229;
 /* redstone's state: its parts, gate outputs, what's powered, lit TNT. Up here so the world can be built before it */
 const rs={cells:new Set(),scanned:false,t:0,out:new Map(),hist:new Map(),pow:new Map(),devOn:new Set(),doorBy:new Set(),tnt:new Map(),btn:new Map(),obs:new Map(),cool:new Map(),zap:new Map(),disp:new Map(),elevOn:new Set(),beltOn:new Set(),railOn:new Set(),tick:0,flights:0,notes:0,booms:0,pushes:0,ac:null};
 function isWireB(b){return b===B.WIRE||b===B.WIRE_ON;}
@@ -1079,7 +1082,7 @@ NAMES[B.BEACON]='Beacon';
 for(let k=0;k<4;k++){NAMES[B.INNER_WOOD+k]='Wood inner corner';NAMES[B.INNER_STONE+k]='Stone inner corner';}
 [['JLOG','Jungle log'],['JLEAVES','Jungle leaves'],['BAMBOO','Bamboo'],['MOSSY','Mossy brick'],['PICE','Packed ice'],['FROST','Froststone'],['SNOWBRICK','Snow brick'],['ICELAMP','Ice lamp'],
   ['MYCEL','Mycelium'],['MSTEM','Mushroom stem'],['MCAP','Mushroom cap'],['GLOWCAP','Glowcap'],['REDSAND','Red sand'],['CACTUS','Cactus'],['SANDBRICK','Sand brick'],['TURQ','Turquoise'],
-  ['SKYGRASS','Skygrass'],['FLOAT','Floatstone'],['CLOUDWOOD','Cloudwood'],['SUNSTONE','Sunstone']].forEach(function(q){NAMES[B[q[0]]]=q[1];});
+  ['SKYGRASS','Skygrass'],['FLOAT','Floatstone'],['CLOUDWOOD','Cloudwood'],['SUNSTONE','Sunstone'],['KTROPHY','Kraken trophy'],['INK','Ink block']].forEach(function(q){NAMES[B[q[0]]]=q[1];});
 /* the island blocks, by kind (the picker lists them after the sky's) */
 const SEA_BLOCKS=[B.JLOG,B.JLEAVES,B.BAMBOO,B.MOSSY,B.PICE,B.FROST,B.SNOWBRICK,B.ICELAMP,B.MYCEL,B.MSTEM,B.MCAP,B.GLOWCAP,B.REDSAND,B.CACTUS,B.SANDBRICK,B.TURQ,B.SKYGRASS,B.FLOAT,B.CLOUDWOOD,B.SUNSTONE];
 /* the last slot (0) is the item slot: it holds an item, not a block */
@@ -1815,6 +1818,21 @@ paint(163,function(u,v){const r=Math.hypot(u-0.5,v-0.5),ring=0.5+0.5*Math.sin(r*
 paint(164,function(u,v){const g=0.5+0.5*Math.sin((u*7+pf(u,v*0.4,1641)*2.5)*Math.PI*2);return mulc(mixc([200,208,226],[236,240,250],g*0.7),bev(u,v,1));});
 /* sunstone: warm golden crystal that glows */
 paint(165,function(u,v){const vo=vor(u,v,3,1651),f=1-smooth(0,0.5,vo.d1);return mixc([255,190,70],[255,246,200],f*0.85);});
+/* the Kraken trophy: a gold plaque on top, a purple kraken face on each side on dark wood */
+paint(166,function(u,v){const e=Math.max(Math.abs(u-0.5),Math.abs(v-0.5));return mulc(e>0.42?[120,78,40]:mixc([240,190,70],[255,226,130],pf(u,v,1661)),bev(u,v,0.8));});
+paint(167,function(u,v){return mulc(mixc([96,60,32],[120,78,40],pf(u,v,1671)),bev(u,v,0.8));});
+paint(168,function(u,v){
+  const wood=mixc([96,60,32],[124,82,44],pf(u*0.4,v*2,1681));
+  const hx=(u-0.5)/0.3,hy=(v-0.4)/0.26,inHead=hx*hx+hy*hy<1&&v<0.62;
+  const leg=v>0.56&&v<0.86&&Math.abs(((u-0.18)/0.16)%1-0.5)<0.22&&u>0.16&&u<0.84;
+  let c=wood;
+  if(inHead||leg)c=mixc([118,52,138],[150,72,168],pf(u,v,1683));
+  if(inHead&&Math.abs(v-0.42)<0.06&&(Math.abs(u-0.38)<0.06||Math.abs(u-0.62)<0.06))c=Math.abs(v-0.42)<0.03&&(Math.abs(u-0.38)<0.025||Math.abs(u-0.62)<0.025)?[20,20,20]:[255,225,74];
+  if(v>0.88)c=[200,160,60];
+  return mulc(c,bev(u,v,0.8));
+});
+/* ink block: glossy black with purple swirls */
+paint(169,function(u,v){const sw=0.5+0.5*Math.sin((u*3+v*2+pf(u,v,1691)*2.2)*Math.PI*2);return mulc(mixc([18,12,30],[70,36,96],Math.pow(sw,4)*0.8),bev(u,v,0.6));});
 paint(204,function(u,v){
   /* a pale teal ghost: bright, nearly solid edges and a faint, shimmering see-through middle */
   const e=Math.min(u,v,1-u,1-v),n=pf(u,v,2041),band=pn(u,v,8,2043);
@@ -1853,6 +1871,7 @@ BT[B.PICE]=[146,146,146];BT[B.FROST]=[147,147,147];BT[B.SNOWBRICK]=[148,148,148]
 BT[B.MYCEL]=[150,2,151];BT[B.MSTEM]=[152,152,152];BT[B.MCAP]=[153,153,153];BT[B.GLOWCAP]=[154,154,154];
 BT[B.REDSAND]=[155,155,155];BT[B.CACTUS]=[156,156,157];BT[B.SANDBRICK]=[158,158,158];BT[B.TURQ]=[159,159,159];
 BT[B.SKYGRASS]=[160,162,161];BT[B.FLOAT]=[162,162,162];BT[B.CLOUDWOOD]=[163,163,164];BT[B.SUNSTONE]=[165,165,165];
+BT[B.KTROPHY]=[166,167,168];BT[B.INK]=[169,169,169];
 BT[B.GHOST]=[204,204,204];BT[B.BEACON]=[205,205,205];for(let k=0;k<4;k++){BT[B.INNER_WOOD+k]=[8,8,8];BT[B.INNER_STONE+k]=[3,3,3];}BT[B.SLIME]=[81,81,81];BT[B.RAIL]=[82,82,82];BT[B.PRAIL]=[88,88,88];BT[B.SDOOR]=BT[B.SDOOR_OPEN]=[92,92,92];BT[B.DSENSOR]=[93,8,8];BT[B.GLOW]=[94,94,94];BT[B.GLOW+1]=[95,95,95];BT[B.GLOW+2]=[96,96,96];BT[B.DISPLAY]=[113,113,97];BT[B.ELEV]=[114,3,3];for(let k=0;k<4;k++)BT[B.BELT+k]=[115+k,119,119];BT[B.PAINT]=[120,120,120];BT[B.BEAT]=[121,121,121];BT[B.PETBED]=[9,8,122];BT[B.BLOSSOM]=[123,123,123];BT[B.CRAFT]=[124,8,125];BT[B.GLIMMOSS]=[126,128,127];BT[B.GLIMSTONE]=[128,128,128];BT[B.SPARKORE]=[129,129,129];BT[B.GLIMCRYSTAL]=[130,130,130];BT[B.GLIMWOOD]=[131,131,132];BT[B.STARLEAF]=[133,133,133];BT[B.RUNWAY]=BT[B.WHITE];BT[B.SPONGE]=[200,200,200];BT[B.CLOUD]=[201,201,201];BT[B.SKYSTONE]=[202,202,202];BT[B.STARLAMP]=[203,203,203];BT[B.SLAB_WOOD_TOP]=[8,8,8];BT[B.SLAB_STONE_TOP]=[3,3,3];for(let k=0;k<4;k++){BT[B.CORNER_WOOD+k]=[8,8,8];BT[B.CORNER_STONE+k]=[3,3,3];}
 
 /* ---------- world data and generation ---------- */
@@ -5372,14 +5391,14 @@ const SKIN_COLORS={
 };
 const SKIN_STYLES={
   kind:['person','rod'],
-  hairStyle:['short','long','none'],face:['eyes','smile','visor'],hatStyle:['none','cap','beanie','crown','top','party','pirate','cowboy','flame','dragon'],
+  hairStyle:['short','long','none'],face:['eyes','smile','visor'],hatStyle:['none','cap','beanie','crown','top','party','pirate','cowboy','flame','dragon','kraken'],
   headWrap:['front','all'],
   rodStyle:['pillars','swirl','tendrils','legs'],
   effect:['none','embers','wind','bubbles','sparkles','smoke'],
   pet:['none','hoot','snowy','goldie','biscuit','mochi','cinder','horse','slinky','goat','axel','fox','chimp','turtle','rat','bunny','penguin','hedgehog','otter','bee','frog','yak'],
   petHatStyle:['none','top','party','crown','bow','beanie','witch','santa','sparkler'],petCollarStyle:['none','plain','bell','bandana','robe'],petSaddleStyle:['none','plain','fancy']
 };
-const STYLE_NAMES={witch:'Witch hat',santa:'Santa hat',sparkler:'Sparkler',robe:'Bathrobe',flame:'Flame hat',dragon:'Dragon helm',short:'Short',long:'Long',none:'None',eyes:'Eyes',smile:'Smile',visor:'Visor',cap:'Cap',beanie:'Beanie',crown:'Crown',
+const STYLE_NAMES={witch:'Witch hat',santa:'Santa hat',sparkler:'Sparkler',robe:'Bathrobe',flame:'Flame hat',dragon:'Dragon helm',kraken:'Kraken hat',short:'Short',long:'Long',none:'None',eyes:'Eyes',smile:'Smile',visor:'Visor',cap:'Cap',beanie:'Beanie',crown:'Crown',
   person:'Person',rod:'Rod creature',front:'Front only',all:'All sides',
   pillars:'Pillars',swirl:'Swirl',tendrils:'Tendrils',legs:'Legs',
   embers:'Embers',wind:'Wind',bubbles:'Bubbles',sparkles:'Sparkles',smoke:'Smoke',
@@ -5460,7 +5479,7 @@ function cleanSkin(raw,fallback){
   return o;
 }
 /* the shop's hats stay locked until you buy them (read straight from storage, so it works before the shop loads) */
-function hatLocked(v){if(['top','party','pirate','cowboy','flame','dragon'].indexOf(v)<0)return false;try{const q=JSON.parse(localStorage.getItem('voxel-isle-coins')||'null');return!(q&&Array.isArray(q.hats)&&q.hats.indexOf(v)>=0);}catch(e){return true;}}
+function hatLocked(v){if(['top','party','pirate','cowboy','flame','dragon','kraken'].indexOf(v)<0)return false;try{const q=JSON.parse(localStorage.getItem('voxel-isle-coins')||'null');return!(q&&Array.isArray(q.hats)&&q.hats.indexOf(v)>=0);}catch(e){return true;}}
 function skinSwatch(k){return k.kind==='rod'?k.rod:k.shirt;}
 const mySkin=(function(){
   let saved=null;
@@ -5601,6 +5620,13 @@ function hatParts(head,k,add){
   else if(k.hatStyle==='pirate'){add(head,avGeo.pirateCrown,'#1d1d22');add(head,avGeo.pirateBrim,'#1d1d22');add(head,avGeo.skull,'#f6f6f2',0,0.32,-0.2);}
   else if(k.hatStyle==='flame'){add(head,avGeo.flameA,'#ff6a1a');add(head,avGeo.flameB,'#ffd34a',0.09,0.02,0.03);add(head,avGeo.flameB,'#ffb030',-0.08,0.0,-0.04);}
   else if(k.hatStyle==='dragon'){add(head,avGeo.dragonDome,'#8a2a1a');add(head,avGeo.hornL,'#f4efe0');add(head,avGeo.hornR,'#f4efe0');add(head,avGeo.ridge,'#c8402a',0,0,0.12);add(head,avGeo.ridge,'#c8402a',0,-0.05,0.2);}
+  else if(k.hatStyle==='kraken'){
+    /* a little purple kraken sat on your head, its tentacles hanging round */
+    if(!avGeo.krDome){avGeo.krDome=new THREE.SphereGeometry(0.29,20,12,0,Math.PI*2,0,Math.PI*0.62).translate(0,0.04,0);avGeo.krTent=new THREE.CylinderGeometry(0.035,0.018,0.26,6).translate(0,-0.13,0);avGeo.krEye=new THREE.SphereGeometry(0.05,10,8);avGeo.krPupil=new THREE.SphereGeometry(0.025,8,6);}
+    add(head,avGeo.krDome,'#7a3a8c');
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2,t=add(head,avGeo.krTent,i%2?'#e07a9a':'#7a3a8c',Math.cos(a)*0.27,0.08,Math.sin(a)*0.27);t.rotation.z=-Math.cos(a)*0.5;t.rotation.x=Math.sin(a)*0.5;}
+    [-1,1].forEach(function(s){add(head,avGeo.krEye,'#ffe14a',s*0.09,0.24,-0.22);add(head,avGeo.krPupil,'#111111',s*0.09,0.24,-0.265);});
+  }
   else if(k.hatStyle==='cowboy'){add(head,avGeo.cowBrim,'#8a5a2c');add(head,avGeo.cowCrown,'#8a5a2c');add(head,avGeo.cowBand,'#3a2614');}
   else if(k.hatStyle==='crown'){
     const gold='#ffcf4a';add(head,avGeo.crown,gold);
@@ -6465,7 +6491,7 @@ function buildSkinUI(){
       const seg=document.createElement('div');seg.className='seg';
       skinCtl[gr.style]=SKIN_STYLES[gr.style].map(function(v){
         const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=STYLE_NAMES[v];b.dataset.v=v;
-        b.addEventListener('click',function(){if(gr.style==='hatStyle'&&hatLocked(v)){toast('🔒 Buy the '+STYLE_NAMES[v].toLowerCase()+' at the Island Shop, by where you start.');return;}mySkin[gr.style]=v;skinChanged();});
+        b.addEventListener('click',function(){if(gr.style==='hatStyle'&&hatLocked(v)){toast(v==='kraken'?'🔒 Beat the Kraken (/kraken) to earn the Kraken hat.':'🔒 Buy the '+STYLE_NAMES[v].toLowerCase()+' at the Island Shop, by where you start.');return;}mySkin[gr.style]=v;skinChanged();});
         seg.appendChild(b);return b;
       });
       box.appendChild(seg);
@@ -9404,7 +9430,8 @@ const COMMANDS=[
   ['seeds','','scatter pigeon seed in front of you (or press N): the pigeons crowd round'],
   ['photo','','photo mode: hide the screen, swing the camera round, pick the time of day and save a picture (or press O)'],
   ['chart','','the sea chart: the Uncharted Seas and the islands you’ve found out there (M shows it when you’re at sea)'],
-  ['compass','','show or hide your compass (it points to the nearest uncharted island)']
+  ['compass','','show or hide your compass (it points to the nearest uncharted island)'],
+  ['kraken','[stop]','call up the Kraken by Atlantis for a co-op boss fight (in a room: the host or an admin). /kraken stop sends it away. /tp kraken takes you there']
 ];
 function cmdAdmin(){return!inRoom()||net.host||net.admin;}
 function runCommand(t){
@@ -9461,7 +9488,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -9692,6 +9719,7 @@ const TP_PLACES={
   cinder:'den',den:'den',lair:'den',dragon:'den',
   clover:'paddock',horse:'paddock',paddock:'paddock',stable:'paddock',
   lighthouse:'lighthouse','light house':'lighthouse',
+  kraken:'kraken',
   potty:'potty','porta potty':'potty','porta-potty':'potty',toilet:'potty',loo:'potty',
   un:'un','united nations':'un',nations:'un','island nations':'un',assembly:'un',
   volcano:'volcano','volcano island':'volcano',ember:'volcano',
@@ -9745,6 +9773,7 @@ function tpPlace(w){
     const x=TH.cx+0.5,at=standAt([[x,TH.PY+1,TH.z1-1.5],[x,TH.PY+1,TH.z1-3.5],[TH.x0+2.5,TH.PY+1,TH.cz+0.5],[x,TH.G+2,TH.sz1+2.5]]);
     return at?tpTo(at.x,at.y,at.z,'the owls’ treehouse'):tpTo(x,TH.PY+2,TH.cz+0.5,'the owls’ treehouse');
   }
+  if(id==='kraken'){if(dim.on){sysChat('The Kraken only rises on the island’s seas. Come home first.');return true;}return tpTo(KR.x+20,SEA+0.3,KR.z+12,kr.on?'the Kraken’s waters':'the sea by Atlantis, where the Kraken rises');}
   if(id==='atlantis'){
     if(mySkin.pet!=='goldie'){tpTo(AT.x1+3.5,SEA+0.3,AT.cz+0.5,'the sea above Goldie’s house (only Goldie’s owner can go in)');return true;}
     const at=standAt([[AT.cx+0.5,7,AT.cz+0.5],[AT.cx+2.5,7,AT.cz+0.5],[AT.cx-1.5,7,AT.cz+0.5]],4);
@@ -10635,7 +10664,7 @@ function petSpecial(){
   return fireBreath();
 }
 function petPower(){
-  const r=petPowerInner();if(r)petGainXP(3);return r;
+  const r=petPowerInner();if(r){petGainXP(3);if(X2.krPet)X2.krPet();}return r;
 }
 function petPowerInner(){
   if(mySkin.pet==='goldie'){if(P.dash){P.dash=null;toast('Goldie\u2019s bubble pops.');return true;}return startDash();}
@@ -16863,6 +16892,7 @@ function tridentWave(){
   skis.forEach(function(s){const d=Math.hypot(s.x-P.x,s.z-P.z);if(d<18&&d>0.1&&!s.land){s.x+=(s.x-P.x)/d*3;s.z+=(s.z-P.z)/d*3;s.h+=1.2;}});
   let popped=0;realm.jelly.forEach(function(j){if(j.visible&&j.position.distanceTo(new THREE.Vector3(P.x,P.y,P.z))<14){popJelly(j);popped++;}});
   if(kraken.u>0.2&&Math.hypot(P.x-SHIP.x,P.z-SHIP.z)<40)scareKraken();
+  if(X2.krWave)X2.krWave();
   butler.shooT=Math.max(butler.shooT,now+30000);
   toast('🌊 WHOOOSH! A great wave rolls out from the trident.'+(popped?' '+popped+' jellyfish go pop!':''));
   return true;
@@ -16935,6 +16965,7 @@ function torpTick(dt){
     let hit=tp.t>3||(get(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z))!==B.WATER&&get(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z))!==0);
     realm.jelly.forEach(function(j){if(!hit&&j.visible&&j.position.distanceTo(p)<1.4){popJelly(j);hit=true;toast('🫧 POP! Got a jellyfish.');}});
     if(!hit&&kraken.u>0.3&&Math.hypot(p.x-SHIP.x,p.z-SHIP.z)<12){scareKraken();hit=true;}
+    if(!hit&&X2.krTorp&&X2.krTorp(p))hit=true;
     if(hit){splash(p.x,p.y,p.z,20,0.7);scene.remove(tp.m);torps.splice(k,1);}
   }
   realm.jelly.forEach(function(j){if(!j.visible&&j.userData.popT&&now>j.userData.popT){j.userData.popT=0;j.visible=true;}});
@@ -17481,6 +17512,7 @@ function rsBoom(i){
     if(inRoom()){net.pending.set(j,0);netSend({t:'edit',x:x,y:y,z:z,b:0});}else edits.set(j,0);
   }
   if(!inRoom())scheduleSave();
+  if(X2.krBoom)X2.krBoom(cx+0.5,cy+0.5,cz+0.5,25,'t'+i);
   const d=Math.hypot(P.x-(cx+0.5),P.y-(cy+0.5),P.z-(cz+0.5));
   if(Math.hypot(cam.x-cx,cam.z-cz)<200){
     jetBoom(cx+0.5,cy+0.5,cz+0.5);
@@ -18111,7 +18143,7 @@ function bbTick(){
   const others=b.players.filter(function(i){return i!==net.you;});
   return'🗳️ Vote with '+others.map(function(id,k){return'<b>'+(k+1)+'</b> '+esc(gName(id));}).join(' · ')+(b.myVote!==null?' · voted':'');
 }
-function gameMsg(m){const d=m.data||{};if(m.kind==='hs')hsMsg(m.by,d);else if(m.kind==='bb')bbMsg(m.by,d);else if(m.kind==='league')leagueMsg(m.by,d);else if(m.kind==='disco'&&d.song>=0&&d.song<SONGS.length)disco.song=d.song|0;else if(m.kind==='pa'&&d.text)showAnnounce('📢 '+gName(m.by)+', cabin crew',String(d.text).slice(0,100));}
+function gameMsg(m){const d=m.data||{};if(m.kind==='hs')hsMsg(m.by,d);else if(m.kind==='bb')bbMsg(m.by,d);else if(m.kind==='league')leagueMsg(m.by,d);else if(m.kind==='disco'&&d.song>=0&&d.song<SONGS.length)disco.song=d.song|0;else if(m.kind==='pa'&&d.text)showAnnounce('📢 '+gName(m.by)+', cabin crew',String(d.text).slice(0,100));else if(X2.game&&Object.prototype.hasOwnProperty.call(X2.game,m.kind))X2.game[m.kind](m.by,d);}
 function gamesTick(){const a=hsTick(),b=bbTick(),c=boatTick();gHud(playing?[a,b,c].filter(Boolean).join('<br>'):'');}
 
 function renderAchievements(){
@@ -19037,7 +19069,7 @@ function renderLeague(){
    On the Paused page: sound volume, view distance, mouse sensitivity, and colour-blind map markers (letters
    on the map's markers as well as colours). Kept in this browser */
 const SET_KEY='voxel-isle-settings';
-const settings=(function(){const d={vol:0.7,view:196,sens:1,cb:false};try{const q=JSON.parse(localStorage.getItem(SET_KEY)||'null');if(q&&typeof q==='object'){if(isFinite(q.vol))d.vol=Math.max(0,Math.min(1,+q.vol));if(isFinite(q.view))d.view=Math.max(96,Math.min(260,+q.view));if(isFinite(q.sens))d.sens=Math.max(0.3,Math.min(3,+q.sens));d.cb=!!q.cb;}}catch(e){}return d;})();
+const settings=(function(){const d={vol:0.7,view:196,sens:1,cb:false};try{const q=JSON.parse(localStorage.getItem(SET_KEY)||'null');if(q&&typeof q==='object'){if(isFinite(q.vol))d.vol=Math.max(0,Math.min(1,+q.vol));if(isFinite(q.view))d.view=Math.max(96,Math.min(260,+q.view));if(isFinite(q.sens))d.sens=Math.max(0.3,Math.min(3,+q.sens));d.cb=!!q.cb;if(q.krakenAuto===false)d.krakenAuto=false;if(q.bossMusic===false)d.bossMusic=false;}}catch(e){}return d;})();
 function settingsSave(){try{localStorage.setItem(SET_KEY,JSON.stringify(settings));}catch(e){}}
 function soundOn(){return settings.vol>0.001;}
 function sfxVol(){return settings.vol;}
@@ -19047,6 +19079,8 @@ function setSetting(k,v){
   else if(k==='view')settings.view=Math.max(96,Math.min(260,Math.round(+v)));
   else if(k==='sens')settings.sens=Math.max(0.3,Math.min(3,+v));
   else if(k==='cb')settings.cb=!!v;
+  else if(k==='krakenAuto')settings.krakenAuto=!!v;
+  else if(k==='bossMusic')settings.bossMusic=!!v;
   else return false;
   settingsSave();applySettings();renderSettings();if(mapOpen)drawMap();return true;
 }
@@ -19059,6 +19093,8 @@ function renderSettings(){
       '<label class="setrow"><span>Mouse speed</span><input type="range" id="setSens" min="0.3" max="3" step="0.1"><b id="setSensV"></b></label>'+
       '<label class="setrow chk"><input type="checkbox" id="setCB"><span>Colour-blind map markers</span></label>'+
       '<label class="setrow chk"><input type="checkbox" id="setBlocky"><span>Blocky shapes (reloads the game)</span></label>'+
+      '<label class="setrow chk"><input type="checkbox" id="setKrAuto"><span>The Kraken can rise in storms</span></label>'+
+      '<label class="setrow chk"><input type="checkbox" id="setBossMus"><span>Boss music</span></label>'+
       '<label class="setrow"><span>Game mode</span><select id="setMode"><option value="creative">Creative</option><option value="survival">Survival</option></select></label>'+
       '<label class="setrow chk"><input type="checkbox" id="setDbg"><span>Debug screen (F3)</span></label>';
     $('setVol').addEventListener('input',function(e){setSetting('vol',e.target.value);});
@@ -19066,6 +19102,8 @@ function renderSettings(){
     $('setSens').addEventListener('input',function(e){setSetting('sens',e.target.value);});
     $('setCB').addEventListener('change',function(e){setSetting('cb',e.target.checked);});
     $('setBlocky').addEventListener('change',function(e){setBlocky(e.target.checked);});
+    $('setKrAuto').addEventListener('change',function(e){setSetting('krakenAuto',e.target.checked);});
+    $('setBossMus').addEventListener('change',function(e){setSetting('bossMusic',e.target.checked);});
     $('setMode').addEventListener('change',function(e){setGameMode(e.target.value);});
     $('setDbg').addEventListener('change',function(e){if(e.target.checked!==DBG.on)dbgToggle();});
   }
@@ -19075,6 +19113,7 @@ function renderSettings(){
   $('setSens').value=settings.sens;$('setSensV').textContent=settings.sens.toFixed(1)+'×';
   $('setCB').checked=settings.cb;
   $('setBlocky').checked=BLOCKY;
+  $('setKrAuto').checked=settings.krakenAuto!==false;$('setBossMus').checked=settings.bossMusic!==false;
   $('setMode').value=gameMode;
 }
 /* blocky shapes are picked when the game starts, so switching reloads it (your island is saved first) */
@@ -21728,6 +21767,7 @@ function grenadeTick(a,dt,now){
 /* the blast: everyone's game shows it and shoves its own player; the thrower's game blows the hole and hurts people */
 function grenadeBoom(x,y,z,mine){
   gear.grenBooms=(gear.grenBooms||0)+1;
+  if(mine&&X2.krBoom)X2.krBoom(x,y,z,15,null);
   const near=Math.hypot(cam.x-x,cam.z-z)<200,d=Math.hypot(P.x-x,P.y+0.9-y,P.z-z);
   if(near){try{jetBoom(x,y,z);}catch(e){}try{rsTone(70,0.6,'sawtooth',0.1);}catch(e){}boomShake=Math.max(boomShake,Math.min(0.6,1*(1-d/40)));}
   /* a shove away from the blast */
@@ -21915,6 +21955,7 @@ function arrowsTick(dt){
         dummies.forEach(function(d){if(!hit&&!d.down&&Math.hypot(d.x-a.x,d.z-a.z)<0.45&&a.y>d.y&&a.y<d.y+1.9)hit={dummy:d};});
         net.peers.forEach(function(p){if(!hit&&p.cur&&p.av&&p.av.g.visible&&Math.hypot(p.cur.x-a.x,p.cur.z-a.z)<0.45&&a.y>p.cur.y&&a.y<p.cur.y+1.9)hit={peer:p};});
         wisps.list.forEach(function(w){if(!hit&&!w.tame&&Math.hypot(w.x-a.x,w.y-a.y,w.z-a.z)<WISP_SIZE*0.55)hit={wisp:w};});
+        if(!hit&&X2.krArrow&&X2.krArrow(a)){if(a.knife||a.spear){a.spent=true;a.vx*=0.1;a.vz*=0.1;a.vy=Math.min(a.vy,0);continue;}gear.arrowHits=(gear.arrowHits||0)+1;scene.remove(a.m);return false;}
         if(hit&&hit.wisp){wispHit(hit.wisp,a.dmg||1.5,{x:a.x-a.vx,z:a.z-a.vz});if(a.knife||a.spear){a.spent=true;a.vx*=0.1;a.vz*=0.1;a.vy=Math.min(a.vy,0);continue;}gear.arrowHits=(gear.arrowHits||0)+1;scene.remove(a.m);return false;}
         if(hit){
           if(a.knife){
@@ -22035,7 +22076,7 @@ function swordAttack(){
   const now=performance.now(),sp=isSpear(id);if(now-gear.lastHit<(sp?600:420))return true;
   gear.lastHit=now;gear.swing++;gear.swingT=now;
   /* a spear reaches further than a sword */
-  const t=attackTarget(sp?SPEAR_REACH:3.4);if(!t)return false;
+  const t=attackTarget(sp?SPEAR_REACH:3.4);if(!t)return!!(X2.krMelee&&X2.krMelee(id,dmg,sp));
   if(t.dummy)dummyHit(t.dummy,dmg);
   else if(t.wisp)wispHit(t.wisp,dmg,P);
   else{netSend({t:'hit',to:t.peer.id,w:ITEM_IDS.indexOf(id)});pvpHit();}
@@ -24127,6 +24168,475 @@ if(window.__isle)window.__isle.sea={state:function(){return{s:sea.s,seed:sea.see
   use:function(){return x2Use();},inv:function(k){return invGet(k);},ach:function(id){return!!achs[id];},peerVis:function(){const o={};net.peers.forEach(function(p){o[p.name]=!!(p.av&&p.av.g.visible);});return o;},
   target:function(){return seaTarget();},chart:function(on){seaChartOpen(on);return sea.chart;},blocks:function(){return SEA_BLOCKS.slice();}};
 
+/* ---------- the Kraken raid (2.0) ----------
+   A boss for everyone in the room, risen from the deep by Atlantis, off the north coast. /kraken calls it up (in a room, the host or
+   an admin), and now and then it rises by itself in a storm (Settings can turn that off). It has three phases:
+   1. its tentacles rise round you and grab boats and players. Hit the tentacle that's holding someone to free them.
+   2. ink clouds blot out the view, and whirlpools drag at anything in the water.
+   3. the head surfaces, with a glowing gem on its brow: that's the weak point.
+   The trident (its wave or a jab), torpedoes, spears, bows, knives, swords, TNT, grenades and pet powers all hurt it,
+   and its health grows with the number of players. The host runs it and sends everyone its state four times a
+   second; everyone else sends their hits to the host. Beat it and everyone who fought gets a Kraken trophy, ink
+   blocks, the Kraken hat (the first time) and the Krakenslayer badge. krStart(opts) lets the story call it up too. */
+/* (just east of Atlantis: the sea right over the lost city is walled off by its cold current) */
+const KR={x:150.5,z:18.5,R:34,HP:300,AWAY:90};
+const kr={on:false,id:0,hp:0,max:0,ph:1,t:0,head:0,obj:null,tents:[],whirls:[],inks:[],tg:[],slam:0,slamAt:0,cx:KR.x,cz:KR.z,
+  story:null,dmgBy:{},seenIn:{},awayT:0,sendT:0,last:'',grabT:3,inkT:6,slamT:8,held:null,pend:0,tntKeys:{},rate:{},petT:0,
+  musicOn:false,bar:null,stormSeen:false,stormRoll:false,lastEnd:0,gemObj:null,partsT:-1,parts:[],winSeen:0};
+function krMine(){return inRoom()?net.you:'me';}
+function krHosting(){return!inRoom()||!!net.host;}
+function krHere(){return kr.on&&myWorld()==='h';}
+/* ----- the model: blocky, in the island's colours ----- */
+function krModel(){
+  const g=new THREE.Group(),m=function(c,e){return new THREE.MeshLambertMaterial({color:c,emissive:e||0});};
+  const skin=m(0x6a2f78),dark=m(0x4a1f58),belly=m(0xe07a9a),eyeM=new THREE.MeshBasicMaterial({color:0xffe14a}),pupil=new THREE.MeshBasicMaterial({color:0x111111});
+  const head=new THREE.Group();g.add(head);
+  const box=function(w,h,d,mat,x,y,z,p){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);(p||head).add(o);return o;};
+  box(8,9,8,skin,0,4.5,0);box(8.6,1.2,8.6,dark,0,0.6,0);box(6,2.4,6,skin,0,10,0);box(3.6,1.6,3.6,dark,0,11.8,0);
+  [-1,1].forEach(function(s){box(2,2,0.4,eyeM,s*2.1,5.6,-4.05);box(0.9,1.4,0.3,pupil,s*2.1,5.5,-4.3);box(2.8,0.6,0.6,dark,s*2.1,7,-4.1).rotation.z=-s*0.25;});
+  for(let k=0;k<6;k++){const a=k/6*Math.PI*2;box(1.1,1.1,0.4,belly,Math.cos(a)*3.2,2.4,Math.sin(a)*3.2>0?4.05:-4.05).visible=Math.sin(a)*3.2<=0;}
+  /* the weak point: a gem on its brow that glows in the last phase */
+  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(1.1,0),new THREE.MeshBasicMaterial({color:0xff3d6e}));gem.position.set(0,8.6,-4.2);head.add(gem);
+  const tents=[];
+  for(let k=0;k<6;k++){
+    const base=new THREE.Group();g.add(base);
+    const segs=[];let par=base;
+    for(let i=0;i<10;i++){
+      const w=1.5*(1-i/12),sg=new THREE.Group();sg.position.y=i?1.5:0;par.add(sg);
+      const b=new THREE.Mesh(new THREE.BoxGeometry(w,1.55,w),i%2?skin:dark);b.position.y=0.75;sg.add(b);
+      const s=new THREE.Mesh(new THREE.BoxGeometry(w*0.5,0.5,0.2),belly);s.position.set(0,0.75,-w*0.55);sg.add(s);
+      segs.push(sg);par=sg;
+    }
+    const ring=new THREE.Mesh(new THREE.RingGeometry(2.2,3,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff4a6a,transparent:true,opacity:0.7,depthWrite:false,side:THREE.DoubleSide}));
+    ring.visible=false;g.add(ring);
+    tents.push({base:base,segs:segs,ring:ring,x:0,z:0,y:-14,hurtT:0,ph:k*1.3});
+  }
+  return{g:g,head:head,gem:gem,tents:tents,whirl:[],ink:[]};
+}
+function krWhirlModel(){
+  const g=new THREE.Group();
+  for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.RingGeometry(1.5+i*2,2.3+i*2,36,1,0,Math.PI*1.6).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:i%2?0x2a6a9a:0xbfe6ff,transparent:true,opacity:0.55,depthWrite:false,side:THREE.DoubleSide}));r.position.y=0.02*i;r.userData.spin=1.8-i*0.4;g.add(r);}
+  return g;
+}
+function krInkModel(){
+  const g=new THREE.Group(),mt=new THREE.MeshLambertMaterial({color:0x1a1030,transparent:true,opacity:0.88});
+  for(let i=0;i<9;i++){const s=2+((i*37)%5)*0.6,b=new THREE.Mesh(new THREE.BoxGeometry(s,s*0.7,s),mt);const a=i*2.4,r=i?2.4+(i%3)*1.6:0;b.position.set(Math.cos(a)*r,0.6+(i%2)*0.9,Math.sin(a)*r);g.add(b);}
+  return g;
+}
+/* ----- who's fighting ----- */
+function krPlayers(){
+  const a=[];
+  if(myWorld()==='h'&&!dead)a.push({id:krMine(),x:P.x,y:P.y,z:P.z,me:true});
+  if(inRoom())net.peers.forEach(function(p,id){if(p.cur&&!(p.tgt&&peerAway(p.tgt)))a.push({id:id,x:p.cur.x,y:p.cur.y,z:p.cur.z,me:false});});
+  return a;
+}
+function krInArena(p){return Math.hypot(p.x-kr.cx,p.z-kr.cz)<KR.R+14&&p.y<SEA+30;}
+function krPhaseOf(){const f=kr.max?kr.hp/kr.max:1;return f>2/3?1:f>1/3?2:3;}
+/* ----- starting and ending ----- */
+function krStart(opts){
+  opts=opts||{};
+  if(kr.on)return false;
+  if(inRoom()&&!net.host){netSend({t:'game',kind:'kr',data:{act:'start',story:opts.story?1:0}});return true;}
+  const n=Math.max(1,krPlayers().length);
+  kr.on=true;kr.id=(kr.id|0)+1+Math.floor(Math.random()*1000);kr.max=Math.round(KR.HP*(1+0.75*(n-1)));kr.hp=kr.max;kr.ph=1;kr.t=0;
+  kr.cx=isFinite(opts.x)?opts.x:KR.x;kr.cz=isFinite(opts.z)?opts.z:KR.z;kr.story=opts.story||null;
+  kr.dmgBy={};kr.seenIn={};kr.awayT=0;kr.tg=[];kr.inks=[];kr.slam=0;kr.grabT=4;kr.inkT=5;kr.slamT=6;kr.tntKeys={};kr.rate={};
+  krSend(true);
+  krAnnounce(1,true);
+  return true;
+}
+function krEnd(why){
+  if(!kr.on)return false;
+  const was=kr.on;kr.on=false;kr.lastEnd=performance.now();krRelease(why==='win'?'win':'end');
+  if(krHosting()&&inRoom()&&why!=='remote')netSend({t:'game',kind:'kr',data:{act:'end',id:kr.id,why:why}});
+  if(was&&why!=='win'&&why!=='remote'&&why!=='quiet')showAnnounce('🐙 The Kraken sinks back into the deep',why==='fled'?'Nobody stayed to fight it.':'It’ll be back.');
+  if(kr.story&&kr.story.onEnd)try{kr.story.onEnd(why);}catch(e){console.error(e);}
+  return true;
+}
+function krAnnounce(ph,first){
+  try{boomShake=Math.max(boomShake,0.6);}catch(e){}
+  if(!krHere())return;
+  const d=Math.round(Math.hypot(P.x-kr.cx,P.z-kr.cz));
+  if(first)showAnnounce('🐙 THE KRAKEN RISES!','By Atlantis, off the north coast'+(d>60?' ('+d+' blocks away)':'')+'. Grab a trident, a bow or a sub: everything hurts it.');
+  else if(ph===2)showAnnounce('🐙 Phase 2: ink and whirlpools','Stay out of the black clouds and the swirling water.');
+  else if(ph===3)showAnnounce('🐙 Phase 3: the head surfaces!','Hit the glowing gem on its brow: it takes double damage.');
+}
+/* ----- the host's side: running the fight ----- */
+function krHostTick(dt){
+  const pl=krPlayers(),inA=pl.filter(krInArena);
+  /* it grows with the room */
+  const n=Math.max(1,pl.length),max=Math.round(KR.HP*(1+0.75*(n-1)));
+  if(max!==kr.max){kr.hp=Math.max(1,Math.round(kr.hp*max/kr.max));kr.max=max;}
+  inA.forEach(function(p){kr.seenIn[p.id]=1;});
+  if(!inA.length){kr.awayT+=dt;if(kr.awayT>KR.AWAY){krEnd('fled');return;}}else kr.awayT=0;
+  const ph=krPhaseOf();if(ph!==kr.ph){kr.ph=ph;krAnnounce(ph);krSend(true);}
+  const t=kr.t;
+  /* the tentacles: pick someone in the arena, warn (a red ring), then grab if they're still there */
+  kr.tg=kr.tg.filter(function(g){
+    if(g.s==='warn'&&t>=g.t1){
+      const p=pl.filter(function(q){return q.id===g.id;})[0];
+      if(p&&Math.hypot(p.x-g.x,p.z-g.z)<4.2&&p.y<SEA+9){g.s='hold';g.t1=t+(kr.ph===1?4.5:3.5);g.hits=0;}
+      else{g.s='slap';g.t1=t+1;}
+    }else if(g.s==='hold'&&t>=g.t1){g.s='throw';g.t1=t+1.2;}
+    else if((g.s==='slap'||g.s==='throw'||g.s==='free')&&t>=g.t1)return false;
+    return true;
+  });
+  kr.grabT-=dt;
+  const most=kr.ph===1?3:2;
+  if(kr.grabT<=0&&inA.length){
+    kr.grabT=(kr.ph===1?3.6:5.5)+Math.random()*1.5;
+    const free=inA.filter(function(p){return!kr.tg.some(function(g){return g.id===p.id;})&&Math.hypot(p.x-kr.cx,p.z-kr.cz)<KR.R+6;});
+    const used=kr.tg.map(function(g){return g.k;}),ks=[0,1,2,3,4,5].filter(function(k){return used.indexOf(k)<0&&(kr.ph<3||k%2===0);});
+    if(free.length&&ks.length&&kr.tg.length<most){
+      const p=free[Math.floor(Math.random()*free.length)];
+      kr.tg.push({k:ks[Math.floor(Math.random()*ks.length)],id:p.id,x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10,s:'warn',t1:t+1.5,hits:0});
+    }
+  }
+  /* phase 2 on: ink clouds and whirlpools */
+  kr.inks=kr.inks.filter(function(q){return t<q[2]+8;});
+  if(kr.ph>=2){
+    kr.inkT-=dt;
+    if(kr.inkT<=0&&inA.length){kr.inkT=7+Math.random()*3;const p=inA[Math.floor(Math.random()*inA.length)];kr.inks.push([Math.round(p.x),Math.round(p.z),Math.round(t*10)/10]);if(kr.inks.length>3)kr.inks.shift();}
+  }
+  /* phase 3: the head slams the water every so often (a ring warns first) */
+  if(kr.ph===3){kr.slamT-=dt;if(kr.slamT<=0){kr.slamT=7+Math.random()*2;kr.slam=Math.round((t+1.4)*10)/10;}}
+  kr.sendT-=dt;if(kr.sendT<=0)krSend(false);
+}
+function krState(){return{act:'st',id:kr.id,hp:Math.round(kr.hp),max:kr.max,ph:kr.ph,t:Math.round(kr.t*10)/10,cx:kr.cx,cz:kr.cz,sl:kr.slam,
+  tg:kr.tg.map(function(g){return[g.k,g.id,g.x,g.z,g.s,Math.round(g.t1*10)/10];}),ink:kr.inks.slice(),st:kr.story?1:0};}
+function krSend(force){
+  if(!inRoom()||!net.host)return;
+  const st=krState(),s=JSON.stringify(st);
+  if(!force&&s===kr.last&&kr.sendT>-0.75)return;
+  kr.last=s;kr.sendT=0.25;
+  netSend({t:'game',kind:'kr',data:st});
+}
+/* someone's hit (the host adds it up; solo, it's straight in) */
+function krApply(n,part,src,by,key){
+  if(!kr.on||!(n>0))return 0;
+  if(key){const now=performance.now();if(kr.tntKeys[key]&&now-kr.tntKeys[key]<3000)return 0;kr.tntKeys[key]=now;}
+  /* no one hits harder than about 70 a second */
+  const now=performance.now(),r=kr.rate[by]||(kr.rate[by]={t:now,n:0});if(now-r.t>1000){r.t=now;r.n=0;}
+  if(r.n>70)return 0;
+  let d=n;
+  if(part==='head')d=kr.ph===3?n*2:0;
+  else if(kr.ph===3)d=n*0.6;
+  d=Math.min(d,70-r.n);r.n+=d;
+  if(d<=0)return 0;
+  kr.hp=Math.max(0,kr.hp-d);kr.dmgBy[by]=(kr.dmgBy[by]||0)+d;kr.seenIn[by]=1;
+  /* hitting the tentacle that holds someone frees them */
+  if(part!=='head'){const g=kr.tg.filter(function(q){return q.k===part&&q.s==='hold';})[0];if(g){g.hits+=d;if(g.hits>=10){g.s='free';g.t1=kr.t+0.8;}}}
+  if(kr.hp<=0){krWinHost();return d;}
+  krSend(false);
+  return d;
+}
+function krWinHost(){
+  const ids=Object.keys(kr.seenIn);
+  if(inRoom())netSend({t:'game',kind:'kr',data:{act:'win',id:kr.id,ids:ids.slice(0,40),st:kr.story?1:0}});
+  krWin(ids);
+}
+/* ----- everyone's side ----- */
+function krMsg(by,d){
+  if(!d||typeof d!=='object')return;
+  if(d.act==='start'){if(net.host&&!kr.on)krStart({story:d.story?{}:null});return;}
+  if(d.act==='dmg'){if(net.host&&kr.on&&+d.id===kr.id)krApply(Math.min(40,+d.n||0),d.part==='head'?'head':Math.max(0,Math.min(5,d.part|0)),String(d.src||''),by,d.key?String(d.key).slice(0,20):null);return;}
+  if(by===net.you&&net.host)return;
+  if(d.act==='st'){
+    if(!kr.on||kr.id!==d.id){kr.on=true;kr.id=d.id;kr.ph=d.ph|0;kr.t=+d.t||0;kr.dmgBy={};kr.seenIn={};kr.story=d.st?(kr.story||{}):null;krAnnounce(1,true);}
+    else if((d.ph|0)!==kr.ph)krAnnounce(d.ph|0);
+    kr.hp=+d.hp||0;kr.max=+d.max||1;kr.ph=d.ph|0;kr.pend=0;
+    if(Math.abs(kr.t-d.t)>0.6)kr.t=+d.t;
+    kr.cx=+d.cx||KR.x;kr.cz=+d.cz||KR.z;kr.slam=+d.sl||0;
+    kr.tg=(Array.isArray(d.tg)?d.tg:[]).slice(0,6).map(function(a){return{k:a[0]|0,id:a[1],x:+a[2],z:+a[3],s:String(a[4]),t1:+a[5]};});
+    kr.inks=(Array.isArray(d.ink)?d.ink:[]).slice(0,4);
+    kr.lastMsg=performance.now();
+    return;
+  }
+  if(d.act==='win'&&d.id===kr.id&&kr.on){krWin(Array.isArray(d.ids)?d.ids.map(String):[]);return;}
+  if(d.act==='end'&&d.id===kr.id&&kr.on){krEnd('remote');showAnnounce('🐙 The Kraken sinks back into the deep','It’ll be back.');}
+}
+/* a hit of mine: show it now, add it up at the host */
+function krHit(n,part,src,at,key){
+  if(!krHere()||!(n>0))return false;
+  if(part==='head'&&kr.ph<3){krPop(at,'🛡️','#bfe6ff');if(!kr.bounceT||performance.now()-kr.bounceT>4000){kr.bounceT=performance.now();toast('🐙 Its hide is too tough there. Hit the tentacles! (The head’s weak spot shows in the last phase.)');}return true;}
+  const shown=part==='head'?n*2:(kr.ph===3?Math.round(n*0.6):n);
+  krPop(at,'−'+shown,part==='head'?'#ff7a9a':'#ffe14a');
+  if(kr.obj){if(part==='head')kr.obj.head.userData.hurtT=performance.now();else if(kr.obj.tents[part])kr.obj.tents[part].hurtT=performance.now();}
+  try{sndBurst(part==='head'?180:240,0.12,0.12,'square');}catch(e){}
+  if(krHosting())krApply(n,part,src,krMine(),key);
+  else{kr.pend+=shown;kr.seenIn[krMine()]=1;netSend({t:'game',kind:'kr',data:{act:'dmg',id:kr.id,n:Math.round(n*10)/10,part:part,src:src,key:key||undefined}});}
+  kr.myHits=(kr.myHits||0)+1;
+  return true;
+}
+function krPop(at,txt,col){
+  if(!at)return;
+  const lb=makeLabel(txt);lb.position.set(at.x,at.y+1.2,at.z);lb.scale.set(1.5,0.45,1);scene.add(lb);
+  const t0=performance.now();(function rise(){const u=(performance.now()-t0)/900;if(u>=1){scene.remove(lb);return;}lb.position.y=at.y+1.2+u*1.4;lb.material.opacity=1-u;requestAnimationFrame(rise);})();
+  void col;
+}
+/* where its parts are this frame: the head, and points along each tentacle */
+function krParts(){
+  if(kr.partsT===krFrame)return kr.parts;
+  kr.partsT=krFrame;kr.parts=[];
+  if(!kr.obj||!krHere())return kr.parts;
+  const v=new THREE.Vector3();
+  kr.obj.head.updateMatrixWorld(true);
+  if(kr.head>0.3)kr.parts.push({part:'head',x:kr.cx,y:kr.obj.head.position.y+5,z:kr.cz,r:5.2});
+  else kr.parts.push({part:'head',x:kr.cx,y:WATER_Y-1,z:kr.cz,r:4.6});
+  kr.obj.tents.forEach(function(tn,k){if(tn.y<WATER_Y-9)return;for(let i=1;i<tn.segs.length;i+=2){tn.segs[i].getWorldPosition(v);if(v.y>WATER_Y-2.5)kr.parts.push({part:k,x:v.x,y:v.y+0.7,z:v.z,r:1.4});}});
+  return kr.parts;
+}
+function krNear(x,y,z,reach){let best=null,bd=1e9;krParts().forEach(function(q){const d=Math.hypot(q.x-x,q.y-y,q.z-z)-q.r;if(d<reach&&d<bd){bd=d;best=q;}});return best;}
+/* the hooks the weapons call */
+X2.krArrow=function(a){
+  if(!krHere())return false;const q=krNear(a.x,a.y,a.z,0.3);if(!q)return false;
+  const n=a.spear?(a.dmg||2)*2.5:a.knife?3:(a.fire?6:4);krHit(n,q.part,a.spear?'spear':a.knife?'knife':'bow',{x:a.x,y:a.y,z:a.z});return true;
+};
+X2.krMelee=function(id,dmg,sp){
+  if(!krHere())return false;
+  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),reach=(sp?5:3.6)+0.5;
+  let best=null,bd=1e9;
+  krParts().forEach(function(q){const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz)-q.r;if(d>reach||Math.abs(q.y-(P.y+1))>q.r+2.4)return;if(d>0.5&&(dx*fx+dz*fz)/Math.hypot(dx,dz)<0.45)return;if(d<bd){bd=d;best=q;}});
+  if(!best)return false;
+  krHit(id==='trident'?7:dmg*2,best.part,id==='trident'?'trident':sp?'spear':'sword',{x:best.x,y:best.y,z:best.z});return true;
+};
+X2.krWave=function(){if(!krHere())return false;const q=krNear(P.x,P.y,P.z,26);if(!q)return false;krHit(15,q.part,'trident',{x:q.x,y:q.y,z:q.z});return true;};
+X2.krTorp=function(p){if(!krHere())return false;const q=krNear(p.x,p.y,p.z,1.4)||krNear(p.x,WATER_Y,p.z,1.4);if(!q)return false;krHit(12,q.part,'torpedo',{x:p.x,y:Math.max(p.y,WATER_Y),z:p.z});return true;};
+X2.krBoom=function(x,y,z,n,key){if(!krHere())return false;const q=krNear(x,y,z,6);if(!q)return false;krHit(n,q.part,'tnt',{x:q.x,y:q.y,z:q.z},key);return true;};
+X2.krPet=function(){
+  if(!krHere()||Math.hypot(P.x-kr.cx,P.z-kr.cz)>KR.R)return false;
+  const now=performance.now();if(now-kr.petT<5000)return false;kr.petT=now;
+  const q=krNear(P.x,P.y,P.z,30)||krParts()[0];if(!q)return false;
+  const pn=PETS[mySkin.pet]?PETS[mySkin.pet].name:'Your pet';
+  toast('🐾 '+pn+' goes for the Kraken!');krHit(10,q.part,'pet',{x:q.x,y:q.y,z:q.z});return true;
+};
+/* ----- held by a tentacle ----- */
+function krGrabbed(g,tn){
+  if(kr.held&&kr.held.k===g.k)return;
+  kr.held={k:g.k,t0:performance.now()};
+  /* off whatever you were riding, and the boat goes flying */
+  const ski=P.ski!==null&&P.ski!==undefined?skis[P.ski]:null,sk=sea.ride?sea.skiff:null;
+  if(sub.on){boomShake=Math.max(boomShake,0.8);toast('🐙 A tentacle wraps round the submarine and shakes it! Fire torpedoes at it!');kr.held=null;return;}
+  try{moveLeaveAll();}catch(e){}
+  if(ski){const a=Math.atan2(ski.z-kr.cz,ski.x-kr.cx);ski.x=Math.max(2,Math.min(W-2,ski.x+Math.cos(a)*9));ski.z=Math.max(2,Math.min(D-2,ski.z+Math.sin(a)*9));ski.h+=2.6;ski.v=0;}
+  if(sk){sk.v=0;sk.h+=2;}
+  boomShake=Math.max(boomShake,0.6);
+  toast('🐙 A tentacle grabs you!'+(ski||sk?' Your boat goes flying!':'')+' Everyone: hit that tentacle to free them!');
+  void tn;
+}
+function krRelease(how){
+  if(!kr.held)return;
+  kr.held=null;P.fly=false;
+  if(how==='throw'){
+    const a=Math.atan2(P.z-kr.cz,P.x-kr.cx);P.vx=Math.cos(a)*12;P.vz=Math.sin(a)*12;P.vy=9;
+    if(survival())takeHit(2,'The Kraken',{x:kr.cx,z:kr.cz});else toast('🐙 The Kraken flings you across the water!');
+  }else if(how==='free'){P.vy=4;toast('🐙 The tentacle lets go!');}
+}
+/* ----- every frame, for everyone ----- */
+let krFrame=0;
+function krTick(dt){
+  krFrame++;
+  krStormTick(dt);
+  krMusicTick(dt);
+  if(!kr.on){if(kr.obj&&kr.obj.g.visible){kr.obj.sink=(kr.obj.sink||0)+dt;kr.obj.g.position.y-=dt*4;if(kr.obj.sink>3){kr.obj.g.visible=false;kr.obj.sink=0;}}krHud();if(kr.held)krRelease('free');return;}
+  kr.t+=dt;
+  if(krHosting())krHostTick(dt);
+  else if(kr.lastMsg&&performance.now()-kr.lastMsg>15000){krEnd('quiet');return;}
+  if(!kr.on)return;
+  const here=krHere();
+  if(!kr.obj){kr.obj=krModel();scene.add(kr.obj.g);}
+  const o=kr.obj,t=kr.t,now=performance.now();
+  o.g.visible=here&&Math.hypot(cam.x-kr.cx,cam.z-kr.cz)<260;o.sink=0;
+  o.g.position.set(0,0,0);
+  /* the head: just its brow and eyes above the water at first, right up out of it at the end */
+  kr.head+=((kr.ph===3?1:0)-kr.head)*Math.min(1,dt*0.8);
+  const hy=WATER_Y-7.2+kr.head*6.5+Math.sin(t*1.3)*0.3;
+  o.head.position.set(kr.cx,hy,kr.cz);
+  /* it looks at the nearest player */
+  const pl=krPlayers();let near=null,nd=1e9;pl.forEach(function(p){const d=Math.hypot(p.x-kr.cx,p.z-kr.cz);if(d<nd){nd=d;near=p;}});
+  if(near){const want=Math.atan2(-(near.x-kr.cx),-(near.z-kr.cz));let dy=want-o.head.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));o.head.rotation.y+=dy*Math.min(1,dt*1.5);}
+  o.gem.visible=kr.ph===3;o.gem.rotation.y+=dt*2;o.gem.scale.setScalar(1+Math.sin(t*6)*0.15);
+  const hh=o.head.userData.hurtT&&now-o.head.userData.hurtT<180;o.head.children.forEach(function(c){if(c.material&&c.material.emissive)c.material.emissive.setHex(hh?0x661122:0);});
+  /* the slam: a warning ring, then a wave that knocks everyone back */
+  if(kr.slam&&t<kr.slam){const u=1-(kr.slam-t)/1.4;if(!o.slamRing){o.slamRing=new THREE.Mesh(new THREE.RingGeometry(13,14.5,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff4a6a,transparent:true,opacity:0.6,depthWrite:false,side:THREE.DoubleSide}));o.g.add(o.slamRing);}o.slamRing.visible=true;o.slamRing.position.set(kr.cx,WATER_Y+0.08,kr.cz);o.slamRing.material.opacity=0.3+0.5*u;}
+  else if(o.slamRing)o.slamRing.visible=false;
+  if(kr.slam&&t>=kr.slam&&kr.slamDone!==kr.slam){kr.slamDone=kr.slam;if(here){splash(kr.cx,WATER_Y,kr.cz,60,2.4);boomShake=Math.max(boomShake,0.9);const d=Math.hypot(P.x-kr.cx,P.z-kr.cz);if(d<15&&!dead){const a=Math.atan2(P.z-kr.cz,P.x-kr.cx);P.vx+=Math.cos(a)*14;P.vz+=Math.sin(a)*14;P.vy=Math.max(P.vy,8);if(survival())takeHit(1.5,'The Kraken',{x:kr.cx,z:kr.cz});else toast('🌊 The Kraken slams the sea and the wave throws you back!');}}}
+  /* the tentacles */
+  const busy={};kr.tg.forEach(function(g){busy[g.k]=g;});
+  o.tents.forEach(function(tn,k){
+    const g=busy[k],active=kr.ph<3||k%2===0;
+    const a=k/6*Math.PI*2+t*0.12,rr=11+Math.sin(t*0.4+k)*2;
+    let tx=kr.cx+Math.cos(a)*rr,tz=kr.cz+Math.sin(a)*rr,ty=active?WATER_Y-1.6:WATER_Y-16,curl=0;
+    tn.ring.visible=false;
+    if(g){
+      if(g.s==='warn'){tx=g.x;tz=g.z;ty=WATER_Y-15;tn.ring.visible=true;tn.ring.position.set(g.x,WATER_Y+0.06,g.z);tn.ring.material.opacity=0.4+0.4*Math.abs(Math.sin(t*8));}
+      else if(g.s==='hold'){tx=g.x+1.6;tz=g.z;ty=WATER_Y+0.6;curl=1;}
+      else if(g.s==='slap'){tx=g.x;tz=g.z;ty=WATER_Y-1.4;curl=-0.6;}
+      else{tx=g.x;tz=g.z;ty=WATER_Y-1.4;curl=0.3;}
+    }
+    /* a tentacle jumps under the water to a new spot rather than slide across it */
+    if(Math.hypot(tn.x-tx,tn.z-tz)>6&&tn.y>WATER_Y-12){ty=WATER_Y-16;}
+    if(tn.y<WATER_Y-12){tn.x=tx;tn.z=tz;}else{tn.x+=(tx-tn.x)*Math.min(1,dt*3);tn.z+=(tz-tn.z)*Math.min(1,dt*3);}
+    tn.y+=(ty-tn.y)*Math.min(1,dt*(g&&g.s!=='warn'?6:2.2));
+    tn.base.position.set(tn.x,tn.y,tn.z);
+    tn.base.rotation.y=Math.atan2(-(kr.cx-tn.x),-(kr.cz-tn.z));
+    const hurt=now-tn.hurtT<180;
+    tn.segs.forEach(function(sg,i){
+      sg.rotation.z=Math.sin(t*1.7+tn.ph+i*0.5)*0.16+(curl?0:0);
+      sg.rotation.x=curl>0?-0.12*curl:curl<0?(i<4?0:0.45):Math.cos(t*1.3+tn.ph+i*0.4)*0.14;
+      const mm=sg.children[0].material;if(mm.emissive)mm.emissive.setHex(hurt?0x661122:0);
+    });
+    if(g&&g.s==='slap'&&!tn.slapped){tn.slapped=1;if(here&&Math.hypot(P.x-g.x,P.z-g.z)<60)splash(g.x,WATER_Y,g.z,30,1.6);}
+    if(!g||g.s!=='slap')tn.slapped=0;
+  });
+  /* am I the one being held? */
+  const mine=kr.tg.filter(function(g){return g.id===krMine();})[0];
+  if(mine&&mine.s==='hold'&&here&&!dead){
+    const tn=o.tents[mine.k];krGrabbed(mine,tn);
+    if(kr.held){
+      const v=new THREE.Vector3();tn.segs[tn.segs.length-2].getWorldPosition(v);
+      P.x+=(v.x-P.x)*Math.min(1,dt*6);P.y+=(v.y-0.6-P.y)*Math.min(1,dt*6);P.z+=(v.z-P.z)*Math.min(1,dt*6);P.vx=P.vy=P.vz=0;P.fly=false;
+    }
+  }else if(kr.held){krRelease(mine&&mine.s==='throw'?'throw':'free');}
+  /* the whirlpools (phase 2 on): two, going round the Kraken */
+  const nw=kr.ph>=2?2:0;
+  while(o.whirl.length<nw){const w=krWhirlModel();o.g.add(w);o.whirl.push(w);}
+  o.whirl.forEach(function(w,i){
+    w.visible=i<nw;if(!w.visible)return;
+    const a=t*0.09+i*Math.PI,x=kr.cx+Math.cos(a)*18,z=kr.cz+Math.sin(a)*18;
+    w.position.set(x,WATER_Y+0.05,z);w.children.forEach(function(r){r.rotation.y+=dt*r.userData.spin;});
+    if(here&&!dead&&!kr.held){
+      const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);
+      if(d<8&&P.y<SEA+3){
+        const pull=(8-d)/8,tx=-dz/(d||1),tz=dx/(d||1);
+        const ski=P.ski!==null&&P.ski!==undefined?skis[P.ski]:null,sk=sea.ride?sea.skiff:null;
+        if(ski){ski.x+=(dx/(d||1)*3+tx*4)*pull*dt;ski.z+=(dz/(d||1)*3+tz*4)*pull*dt;ski.h+=dt*2*pull;}
+        else if(sk){sk.x+=(dx/(d||1)*3+tx*4)*pull*dt;sk.z+=(dz/(d||1)*3+tz*4)*pull*dt;sk.h+=dt*2*pull;}
+        else{P.x+=(dx/(d||1)*2.6+tx*3.6)*pull*dt;P.z+=(dz/(d||1)*2.6+tz*3.6)*pull*dt;P.yaw+=dt*1.2*pull;}
+        if(d<1.8&&survival()&&now-(kr.whirlHurt||0)>1600){kr.whirlHurt=now;takeHit(1,'The whirlpool',{x:x,z:z});}
+        if(!kr.whirlSaid||now-kr.whirlSaid>8000){kr.whirlSaid=now;toast('🌀 A whirlpool drags at you! Swim (or sail) hard away from it.');}
+      }
+    }
+  });
+  /* the ink clouds */
+  while(o.ink.length<kr.inks.length){const m=krInkModel();o.g.add(m);o.ink.push(m);}
+  let inInk=0;
+  o.ink.forEach(function(m,i){
+    const q=kr.inks[i];m.visible=!!q;if(!q)return;
+    const age=t-q[2],u=Math.max(0,Math.min(1,age/0.8))*Math.max(0,Math.min(1,(8-age)/1.5));
+    m.position.set(q[0],WATER_Y-0.3,q[1]);m.scale.setScalar(0.3+u*1.1);m.rotation.y+=dt*0.2;
+    if(here){const d=Math.hypot(P.x-q[0],P.z-q[1]);if(d<7.5&&P.y<SEA+8)inInk=Math.max(inInk,u*(1-d/9));}
+  });
+  krInk(inInk);
+  if(here&&kr.ph>=2&&inInk>0.3&&(!kr.inkSaid||now-kr.inkSaid>9000)){kr.inkSaid=now;toast('🦑 SPLURT! Kraken ink: you can hardly see!');}
+  krHud();
+  /* keep everyone's seas edge from tipping fighters out of the map */
+  if(here&&Math.hypot(P.x-kr.cx,P.z-kr.cz)<KR.R+20)sea.edgeT=0;
+}
+X2.tick.push(krTick);
+/* ----- the health bar and the ink on your eyes ----- */
+(function(){const st=document.createElement('style');st.textContent=
+  'body.krOn #toast{top:96px}#krBar{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 52px);transform:translateX(-50%);width:min(440px,78vw);z-index:7;pointer-events:none;text-align:center;font:700 13px var(--display,system-ui);color:#fff;text-shadow:0 2px 0 #000}'+
+  '#krBar .krT{display:flex;justify-content:space-between;margin-bottom:3px}#krBar .krO{height:14px;border:3px solid #111;background:#2a1030;border-radius:4px;overflow:hidden;position:relative}'+
+  '#krBar .krI{height:100%;background:linear-gradient(#ff7aa8,#c8306a);transition:width .25s}#krBar .krP{position:absolute;top:0;bottom:0;width:3px;background:#111}'+
+  '@media (max-width:640px){#krBar{top:calc(env(safe-area-inset-top) + 96px);width:calc(100vw - 32px)}body.krOn #toast{top:142px}}'+
+  '#krInk{position:absolute;inset:0;pointer-events:none;z-index:6;background:radial-gradient(circle at 50% 55%,rgba(16,8,30,.55),rgba(16,8,30,.97) 70%);opacity:0;transition:opacity .3s}';
+  document.head.appendChild(st);})();
+function krHud(){
+  let el=$('krBar');const show=krHere()&&playing;
+  if(!el){if(!show){document.body.classList.remove('krOn');return;}el=document.createElement('div');el.id='krBar';el.innerHTML='<div class="krT"><span>🐙 THE KRAKEN</span><span class="krPh"></span></div><div class="krO"><div class="krI"></div><i class="krP" style="left:33.3%"></i><i class="krP" style="left:66.6%"></i></div>';$('app').appendChild(el);}
+  el.style.display=show?'':'none';document.body.classList.toggle('krOn',show);if(!show)return;
+  const hp=Math.max(0,kr.hp-kr.pend),f=kr.max?hp/kr.max:0;
+  el.querySelector('.krI').style.width=(f*100).toFixed(1)+'%';
+  el.querySelector('.krPh').textContent='Phase '+kr.ph+' of 3 · '+Math.ceil(hp)+' / '+kr.max;
+}
+function krInk(u){let el=$('krInk');if(!el){if(u<=0)return;el=document.createElement('div');el.id='krInk';$('app').appendChild(el);}el.style.opacity=String(Math.min(0.95,u*1.3));}
+/* ----- the boss music: drums and a minor riff, made in the browser ----- */
+const KR_SONG={bpm:138,bass:[38,38,41,36,38,38,43,41],lead:[62,0,65,0,69,68,0,65,62,0,60,0,62,65,64,0]};
+function krMusicTick(dt){
+  const want=krHere()&&settings.bossMusic!==false&&soundOn()&&Math.hypot(P.x-kr.cx,P.z-kr.cz)<150;
+  if(!want){if(kr.music){const m=kr.music;m.g.gain.setTargetAtTime(0,m.ac.currentTime,0.4);if(!m.stopT)m.stopT=performance.now();if(performance.now()-m.stopT>2000){try{m.g.disconnect();}catch(e){}kr.music=null;}}return;}
+  if(!kr.music){
+    if(!sndInit())return;const ac=rsAC();if(!ac)return;
+    const g=ac.createGain();g.gain.value=0;g.connect(snd.master);
+    kr.music={ac:ac,g:g,next:ac.currentTime+0.1,step:0,stopT:0};
+    g.gain.setTargetAtTime(0.5,ac.currentTime,0.8);
+  }
+  const m=kr.music,ac=m.ac;if(m.stopT){m.stopT=0;m.g.gain.setTargetAtTime(0.5,ac.currentTime,0.6);}
+  const sp=60/KR_SONG.bpm/2,hz=function(n){return 440*Math.pow(2,(n-69)/12);};
+  while(m.next<ac.currentTime+0.25){
+    const s=m.step,t0=m.next;
+    const note=function(f,dur,type,vol,lp){const o=ac.createOscillator(),gg=ac.createGain();o.type=type;o.frequency.value=f;gg.gain.setValueAtTime(vol,t0);gg.gain.exponentialRampToValueAtTime(0.0008,t0+dur);
+      if(lp){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);fl.connect(gg);}else o.connect(gg);gg.connect(m.g);o.start(t0);o.stop(t0+dur+0.05);};
+    /* the drums: a thump on the beat, a crack on two and four */
+    if(s%4===0)note(kr.ph===3?70:58,0.25,'sine',0.9);
+    if(s%8===4){const n=ac.createBufferSource();n.buffer=snd.noise;const gg=ac.createGain();gg.gain.setValueAtTime(0.35,t0);gg.gain.exponentialRampToValueAtTime(0.001,t0+0.15);const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=1500;n.connect(hp);hp.connect(gg);gg.connect(m.g);n.start(t0,Math.random());n.stop(t0+0.2);}
+    if(s%2===0)note(hz(KR_SONG.bass[(s>>1)%8]),sp*1.8,'sawtooth',0.22,500);
+    const ld=KR_SONG.lead[s%16];if(ld&&kr.ph>=2)note(hz(ld+(kr.ph===3?12:0)),sp*0.9,'square',0.07,2400);
+    m.step++;m.next+=sp;
+  }
+}
+/* ----- rising in a storm, now and then ----- */
+function krStormTick(dt){
+  void dt;
+  const storm=env.weather==='storm';
+  if(!storm){kr.stormSeen=false;kr.stormRoll=false;return;}
+  if(!kr.stormSeen){kr.stormSeen=true;kr.stormRoll=Math.random()<0.3;}
+  if(!kr.stormRoll||kr.on||!krHosting()||settings.krakenAuto===false||myWorld()!=='h')return;
+  if(performance.now()-kr.lastEnd<15*60000&&kr.lastEnd)return;
+  if(krPlayers().some(function(p){return Math.hypot(p.x-kr.cx,p.z-kr.cz)<120;})){kr.stormRoll=false;krStart({});}
+}
+/* ----- winning ----- */
+function krWin(ids){
+  const was=kr.on;if(!was)return;
+  const me=krMine(),inIt=ids.indexOf(String(me))>=0||ids.indexOf(me)>=0;
+  const story=kr.story;
+  kr.on=false;kr.lastEnd=performance.now();krRelease('free');
+  if(krHere()||myWorld()==='h'){try{splash(kr.cx,WATER_Y,kr.cz,90,3);boomShake=Math.max(boomShake,1);}catch(e){}}
+  if(!inIt){showAnnounce('🐙 The Kraken is beaten!','Your friends drove it back into the deep.');return;}
+  invAdd(String(B.KTROPHY),1);invAdd(String(B.INK),16);
+  const first=shopSave.hats.indexOf('kraken')<0;if(first){shopSave.hats.push('kraken');shopStore();}
+  krPicks();
+  addCoins(100);
+  achieve('krakenslayer');
+  showAnnounce('🐙 KRAKENSLAYER!','You get a Kraken trophy, 16 ink blocks and 100 coins'+(first?', and the Kraken hat (in the skin menu)':'')+'.');
+  try{sndBurst(392,0.4,0.12,'triangle');setTimeout(function(){sndBurst(523,0.4,0.12,'triangle');},180);setTimeout(function(){sndBurst(784,0.6,0.12,'triangle');},360);}catch(e){}
+  if(story&&story.onWin)try{story.onWin();}catch(e){console.error(e);}
+}
+/* the trophy and ink go in the block picker once you've won */
+function krPicks(){if(shopSave.hats.indexOf('kraken')>=0){[B.INK,B.KTROPHY].forEach(function(b){if(PICKS.indexOf(b)<0)PICKS.push(b);});}}
+krPicks();
+/* the commands */
+X2.cmd.kraken=function(arg){
+  const a=String(arg||'').trim().toLowerCase();
+  if(a==='stop'||a==='end'){
+    if(!kr.on){sysChat('There’s no Kraken up.');return true;}
+    if(inRoom()&&!cmdAdmin()){sysChat('Only the host and admins can send the Kraken away in a room.');return true;}
+    if(inRoom()&&!net.host){netSend({t:'game',kind:'kr',data:{act:'stop'}});sysChat('Asked the host to send the Kraken away.');return true;}
+    krEnd('stopped');return true;
+  }
+  if(kr.on){sysChat('🐙 The Kraken is already up, by Atlantis off the north coast ('+Math.ceil(kr.hp)+' of '+kr.max+' health left).');return true;}
+  if(myWorld()!=='h'){sysChat('The Kraken only rises on the island’s seas. Come home first.');return true;}
+  if(inRoom()&&!cmdAdmin()){sysChat('Only the host and admins can call up the Kraken in a room.');return true;}
+  krStart({});
+  sysChat('🐙 The Kraken rises by Atlantis, off the north coast. '+(Math.hypot(P.x-kr.cx,P.z-kr.cz)>60?'Head north, or /tp kraken.':'Fight!'));
+  return true;
+};
+X2.game=X2.game||{};
+X2.game.kr=function(by,d){if(d&&d.act==='stop'){if(net.host&&kr.on){const p=net.peers.get(by);if(p&&(p.admin||p.host))krEnd('stopped');}return;}krMsg(by,d);};
+/* test hooks */
+if(window.__isle)window.__isle.kraken={state:function(){return{on:kr.on,hp:kr.hp,max:kr.max,ph:kr.ph,head:kr.head,tg:kr.tg.map(function(g){return{k:g.k,id:g.id,s:g.s};}),inks:kr.inks.length,held:!!kr.held,cx:kr.cx,cz:kr.cz,music:!!kr.music,bar:!!$('krBar')&&$('krBar').style.display!=='none',pend:kr.pend};},
+  start:function(o){return krStart(o||{});},end:function(){return krEnd('stopped');},hit:function(n,part){const q=part==='head'?krParts()[0]:krParts().filter(function(p){return p.part!=='head';})[0]||krParts()[0];return krHit(n,part===undefined?(q?q.part:0):part,'test',q||{x:kr.cx,y:WATER_Y,z:kr.cz});},
+  parts:function(){return krParts().map(function(p){return{part:p.part,x:p.x,y:p.y,z:p.z,r:p.r};});},setHp:function(f){kr.hp=Math.max(1,Math.round(kr.max*f));kr.ph=krPhaseOf();krSend(true);return kr.ph;},
+  tick:function(s){const n=Math.round(s/0.05);for(let i=0;i<n;i++)krTick(0.05);return kr.t;},near:function(x,y,z,r){const q=krNear(x,y,z,r);return q?q.part:null;},
+  tent:function(){return krParts().filter(function(p){return p.part!=='head';})[0]||null;},
+  arrowAt:function(q,o){return X2.krArrow(Object.assign({x:q.x,y:q.y,z:q.z,vx:0,vy:0,vz:0},o||{}));},torpAt:function(q){return X2.krTorp(new THREE.Vector3(q.x,q.y,q.z));},boomAt:function(q,key){return X2.krBoom(q.x,q.y,q.z,25,key);},
+  face:function(q){P.x=q.x+2.5;P.z=q.z;P.y=q.y-1;P.yaw=Math.PI/2;return true;},melee:function(id,dmg,sp){return X2.krMelee(id,dmg,sp);},wave:function(){atl.trident=true;atl.waveT=0;return tridentWave();},
+  pet:function(){kr.petT=0;return X2.krPet();},picks:function(){return[PICKS.indexOf(B.KTROPHY)>=0,PICKS.indexOf(B.INK)>=0];},inv:function(){return[invGet(String(B.KTROPHY)),invGet(String(B.INK))];},
+  hatLocked:function(){return hatLocked('kraken');},ach:function(){return!!achs.krakenslayer;},storm:function(r){kr.stormSeen=false;kr.lastEnd=0;const mr=Math.random;Math.random=function(){return r;};try{env.weather='storm';krStormTick(0.05);}finally{Math.random=mr;}return kr.on;},
+  clearStorm:function(){env.weather='clear';krStormTick(0.05);},set:function(k,v){return setSetting(k,v);},
+  grabMe:function(){const k=0;kr.tg=kr.tg.filter(function(g){return g.k!==k;});kr.tg.push({k:k,id:krMine(),x:P.x,z:P.z,s:'warn',t1:kr.t+0.2,hits:0});return true;}};
+
 /* ---------- achievements ----------
    Little badges for doing things around the island, kept in this browser and listed on the Paused page */
 const ACH=[['express','Crashed the Express','Take Bird Air Express down.'],['axel','Found Axel','Find the secret axolotl.'],['business','Business class','Sit in a business pod on the jumbo.'],
@@ -24142,6 +24652,7 @@ ACH.push(['seas','Uncharted','Sail past the edge of the map into the Uncharted S
   ['isl_mush','Mushroom charted','Discover a mushroom island.','Discovered islands'],['isl_desert','Desert charted','Discover a desert island.','Discovered islands'],
   ['isl_sky','Sky charted','Discover a sky archipelago.','Discovered islands'],['isl_five','Five seas','Discover an island of every kind.','Discovered islands'],
   ['isl_ten','Cartographer','Discover ten islands.','Discovered islands'],['sealoot','Ruin raider','Open a ruin’s loot chest out at sea.','Discovered islands']);
+ACH.push(['krakenslayer','Krakenslayer','Beat the Kraken in a raid by Atlantis.','The deep']);
 const ACH_KEY='voxel-isle-achievements';
 const achs=(function(){try{const q=JSON.parse(localStorage.getItem(ACH_KEY)||'{}');return q&&typeof q==='object'?q:{};}catch(e){return{};}})();
 function achieve(id){

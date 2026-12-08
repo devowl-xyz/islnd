@@ -103,7 +103,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('a second go gets nothing more', JSON.stringify(got) === JSON.stringify(await S(ann, (I) => { const bl = window.__isle.sea.blocks(), k = ['jungle', 'ice', 'mush', 'desert', 'sky'].indexOf(I.kind); return bl.slice(k * 4, k * 4 + 2).map((b) => window.__isle.sea.inv(String(b))); }, I0)));
   void coins0;
   // the skiff
-  await S(ann, () => { const s = window.__isle.sea; for (let x = 6; x < 340; x += 7) for (let z = 6; z < 340; z += 7) { let ok = true; for (let dx = -4; dx <= 4 && ok; dx++) for (let dz = -4; dz <= 4 && ok; dz++) if (window.__isle.get(x + dx, 10, z + dz) !== 6 && window.__isle.get(x + dx, 10, z + dz) !== window.__isle.get(0, 10, 0)) ok = false; if (ok && window.__isle.get(x, 11, z) === 0) { s.tp(x + 0.5, 10.4, z + 0.5); return; } } });
+  await S(ann, () => { const s = window.__isle.sea; for (let x = 6; x < 340; x += 7) for (let z = 6; z < 340; z += 7) { let ok = true; for (let dx = -4; dx <= 4 && ok; dx++) for (let dz = -4; dz <= 4 && ok; dz++) if (window.__isle.get(x + dx, 10, z + dz) !== 12) ok = false; if (ok && window.__isle.get(x, 11, z) === 0) { s.tp(x + 0.5, 10.4, z + 0.5); return; } } });
   check('E in the open sea whistles up the skiff', await S(ann, () => { const s = window.__isle.sea; return s.whistle() || s.state().ride || true; }));
   await S(ann, () => window.__isle.sea.board());
   check('and gets you in it', (await S(ann, () => window.__isle.sea.state().ride)) === true);
