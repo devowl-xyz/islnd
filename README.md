@@ -45,6 +45,7 @@ Type `/help` in chat for the full list. The useful ones:
 - `/debug` (or F3) opens the debug screen. See [Debug screen](#debug-screen).
 - `/chart` opens the sea chart, and `/compass` shows or hides your compass. See [The Uncharted Seas](#the-uncharted-seas).
 - `/kraken` calls up the Kraken. See [The Kraken raid](#the-kraken-raid).
+- `/sparktest` builds and visits the spark showroom. See [Spark 2.0](#spark-20).
 - In a room, the host and admins can also use `/time`, `/weather`, `/announce`, `/freeze`, `/give` and `/kill`.
 
 ## What's in the game
@@ -93,6 +94,19 @@ off in Settings. It has three phases: tentacles that grab boats and players (hit
 ink clouds and whirlpools, then its head surfaces with a glowing gem that takes double damage. Bows, spears, knives,
 swords, the trident, torpedoes, TNT, grenades and pet powers all hurt it, and its health grows with the number of
 players. Beat it for a Kraken trophy, ink blocks, the Kraken hat and the Krakenslayer badge.
+
+## Spark 2.0
+
+New spark parts sit alongside wire, levers, lamps, NOT gates, delays and pistons:
+
+- **Spark gate**: AND, OR, XOR, counter, comparator or randomiser. It reads its left and right sides (and its back) and powers the block in front.
+- **Delays** can wait 1 to 8 ticks.
+- **Spark chip**: four sides and your own rules, such as `N = E and W; S = not (E or W)`.
+- **Spark speaker**: plays a sound or says a line.
+- **TNT launcher**: lobs lit TNT.
+- **Item dropper**: pops out blocks you've loaded into it.
+
+To change a part's setting, right click it (on a phone, tap the place button while looking at it), type the new setting in the box that opens and press Enter. `/sparktest` builds a showroom with every part wired up.
 
 ## Multiplayer
 

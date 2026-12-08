@@ -22,7 +22,7 @@ const W = 352, D = 352, H = 80;
 const FX = 80, FZ = 92, FIELD_R = 24;
 const SEA_SECTORS = 25, SEA_HOME = 12; // the Uncharted Seas: a 5x5 grid of sectors, the island in the middle
 function cleanSeed(v) { return Number.isInteger(v) && v > 0 && v < 2147483648 ? v : null; }
-const MAX_BLOCK = 229; // 228-229 the Kraken trophy and ink block (2.0); 208-227 the Uncharted Seas' island blocks (2.0); 200-207 inner corner stairs (wood, stone); 198-199 ghost block, beacon; 185-197 top slabs, corner stairs, sky blocks; 183-184 runway, sponge; 177-182 the Glimmer's blocks (glimmoss, glimstone, spark ore, glimcrystal, glimwood, starleaf); 176 crafting table; 175 cherry blossom; 166-174 display, elevator, belts, paint bucket (tool), beat block, pet house; 156-165 slime, rails, spark doors, daylight sensor, glow blocks; 114-155 pistons, sticky pistons, their heads and observers, 93-113 redstone (wire, lever, button, plate, redstone block, lamp, NOT gates, delays, TNT, note block), 92 cracked stone (hides the tunnels), 91 lava, 90 magma, 89 obsidian, 88 Bazza's ostrich egg, 12 is water, 13 to 23 underground blocks, 24 marble, 25 gold, 26 snow, 27-28 bed, 29-32 door, 33-44 colours, 45 ice, 46 sign, 47 fence, 48-49 slabs, 50-57 stairs, 58-61 slides, 62-73 wool, 74-85 carpets, 86 glass pane, 87 zip line post
+const MAX_BLOCK = 243; // 230-243 Spark 2.0's gates, launchers, droppers, speaker and chip (2.0); 228-229 the Kraken trophy and ink block (2.0); 208-227 the Uncharted Seas' island blocks (2.0); 200-207 inner corner stairs (wood, stone); 198-199 ghost block, beacon; 185-197 top slabs, corner stairs, sky blocks; 183-184 runway, sponge; 177-182 the Glimmer's blocks (glimmoss, glimstone, spark ore, glimcrystal, glimwood, starleaf); 176 crafting table; 175 cherry blossom; 166-174 display, elevator, belts, paint bucket (tool), beat block, pet house; 156-165 slime, rails, spark doors, daylight sensor, glow blocks; 114-155 pistons, sticky pistons, their heads and observers, 93-113 redstone (wire, lever, button, plate, redstone block, lamp, NOT gates, delays, TNT, note block), 92 cracked stone (hides the tunnels), 91 lava, 90 magma, 89 obsidian, 88 Bazza's ostrich egg, 12 is water, 13 to 23 underground blocks, 24 marble, 25 gold, 26 snow, 27-28 bed, 29-32 door, 33-44 colours, 45 ice, 46 sign, 47 fence, 48-49 slabs, 50-57 stairs, 58-61 slides, 62-73 wool, 74-85 carpets, 86 glass pane, 87 zip line post
 const SIGN = 46, SIGN_MAX = 60, EGG = 88;
 // Doors: bottom and top, shut or open. Anyone may open or shut one, even in a building that can't be changed.
 const DOOR = 29, DOOR_TOP = 30, DOOR_OPEN = 31, DOOR_TOP_OPEN = 32;
@@ -307,7 +307,9 @@ function hasPet(p) { return !!p && !!p.skin && !!p.skin.pet && p.skin.pet !== 'n
 function skisNews(room, extra) { broadcast(room, Object.assign({ t: 'skis', skis: skiState(room) }, extra)); }
 /* signs: the words on each sign block, which anyone who may change that block may write */
 function cleanSignText(t) { return String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, SIGN_MAX); }
-function signList(room) { const a = []; room.signs.forEach((v, i) => { if (room.edits.get(i) === SIGN) a.push([i, v.t, v.r]); }); return a; }
+// a spark part's setting (2.0: gates, delays, droppers, speakers and chips) travels like a sign's words
+function sparkMeta(b) { return (b >= 108 && b <= 111) || (b >= 230 && b <= 233) || (b >= 238 && b <= 243); }
+function signList(room) { const a = []; room.signs.forEach((v, i) => { const b = room.edits.get(i); if (b === SIGN || sparkMeta(b)) a.push([i, v.t, v.r]); }); return a; }
 function signGone(room, i) { if (room.signs.delete(i)) broadcast(room, { t: 'sign', i, text: null }); }
 function canEditAt(room, peer, x, z) {
   return peer.id === room.hostId || peer.admin || onField(x, z);
@@ -584,7 +586,7 @@ function handle(peer, msg) {
       peer.tokens -= 1;
       room.edits.set(i, b);
       broadcast(room, { t: 'edit', x, y, z, b, by: peer.id });
-      if (b !== SIGN) signGone(room, i);
+      if (b !== SIGN && !(sparkMeta(b) && b === was)) signGone(room, i);
       return;
     }
     // building in the Glimmer: no houses or meadow rules there, just the usual rate limit
@@ -1092,7 +1094,7 @@ function handle(peer, msg) {
     }
     case 'sign': {
       // the words on a sign: the cell must hold a sign, and the writer must be allowed to change it
-      if (!room || !Number.isInteger(msg.i) || msg.i < 0 || msg.i >= VOX || room.edits.get(msg.i) !== SIGN) return;
+      if (!room || !Number.isInteger(msg.i) || msg.i < 0 || msg.i >= VOX || (room.edits.get(msg.i) !== SIGN && !sparkMeta(room.edits.get(msg.i)))) return;
       const now = Date.now();
       if (now - (peer.signT || 0) < 300) return;
       peer.signT = now;

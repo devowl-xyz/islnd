@@ -845,6 +845,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Sky Palace</dt><dd>East, high up. Owl Hopper only.</dd>
         <dt>Helicopter</dt><dd>E at North Shore. H rope, J let go, K bridge.</dd>
         <dt>Jet skis</dt><dd>E at the campsite jetty.</dd>
+        <dt>Spark 2.0</dt><dd>Spark gates (AND, OR, XOR, counter, comparator, randomiser), speakers, TNT launchers, droppers and chips. Right click a part to change it. /sparktest shows them all.</dd>
         <dt>The Kraken</dt><dd>/kraken calls it up by Atlantis, off the north coast. Hit its tentacles, then the gem on its head. Tridents, torpedoes, spears, bows, TNT and pet powers all work.</dd>
         <dt>Uncharted Seas</dt><dd>Swim or sail past the edge of the map. E in the water whistles up your skiff. M or /chart shows the sea chart.</dd>
         <dt>One ride at a time</dt><dd>Getting on something gets you off whatever you were on. A teleport, a knock-out or a trip to another world gets you off everything.</dd>
@@ -1028,15 +1029,17 @@ const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,LOG:5,LEAVES:6,PLANKS:7,BRICK:8,GLA
   MYCEL:216,MSTEM:217,MCAP:218,GLOWCAP:219,REDSAND:220,CACTUS:221,SANDBRICK:222,TURQ:223,
   SKYGRASS:224,FLOAT:225,CLOUDWOOD:226,SUNSTONE:227,
   /* 2.0: the Kraken raid's rewards */
-  KTROPHY:228,INK:229};
-const MAXB=88,LASTB=229;
+  KTROPHY:228,INK:229,
+  /* 2.0: Spark 2.0 (gates, launchers and droppers each face four ways) */
+  SPGATE:230,LAUNCH:234,DROP:238,SPEAKER:242,CHIP:243};
+const MAXB=88,LASTB=243;
 /* redstone's state: its parts, gate outputs, what's powered, lit TNT. Up here so the world can be built before it */
-const rs={cells:new Set(),scanned:false,t:0,out:new Map(),hist:new Map(),pow:new Map(),devOn:new Set(),doorBy:new Set(),tnt:new Map(),btn:new Map(),obs:new Map(),cool:new Map(),zap:new Map(),disp:new Map(),elevOn:new Set(),beltOn:new Set(),railOn:new Set(),tick:0,flights:0,notes:0,booms:0,pushes:0,ac:null};
+const rs={chipOut:new Map(),spState:new Map(),cells:new Set(),scanned:false,t:0,out:new Map(),hist:new Map(),pow:new Map(),devOn:new Set(),doorBy:new Set(),tnt:new Map(),btn:new Map(),obs:new Map(),cool:new Map(),zap:new Map(),disp:new Map(),elevOn:new Set(),beltOn:new Set(),railOn:new Set(),tick:0,flights:0,notes:0,booms:0,pushes:0,ac:null};
 function isWireB(b){return b===B.WIRE||b===B.WIRE_ON;}
 function isGate(b){return b>=B.NOTG&&b<B.DELAY+4;}
 function gateDir(b){return(b-B.NOTG)%4;}
 /* what the picker and the hotbar call a redstone block, whether it's on or off */
-function rsBase(b){if(b>=B.BELT&&b<=B.BELT+3)return B.BELT;if(b>=B.PISTON&&b<=B.OBSERVER+5)return b>=B.OBSERVER?B.OBSERVER:((b>=B.STICKY&&b<B.HEAD)||b>=B.SHEAD?B.STICKY:B.PISTON);return b===B.WIRE_ON?B.WIRE:b===B.LEVER_ON?B.LEVER:b===B.BUTTON_ON?B.BUTTON:b===B.PLATE_ON?B.PLATE:b===B.RLAMP_ON?B.RLAMP:(isGate(b)?b-gateDir(b):b);}
+function rsBase(b){if(b>=B.SPGATE&&b<B.SPEAKER)return spBase(b);if(b>=B.BELT&&b<=B.BELT+3)return B.BELT;if(b>=B.PISTON&&b<=B.OBSERVER+5)return b>=B.OBSERVER?B.OBSERVER:((b>=B.STICKY&&b<B.HEAD)||b>=B.SHEAD?B.STICKY:B.PISTON);return b===B.WIRE_ON?B.WIRE:b===B.LEVER_ON?B.LEVER:b===B.BUTTON_ON?B.BUTTON:b===B.PLATE_ON?B.PLATE:b===B.RLAMP_ON?B.RLAMP:(isGate(b)?b-gateDir(b):b);}
 const DV=[[0,-1],[1,0],[0,1],[-1,0]];
 function isSlabTop(b){return b===B.SLAB_WOOD_TOP||b===B.SLAB_STONE_TOP;}
 function isSlab(b){return b===B.SLAB_WOOD||b===B.SLAB_STONE||isSlabTop(b);}
@@ -1061,7 +1064,7 @@ function isCarpet(b){return b>=B.CARPET&&b<B.CARPET+12;}
 function stairDir(b){return(b-B.STAIR_WOOD)%4;}
 function slideDir(b){return b-B.SLIDE;}
 /* the first of a family of turned blocks (what the picker shows) */
-function familyBase(b){if(b>=B.BELT&&b<=B.BELT+3)return B.BELT;return isStair(b)?b-stairDir(b):(isSlide(b)?B.SLIDE:(isGate(b)?b-gateDir(b):(b>=B.PISTON&&b<=B.OBSERVER+5?rsBase(b):b)));}
+function familyBase(b){if(b>=B.SPGATE&&b<B.SPEAKER)return spBase(b);if(b>=B.BELT&&b<=B.BELT+3)return B.BELT;return isStair(b)?b-stairDir(b):(isSlide(b)?B.SLIDE:(isGate(b)?b-gateDir(b):(b>=B.PISTON&&b<=B.OBSERVER+5?rsBase(b):b)));}
 /* which way you're facing, as 0 north, 1 east, 2 south, 3 west */
 function facingDir(){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);return Math.abs(fz)>=Math.abs(fx)?(fz<0?0:2):(fx>0?1:3);}
 const PAINTS=[[B.RED,'Red',[214,52,52]],[B.ORANGE,'Orange',[240,128,36]],[B.YELLOW,'Yellow',[236,200,30]],[B.GREEN,'Green',[52,170,72]],[B.CYAN,'Cyan',[30,190,214]],[B.BLUE,'Blue',[36,110,206]],[B.PURPLE,'Purple',[132,84,214]],[B.PINK,'Pink',[226,70,186]],[B.BROWN,'Brown',[120,72,30]],[B.BLACK,'Black',[48,48,54]],[B.GREY,'Grey',[140,142,148]],[B.SNOWWHITE,'White',[240,240,244]]];
@@ -1082,7 +1085,8 @@ NAMES[B.BEACON]='Beacon';
 for(let k=0;k<4;k++){NAMES[B.INNER_WOOD+k]='Wood inner corner';NAMES[B.INNER_STONE+k]='Stone inner corner';}
 [['JLOG','Jungle log'],['JLEAVES','Jungle leaves'],['BAMBOO','Bamboo'],['MOSSY','Mossy brick'],['PICE','Packed ice'],['FROST','Froststone'],['SNOWBRICK','Snow brick'],['ICELAMP','Ice lamp'],
   ['MYCEL','Mycelium'],['MSTEM','Mushroom stem'],['MCAP','Mushroom cap'],['GLOWCAP','Glowcap'],['REDSAND','Red sand'],['CACTUS','Cactus'],['SANDBRICK','Sand brick'],['TURQ','Turquoise'],
-  ['SKYGRASS','Skygrass'],['FLOAT','Floatstone'],['CLOUDWOOD','Cloudwood'],['SUNSTONE','Sunstone'],['KTROPHY','Kraken trophy'],['INK','Ink block']].forEach(function(q){NAMES[B[q[0]]]=q[1];});
+  ['SKYGRASS','Skygrass'],['FLOAT','Floatstone'],['CLOUDWOOD','Cloudwood'],['SUNSTONE','Sunstone'],['KTROPHY','Kraken trophy'],['INK','Ink block'],['SPEAKER','Spark speaker'],['CHIP','Spark chip']].forEach(function(q){NAMES[B[q[0]]]=q[1];});
+for(let k=0;k<4;k++){NAMES[B.SPGATE+k]='Spark gate';NAMES[B.LAUNCH+k]='TNT launcher';NAMES[B.DROP+k]='Item dropper';}
 /* the island blocks, by kind (the picker lists them after the sky's) */
 const SEA_BLOCKS=[B.JLOG,B.JLEAVES,B.BAMBOO,B.MOSSY,B.PICE,B.FROST,B.SNOWBRICK,B.ICELAMP,B.MYCEL,B.MSTEM,B.MCAP,B.GLOWCAP,B.REDSAND,B.CACTUS,B.SANDBRICK,B.TURQ,B.SKYGRASS,B.FLOAT,B.CLOUDWOOD,B.SUNSTONE];
 /* the last slot (0) is the item slot: it holds an item, not a block */
@@ -1090,6 +1094,7 @@ const HOTBAR=[B.GRASS,B.DIRT,B.STONE,B.SAND,B.PLANKS,B.BRICK,B.GLASS,B.WHITE,B.L
 /* everything in the block picker, in order */
 const PICKS=[B.GRASS,B.DIRT,B.STONE,B.SAND,B.SANDSTONE,B.SNOW,B.LOG,B.PLANKS,B.LEAVES,B.BRICK,B.WHITE,B.GLASS,B.GHOST,B.BEACON,B.LAMP,B.WATER,B.LAVA,B.BED,B.DOOR,B.SIGN,B.FENCE,B.SLAB_WOOD,B.SLAB_STONE,B.STAIR_WOOD,B.STAIR_STONE,B.SLIDE,B.PANE,B.ZIP,
   B.CLAY,B.GRAVEL,B.GRANITE,B.MARBLE,B.BASALT,B.DEEP,B.COAL,B.COPPER,B.IRON,B.GOLD,B.CRYSTAL,B.ICE,B.OBSIDIAN,B.MAGMA,B.WIRE,B.LEVER,B.BUTTON,B.PLATE,B.RSBLOCK,B.RLAMP,B.NOTG,B.DELAY,B.TNT,B.NOTE,B.PISTON,B.STICKY,B.OBSERVER,B.SLIME,B.RAIL,B.PRAIL,B.SDOOR,B.DSENSOR,B.DISPLAY,B.ELEV,B.BELT,B.BEAT,B.PETBED,B.PAINT,B.RUNWAY,B.SPONGE,B.BEDROCK,B.SLAB_WOOD_TOP,B.SLAB_STONE_TOP,B.CORNER_WOOD,B.CORNER_STONE,B.CLOUD,B.SKYSTONE,B.STARLAMP].concat(SEA_BLOCKS,PAINTS.map(function(p){return p[0];}),PAINTS.map(function(p,i){return B.WOOL+i;}),PAINTS.map(function(p,i){return B.CARPET+i;}));
+[B.SPGATE,B.SPEAKER,B.CHIP,B.LAUNCH,B.DROP].forEach(function(b){PICKS.push(b);});
 /* ---------- game modes and your inventory ----------
    Creative (the default) is the island as it's always been: every block, as many as you like, flying, and
    blocks break at a touch. Survival is the Minecraft way: you only have the blocks you've mined (placing
@@ -1831,6 +1836,33 @@ paint(168,function(u,v){
   if(v>0.88)c=[200,160,60];
   return mulc(c,bev(u,v,0.8));
 });
+/* Spark 2.0: launcher and dropper tops carry an arrow the way they face (north, east, south, west) */
+function spIron(u,v){return mixc([96,100,108],[124,128,138],pf(u,v,1701));}
+/* an arrow on a top face pointing the way the part faces (the same frame as the belt's chevrons: north is canvas bottom) */
+function spArrow(u,v,d){const q=d===0?[u,v]:d===2?[u,1-v]:d===1?[v,1-u]:[v,u],x=q[0]-0.5,y=0.5-q[1];return(Math.abs(x)<0.08&&y>-0.15&&y<0.3)||(y<=-0.05&&y>-0.36&&Math.abs(x)<(y+0.36)*0.9);}
+for(let d=0;d<4;d++){
+  paint(170+d,function(u,v){const r=Math.hypot(u-0.5,v-0.5);let c=spIron(u,v);if(r<0.2)c=[40,26,22];if(spArrow(u,v,d))c=[230,70,50];return mulc(c,bev(u,v,0.8));});
+  paint(176+d,function(u,v){let c=spIron(u,v);const e=Math.max(Math.abs(u-0.5),Math.abs(v-0.5));if(e<0.22)c=[50,52,58];if(spArrow(u,v,d))c=[250,200,70];return mulc(c,bev(u,v,0.8));});
+}
+paint(174,function(u,v){let c=spIron(u,v);if(v>0.3&&v<0.72&&Math.abs(u-0.5)<0.3)c=v<0.42||v>0.6?[230,230,230]:[210,58,42];return mulc(c,bev(u,v,0.8));});
+paint(175,function(u,v){return mulc(spIron(u,v),bev(u,v,0.8));});
+paint(180,function(u,v){let c=spIron(u,v);const x=Math.abs(u-0.5),y=v-0.45;if(x<0.26&&y>-0.2&&y<0.22&&x<0.26-(y+0.2)*0.35)c=[44,46,52];return mulc(c,bev(u,v,0.8));});
+/* the speaker: a round grille */
+paint(181,function(u,v){const r=Math.hypot(u-0.5,v-0.5);let c=mixc([150,96,58],[176,118,72],pf(u,v,1811));if(r<0.36)c=(Math.floor(u*14)+Math.floor(v*14))%2?[40,40,46]:[70,70,78];if(Math.abs(r-0.38)<0.025)c=[230,200,90];return mulc(c,bev(u,v,0.8));});
+paint(182,function(u,v){let c=mixc([150,96,58],[176,118,72],pf(u,v*0.3,1821));const r=Math.hypot(u-0.5,v-0.5);if(r<0.25)c=(Math.floor(u*12)+Math.floor(v*12))%2?[40,40,46]:[70,70,78];return mulc(c,bev(u,v,0.8));});
+/* the chip: a green board with a black chip and gold pins on all four sides */
+paint(183,function(u,v){let c=mixc([30,110,60],[44,136,74],pf(u,v,1831));if(Math.abs(u-0.5)<0.25&&Math.abs(v-0.5)<0.25)c=[28,28,32];
+  const pin=(Math.abs(u-0.5)<0.36&&Math.abs(v-0.5)>0.27&&Math.abs(v-0.5)<0.4&&Math.floor(u*10)%2===0)||(Math.abs(v-0.5)<0.36&&Math.abs(u-0.5)>0.27&&Math.abs(u-0.5)<0.4&&Math.floor(v*10)%2===0);if(pin)c=[236,196,80];
+  if(Math.hypot(u-0.36,v-0.36)<0.04)c=[90,90,96];return mulc(c,bev(u,v,0.8));});
+paint(184,function(u,v){let c=mixc([30,110,60],[44,136,74],pf(u,v,1841));if(Math.abs(v-0.5)<0.04||Math.abs(u-0.3)<0.03&&v>0.5)c=[236,196,80];return mulc(c,bev(u,v,0.8));});
+/* the gate kinds: a coloured top with a mark */
+[[185,[70,130,230]],[186,[70,190,90]],[187,[170,90,220]],[188,[240,150,40]],[189,[230,230,236]],[190,[230,70,140]]].forEach(function(q,k){
+  paint(q[0],function(u,v){let c=mixc(q[1],mulc(q[1],1.2),pf(u,v,1851+k));const x=u-0.5,y=v-0.5;
+    const mark=k===0?(Math.abs(x)<0.07&&Math.abs(y)<0.25||Math.abs(y)<0.07&&Math.abs(x)<0.25):k===1?Math.abs(Math.hypot(x,y)-0.2)<0.06:k===2?(Math.abs(x-y)<0.07||Math.abs(x+y)<0.07)&&Math.abs(x)<0.25:
+      k===3?(Math.abs(x)<0.25&&(Math.abs(y+0.15)<0.05||Math.abs(y-0.15)<0.05)||Math.abs(x+0.1)<0.05&&Math.abs(y)<0.25||Math.abs(x-0.1)<0.05&&Math.abs(y)<0.25):k===4?(Math.abs(y)<0.05&&Math.abs(x)<0.25||x>0.05&&Math.abs(y)<0.25-x+0.05&&Math.abs(y)>0.18-x):
+      Math.hypot(x-0.13,y-0.13)<0.06||Math.hypot(x+0.13,y+0.13)<0.06||Math.hypot(x,y)<0.06;
+    if(mark)c=[30,30,40];return mulc(c,bev(u,v,0.7));});
+});
 /* ink block: glossy black with purple swirls */
 paint(169,function(u,v){const sw=0.5+0.5*Math.sin((u*3+v*2+pf(u,v,1691)*2.2)*Math.PI*2);return mulc(mixc([18,12,30],[70,36,96],Math.pow(sw,4)*0.8),bev(u,v,0.6));});
 paint(204,function(u,v){
@@ -1872,6 +1904,7 @@ BT[B.MYCEL]=[150,2,151];BT[B.MSTEM]=[152,152,152];BT[B.MCAP]=[153,153,153];BT[B.
 BT[B.REDSAND]=[155,155,155];BT[B.CACTUS]=[156,156,157];BT[B.SANDBRICK]=[158,158,158];BT[B.TURQ]=[159,159,159];
 BT[B.SKYGRASS]=[160,162,161];BT[B.FLOAT]=[162,162,162];BT[B.CLOUDWOOD]=[163,163,164];BT[B.SUNSTONE]=[165,165,165];
 BT[B.KTROPHY]=[166,167,168];BT[B.INK]=[169,169,169];
+for(let k=0;k<4;k++){BT[B.SPGATE+k]=[3,3,3];BT[B.LAUNCH+k]=[170+k,175,174];BT[B.DROP+k]=[176+k,175,180];}BT[B.SPEAKER]=[181,175,182];BT[B.CHIP]=[183,184,184];
 BT[B.GHOST]=[204,204,204];BT[B.BEACON]=[205,205,205];for(let k=0;k<4;k++){BT[B.INNER_WOOD+k]=[8,8,8];BT[B.INNER_STONE+k]=[3,3,3];}BT[B.SLIME]=[81,81,81];BT[B.RAIL]=[82,82,82];BT[B.PRAIL]=[88,88,88];BT[B.SDOOR]=BT[B.SDOOR_OPEN]=[92,92,92];BT[B.DSENSOR]=[93,8,8];BT[B.GLOW]=[94,94,94];BT[B.GLOW+1]=[95,95,95];BT[B.GLOW+2]=[96,96,96];BT[B.DISPLAY]=[113,113,97];BT[B.ELEV]=[114,3,3];for(let k=0;k<4;k++)BT[B.BELT+k]=[115+k,119,119];BT[B.PAINT]=[120,120,120];BT[B.BEAT]=[121,121,121];BT[B.PETBED]=[9,8,122];BT[B.BLOSSOM]=[123,123,123];BT[B.CRAFT]=[124,8,125];BT[B.GLIMMOSS]=[126,128,127];BT[B.GLIMSTONE]=[128,128,128];BT[B.SPARKORE]=[129,129,129];BT[B.GLIMCRYSTAL]=[130,130,130];BT[B.GLIMWOOD]=[131,131,132];BT[B.STARLEAF]=[133,133,133];BT[B.RUNWAY]=BT[B.WHITE];BT[B.SPONGE]=[200,200,200];BT[B.CLOUD]=[201,201,201];BT[B.SKYSTONE]=[202,202,202];BT[B.STARLAMP]=[203,203,203];BT[B.SLAB_WOOD_TOP]=[8,8,8];BT[B.SLAB_STONE_TOP]=[3,3,3];for(let k=0;k<4;k++){BT[B.CORNER_WOOD+k]=[8,8,8];BT[B.CORNER_STONE+k]=[3,3,3];}
 
 /* ---------- world data and generation ---------- */
@@ -3250,9 +3283,10 @@ function writeCell(i,b,level){
   if(was===B.SIGN&&b!==B.SIGN)signGone(i);
   if(was===B.ZIP||b===B.ZIP)zipCell(i,was,b);
   vox[i]=b;wl[i]=b===B.WATER||b===B.LAVA?(level||WMAX):0;
-  if(b>=B.WIRE&&b<=B.PETBED)rs.cells.add(i);else if(was>=B.WIRE&&was<=B.PETBED){rs.cells.delete(i);rs.out.delete(i);rs.hist.delete(i);rs.obs.delete(i);}
+  if(spMetaB(was)&&b!==was)spGone(i);
+  if(isRSCell(b))rs.cells.add(i);else if(isRSCell(was)){rs.cells.delete(i);rs.out.delete(i);rs.hist.delete(i);rs.obs.delete(i);}
   /* redstone wire next door joins up (or stops joining up) with this */
-  if((was>=B.WIRE&&was<=B.PETBED)!==(b>=B.WIRE&&b<=B.PETBED)||isRSShape(was)||isRSShape(b)){if(x>0)markDirty(x-1,z);if(x<W-1)markDirty(x+1,z);if(z>0)markDirty(x,z-1);if(z<D-1)markDirty(x,z+1);}
+  if(isRSCell(was)!==isRSCell(b)||isRSShape(was)||isRSShape(b)){if(x>0)markDirty(x-1,z);if(x<W-1)markDirty(x+1,z);if(z>0)markDirty(x,z-1);if(z<D-1)markDirty(x,z+1);}
   /* a change that blocks, opens or emits light can relight nearby chunks */
   if(passLight(was)!==passLight(b)||emitOf(was)||emitOf(b))markArea(x,z,LM);else markDirty(x,z);
   simWake(i);
@@ -4973,6 +5007,7 @@ function placeBlock(){
   if(HOTBAR[sel]===B.PAINT){paintFill(target);return'use';}
   if(isBed(target.b)){sleepIn(target.x,target.y,target.z);return'use';}
   if(target.b===B.SIGN){editSign(target.x,target.y,target.z);return'use';}
+  if(isSpDir(target.b)||target.b===B.SPEAKER||target.b===B.CHIP||(target.b>=B.DELAY&&target.b<B.DELAY+4)){if(spUse(target))return'use';}
   /* ringing the gold bell on a dock's post calls the jet */
   for(let i=0;i<DOCKS.length;i++){const q=DOCKS[i].post;if(q&&target.x===q[0]&&target.y===q[1]+2&&target.z===q[2]&&target.b===B.GOLD){callJet(i);return'use';}}
   if(!target.nx&&!target.ny&&!target.nz)return;
@@ -4984,7 +5019,7 @@ function placeBlock(){
   b=rsBase(b);
   /* a slab placed on the underside of a block sits in the top half of its cell */
   if((b===B.SLAB_WOOD||b===B.SLAB_STONE)&&target.ny<0)b=b===B.SLAB_WOOD?B.SLAB_WOOD_TOP:B.SLAB_STONE_TOP;
-  if(isStair(b)||isSlide(b)||isGate(b))b=familyBase(b)+facingDir();
+  if(isStair(b)||isSlide(b)||isGate(b)||isSpDir(b))b=familyBase(b)+facingDir();
   else if(isCorner(b))b=cornerBase(b)+facingDir();
   else if(isInner(b))b=innerBase(b)+facingDir();
   else if(isMech(b))b=familyBase(b)+dir6Place();
@@ -9380,7 +9415,7 @@ function closeChat(relock){
 const EMOTES=['wave','dance','sit','cheer','clap'],EMOTE_T=[2.5,6,1e9,2.5,3];
 function sendChat(){
   const el=$('chatIn'),t=(el.value||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,80);
-  if(signEdit){const se=signEdit;closeChat(true);setSign(se.i,el.value,se.r);if(t)toast('The sign says: '+cleanSign(el.value));return;}
+  if(signEdit){const se=signEdit;closeChat(true);if(se.spark){spSubmit(se,el.value);return;}setSign(se.i,el.value,se.r);if(t)toast('The sign says: '+cleanSign(el.value));return;}
   closeChat(true);
   if(!t)return;
   const cmd=t.toLowerCase().replace(/^\//,'');
@@ -9431,6 +9466,7 @@ const COMMANDS=[
   ['photo','','photo mode: hide the screen, swing the camera round, pick the time of day and save a picture (or press O)'],
   ['chart','','the sea chart: the Uncharted Seas and the islands you’ve found out there (M shows it when you’re at sea)'],
   ['compass','','show or hide your compass (it points to the nearest uncharted island)'],
+  ['sparktest','[rebuild]','the spark showroom: every spark part, wired up to try, on a platform high in the sky'],
   ['kraken','[stop]','call up the Kraken by Atlantis for a co-op boss fight (in a room: the host or an admin). /kraken stop sends it away. /tp kraken takes you there']
 ];
 function cmdAdmin(){return!inRoom()||net.host||net.admin;}
@@ -9488,7 +9524,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -12119,6 +12155,8 @@ function signsLoad(list){
   if(!a){try{a=JSON.parse(localStorage.getItem(SIGN_KEY)||'[]');}catch(e){a=[];}}
   if(!Array.isArray(a))return;
   a.forEach(function(q){const i=q[0];if(Number.isInteger(i)&&i>=0&&i<vox.length&&vox[i]===B.SIGN)signs.set(i,{t:cleanSign(q[1]),r:q[2]?1:0});});
+  /* (spark parts' settings come in the same list in a room) */
+  spLoad(list?a:null);
 }
 function signRot(i){const s=signs.get(i);return s?s.r:0;}
 /* the words on a sign: painted on a canvas on both faces of the board, for signs near you */
@@ -12182,11 +12220,12 @@ function setSign(i,t,r){
 }
 function onSign(m){
   if(!Number.isInteger(m.i))return;
+  if(spMetaB(vox[m.i])){spArrive(m.i,m.text);return;}
   if(m.text===null||m.text===undefined){signGone(m.i);return;}
   signs.set(m.i,{t:cleanSign(m.text),r:m.r?1:0});
   const x=m.i%W,z=Math.floor(m.i/W)%D;markDirty(x,z);
 }
-function signsList(){const a=[];signs.forEach(function(v,i){a.push([i,v.t,v.r]);});return a;}
+function signsList(){const a=[];signs.forEach(function(v,i){a.push([i,v.t,v.r]);});spm.forEach(function(t,i){a.push([i,t,0]);});return a;}
 
 /* ---------- fences: posts joined by two rails to fences and walls beside them; too tall to hop over ---------- */
 const FENCE_H=1.5;
@@ -17332,7 +17371,7 @@ function duncanTick(dt){
    a signal on a moment later. Both point the way you face when you place them. It all ticks ten times a second.
    Only levers and buttons are real edits; what's lit or powered is worked out again on every screen from them. */
 const RS_DT=0.1;
-function isRSShape(b){return(b>=B.WIRE&&b<=B.PLATE_ON)||(b>=B.NOTG&&b<B.DELAY+4);}
+function isRSShape(b){return(b>=B.WIRE&&b<=B.PLATE_ON)||(b>=B.NOTG&&b<B.DELAY+4)||(b>=B.SPGATE&&b<B.SPGATE+4);}
 function rsNb(i){const x=i%W,z=Math.floor(i/W)%D,y=Math.floor(i/SLAB),a=[];if(x>0)a.push(i-1);if(x<W-1)a.push(i+1);if(z>0)a.push(i-W);if(z<D-1)a.push(i+W);if(y>0)a.push(i-SLAB);if(y<H-1)a.push(i+SLAB);return a;}
 function rsDirIdx(i,d){const x=i%W+DV[d][0],z=Math.floor(i/W)%D+DV[d][1];if(x<0||z<0||x>=W||z>=D)return-1;return i+DV[d][0]+DV[d][1]*W;}
 function rsFront(i,b){return rsDirIdx(i,gateDir(b));}
@@ -17344,15 +17383,16 @@ function wireLinks(i){
   for(let d=0;d<4;d++){const j=rsDirIdx(i,d);if(j<0)continue;a.push(j);if(y>0)a.push(j-SLAB);if(y<H-1)a.push(j+SLAB);}
   return a;
 }
-function rsScan(){rs.cells.clear();for(let i=0;i<vox.length;i++){const b=vox[i];if(b>=B.WIRE&&b<=B.PETBED)rs.cells.add(i);}}
+function rsScan(){rs.cells.clear();for(let i=0;i<vox.length;i++){const b=vox[i];if(isRSCell(b))rs.cells.add(i);}}
 function rsLocal(i,b){if(vox[i]!==b)writeCell(i,b);}
 function rsDoorBottom(i){return doorTop(vox[i])?i-SLAB:i;}
 function rsStep(){
   if(!rs.cells.size&&!rs.devOn.size&&!rs.doorBy.size&&!rs.zap.size)return;
+  if(!rs.chipOut)rs.chipOut=new Map();if(!rs.spState)rs.spState=new Map();
   const bodies=[[P.x,P.y,P.z]];
   if(inRoom())net.peers.forEach(function(p){if(p.tgt)bodies.push([p.tgt.x,p.tgt.y,p.tgt.z]);});
   rs.tick++;
-  const want=new Map(),src=new Set(),fronts=new Set(),wires=[],gates=[],lamps=[],pistons=[],heads=[],sdoors=[],prails=[],disps=[],dark=envDark();
+  const want=new Map(),src=new Set(),fronts=new Set(),wires=[],gates=[],spg=[],chips=[],lamps=[],pistons=[],heads=[],sdoors=[],prails=[],disps=[],dark=envDark();
   rs.cells.forEach(function(i){
     const b=vox[i];
     if(b===B.PLATE||b===B.PLATE_ON){
@@ -17364,6 +17404,8 @@ function rsStep(){
     if(rs.zap.size&&rs.zap.has(i)){if(rs.zap.get(i)>rs.tick)src.add(i);else rs.zap.delete(i);}
     else if(isWireB(b))wires.push(i);
     else if(isGate(b)){gates.push(i);if(rsOut(i,b)){const j=rsFront(i,b);if(j>=0)fronts.add(j);}}
+    else if(isSpGate(b)){spg.push(i);if(rsOut(i,b)){const j=rsDirIdx(i,spDir(b));if(j>=0)fronts.add(j);}}
+    else if(b===B.CHIP){chips.push(i);const m=rs.chipOut.get(i)||0;for(let d=0;d<4;d++)if(m&(1<<d)){const j=rsDirIdx(i,d);if(j>=0)fronts.add(j);}}
     else if(b===B.RLAMP||b===B.RLAMP_ON)lamps.push(i);
     else if(isPistonB(b))pistons.push(i);
     else if(isHead(b))heads.push(i);
@@ -17388,7 +17430,7 @@ function rsStep(){
   const lit=function(j){return src.has(j)||(pw.get(j)||0)>0;};
   /* everything next to a source or a live wire, and everything a gate points at, is powered */
   const powered=new Set();
-  const mark=function(j){const b=vox[j];if(b===B.RLAMP||b===B.RLAMP_ON||b===B.TNT||b===B.NOTE||isPistonB(b)||b===B.SDOOR||b===B.SDOOR_OPEN||b===B.PRAIL||b===B.ELEV||(b>=B.BELT&&b<=B.BELT+3)||isDoor(b))powered.add(isDoor(b)?rsDoorBottom(j):j);};
+  const mark=function(j){const b=vox[j];if(b===B.SPEAKER||isLaunch(b)||isDrop(b)||b===B.RLAMP||b===B.RLAMP_ON||b===B.TNT||b===B.NOTE||isPistonB(b)||b===B.SDOOR||b===B.SDOOR_OPEN||b===B.PRAIL||b===B.ELEV||(b>=B.BELT&&b<=B.BELT+3)||isDoor(b))powered.add(isDoor(b)?rsDoorBottom(j):j);};
   src.forEach(function(i){rsNb(i).forEach(mark);});
   pw.forEach(function(p,i){rsNb(i).forEach(mark);});
   fronts.forEach(mark);
@@ -17397,9 +17439,10 @@ function rsStep(){
     const b=vox[i],k=rsBack(i,b),inp=k>=0&&(lit(k)||fronts.has(i)),was=rsOut(i,b);
     let out;
     if(b<B.DELAY)out=!inp;
-    else{const h=rs.hist.get(i)||[false,false,false];h.push(inp);out=h.shift();rs.hist.set(i,h);}
+    else{const n=spDelayN(i);let h=rs.hist.get(i);if(!h||h.length!==n){const o=h||[];h=[];for(let q=0;q<n;q++)h.push(o.length?o[Math.min(q,o.length-1)]:false);}h.push(inp);out=h.shift();rs.hist.set(i,h);}
     if(out!==was){rs.out.set(i,out);markDirty(i%W,Math.floor(i/W)%D);}else if(!rs.out.has(i))rs.out.set(i,out);
   });
+  if(spg.length||chips.length)spStep(spg,chips,src,pw,fronts);
   wires.forEach(function(i){want.set(i,(pw.get(i)||0)>0?B.WIRE_ON:B.WIRE);});
   /* spark doors: power one and every spark door block joined to it opens */
   {const open=new Set(),q2=[];sdoors.forEach(function(i){if(powered.has(i)){open.add(i);q2.push(i);}});
@@ -17415,6 +17458,7 @@ function rsStep(){
     const b=vox[i];
     if(b===B.TNT&&!rs.tnt.has(i)){rs.tnt.set(i,now+1500);rsHiss(i);}
     if(b===B.NOTE&&!rs.devOn.has(i))rsNote(i);
+    if((b===B.SPEAKER||isLaunch(b)||isDrop(b))&&!rs.devOn.has(i))spFire(i,b);
     if(isDoor(b)&&!rs.doorBy.has(i)){
       rs.doorBy.add(i);
       if(!doorOpen(b)){rsLocal(i,B.DOOR_OPEN);if(isDoor(vox[i+SLAB]))rsLocal(i+SLAB,B.DOOR_TOP_OPEN);}
@@ -17536,7 +17580,7 @@ function rsTick(dt){
 }
 /* how the redstone parts look: wire lies flat and joins what's beside it, levers and buttons stand on a stone
    base, plates are thin, and gates are a stone slab with little torches that light when the output is on */
-function rsLinks(b){return b===B.DISPLAY||b===B.ELEV||b===B.BEAT||(b>=B.BELT&&b<=B.BELT+3)||isWireB(b)||(b>=B.LEVER&&b<=B.NOTE)||isPistonB(b)||isObs(b)||isDoor(b)||b===B.SDOOR||b===B.SDOOR_OPEN||b===B.DSENSOR||b===B.PRAIL;}
+function rsLinks(b){return(b>=B.SPGATE&&b<=B.CHIP)||b===B.DISPLAY||b===B.ELEV||b===B.BEAT||(b>=B.BELT&&b<=B.BELT+3)||isWireB(b)||(b>=B.LEVER&&b<=B.NOTE)||isPistonB(b)||isObs(b)||isDoor(b)||b===B.SDOOR||b===B.SDOOR_OPEN||b===B.DSENSOR||b===B.PRAIL;}
 function rsShape(out,b,x,y,z,x0,z0,lt){
   const T=function(t){return[t,t,t,t,t,t];},glow=Math.max(lt,LCURVE[15]);
   const A=function(a,c,t,l){addBox(out,x,y,z,x0,z0,a,c,T(t),l||lt);};
@@ -17571,6 +17615,7 @@ function rsShape(out,b,x,y,z,x0,z0,lt){
     return;
   }
   if(b===B.PLATE||b===B.PLATE_ON){A([0.06,0,0.06],[0.94,b===B.PLATE_ON?0.03:CARPET_H,0.94],3);return;}
+  if(isSpGate(b)){spGateShape(out,b,x,y,z,x0,z0,lt,A);return;}
   if(isGate(b)){
     const d=gateDir(b),i=(y*D+z)*W+x,on=rsOut(i,b);
     /* built facing north (front at z=0), then turned */
@@ -17593,6 +17638,7 @@ function rsIcon(c,k,b){
   else if(b===B.LEVER||b===B.LEVER_ON){R(12,44,40,12,'#8a8a90');R(29,16,6,30,'#9a6a3a');R(25,10,14,10,'#e03030');}
   else if(b===B.BUTTON||b===B.BUTTON_ON){R(24,28,16,28,'#8a8a90');R(18,20,28,10,'#e03030');}
   else if(b===B.PLATE||b===B.PLATE_ON){R(6,44,52,8,'#a8a8ae');R(6,52,52,4,'#6a6a70');}
+  else if(isSpGate(b)){R(6,40,52,14,'#a0a0a6');R(16,22,32,18,'#4682e6');R(22,28,20,6,'#1e1e28');R(29,22,6,18,'#1e1e28');R(28,52,8,6,'#ff4030');}
   else{R(6,40,52,14,'#a0a0a6');R(30,22,4,18,'#9a6a3a');R(27,16,10,8,'#ff4030');if(b>=B.DELAY){R(14,22,4,18,'#9a6a3a');R(11,16,10,8,'#ff4030');}c.fillStyle='#ff4030';c.beginPath();c.moveTo(46,38);c.lineTo(58,30);c.lineTo(46,22);c.closePath();c.fill();}
   c.restore();
 }
@@ -24167,6 +24213,376 @@ if(window.__isle)window.__isle.sea={state:function(){return{s:sea.s,seed:sea.see
   play:function(v){setPlaying(!!v);return playing;},why:function(){return{m:moveNow(),dead:!!dead,busy:sea.busy,playing:playing,x:P.x,y:P.y,dir:sea.edgeDir,ride:sea.ride};},
   use:function(){return x2Use();},inv:function(k){return invGet(k);},ach:function(id){return!!achs[id];},peerVis:function(){const o={};net.peers.forEach(function(p){o[p.name]=!!(p.av&&p.av.g.visible);});return o;},
   target:function(){return seaTarget();},chart:function(on){seaChartOpen(on);return sea.chart;},blocks:function(){return SEA_BLOCKS.slice();}};
+
+/* ---------- Spark 2.0 ----------
+   New spark (redstone) parts, all working with the wire, displays, doors, conveyors, elevator pads, daylight sensors,
+   pistons and note blocks that were already here:
+   - Spark gates (one block, six kinds): AND, OR and XOR read their two sides (left and right) and power their front;
+     a counter counts pulses into its back and gives a pulse every N; a comparator is on while its back is at least
+     as strong as either side; a randomiser flips a coin on every pulse into its back.
+   - Delays can now wait 1 to 8 ticks (3 is still the default, as before).
+   - A Spark speaker plays a sound (or says its words) when it's powered; a TNT launcher lobs lit TNT the way it
+     faces; an item dropper pops out one of the blocks loaded into it.
+   - A Spark chip has four sides (N, E, S, W) and rules of your own, like "N = E and W; S = not E".
+   Each part's setting (a gate's kind, a delay's ticks, a speaker's sound, a chip's rules, a dropper's blocks) is
+   written with the sign editor (right click the part), and kept and shared just like the words on a sign.
+   /sparktest builds a showroom of all of it. */
+const SP_KINDS=['and','or','xor','count','compare','random'];
+const SP_KIND_NAME={and:'AND gate',or:'OR gate',xor:'XOR gate',count:'Counter',compare:'Comparator',random:'Randomiser'};
+const SP_KEY='voxel-isle-spark';
+const spm=new Map();        /* cell index -> its setting, as text */
+function isSpGate(b){return b>=B.SPGATE&&b<B.SPGATE+4;}
+function isLaunch(b){return b>=B.LAUNCH&&b<B.LAUNCH+4;}
+function isDrop(b){return b>=B.DROP&&b<B.DROP+4;}
+function isSpDir(b){return isSpGate(b)||isLaunch(b)||isDrop(b);}
+function spDir(b){return isSpGate(b)?b-B.SPGATE:isLaunch(b)?b-B.LAUNCH:isDrop(b)?b-B.DROP:0;}
+function spBase(b){return isSpGate(b)?B.SPGATE:isLaunch(b)?B.LAUNCH:isDrop(b)?B.DROP:b;}
+/* the blocks that keep a setting */
+function spMetaB(b){return isSpGate(b)||isDrop(b)||b===B.SPEAKER||b===B.CHIP||(b>=B.DELAY&&b<B.DELAY+4);}
+function isRSCell(b){return(b>=B.WIRE&&b<=B.PETBED)||(b>=B.SPGATE&&b<=B.CHIP);}
+/* ----- the settings ----- */
+function spText(i){return spm.get(i)||'';}
+function spKind(i){const w=spText(i).toLowerCase().split(/\s+/)[0];return SP_KINDS.indexOf(w)>=0?w:w==='comparator'?'compare':w==='counter'?'count':w==='randomiser'||w==='randomizer'||w==='rand'?'random':'and';}
+function spCountN(i){const m=/(\d+)/.exec(spText(i));const n=m?+m[1]:4;return Math.max(1,Math.min(15,n||4));}
+function spDelayN(i){const m=/(\d+)/.exec(spText(i));const n=m?+m[1]:3;return Math.max(1,Math.min(8,n||3));}
+function spDropStock(i){const m=/^(\d+)\s+(\d+)/.exec(spText(i));if(!m)return{b:0,n:0};const b=+m[1],n=Math.min(64,+m[2]);return b>0&&b<=LASTB&&n>0?{b:b,n:n}:{b:0,n:0};}
+function spSave(){if(inRoom())return;try{const a=[];spm.forEach(function(t,i){a.push([i,t]);});localStorage.setItem(SP_KEY,JSON.stringify(a));}catch(e){}}
+function spLoad(list){
+  spm.clear();
+  let a=list;if(!a){try{a=JSON.parse(localStorage.getItem(SP_KEY)||'[]');}catch(e){a=[];}}
+  if(!Array.isArray(a))return;
+  a.forEach(function(q){const i=q[0];if(Number.isInteger(i)&&i>=0&&i<vox.length&&spMetaB(vox[i]))spm.set(i,cleanSign(q[1]));});
+}
+/* setting one: on your own it's saved at once; in a room it goes to the room like a sign's words */
+function spSet(i,t,quiet){
+  t=cleanSign(t);
+  if(!spMetaB(vox[i]))return false;
+  spm.set(i,t);rs.hist.delete(i);rs.spState&&rs.spState.delete(i);
+  const x=i%W,z=Math.floor(i/W)%D;markDirty(x,z);
+  if(inRoom())netSend({t:'sign',i:i,text:t,r:0});else spSave();
+  if(!quiet)toast('✨ '+spDescribe(i));
+  return true;
+}
+function spArrive(i,t){if(t===null||t===undefined){spm.delete(i);}else spm.set(i,cleanSign(t));rs.hist.delete(i);const x=i%W,z=Math.floor(i/W)%D;markDirty(x,z);}
+function spGone(i){if(spm.delete(i)&&!inRoom())spSave();rs.chipOut.delete(i);rs.spState.delete(i);}
+function spDescribe(i){
+  const b=vox[i];
+  if(isSpGate(b)){const k=spKind(i);return SP_KIND_NAME[k]+(k==='count'?' (a pulse every '+spCountN(i)+')':'');}
+  if(b>=B.DELAY&&b<B.DELAY+4)return'Delay: '+spDelayN(i)+' tick'+(spDelayN(i)===1?'':'s');
+  if(b===B.SPEAKER)return'Spark speaker: '+(spText(i)||'ding');
+  if(b===B.CHIP)return'Spark chip: '+(spText(i)||'no rules yet');
+  if(isDrop(b)){const s=spDropStock(i);return'Item dropper: '+(s.n?s.n+' '+(NAMES[s.b]||'blocks').toLowerCase():'empty');}
+  if(isLaunch(b))return'TNT launcher';
+  return'';
+}
+/* what you type for each part, and the hint in the box */
+const SP_HELP={gate:'and, or, xor, count 4, compare or random',delay:'how many ticks: 1 to 8',speaker:'ding, horn, drum, chime, alarm, fanfare, boing, or words to say',chip:'rules, like: N = E and W; S = not E'};
+function spEdit(i){
+  const b=vox[i],x=i%W,z=Math.floor(i/W)%D,y=Math.floor(i/SLAB);
+  if(!mayEditCell(x,y,z)){toast('You can’t change that here.');return false;}
+  const k=isSpGate(b)?'gate':b===B.CHIP?'chip':b===B.SPEAKER?'speaker':'delay';
+  signEdit={i:i,r:0,spark:true};
+  openChat(spText(i)||(k==='gate'?spKind(i):k==='delay'?String(spDelayN(i)):''));
+  const el=$('chatIn');el.placeholder=SP_HELP[k]+', then Enter';el.maxLength=SIGN_MAX;
+  return true;
+}
+function spSubmit(se,text){
+  const b=vox[se.i];if(!spMetaB(b))return;
+  if(!mayEditCell(se.i%W,Math.floor(se.i/SLAB),Math.floor(se.i/W)%D)){toast('You can’t change that here.');return;}
+  let t=cleanSign(text);
+  if(isSpGate(b)){const w=t.toLowerCase();const k=(function(){const s=w.split(/\s+/)[0];return SP_KINDS.indexOf(s)>=0?s:s==='counter'?'count':s==='comparator'?'compare':/^rand/.test(s)?'random':null;})();
+    if(!k){toast('A spark gate can be: '+SP_HELP.gate+'.');return;}
+    t=k==='count'?'count '+Math.max(1,Math.min(15,+((/(\d+)/.exec(w)||[])[1])||4)):k;}
+  else if(b>=B.DELAY&&b<B.DELAY+4){const n=+((/(\d+)/.exec(t)||[])[1]);if(!(n>=1&&n<=8)){toast('A delay waits 1 to 8 ticks.');return;}t=String(n);}
+  else if(b===B.CHIP){const r=chipParse(t);if(r.err){toast('🔌 '+r.err);return;}}
+  spSet(se.i,t);
+}
+/* ----- the chip's rules: N = E and W; S = not (E or W); W = E xor S ----- */
+const chipCache=new Map();
+function chipParse(text){
+  if(chipCache.has(text))return chipCache.get(text);
+  const out={rules:[],err:null};
+  const parts=String(text||'').split(/[;,]/).map(function(s){return s.trim();}).filter(Boolean);
+  try{
+    parts.forEach(function(p){
+      const m=/^([NESWnesw])\s*(=|:|<-|is)\s*(.+)$/.exec(p);
+      if(!m)throw new Error('Each rule looks like “N = E and W”: a side (N, E, S or W), =, then what turns it on.');
+      const toks=m[3].toLowerCase().replace(/&&?/g,' and ').replace(/\|\|?/g,' or ').replace(/\^/g,' xor ').replace(/!/g,' not ').replace(/\(/g,' ( ').replace(/\)/g,' ) ').split(/\s+/).filter(Boolean);
+      let k=0;
+      const peek=function(){return toks[k];},take=function(){return toks[k++];};
+      const atom=function(){const t=take();if(t===undefined)throw new Error('A rule ends too soon.');
+        if(t==='not')return{op:'not',a:atom()};
+        if(t==='('){const e=expr();if(take()!==')')throw new Error('A bracket isn’t closed.');return e;}
+        if(/^[nesw]$/.test(t))return{side:'nesw'.indexOf(t)};
+        if(t==='1'||t==='on'||t==='true')return{c:1};if(t==='0'||t==='off'||t==='false')return{c:0};
+        throw new Error('I don’t know “'+t+'”. Use N, E, S, W, and, or, xor, not and brackets.');};
+      const andE=function(){let a=atom();while(peek()==='and'){take();a={op:'and',a:a,b:atom()};}return a;};
+      const xorE=function(){let a=andE();while(peek()==='xor'){take();a={op:'xor',a:a,b:andE()};}return a;};
+      const expr=function(){let a=xorE();while(peek()==='or'){take();a={op:'or',a:a,b:xorE()};}return a;};
+      const e=expr();if(k<toks.length)throw new Error('Something’s left over after “'+toks.slice(0,k).join(' ')+'”.');
+      out.rules.push({side:'NESW'.indexOf(m[1].toUpperCase()),e:e});
+    });
+  }catch(err){out.err=err.message;out.rules=[];}
+  if(chipCache.size>200)chipCache.clear();chipCache.set(text,out);
+  return out;
+}
+function chipEval(e,inp){if(e.c!==undefined)return!!e.c;if(e.side!==undefined)return!!inp[e.side];if(e.op==='not')return!chipEval(e.a,inp);const a=chipEval(e.a,inp),b=chipEval(e.b,inp);return e.op==='and'?a&&b:e.op==='or'?a||b:a!==b;}
+/* ----- the tick: called from the spark engine, after the old gates ----- */
+function spStep(spg,chips,src,pw,fronts){
+  /* how strongly the cell j drives the cell i: a source or a live wire, or a gate or chip pointing into it */
+  const drive=function(j,i){
+    if(j<0)return 0;if(src.has(j))return 15;const p=pw.get(j)||0;if(p)return p;
+    const b=vox[j];
+    if((isGate(b)||isSpGate(b))&&rsOut(j,b)&&(isGate(b)?rsFront(j,b):rsDirIdx(j,spDir(b)))===i)return 15;
+    if(b===B.CHIP){const m=rs.chipOut.get(j)||0;for(let d=0;d<4;d++)if((m&(1<<d))&&rsDirIdx(j,d)===i)return 15;}
+    return 0;
+  };
+  spg.forEach(function(i){
+    const b=vox[i],d=spDir(b),k=spKind(i),was=rsOut(i,b);
+    const back=drive(rsDirIdx(i,(d+2)%4),i),L=drive(rsDirIdx(i,(d+3)%4),i),R=drive(rsDirIdx(i,(d+1)%4),i);
+    let st=rs.spState.get(i);if(!st){st={prev:false,n:0,pulse:0,on:false,edges:0};rs.spState.set(i,st);}
+    const rise=back>0&&!st.prev;st.prev=back>0;
+    let out=false;
+    if(k==='and')out=L>0&&R>0;
+    else if(k==='or')out=L>0||R>0||back>0;
+    else if(k==='xor')out=(L>0)!==(R>0);
+    else if(k==='compare')out=back>0&&back>=Math.max(L,R);
+    else if(k==='count'){
+      if(L>0||R>0){st.n=0;}
+      else if(rise){st.n++;if(st.n>=spCountN(i)){st.n=0;st.pulse=2;}}
+      out=st.pulse>0;if(st.pulse>0)st.pulse--;
+    }
+    else if(k==='random'){if(rise){st.edges++;st.on=ihash(i%W+st.edges*7,Math.floor(i/W),4111)<0.5;}out=st.on;}
+    if(out!==was){rs.out.set(i,out);markDirty(i%W,Math.floor(i/W)%D);}else if(!rs.out.has(i))rs.out.set(i,out);
+  });
+  chips.forEach(function(i){
+    const r=chipParse(spText(i));let m=0;
+    if(!r.err&&r.rules.length){
+      const outs=r.rules.map(function(q){return q.side;});
+      const inp=[0,1,2,3].map(function(d){return outs.indexOf(d)>=0?false:drive(rsDirIdx(i,d),i)>0;});
+      r.rules.forEach(function(q){if(chipEval(q.e,inp))m|=1<<q.side;});
+    }
+    if((rs.chipOut.get(i)||0)!==m){rs.chipOut.set(i,m);markDirty(i%W,Math.floor(i/W)%D);}
+  });
+}
+/* ----- powered parts: speakers, launchers, droppers (on the rising edge, like a note block) ----- */
+function spFire(i,b){
+  if(b===B.SPEAKER)spSpeak(i);
+  else if(isLaunch(b))spLaunch(i,b);
+  else if(isDrop(b))spDropOne(i,b);
+}
+const SP_SOUNDS={
+  ding:[[1318,0.5,'sine',0.12]],chime:[[1046,0.3,'triangle',0.1],[1318,0.3,'triangle',0.1,0.12],[1568,0.5,'triangle',0.1,0.24]],
+  horn:[[220,0.6,'sawtooth',0.08],[277,0.6,'sawtooth',0.06]],drum:[[90,0.25,'sine',0.25]],boing:[[300,0.35,'sine',0.12,0,900]],
+  alarm:[[880,0.15,'square',0.07],[660,0.15,'square',0.07,0.16],[880,0.15,'square',0.07,0.32],[660,0.15,'square',0.07,0.48]],
+  fanfare:[[523,0.18,'square',0.07],[659,0.18,'square',0.07,0.18],[784,0.18,'square',0.07,0.36],[1046,0.5,'square',0.08,0.54]]
+};
+function spSpeak(i){
+  if(!rsNear(i,40))return;
+  rs.speaks=(rs.speaks||0)+1;
+  const t=spText(i)||'ding',w=t.toLowerCase().trim(),snd=SP_SOUNDS[w];
+  const ac=rsAC();
+  if(snd&&ac){snd.forEach(function(n){setTimeout(function(){try{const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime;o.type=n[2];o.frequency.setValueAtTime(n[0],t0);if(n[5])o.frequency.exponentialRampToValueAtTime(n[5],t0+n[1]);g.gain.setValueAtTime(n[3]*settings.vol,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+n[1]);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+n[1]+0.05);}catch(e){}},(n[4]||0)*1000);});}
+  else if(!snd){
+    try{if(window.speechSynthesis&&settings.vol>0.01){const u=new SpeechSynthesisUtterance(t);u.volume=settings.vol;u.rate=1.05;u.pitch=1.2;window.speechSynthesis.speak(u);}}catch(e){}
+  }
+  /* a speech bubble over it, so you can see it too */
+  const x=i%W+0.5,z=Math.floor(i/W)%D+0.5,y=Math.floor(i/SLAB)+1.6;
+  const lb=makeLabel((snd?'🔊 ':'💬 ')+t);lb.position.set(x,y,z);lb.scale.set(Math.min(5,1+t.length*0.18),0.5,1);scene.add(lb);
+  const t0=performance.now();(function up(){const u=(performance.now()-t0)/1600;if(u>=1){scene.remove(lb);return;}lb.position.y=y+u*0.6;lb.material.opacity=1-u*u;requestAnimationFrame(up);})();
+}
+/* the TNT launcher: a lit TNT flies out of its face in an arc and goes off where it lands */
+const spShots=[];
+function spLaunch(i,b){
+  const now=performance.now();if(now<(rs.cool.get(i)||0))return;rs.cool.set(i,now+1500);
+  const d=spDir(b),v=DV[d],x=i%W+0.5+v[0]*0.7,z=Math.floor(i/W)%D+0.5+v[1]*0.7,y=Math.floor(i/SLAB)+0.9;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.6,0.6),[0,1,2,3,4,5].map(function(k){return new THREE.MeshLambertMaterial({color:k===2?0xf2f2f2:0xd83a2a,emissive:0x220000});}));
+  m.position.set(x,y,z);scene.add(m);
+  spShots.push({m:m,x:x,y:y,z:z,vx:v[0]*13,vy:9,vz:v[1]*13,t:0,from:i});
+  rs.launches=(rs.launches||0)+1;
+  if(rsNear(i,60)){rsTone(140,0.25,'square',0.08);splash(x,y,z,6,0.3);}
+}
+function spShotsTick(dt){
+  for(let k=spShots.length-1;k>=0;k--){
+    const s=spShots[k];s.t+=dt;
+    const n=Math.max(1,Math.ceil(Math.hypot(s.vx,s.vy,s.vz)*dt/0.4)),h=dt/n;let hit=false;
+    for(let q=0;q<n&&!hit;q++){
+      s.vy-=20*h;const nx=s.x+s.vx*h,ny=s.y+s.vy*h,nz=s.z+s.vz*h;
+      const bb=get(Math.floor(nx),Math.floor(ny),Math.floor(nz));
+      if((bb&&bb!==B.WATER&&!isShape(bb))||ny<1||s.t>5||(X2.krBoom&&kr.on&&krNear(nx,ny,nz,0.4))){hit=true;break;}
+      s.x=nx;s.y=ny;s.z=nz;
+    }
+    s.m.position.set(s.x,s.y,s.z);s.m.rotation.x+=dt*5;s.m.rotation.z+=dt*3;
+    if(Math.random()<0.5)try{fwSpark(s.x,s.y+0.3,s.z,(Math.random()-0.5)*0.5,1,(Math.random()-0.5)*0.5,[1,0.8,0.3],0.3,1);}catch(e){}
+    if(hit){
+      scene.remove(s.m);spShots.splice(k,1);
+      const cx=Math.max(1,Math.min(W-2,Math.floor(s.x))),cy=Math.max(1,Math.min(H-2,Math.floor(s.y))),cz=Math.max(1,Math.min(D-2,Math.floor(s.z)));
+      rsBoom((cy*D+cz)*W+cx);
+    }
+  }
+}
+/* the item dropper: one block from its stock pops out of its face; walk over it to pick it up */
+const spDrops=[];
+function spDropOne(i,b){
+  const st=spDropStock(i);if(!st.n)return;
+  const left=st.n-1;spm.set(i,left?st.b+' '+left:'');if(!inRoom())spSave();
+  rs.drops=(rs.drops||0)+1;
+  const d=spDir(b),v=DV[d],x=i%W+0.5+v[0]*0.9,z=Math.floor(i/W)%D+0.5+v[1]*0.9,y=Math.floor(i/SLAB)+0.5;
+  const key=i+':'+rs.drops;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.32,0.32),new THREE.MeshLambertMaterial({color:spBlockCol(st.b)}));m.position.set(x,y,z);scene.add(m);
+  spDrops.push({m:m,b:st.b,x:x,y:y,z:z,vx:v[0]*2.2,vy:2.5,vz:v[1]*2.2,t:0,key:key});
+  if(rsNear(i,30))rsClick(900);
+}
+function spBlockCol(b){try{const t=BT[b]?BT[b][2]:0,ox=(t%ATL)*CELL+CELL/2,oy=Math.floor(t/ATL)*CELL+CELL/2,d=actx.getImageData(ox,oy,1,1).data;return(d[0]<<16)|(d[1]<<8)|d[2];}catch(e){return 0xcccccc;}}
+function spDropsTick(dt){
+  for(let k=spDrops.length-1;k>=0;k--){
+    const s=spDrops[k];s.t+=dt;
+    if(s.vx||s.vy||s.vz){s.vy-=14*dt;const nx=s.x+s.vx*dt,ny=s.y+s.vy*dt,nz=s.z+s.vz*dt;const bb=get(Math.floor(nx),Math.floor(ny-0.16),Math.floor(nz));
+      if(bb&&bb!==B.WATER&&!isShape(bb)){s.vx=s.vz=s.vy=0;s.y=Math.floor(ny-0.16)+1.16;}else{s.x=nx;s.y=ny;s.z=nz;}}
+    s.m.position.set(s.x,s.y+Math.sin(s.t*3)*0.06,s.z);s.m.rotation.y+=dt*2;
+    if(s.t>0.5&&!dead&&myWorld()==='h'&&Math.hypot(P.x-s.x,P.z-s.z)<1.1&&Math.abs(P.y+0.5-s.y)<1.5){
+      gainItem(String(s.b),1);toast('✨ You pick up '+(NAMES[s.b]||'a block').toLowerCase()+'.');
+      if(inRoom())netSend({t:'game',kind:'sp',data:{act:'take',key:s.key}});
+      scene.remove(s.m);spDrops.splice(k,1);continue;
+    }
+    if(s.t>120){scene.remove(s.m);spDrops.splice(k,1);}
+  }
+}
+X2.game=X2.game||{};
+X2.game.sp=function(by,d){if(d&&d.act==='take')for(let k=spDrops.length-1;k>=0;k--)if(spDrops[k].key===d.key){scene.remove(spDrops[k].m);spDrops.splice(k,1);}};
+/* loading a dropper: right click it holding a block */
+function spLoadDropper(i){
+  const st=spDropStock(i),b=HOTBAR[sel];
+  if(!mayEditCell(i%W,Math.floor(i/SLAB),Math.floor(i/W)%D)){toast('You can’t change that here.');return true;}
+  if(!(b>0&&b<=LASTB)||b===B.WATER||b===B.LAVA||!NAMES[b]){toast('✨ '+spDescribe(i)+'. Hold a block and right click it to load it.');return true;}
+  if(st.n&&st.b!==b){toast('✨ This dropper holds '+(NAMES[st.b]||'blocks').toLowerCase()+'. Empty it first (power it), or load more of the same.');return true;}
+  if(st.n>=64){toast('✨ The dropper is full (64).');return true;}
+  const add=survival()?Math.min(invGet(String(b)),64-st.n,8):Math.min(8,64-st.n);
+  if(add<1){toast('You haven’t got any '+(NAMES[b]||'of that').toLowerCase()+'.');return true;}
+  if(survival())invTake(String(b),add);
+  spSet(i,b+' '+(st.n+add),true);
+  toast('✨ Loaded '+add+' '+(NAMES[b]||'').toLowerCase()+': the dropper holds '+(st.n+add)+'.');
+  return true;
+}
+/* right click on a spark part: its settings (or, for a dropper, loading it) */
+function spUse(t){
+  const i=(t.y*D+t.z)*W+t.x,b=t.b;
+  if(isDrop(b))return spLoadDropper(i);
+  if(isLaunch(b)){toast('💣 TNT launcher: power it and it lobs lit TNT the way it faces (once every 1.5 seconds).');return true;}
+  if(spMetaB(b)){spEdit(i);return true;}
+  return false;
+}
+/* what you're looking at */
+X2.hint.push(function(){
+  if(!playing||!target)return null;const b=target.b;
+  if(!(isSpDir(b)||b===B.SPEAKER||b===B.CHIP||(b>=B.DELAY&&b<B.DELAY+4)))return null;
+  const i=(target.y*D+target.z)*W+target.x;
+  return{t:'✨ '+spDescribe(i)+' · <b>right click</b> to '+(isDrop(b)?'load it':isLaunch(b)?'see what it does':'change it')};
+});
+X2.tick.push(function(dt){if(spShots.length)spShotsTick(dt);if(spDrops.length)spDropsTick(dt);});
+/* ----- its look: the gate, as a slab like the old gates, with a coloured top for its kind ----- */
+const SP_KIND_TILE={and:185,or:186,xor:187,count:188,compare:189,random:190};
+function spGateShape(out,b,x,y,z,x0,z0,lt,A){
+  const d=spDir(b),i=(y*D+z)*W+x,on=rsOut(i,b),glow=Math.max(lt,LCURVE[15]);
+  const turn=function(px,pz){return d===0?[px,pz]:d===1?[1-pz,px]:d===2?[1-px,1-pz]:[pz,1-px];};
+  const R=function(a,c,t,l){const p=turn(a[0],a[2]),q=turn(c[0],c[2]);A([Math.min(p[0],q[0]),a[1],Math.min(p[1],q[1])],[Math.max(p[0],q[0]),c[1],Math.max(p[1],q[1])],t,l);};
+  A([0,0,0],[1,0.125,1],3);
+  R([0.25,0.125,0.3],[0.75,0.32,0.8],SP_KIND_TILE[spKind(i)]);
+  /* the inputs on its sides (and its back), the output at the front */
+  R([0.0,0.125,0.48],[0.2,0.19,0.58],64);R([0.8,0.125,0.48],[1,0.19,0.58],64);R([0.45,0.125,0.82],[0.55,0.19,1],64);
+  R([0.36,0.125,0.0],[0.64,0.24,0.2],on?65:64,on?glow:lt);
+}
+/* test hooks */
+if(window.__isle)window.__isle.spark={meta:function(i){return spText(i);},set:function(x,y,z,t){return spSet((y*D+z)*W+x,t,true);},kind:function(x,y,z){return spKind((y*D+z)*W+x);},
+  out:function(x,y,z){const i=(y*D+z)*W+x;return vox[i]===B.CHIP?(rs.chipOut.get(i)||0):!!rsOut(i,vox[i]);},step:function(n){for(let k=0;k<(n||1);k++)rsStep();return rs.tick;},
+  stats:function(){return{speaks:rs.speaks||0,launches:rs.launches||0,drops:rs.drops||0,booms:rs.booms,shots:spShots.length,items:spDrops.length};},parse:function(t){const r=chipParse(t);return{err:r.err,n:r.rules.length};},
+  ids:function(){return{gate:B.SPGATE,launch:B.LAUNCH,drop:B.DROP,speaker:B.SPEAKER,chip:B.CHIP,wire:B.WIRE,wireOn:B.WIRE_ON,lever:B.LEVER,leverOn:B.LEVER_ON,button:B.BUTTON,buttonOn:B.BUTTON_ON,lamp:B.RLAMP,lampOn:B.RLAMP_ON,delay:B.DELAY,rsblock:B.RSBLOCK,stone:B.STONE,tnt:B.TNT,door:B.DOOR,display:B.DISPLAY};},
+  edit:function(x,y,z,t){const i=(y*D+z)*W+x;spSubmit({i:i},t);return spText(i);},use:function(x,y,z){return spUse({x:x,y:y,z:z,b:get(x,y,z)});},
+  tickShots:function(s){const n=Math.round(s/0.05);for(let k=0;k<n;k++){spShotsTick(0.05);spDropsTick(0.05);}return spShots.length;},drops:function(){return spDrops.map(function(d){return{x:d.x,y:d.y,z:d.z,b:d.b};});},
+  showroom:function(){return sparkShowroom();},at:function(){return SPT;}};
+/* ----- /sparktest: a showroom of every spark part, on a platform high in the sky ----- */
+let SPT=null;
+const SPT_W=46,SPT_D=14,SPT_Y=64;
+function sptSpot(){
+  if(SPT)return SPT;
+  const cands=[[20,300],[290,300],[20,20],[290,24],[150,320],[20,160]];
+  for(const c of cands){
+    let free=true;
+    for(let y=SPT_Y-1;y<=SPT_Y+5&&free;y++)for(let z=c[1]-2;z<c[1]+SPT_D+2&&free;z+=2)for(let x=c[0]-2;x<c[0]+SPT_W+2;x+=2){const b=get(x,y,z);if(b!==0&&!(b>=B.WIRE&&b<=B.CHIP)&&b!==B.SIGN&&b!==B.WHITE&&b!==B.STONE&&b!==B.GLASS){free=false;break;}}
+    if(free){SPT={x:c[0],y:SPT_Y,z:c[1]};return SPT;}
+  }
+  SPT={x:cands[0][0],y:SPT_Y,z:cands[0][1]};return SPT;
+}
+function sparkShowroom(){
+  const o=sptSpot(),list=[],metas=[],signsTo=[];
+  const put=function(dx,dy,dz,b){list.push([o.x+dx,o.y+dy,o.z+dz,b]);};
+  const meta=function(dx,dy,dz,t){metas.push([o.x+dx,o.y+dy,o.z+dz,t]);};
+  const label=function(dx,dz,t){put(dx,1,dz,B.SIGN);signsTo.push([o.x+dx,o.y+1,o.z+dz,t]);};
+  for(let x=0;x<SPT_W;x++)for(let z=0;z<SPT_D;z++)put(x,0,z,(x+z)%2?B.WHITE:B.STONE);
+  /* a gate with two levers into its sides and a lamp on its front (facing south) */
+  const gate=function(sx,kind,name){
+    label(sx+2,1,name);
+    put(sx,1,4,B.LEVER);put(sx+1,1,4,B.WIRE);put(sx+3,1,4,B.WIRE);put(sx+4,1,4,B.LEVER);
+    put(sx+2,1,4,B.SPGATE+2);meta(sx+2,1,4,kind);
+    put(sx+2,1,5,B.WIRE);put(sx+2,1,6,B.WIRE);put(sx+2,1,7,B.RLAMP);
+  };
+  gate(0,'and','AND: both levers');gate(5,'or','OR: either lever');gate(10,'xor','XOR: just one lever');
+  /* the counter and the randomiser: a button into the back */
+  const pulsed=function(sx,kind,name){
+    label(sx+2,1,name);
+    put(sx+2,1,2,B.BUTTON);put(sx+2,1,3,B.WIRE);put(sx+2,1,4,B.SPGATE+2);meta(sx+2,1,4,kind);
+    put(sx+2,1,5,B.WIRE);put(sx+2,1,6,B.WIRE);put(sx+2,1,7,B.RLAMP);
+  };
+  pulsed(15,'count 3','Counter: press 3 times');pulsed(20,'random','Randomiser: press it');
+  /* the comparator: a lever straight into its back, another down a long wire into its side */
+  label(27,1,'Comparator: back vs side');
+  put(27,1,2,B.LEVER);put(27,1,3,B.WIRE);put(27,1,4,B.SPGATE+2);meta(27,1,4,'compare');
+  put(26,1,4,B.WIRE);put(26,1,5,B.WIRE);put(25,1,5,B.WIRE);put(25,1,6,B.WIRE);put(25,1,7,B.LEVER);
+  put(27,1,5,B.WIRE);put(27,1,6,B.WIRE);put(27,1,7,B.RLAMP);
+  /* delays: one lever, a fast delay and a slow one, side by side */
+  label(31,1,'Delays: 1 tick and 8');
+  put(31,1,3,B.LEVER);put(30,1,3,B.WIRE);put(32,1,3,B.WIRE);
+  put(30,1,4,B.DELAY+2);meta(30,1,4,'1');put(32,1,4,B.DELAY+2);meta(32,1,4,'8');
+  put(30,1,5,B.WIRE);put(30,1,6,B.RLAMP);put(32,1,5,B.WIRE);put(32,1,6,B.RLAMP);
+  /* a chip: levers east and west; south lamp when both, north lamp when just one */
+  label(36,1,'Chip: S = E and W; N = E xor W');
+  put(36,1,5,B.CHIP);meta(36,1,5,'S = E and W; N = E xor W');
+  put(35,1,5,B.WIRE);put(34,1,5,B.LEVER);put(37,1,5,B.WIRE);put(38,1,5,B.LEVER);
+  put(36,1,6,B.WIRE);put(36,1,7,B.RLAMP);put(36,1,4,B.WIRE);put(36,1,3,B.RLAMP);
+  /* a speaker, a dropper and a launcher, each on a button */
+  label(41,1,'Speaker');put(41,1,3,B.BUTTON);put(41,1,4,B.WIRE);put(41,1,5,B.SPEAKER);meta(41,1,5,'fanfare');
+  label(44,1,'Dropper');put(44,1,3,B.BUTTON);put(44,1,4,B.WIRE);put(44,1,5,B.DROP+2);meta(44,1,5,B.GLOW+' 32');
+  /* the launcher at the south-east corner, facing south over a stone target */
+  label(40,9,'TNT launcher');put(41,1,9,B.BUTTON);put(42,1,9,B.WIRE);put(42,1,10,B.LAUNCH+2);
+  for(let x=40;x<=44;x++)for(let y=1;y<=3;y++)put(x,y,SPT_D+10,B.STONE);
+  for(let x=40;x<=44;x++)for(let z=SPT_D;z<SPT_D+11;z++)put(x,0,z,B.GLASS);
+  /* the old parts work with all of it: an OR gate on a spark door and a display */
+  label(2,10,'Spark doors, displays and more');
+  put(0,1,11,B.LEVER);put(1,1,11,B.WIRE);put(3,1,11,B.WIRE);put(4,1,11,B.LEVER);put(2,1,11,B.SPGATE+2);meta(2,1,11,'or');
+  put(2,1,12,B.WIRE);put(3,1,12,B.DISPLAY);put(2,1,13,B.SDOOR);put(2,2,13,B.SDOOR);
+  return sptBuild(list,metas,signsTo);
+}
+function sptBuild(list,metas,signsTo){
+  const finish=function(){
+    metas.forEach(function(m){const i=(m[1]*D+m[2])*W+m[0];if(spMetaB(vox[i]))spSet(i,m[3],true);});
+    signsTo.forEach(function(s){const i=(s[1]*D+s[2])*W+s[0];if(vox[i]===B.SIGN){setSign(i,s[3],0);if(!inRoom())signs.set(i,{t:s[3],r:0});}});
+  };
+  if(!inRoom()){list.forEach(function(q){if(get(q[0],q[1],q[2])!==q[3])setBlock(q[0],q[1],q[2],q[3]);});finish();return list.length;}
+  /* in a room, no faster than the room allows */
+  let k=0;const todo=list.filter(function(q){return get(q[0],q[1],q[2])!==q[3];});
+  sysChat('✨ Building the showroom: about '+Math.ceil(todo.length/20)+' seconds.');
+  const step=function(){for(let n=0;n<10&&k<todo.length;n++,k++){const q=todo[k];setBlock(q[0],q[1],q[2],q[3]);}if(k<todo.length)setTimeout(step,500);else setTimeout(finish,400);};
+  step();
+  return todo.length;
+}
+X2.cmd.sparktest=function(arg,needAdmin){
+  if(dim.on){sysChat('The spark showroom is on the island. Come home first.');return true;}
+  const o=sptSpot(),built=vox[((o.y+1)*D+o.z+4)*W+o.x+2]===B.SPGATE+2;
+  if(!built||String(arg||'').trim()==='rebuild'){if(inRoom()&&needAdmin())return true;sparkShowroom();}
+  tpTo(o.x+SPT_W/2,o.y+1.05,o.z+SPT_D-1.5,'the spark showroom');
+  sysChat('✨ The spark showroom: flip the levers and press the buttons. Right click any part to see or change its setting. /sparktest rebuild puts it back as new.');
+  return true;
+};
 
 /* ---------- the Kraken raid (2.0) ----------
    A boss for everyone in the room, risen from the deep by Atlantis, off the north coast. /kraken calls it up (in a room, the host or

@@ -171,8 +171,80 @@ from 2.0; it's looked at again in Phase 7.
 - Two new blocks (ids 228–229). The room server's block limit goes up to match; an older server would drop them
   from room builds, as it does for any block it doesn't know.
 
-**Tests:** `h/kraken.e2e.js` (45 checks: every kind of hit, the grab and freeing, the three phases, the music and
+**Tests:** `h/kraken.e2e.js` (46 checks: every kind of hit, the grab and freeing, the three phases, the music and
 its setting, winning and its rewards, storms with the setting on and off, settings and rewards after a reload, and a
 two-player room: a guest can't call it up, health for two, a guest's hit counts, the phase is shared, both are
 rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas.e2e.js` and the hub tests still pass.
 
+
+### Phase 4 — Spark 2.0
+
+**What's new**
+
+- **The spark gate** (one block, six kinds). Place it like a delay, facing away from you. It reads its **left and
+  right** sides (and its back, for some kinds) and powers the block in front:
+  - **AND**: both sides on. **OR**: either side or the back. **XOR**: just one side.
+  - **Counter** (`count 4`, 1 to 15): counts presses (rising edges) on its back and gives a short pulse on every Nth.
+    Power either side to reset it.
+  - **Comparator**: on when the back is at least as strong as the stronger side (a long wire is weaker than a
+    lever right next to it).
+  - **Randomiser**: picks on or off at random each time its back turns on.
+  - A NOT gate was already in the game. It and the delay work as before.
+  - The top shows its kind by colour: blue AND, green OR, purple XOR, orange counter, white comparator, pink
+    randomiser.
+- **Delays of 1 to 8 ticks.** Right click a delay to set it. One with no setting (every delay in an old save) still
+  waits 3, as before.
+- **The spark chip** has four sides and your own rules, such as `N = E and W; S = not (E or W)`. It takes `and`,
+  `or`, `xor`, `not`, brackets, and `& | ^ !`. A side named on the left is an output, and the others are inputs. A
+  rule that doesn't make sense is refused with the reason.
+- **The spark speaker** plays a sound when it's powered (ding, chime, horn, drum, boing, alarm, fanfare), or reads
+  out any other text (with the browser's speech), and shows a bubble over itself.
+- **The TNT launcher** lobs lit TNT the way it faces when powered, once every 1.5 seconds. The TNT flies in an arc
+  and goes off where it lands, like any TNT.
+- **The item dropper** holds up to 64 of one block. Right click it holding a block to load 8 more (in survival they
+  come out of your inventory). Each time it's powered, it pops one out in front, and walking over it picks it up.
+- **Settings use the sign box.** Right click any of these parts (or tap with the place button on a phone) and the
+  chat box opens with its current setting and a hint. Type the new one and press Enter. Looking at a part shows
+  what it's set to.
+- **`/sparktest`** builds a showroom high over the south-west sea and takes you there. It has every part wired up
+  with levers, buttons, lamps, a display, a spark door and a target wall, and a sign by each. `/sparktest rebuild`
+  puts it back as new. In a room, the host or an admin builds it (it's built a few blocks at a time so the room
+  server doesn't throttle it).
+- **Works with what was there:** wire, lamps, NOT gates, delays, pistons (and sticky pistons, so flying machines
+  still fly), note blocks, TNT, doors and spark doors, displays, conveyors, elevator pads, powered rails and daylight
+  sensors. A gate or chip pointing at any of them drives it like a powered wire.
+- **Multiplayer:** a part's setting goes through the room the same way as the words on a sign. It's shared with
+  everyone, sent to people who join later, and only someone who may build there can change it. A dropper's pickup
+  disappears for everyone when one person takes it.
+
+**Decisions**
+
+- **Settings live with the block, not in more block ids.** A gate's kind, a delay's ticks, a chip's rules, a
+  speaker's sound and a dropper's stock are stored like a sign's words: saved with the island and sent through the
+  room's sign messages. That needed only 14 new block ids (230–243, for the four facings of the gate, launcher and
+  dropper, plus the speaker and the chip). The room server's block limit goes up to match, and it now keeps these
+  settings like sign text and clears them when the block is broken. An older server would drop the new blocks from
+  room builds, as it does for any block it doesn't know.
+- **NOT is the existing NOT gate**, and **pistons, sticky pistons and note blocks** were already in the game, so
+  they're unchanged rather than duplicated.
+- **Right click on a delay now opens its setting.** Before, right click on a delay placed a block against it. To
+  build next to one, aim at the block beside it.
+- **Gates read their sides**, like a real logic gate, so two wires can come in from the left and right with the
+  output straight ahead. OR also takes the back, so an OR gate can sit in a line of wire.
+- **The counter's pulse is 2 ticks**, long enough to light a lamp or open a door for a moment.
+
+**Tests:** `h/spark.e2e.js` (38 checks):
+- the truth tables of AND, OR and XOR
+- the counter, the comparator and the randomiser
+- delays of 1, 3 (an old delay) and 8 ticks, and 9 refused
+- the chip's rules and a bad rule
+- a gate driving wire and a display
+- a speaker on each press
+- the launcher's TNT blowing a hole in a target
+- a dropper's stock and pickup
+- settings after a reload, and breaking a part clearing its setting
+- `/sparktest` and `/help`
+- a two-player room: settings sent to a guest who joins, a host's change reaching the guest, and a guest refused
+  where they can't build
+
+`h/commands`, `h/tools`, `h/post`, `h/sky-dimension` and the hub tests still pass.
