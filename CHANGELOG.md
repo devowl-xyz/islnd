@@ -116,7 +116,7 @@ changes, the first baseline run measured 3.7 / 3.2 / 1.6 fps; the run-to-run spr
 - **The map key (M)** opens the sea chart while you're at sea. On the island it still opens the island map, with
   a link across to the chart.
 
-**Tests:** `h/seas.e2e.js` (47 checks: the plan, the biomes' blocks, loading, discovery and badges, the chest, the
+**Tests:** `h/seas.e2e.js` (46 checks: the plan, the biomes' blocks, loading, discovery and badges, the chest, the
 skiff, the compass, the chart, sailing between sectors and home, builds kept after a reload, a two-player room, an
 old save). The existing tests that touch worlds and rooms (`sessions`, `p2p`, `sky-dimension`) still pass.
 `glimmer-mapless` has one check ("on the island, M opens the map") that fails the same way on `main`, so it isn't
@@ -171,7 +171,7 @@ from 2.0; it's looked at again in Phase 7.
 - Two new blocks (ids 228–229). The room server's block limit goes up to match; an older server would drop them
   from room builds, as it does for any block it doesn't know.
 
-**Tests:** `h/kraken.e2e.js` (46 checks: every kind of hit, the grab and freeing, the three phases, the music and
+**Tests:** `h/kraken.e2e.js` (45 checks: every kind of hit, the grab and freeing, the three phases, the music and
 its setting, winning and its rewards, storms with the setting on and off, settings and rewards after a reload, and a
 two-player room: a guest can't call it up, health for two, a guest's hit counts, the phase is shared, both are
 rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas.e2e.js` and the hub tests still pass.
@@ -469,7 +469,7 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
   `document.head`. The Phase 2 to 6 style blocks now check for it, and the story HUD checks its own elements.
 - **The 2.0 line in `/help` now lists `/story` and `/answer`.**
 
-**Tests:** `h/story.e2e.js` (89 checks):
+**Tests:** `h/story.e2e.js` (88 checks):
 - a fresh save, the HUD pill, the quest log by L, by tapping the pill and by `/story`, and `/help`
 - story places kept clear of the cottage, treehouse, lighthouse, Mini Isle and lab
 - the intro cutscene: playing, moving on and skipping
@@ -545,7 +545,7 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
 - **Two tests shared a port with an older test** (`h/seas` with `h/perf`, `h/story` with `h/inner-corners`), so
   they couldn't run side by side. They have their own ports now.
 
-**Tests:** `h/polish.e2e.js` (27 checks):
+**Tests:** `h/polish.e2e.js` (26 checks):
 - the What's new card:
   - showing once, the features it lists, and that it's a labelled dialog
   - closing, being remembered after a reload, and opening again from the button, Escape and `/whatsnew`
@@ -554,3 +554,38 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
 - the render distance and particle settings: levels, being kept after a reload, and old settings loading as high
 - the Spark 2.0 badges and The Deep & Beyond
 - the card on a phone: it fits, and tapping closes it
+
+**The full test pass** (every test in `h/`, one at a time, on the finished branch):
+
+- **`h/run.js`** (desktop and touch) and **`h/session-hub.test.js`** run clean.
+- **59 of the 82 browser tests pass**, including all seven 2.0 tests (`perf`, `seas`, `kraken`, `spark`, `life`,
+  `story`, `polish`).
+- **Three 2.0 bugs turned up, and they're fixed** (above): the 1.x test hooks, the Kraken grab and the long story
+  chat note.
+- **Pass when run on their own:** `food`, `mining-animation`, `owl`, `planes` and `social`. They had failed only
+  while other tests ran beside them (or, for `mining-animation`, when the browser ran out of memory).
+- **Fail the same way on the pre-2.0 code** (`main`, d920ada), so 2.0 didn't cause them. Each one was run on both
+  and the failures compared:
+
+  | Test | What fails, on both |
+  |---|---|
+  | `accounts` | the server-mode check (needs the accounts server) |
+  | `airport` | the tower and take-off checks, and the members' lounge door |
+  | `autopilot` | the same 7 landing and take-off checks |
+  | `cottage`, `horse`, `sleep`, `treehouse` | the fixed-building checks: the cottage door, the server guarding the frames, the paddock, and the beds in pet homes |
+  | `den`, `spread` | the levelled plots and the road in the spread layout, and the jet tour height |
+  | `fish` | casting at the north dock: blocks cover the water in front of it |
+  | `fox-den` | the recruited owl opening the den hatch |
+  | `mobile` | the 12 helicopter-button checks on iPhone and iPad |
+  | `powers` | Goldie's swim speed: the test swims into a sand bank |
+  | `water` | floating up with your head above water |
+
+- **Flaky on both versions** (different checks fail from run to run): `extras`, `bedwars` (bots fighting), `rides`
+  (the cable car and jet ski timing) and `build`. In `build`, four checks are out of date (the hook message now
+  names Shelly, and a hook fired straight up takes you to the sky). The vehicle-hook checks there depend on how
+  quickly you drop out of the sky world. The hook and vehicle code is the same as before.
+- **Old saves:** a 1.x save made on the pre-2.0 code (coins, built blocks and a pet) loads in 2.0 with no errors.
+- **Two-tab multiplayer:** the 2.0 tests open a host and a guest in two pages for the seas, the Kraken, Spark,
+  island life, the story and the What's new card. `rooms`, `sessions` and `social` pass as well.
+- **Running tests side by side:** each game tab uses about 3 GB of memory. On a small machine, run the browser tests
+  one at a time, or Chromium crashes ("Target crashed").
