@@ -25009,7 +25009,9 @@ function krTick(dt){
     if(!g||g.s!=='slap')tn.slapped=0;
   });
   /* am I the one being held? */
-  const mine=kr.tg.filter(function(g){return g.id===krMine();})[0];
+  /* every tentacle can be after you (on your own, they all are): the one holding you wins, else the one that held you */
+  const myTg=kr.tg.filter(function(g){return g.id===krMine();});
+  const mine=myTg.filter(function(g){return g.s==='hold';})[0]||(kr.held?myTg.filter(function(g){return g.k===kr.held.k;})[0]:null)||myTg[0];
   if(mine&&mine.s==='hold'&&here&&!dead){
     const tn=o.tents[mine.k];krGrabbed(mine,tn);
     if(kr.held){

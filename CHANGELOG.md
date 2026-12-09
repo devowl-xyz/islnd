@@ -536,6 +536,9 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
   (the shipwreck kraken's `kraken.u()` and Spark Dust's `spark.live()`, `grad()`, `demo()`, `life()` and `mid()`).
   The old `h/extras` test used them. The 2.0 hooks are now added to the old ones, and none of the names clash.
   Players never saw this: it only affected the tests.
+- **A Kraken grab could miss.** On your own, every tentacle is after you, and the game only looked at the first
+  one. If another tentacle was mid-slap, the one holding you never actually lifted you. It now checks the tentacle
+  that's holding you first. (The Kraken test caught this now and then.)
 - **Two tests shared a port with an older test** (`h/seas` with `h/perf`, `h/story` with `h/inner-corners`), so
   they couldn't run side by side. They have their own ports now.
 
