@@ -845,6 +845,11 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Sky Palace</dt><dd>East, high up. Owl Hopper only.</dd>
         <dt>Helicopter</dt><dd>E at North Shore. H rope, J let go, K bridge.</dd>
         <dt>Jet skis</dt><dd>E at the campsite jetty.</dd>
+        <dt>Farming</dt><dd>Till grass with a hoe, plant seeds with your hand (0), water, harvest. Scarecrows keep pigeons off. /farm</dd>
+        <dt>Stove</dt><dd>Eight dishes, each with a boost. /cook</dd>
+        <dt>Night market</dt><dd>After dark, set up a stall and sell. A seed cart too. /stall</dd>
+        <dt>Dock jobs</dt><dd>Three a day on the East Beach dock’s noticeboard. Keep a streak. /jobs</dd>
+        <dt>Houses</dt><dd>Your bed is your house. Furniture, a guestbook, /visit.</dd>
         <dt>Spark 2.0</dt><dd>Spark gates (AND, OR, XOR, counter, comparator, randomiser), speakers, TNT launchers, droppers and chips. Right click a part to change it. /sparktest shows them all.</dd>
         <dt>The Kraken</dt><dd>/kraken calls it up by Atlantis, off the north coast. Hit its tentacles, then the gem on its head. Tridents, torpedoes, spears, bows, TNT and pet powers all work.</dd>
         <dt>Uncharted Seas</dt><dd>Swim or sail past the edge of the map. E in the water whistles up your skiff. M or /chart shows the sea chart.</dd>
@@ -1031,8 +1036,10 @@ const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,LOG:5,LEAVES:6,PLANKS:7,BRICK:8,GLA
   /* 2.0: the Kraken raid's rewards */
   KTROPHY:228,INK:229,
   /* 2.0: Spark 2.0 (gates, launchers and droppers each face four ways) */
-  SPGATE:230,LAUNCH:234,DROP:238,SPEAKER:242,CHIP:243};
-const MAXB=88,LASTB=243;
+  SPGATE:230,LAUNCH:234,DROP:238,SPEAKER:242,CHIP:243,
+  /* 2.0: Island life (tilled soil, crops, a scarecrow, the stove, a guestbook, furniture) */
+  SOIL:244,CROP:245,SCARECROW:246,STOVE:247,GUESTBOOK:248,FURN:249};
+const MAXB=88,LASTB=249;
 /* redstone's state: its parts, gate outputs, what's powered, lit TNT. Up here so the world can be built before it */
 const rs={chipOut:new Map(),spState:new Map(),cells:new Set(),scanned:false,t:0,out:new Map(),hist:new Map(),pow:new Map(),devOn:new Set(),doorBy:new Set(),tnt:new Map(),btn:new Map(),obs:new Map(),cool:new Map(),zap:new Map(),disp:new Map(),elevOn:new Set(),beltOn:new Set(),railOn:new Set(),tick:0,flights:0,notes:0,booms:0,pushes:0,ac:null};
 function isWireB(b){return b===B.WIRE||b===B.WIRE_ON;}
@@ -1073,9 +1080,9 @@ function isDoor(b){return b>=B.DOOR&&b<=B.DOOR_TOP_OPEN;}
 function doorOpen(b){return b===B.DOOR_OPEN||b===B.DOOR_TOP_OPEN;}
 function doorTop(b){return b===B.DOOR_TOP||b===B.DOOR_TOP_OPEN;}
 /* blocks drawn as their own shapes rather than full cubes; they let light through and don't hide their neighbours */
-function isShape(b){return(b>=B.BED&&b<=B.DOOR_TOP_OPEN)||(b>=B.SLAB_WOOD_TOP&&b<=B.CORNER_STONE+3)||(b>=B.INNER_WOOD&&b<=B.INNER_WOOD+7)||(b>=B.SIGN&&b<=MAXB&&!isWool(b))||isRSShape(b)||isMech(b)||b===B.RAIL||b===B.PRAIL||b===B.SDOOR_OPEN||b===B.DSENSOR||b===B.DISPLAY||b===B.PETBED;}
+function isShape(b){return isLifeShape(b)||(b>=B.BED&&b<=B.DOOR_TOP_OPEN)||(b>=B.SLAB_WOOD_TOP&&b<=B.CORNER_STONE+3)||(b>=B.INNER_WOOD&&b<=B.INNER_WOOD+7)||(b>=B.SIGN&&b<=MAXB&&!isWool(b))||isRSShape(b)||isMech(b)||b===B.RAIL||b===B.PRAIL||b===B.SDOOR_OPEN||b===B.DSENSOR||b===B.DISPLAY||b===B.PETBED;}
 /* how high a block stops you: beds are half height, open doors let you through */
-function cellTop(b){if(b===B.RAIL||b===B.PRAIL||b===B.SDOOR_OPEN)return 0;if(b===B.DSENSOR)return 0.375;return b===0||b===B.WATER||b===B.LAVA||b===B.SIGN||doorOpen(b)||(isRSShape(b)&&b!==B.PLATE&&b!==B.PLATE_ON)?0:(b===B.PLATE||b===B.PLATE_ON)?CARPET_H:(isBed(b)?0.5625:(isSlabTop(b)?1:(isSlab(b)||isSlide(b)?0.5:(isCarpet(b)?CARPET_H:1))));}
+function cellTop(b){if(b===B.CROP)return 0;if(b===B.RAIL||b===B.PRAIL||b===B.SDOOR_OPEN)return 0;if(b===B.DSENSOR)return 0.375;return b===0||b===B.WATER||b===B.LAVA||b===B.SIGN||doorOpen(b)||(isRSShape(b)&&b!==B.PLATE&&b!==B.PLATE_ON)?0:(b===B.PLATE||b===B.PLATE_ON)?CARPET_H:(isBed(b)?0.5625:(isSlabTop(b)?1:(isSlab(b)||isSlide(b)?0.5:(isCarpet(b)?CARPET_H:1))));}
 const CARPET_H=0.0625;
 const NAMES=['Air','Grass','Dirt','Stone','Sand','Log','Leaves','Planks','Brick','Glass','Concrete','Lamp','Water',
   'Clay','Gravel','Deepstone','Granite','Basalt','Coal ore','Copper ore','Iron ore','Crystal','Bedrock','Sandstone','Marble','Gold','Snow',
@@ -1087,6 +1094,7 @@ for(let k=0;k<4;k++){NAMES[B.INNER_WOOD+k]='Wood inner corner';NAMES[B.INNER_STO
   ['MYCEL','Mycelium'],['MSTEM','Mushroom stem'],['MCAP','Mushroom cap'],['GLOWCAP','Glowcap'],['REDSAND','Red sand'],['CACTUS','Cactus'],['SANDBRICK','Sand brick'],['TURQ','Turquoise'],
   ['SKYGRASS','Skygrass'],['FLOAT','Floatstone'],['CLOUDWOOD','Cloudwood'],['SUNSTONE','Sunstone'],['KTROPHY','Kraken trophy'],['INK','Ink block'],['SPEAKER','Spark speaker'],['CHIP','Spark chip']].forEach(function(q){NAMES[B[q[0]]]=q[1];});
 for(let k=0;k<4;k++){NAMES[B.SPGATE+k]='Spark gate';NAMES[B.LAUNCH+k]='TNT launcher';NAMES[B.DROP+k]='Item dropper';}
+NAMES[B.SOIL]='Tilled soil';NAMES[B.CROP]='Crop';NAMES[B.SCARECROW]='Scarecrow';NAMES[B.STOVE]='Stove';NAMES[B.GUESTBOOK]='Guestbook';NAMES[B.FURN]='Furniture';
 /* the island blocks, by kind (the picker lists them after the sky's) */
 const SEA_BLOCKS=[B.JLOG,B.JLEAVES,B.BAMBOO,B.MOSSY,B.PICE,B.FROST,B.SNOWBRICK,B.ICELAMP,B.MYCEL,B.MSTEM,B.MCAP,B.GLOWCAP,B.REDSAND,B.CACTUS,B.SANDBRICK,B.TURQ,B.SKYGRASS,B.FLOAT,B.CLOUDWOOD,B.SUNSTONE];
 /* the last slot (0) is the item slot: it holds an item, not a block */
@@ -1095,6 +1103,7 @@ const HOTBAR=[B.GRASS,B.DIRT,B.STONE,B.SAND,B.PLANKS,B.BRICK,B.GLASS,B.WHITE,B.L
 const PICKS=[B.GRASS,B.DIRT,B.STONE,B.SAND,B.SANDSTONE,B.SNOW,B.LOG,B.PLANKS,B.LEAVES,B.BRICK,B.WHITE,B.GLASS,B.GHOST,B.BEACON,B.LAMP,B.WATER,B.LAVA,B.BED,B.DOOR,B.SIGN,B.FENCE,B.SLAB_WOOD,B.SLAB_STONE,B.STAIR_WOOD,B.STAIR_STONE,B.SLIDE,B.PANE,B.ZIP,
   B.CLAY,B.GRAVEL,B.GRANITE,B.MARBLE,B.BASALT,B.DEEP,B.COAL,B.COPPER,B.IRON,B.GOLD,B.CRYSTAL,B.ICE,B.OBSIDIAN,B.MAGMA,B.WIRE,B.LEVER,B.BUTTON,B.PLATE,B.RSBLOCK,B.RLAMP,B.NOTG,B.DELAY,B.TNT,B.NOTE,B.PISTON,B.STICKY,B.OBSERVER,B.SLIME,B.RAIL,B.PRAIL,B.SDOOR,B.DSENSOR,B.DISPLAY,B.ELEV,B.BELT,B.BEAT,B.PETBED,B.PAINT,B.RUNWAY,B.SPONGE,B.BEDROCK,B.SLAB_WOOD_TOP,B.SLAB_STONE_TOP,B.CORNER_WOOD,B.CORNER_STONE,B.CLOUD,B.SKYSTONE,B.STARLAMP].concat(SEA_BLOCKS,PAINTS.map(function(p){return p[0];}),PAINTS.map(function(p,i){return B.WOOL+i;}),PAINTS.map(function(p,i){return B.CARPET+i;}));
 [B.SPGATE,B.SPEAKER,B.CHIP,B.LAUNCH,B.DROP].forEach(function(b){PICKS.push(b);});
+[B.SOIL,B.SCARECROW,B.STOVE,B.GUESTBOOK,B.FURN].forEach(function(b){PICKS.push(b);});
 /* ---------- game modes and your inventory ----------
    Creative (the default) is the island as it's always been: every block, as many as you like, flying, and
    blocks break at a touch. Survival is the Minecraft way: you only have the blocks you've mined (placing
@@ -1117,9 +1126,12 @@ function invSet(k,v){v=Math.max(0,Math.floor(+v||0));if(v)inv[k]=v;else delete i
 function invAdd(k,n){invSet(k,invGet(k)+(n===undefined?1:n));}
 function invTake(k,n){n=n===undefined?1:n;if(invGet(k)<n)return false;invSet(k,invGet(k)-n);return true;}
 function invChanged(){
-  if(!invSaveT)invSaveT=setTimeout(function(){invSaveT=0;try{localStorage.setItem(INV_KEY,JSON.stringify(inv));}catch(e){}},300);
+  if(!invSaveT)invSaveT=setTimeout(invSaveNow,300);
   try{updateHotbarCounts();}catch(e){}
 }
+/* (2.0) saved at once too when the page closes, and when a stall takes things from the bag */
+function invSaveNow(){if(invSaveT){clearTimeout(invSaveT);invSaveT=0;}try{localStorage.setItem(INV_KEY,JSON.stringify(inv));}catch(e){}}
+window.addEventListener('pagehide',function(){if(invSaveT)invSaveNow();});
 function keyName(k){return ITEM_INFO[k]?ITEM_INFO[k].n:(NAMES[+k]||k);}
 function isBlockKey(k){return /^\d+$/.test(k);}
 /* the old materials as a view of the inventory (so gear.mats.wood is your planks) */
@@ -1133,6 +1145,7 @@ function matsProxy(old){
 /* what breaking a block gives you */
 function dropFor(b){
   if(!b||b===B.WATER||b===B.LAVA||b===B.BEDROCK)return null;
+  if(b===B.SOIL)return[String(B.DIRT),1];if(b===B.CROP)return null;
   if(b===B.GRASS)return[String(B.DIRT),1];
   if(b===B.COAL)return['coal',1];if(b===B.COPPER)return['copper',1];if(b===B.IRON)return['iron',1];
   if(b===B.RSBLOCK&&dim.on)return['spark',2];if(b===B.CRYSTAL)return['diamond',1];
@@ -1154,7 +1167,7 @@ let hunger=(function(){try{const v=+localStorage.getItem(HUNGER_KEY);return isFi
 const hung={ex:0,lx:null,lz:0,ly:0,ground:true,starveT:0,saveT:0,warned:0};
 function hungerSet(v){hunger=Math.max(0,Math.min(HUNGER_MAX,Math.round(v*2)/2));clearTimeout(hung.saveT);hung.saveT=setTimeout(function(){try{localStorage.setItem(HUNGER_KEY,String(hunger));}catch(e){}},400);try{renderHunger();}catch(e){}}
 function hungerAdd(n){hungerSet(hunger+n);}
-function exhaust(x){if(!survival())return;hung.ex+=x;while(hung.ex>=1){hung.ex-=1;hungerSet(hunger-0.5);}}
+function exhaust(x){if(!survival()||potOn('full'))return;hung.ex+=x;while(hung.ex>=1){hung.ex-=1;hungerSet(hunger-0.5);}}
 
 /* ----- potions -----
    Brewed in the crafting grid: a glass bottle (three glass in a V make three) with an ingredient or two.
@@ -1178,6 +1191,7 @@ const pot={};
 function potOn(n){return performance.now()<(pot[n]||0);}
 /* how long a block takes to break in survival, in seconds */
 function hardness(b){
+  if(b===B.CROP)return 0.05;if(b===B.SOIL)return 0.5;if(b===B.SCARECROW||b===B.GUESTBOOK)return 0.6;if(b===B.FURN)return 1;if(b===B.STOVE)return 1.5;
   if(b===B.BEDROCK)return 38;
   if(isInner(b))return b<B.INNER_STONE?1:1.5;
   if(b===B.SLAB_WOOD_TOP||b===B.CORNER_WOOD||(b>=B.CORNER_WOOD&&b<B.CORNER_WOOD+4))return 1;if(b===B.SLAB_STONE_TOP||(b>=B.CORNER_STONE&&b<B.CORNER_STONE+4))return 1.5;
@@ -1855,6 +1869,29 @@ paint(183,function(u,v){let c=mixc([30,110,60],[44,136,74],pf(u,v,1831));if(Math
   const pin=(Math.abs(u-0.5)<0.36&&Math.abs(v-0.5)>0.27&&Math.abs(v-0.5)<0.4&&Math.floor(u*10)%2===0)||(Math.abs(v-0.5)<0.36&&Math.abs(u-0.5)>0.27&&Math.abs(u-0.5)<0.4&&Math.floor(v*10)%2===0);if(pin)c=[236,196,80];
   if(Math.hypot(u-0.36,v-0.36)<0.04)c=[90,90,96];return mulc(c,bev(u,v,0.8));});
 paint(184,function(u,v){let c=mixc([30,110,60],[44,136,74],pf(u,v,1841));if(Math.abs(v-0.5)<0.04||Math.abs(u-0.3)<0.03&&v>0.5)c=[236,196,80];return mulc(c,bev(u,v,0.8));});
+/* 2.0 Island life: tilled soil (dry and wet), the stove, straw, a guestbook, crops and furniture */
+paint(191,function(u,v){const n=pf(u,v,1911),row=Math.abs(((v*4)%1)-0.5)<0.18;return mulc(mixc([92,62,38],[118,80,50],n),row?0.78:1.05);});
+paint(192,function(u,v){const n=pf(u,v,1921),row=Math.abs(((v*4)%1)-0.5)<0.18;return mulc(mixc([54,36,24],[72,48,32],n),row?0.8:1.05);});
+paint(193,function(u,v){let c=mulc(mixc([120,124,132],[146,150,158],pf(u,v,1931)),bev(u,v,0.8));if(u>0.2&&u<0.8&&v>0.35&&v<0.8){c=[30,30,34];if(u>0.26&&u<0.74&&v>0.55&&v<0.76)c=mixc([255,120,30],[255,210,80],pf(u,v*3,1933));}if(v>0.18&&v<0.24&&u>0.3&&u<0.7)c=[40,40,44];return c;});
+paint(194,function(u,v){let c=mixc([60,62,68],[78,80,88],pf(u,v,1941));[[0.3,0.3],[0.7,0.7],[0.7,0.3],[0.3,0.7]].forEach(function(p){const r=Math.hypot(u-p[0],v-p[1]);if(r<0.15&&r>0.08)c=[30,30,34];if(r<0.06)c=[160,60,40];});return mulc(c,bev(u,v,0.8));});
+paint(195,function(u,v){const s=0.5+0.5*Math.sin((u*20+pf(u,v*0.2,1951)*4)*Math.PI);return mixc([200,160,60],[240,210,110],s*0.8);});
+paint(196,function(u,v){return mulc(mixc([130,40,36],[160,56,46],pf(u,v,1961)),bev(u,v,1));});
+paint(197,function(u,v){let c=mixc([236,226,200],[248,240,220],pf(u,v,1971));if(Math.abs(u-0.5)<0.03)c=[150,120,90];else if((v*8)%1<0.12&&v>0.15&&v<0.85&&Math.abs(u-0.5)>0.08&&u>0.1&&u<0.9)c=[150,150,160];return c;});
+paint(198,function(u,v){return mixc([52,140,48],[92,184,70],pf(u,v,1981));});
+paint(199,function(u,v){return mixc([206,166,60],[240,208,100],pf(u*2,v,1991));});
+paint(206,function(u,v){return mixc([228,110,30],[248,150,50],pf(u,v,2061));});
+paint(207,function(u,v){const rib=Math.abs(((u*4)%1)-0.5)>0.42;return mulc(mixc([226,120,28],[246,150,40],pf(u,v,2071)),rib?0.75:1);});
+paint(208,function(u,v){const r=Math.hypot(u-0.5,v-0.5);let c=mixc([226,120,28],[246,150,40],pf(u,v,2081));if(r<0.1)c=[90,120,40];return mulc(c,1-r*0.4);});
+paint(209,function(u,v){const st=Math.abs(((u*5+pf(u,v,2091)*0.4)%1)-0.5)<0.15;return st?mixc([40,100,40],[56,120,52],pf(u,v,2093)):mixc([110,180,70],[140,200,90],pf(u,v,2095));});
+paint(210,function(u,v){const r=Math.hypot(u-0.5,v-0.5);return r<0.08?[90,120,40]:mixc([110,180,70],[140,200,90],pf(u,v,2101));});
+paint(211,function(u,v){return mixc([236,96,140],[255,150,180],pf(u,v,2111));});
+paint(212,function(u,v){const r=Math.hypot(u-0.5,v-0.5);return mixc([255,250,190],[255,214,60],Math.min(1,r*2));});
+paint(213,function(u,v){return mulc(mixc([170,50,56],[196,70,72],pf(u,v,2131)),bev(u,v,1.2));});
+paint(214,function(u,v){const g=0.5+0.5*Math.sin((v*14+pf(u,v*0.3,2141)*3)*Math.PI);return mixc([70,44,26],[96,62,36],g);});
+paint(215,function(u,v){return mixc([255,236,190],[255,250,226],pf(u,v,2151));});
+paint(216,function(u,v){return mulc(mixc([180,90,56],[206,112,70],pf(u,v,2161)),v<0.15?0.8:1);});
+paint(217,function(u,v){const r=Math.hypot(u-0.5,v-0.5);let c=r<0.42?[244,238,220]:[96,62,36];if(r<0.42&&r>0.37)c=[60,40,24];if(r<0.3&&((Math.abs(u-0.5)<0.03&&v<0.5)||(Math.abs(v-0.5)<0.03&&u>0.5&&u<0.75)))c=[30,30,30];return c;});
+paint(218,function(u,v){const col=[[180,50,50],[50,90,170],[60,140,70],[200,160,60],[120,60,140]][Math.floor(u*9)%5];return mulc(col,(u*9)%1<0.12?0.6:(0.9+pf(u,v,2181)*0.2));});
 /* the gate kinds: a coloured top with a mark */
 [[185,[70,130,230]],[186,[70,190,90]],[187,[170,90,220]],[188,[240,150,40]],[189,[230,230,236]],[190,[230,70,140]]].forEach(function(q,k){
   paint(q[0],function(u,v){let c=mixc(q[1],mulc(q[1],1.2),pf(u,v,1851+k));const x=u-0.5,y=v-0.5;
@@ -1905,6 +1942,7 @@ BT[B.REDSAND]=[155,155,155];BT[B.CACTUS]=[156,156,157];BT[B.SANDBRICK]=[158,158,
 BT[B.SKYGRASS]=[160,162,161];BT[B.FLOAT]=[162,162,162];BT[B.CLOUDWOOD]=[163,163,164];BT[B.SUNSTONE]=[165,165,165];
 BT[B.KTROPHY]=[166,167,168];BT[B.INK]=[169,169,169];
 for(let k=0;k<4;k++){BT[B.SPGATE+k]=[3,3,3];BT[B.LAUNCH+k]=[170+k,175,174];BT[B.DROP+k]=[176+k,175,180];}BT[B.SPEAKER]=[181,175,182];BT[B.CHIP]=[183,184,184];
+BT[B.SOIL]=[191,BT[B.DIRT][1],BT[B.DIRT][2]];BT[B.CROP]=[198,198,198];BT[B.SCARECROW]=[195,195,195];BT[B.STOVE]=[194,193,193];BT[B.GUESTBOOK]=[196,196,196];BT[B.FURN]=[213,214,214];
 BT[B.GHOST]=[204,204,204];BT[B.BEACON]=[205,205,205];for(let k=0;k<4;k++){BT[B.INNER_WOOD+k]=[8,8,8];BT[B.INNER_STONE+k]=[3,3,3];}BT[B.SLIME]=[81,81,81];BT[B.RAIL]=[82,82,82];BT[B.PRAIL]=[88,88,88];BT[B.SDOOR]=BT[B.SDOOR_OPEN]=[92,92,92];BT[B.DSENSOR]=[93,8,8];BT[B.GLOW]=[94,94,94];BT[B.GLOW+1]=[95,95,95];BT[B.GLOW+2]=[96,96,96];BT[B.DISPLAY]=[113,113,97];BT[B.ELEV]=[114,3,3];for(let k=0;k<4;k++)BT[B.BELT+k]=[115+k,119,119];BT[B.PAINT]=[120,120,120];BT[B.BEAT]=[121,121,121];BT[B.PETBED]=[9,8,122];BT[B.BLOSSOM]=[123,123,123];BT[B.CRAFT]=[124,8,125];BT[B.GLIMMOSS]=[126,128,127];BT[B.GLIMSTONE]=[128,128,128];BT[B.SPARKORE]=[129,129,129];BT[B.GLIMCRYSTAL]=[130,130,130];BT[B.GLIMWOOD]=[131,131,132];BT[B.STARLEAF]=[133,133,133];BT[B.RUNWAY]=BT[B.WHITE];BT[B.SPONGE]=[200,200,200];BT[B.CLOUD]=[201,201,201];BT[B.SKYSTONE]=[202,202,202];BT[B.STARLAMP]=[203,203,203];BT[B.SLAB_WOOD_TOP]=[8,8,8];BT[B.SLAB_STONE_TOP]=[3,3,3];for(let k=0;k<4;k++){BT[B.CORNER_WOOD+k]=[8,8,8];BT[B.CORNER_STONE+k]=[3,3,3];}
 
 /* ---------- world data and generation ---------- */
@@ -3284,6 +3322,7 @@ function writeCell(i,b,level){
   if(was===B.ZIP||b===B.ZIP)zipCell(i,was,b);
   vox[i]=b;wl[i]=b===B.WATER||b===B.LAVA?(level||WMAX):0;
   if(spMetaB(was)&&b!==was)spGone(i);
+  if(b===B.CROP||was===B.CROP||b===B.SCARECROW||was===B.SCARECROW)farmCell(i,b,was);
   if(isRSCell(b))rs.cells.add(i);else if(isRSCell(was)){rs.cells.delete(i);rs.out.delete(i);rs.hist.delete(i);rs.obs.delete(i);}
   /* redstone wire next door joins up (or stops joining up) with this */
   if(isRSCell(was)!==isRSCell(b)||isRSShape(was)||isRSShape(b)){if(x>0)markDirty(x-1,z);if(x<W-1)markDirty(x+1,z);if(z>0)markDirty(x,z-1);if(z<D-1)markDirty(x,z+1);}
@@ -3948,6 +3987,7 @@ function addShape(out,b,x,y,z,x0,z0){
     return;
   }
   if(isSlide(b)){addWedge(out,x,y,z,x0,z0,slideDir(b),BT[b][0],lt);return;}
+  if(isLifeShape(b)){lifeShape(out,b,x,y,z,x0,z0,lt);return;}
   if(isRSShape(b)){rsShape(out,b,x,y,z,x0,z0,lt);return;}
   if(isMech(b)){mechShape(out,b,x,y,z,x0,z0,lt);return;}
   if(b===B.RAIL||b===B.PRAIL){railShape(out,b,x,y,z,x0,z0,lt);return;}
@@ -4867,7 +4907,7 @@ function renderEffects(){
    are safe, and so is a dead body. */
 const drown={air:10,t:0};
 function drownHead(){return get(Math.floor(P.x),Math.floor(P.y+1.6),Math.floor(P.z))===B.WATER;}
-function drownSafe(){return !survival()||dead||bwPower('water')||sub.on||P.fly||P.sleep||P.ride||jet.seat||heli.seat||express.ride||hop.ride||balloonOn()||wisps.ride;}
+function drownSafe(){return !survival()||potOn('gills')||dead||bwPower('water')||sub.on||P.fly||P.sleep||P.ride||jet.seat||heli.seat||express.ride||hop.ride||balloonOn()||wisps.ride;}
 function drownTick(dt){
   if(drownSafe()){drown.air=10;drown.t=0;return;}
   if(drownHead()){
@@ -4920,8 +4960,8 @@ function eat(k){
     k=have.filter(function(f){return FOOD[f]<=need;}).sort(function(a,b){return FOOD[b]-FOOD[a];})[0]||have.sort(function(a,b){return FOOD[a]-FOOD[b];})[0];if(!k){toast('🍗 You’ve nothing to eat. Dig grass and soil, shake apples from leaves, or go fishing.');return false;}}
   if(!FOOD[k])return false;
   if(invGet(k)<1){toast('You’ve no '+keyName(k).toLowerCase()+'.');return false;}
-  if(hunger>=HUNGER_MAX&&k!=='golden_apple'){toast('🍗 You’re full.');return false;}
-  invTake(k,1);hungerAdd(FOOD[k]);hung.eaten=(hung.eaten||0)+1;
+  if(hunger>=HUNGER_MAX&&k!=='golden_apple'&&!x2Dish(k)){toast('🍗 You’re full.');return false;}
+  invTake(k,1);hungerAdd(FOOD[k]);hung.eaten=(hung.eaten||0)+1;x2Ate(k);
   /* the golden apple mends you too */
   if(k==='golden_apple'){hp=HP_MAX;renderHearts();}
   const say={apple:'Crunch!',berries:'Sweet!',fish:'Raw fish. Chewy. Cook it with coal next time.',cooked_fish:'Mmm, cooked fish.',carrot:'Crunchy.',potato:'A raw potato. Bake it with coal next time.',baked_potato:'A hot baked potato. Lovely.',bread:'Fresh bread.',cookie:'A cookie!',fried_egg:'A fried egg, sunny side up.',mushroom_stew:'A warm bowl of mushroom stew.',apple_pie:'Apple pie. Delicious.',cake:'A whole cake! You’re stuffed.',golden_apple:'A golden apple! Full food and full hearts.'}[k]||'Nom.';
@@ -4947,7 +4987,7 @@ function sleepIn(x,y,z){
   bp.t=0;bp.t0=performance.now();bp.from={x:P.x,y:P.y,z:P.z};P.sleep=bp;
   P.x=(bp.hx+bp.fx)/2+0.5;P.z=(bp.hz+bp.fz)/2+0.5;P.y=y+0.5625;
   P.yaw=Math.atan2(bp.d[0],bp.d[1]);P.pitch=-0.3;
-  myBed={x:bp.hx,y:y,z:bp.hz};try{localStorage.setItem(BED_KEY,JSON.stringify(myBed));}catch(e){}
+  {const ob=myBed;myBed={x:bp.hx,y:y,z:bp.hz};try{localStorage.setItem(BED_KEY,JSON.stringify(myBed));}catch(e){}x2Bed(ob);}
   const el=$('sleep');
   if(el&&!sleepStars&&el.appendChild){sleepStars=true;for(let k=0;k<70;k++){const st=document.createElement('i');st.style.left=(Math.random()*100)+'%';st.style.top=(Math.random()*70)+'%';st.style.opacity=(0.4+Math.random()*0.6).toFixed(2);el.appendChild(st);}}
   if(el){$('sleepText').textContent='Sleeping\u2026 Zzz';el.classList.add('on');}
@@ -4990,10 +5030,12 @@ function breakBlock(){
   const b=target.b,pt=partner(target.x,target.y,target.z,b);
   if(b===B.EGG){toast('🍳 CRACK! Yolk everywhere. One less of Bazza’s eggs.');setTimeout(function(){addCoins(3,'you sold the yolk');},1500);}
   if((isHead(b)||isPistonOn(b))){const i=(target.y*D+target.z)*W+target.x,k=rsDir6(i,isHead(b)?OPP6[mechDir(b)]:mechDir(b));if(setBlock(target.x,target.y,target.z,0)&&k>=0&&(isHead(vox[k])||isPistonOn(vox[k])))setBlock(k%W,Math.floor(k/SLAB),Math.floor(k/W)%D,0);return;}
+  const x2g=x2BreakPre(target.x,target.y,target.z,b);
   if(!survival()&&target.b!==B.BEDROCK)blockBurst(target.x,target.y,target.z,b,14,1.6);
   if(setBlock(target.x,target.y,target.z,0)&&pt){const o=get(pt[0],pt[1],pt[2]);if((isDoor(b)&&isDoor(o))||(isBed(b)&&isBed(o)))setBlock(pt[0],pt[1],pt[2],0);}
   if(b===B.BLOSSOM&&get(target.x,target.y,target.z)!==B.BLOSSOM)blossomUnlock();
   {const dr=dropFor(b),gone=get(target.x,target.y,target.z)!==b;if(dr&&gone)gainItem(dr[0],dr[1]);if(gone){exhaust(0.05);foodFind(b);if(arenaIs('bedwars')&&b===B.CRYSTAL&&bwInArena(target.x,target.y,target.z)){BW.crystals+=bwPower('fire')?2:1;bwSpotBroken(target.x,target.y,target.z);}}}
+  if(x2g&&get(target.x,target.y,target.z)!==b)x2g();
 }
 function freeCell(x,y,z){const c=get(x,y,z);return(c===0||c===B.WATER||c===B.LAVA)&&!(P.x+PR>x&&P.x-PR<x+1&&P.z+PR>z&&P.z-PR<z+1&&P.y+bodyH()>y&&P.y<y+1);}
 function placeBlock(){
@@ -5007,6 +5049,7 @@ function placeBlock(){
   if(HOTBAR[sel]===B.PAINT){paintFill(target);return'use';}
   if(isBed(target.b)){sleepIn(target.x,target.y,target.z);return'use';}
   if(target.b===B.SIGN){editSign(target.x,target.y,target.z);return'use';}
+  if(x2Place(target))return'use';
   if(isSpDir(target.b)||target.b===B.SPEAKER||target.b===B.CHIP||(target.b>=B.DELAY&&target.b<B.DELAY+4)){if(spUse(target))return'use';}
   /* ringing the gold bell on a dock's post calls the jet */
   for(let i=0;i<DOCKS.length;i++){const q=DOCKS[i].post;if(q&&target.x===q[0]&&target.y===q[1]+2&&target.z===q[2]&&target.b===B.GOLD){callJet(i);return'use';}}
@@ -5048,6 +5091,7 @@ function placeBlock(){
   else if(placed)blockBurst(x,y,z,b,8,0.9);
   /* a new sign: face it towards you, then write on it */
   if(placed&&b===B.SIGN){const i=(y*D+z)*W+x,r=signRotFor();setSign(i,'',r);if(!inRoom())signs.set(i,{t:'',r:r});editSign(x,y,z);}
+  if(placed)x2Placed(x,y,z,b);
 }
 /* doors open and shut for anyone, even in a house that can't be changed; the server allows it too */
 function setDoorCell(x,y,z,b){
@@ -5950,7 +5994,7 @@ function renderRoom(){
       btn.textContent=p.admin?'Remove admin':'Make admin';
       btn.addEventListener('click',function(){netSend({t:'role',peer:p.id,admin:!p.admin});});
     }
-    row(skinSwatch(p.skin),p.name,p.host?'Host':(p.admin?'Admin':'Builder'),btn);
+    row(skinSwatch(p.skin),p.name,p.host?'Host':(p.admin?'Admin':'Builder'),x2PeerBtns(p,btn));
   });
 }
 function netBusy(b){nHost.disabled=b;nJoin.disabled=b;}
@@ -6314,7 +6358,7 @@ function onNet(m){
       toast('Room '+m.code+' is open. Share the code to invite people.');
       break;
     }
-    case 'joined':{const back=!!net.rc;if(m.layout&&m.layout!==LAYOUT)applyLayout(m.layout);enteredRoom(m,!!m.host,back?'rejoin':'join');if(!back)netMsg('Loading the host’s island…');break;}
+    case 'joined':{const back=!!net.rc;if(m.layout&&m.layout!==LAYOUT)applyLayout(m.layout);enteredRoom(m,!!m.host,back?'rejoin':'join');if(!back)netMsg('Loading the host’s island…');setTimeout(x2Joined,1500);break;}
     case 'snap':{
       /* back after a dropped link: change only what changed while you were away, and keep playing */
       if(net.rejoin){
@@ -6344,7 +6388,7 @@ function onNet(m){
       }
       break;
     }
-    case 'peer':addPeer(m);toast(m.name+' joined');renderRoom();break;
+    case 'peer':addPeer(m);toast(m.name+' joined');renderRoom();x2Joined();break;
     case 'left':{const p=net.peers.get(m.id);if(p){dropAvatar(p);net.peers.delete(m.id);}toast(m.name+' left');renderRoom();break;}
     case 'role':{
       if(m.peer===net.you){net.admin=!!m.admin;toast(m.admin?'The host made you an admin. You can build anywhere.':'You are back to building on the meadow.');}
@@ -6388,6 +6432,7 @@ function onNet(m){
     case 'ostrichAsk':if(net.host&&!baz.run){const ts=bazTargets();if(ts.length)bazStartRun(ts[Math.floor(Math.random()*ts.length)]);}break;
     case 'env':onEnv(m);break;
     case 'sign':onSign(m);break;
+    case 'metas':(Array.isArray(m.list)?m.list:[]).forEach(function(q){if(Array.isArray(q))onSign({i:q[0],text:q[1]});});break;
     case 'frozen':onFrozen(m);break;
     case 'given':onGiven(m);break;
     case 'announce':onAnnounce(m);break;
@@ -9415,7 +9460,7 @@ function closeChat(relock){
 const EMOTES=['wave','dance','sit','cheer','clap'],EMOTE_T=[2.5,6,1e9,2.5,3];
 function sendChat(){
   const el=$('chatIn'),t=(el.value||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,80);
-  if(signEdit){const se=signEdit;closeChat(true);if(se.spark){spSubmit(se,el.value);return;}setSign(se.i,el.value,se.r);if(t)toast('The sign says: '+cleanSign(el.value));return;}
+  if(signEdit){const se=signEdit;closeChat(true);if(se.spark){if(se.life)lifeSubmit(se,el.value);else spSubmit(se,el.value);return;}setSign(se.i,el.value,se.r);if(t)toast('The sign says: '+cleanSign(el.value));return;}
   closeChat(true);
   if(!t)return;
   const cmd=t.toLowerCase().replace(/^\//,'');
@@ -9467,7 +9512,14 @@ const COMMANDS=[
   ['chart','','the sea chart: the Uncharted Seas and the islands you’ve found out there (M shows it when you’re at sea)'],
   ['compass','','show or hide your compass (it points to the nearest uncharted island)'],
   ['sparktest','[rebuild]','the spark showroom: every spark part, wired up to try, on a platform high in the sky'],
-  ['kraken','[stop]','call up the Kraken by Atlantis for a co-op boss fight (in a room: the host or an admin). /kraken stop sends it away. /tp kraken takes you there']
+  ['kraken','[stop]','call up the Kraken by Atlantis for a co-op boss fight (in a room: the host or an admin). /kraken stop sends it away. /tp kraken takes you there'],
+  ['farm','','how farming works (and, in creative, a hoe, a watering can and seeds)'],
+  ['seed','[kind]','choose the seeds you plant: wheat, carrot, pumpkin, melon, coral or star'],
+  ['cook','','the stove’s eight dishes and the boost each one gives'],
+  ['stall','','the night market’s player stalls: sell things after dark'],
+  ['jobs','','the dock noticeboard’s three jobs for today, and your streak'],
+  ['house','','your house: the bed you last slept in, with furniture and a guestbook'],
+  ['visit','[name]','visit someone’s house in a room (/visit me for your own)']
 ];
 function cmdAdmin(){return!inRoom()||net.host||net.admin;}
 function runCommand(t){
@@ -9524,7 +9576,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -10142,7 +10194,7 @@ function fishKey(){
   if(dk===null||jet.seat||P.sleep||P.lift){toast('Stand on one of the jet docks to fish.'+(luck>0?' Lucky Fin is waiting for you.':''));return false;}
   if(P.ride)dismount(true);
   const sp=castSpot();if(!sp){toast('Face the water to cast.');return false;}
-  fishing={phase:'wait',bob:sp,from:{x:P.x,z:P.z},dock:DOCKS[dk].id,biteAt:performance.now()+(luck>0?500+Math.random()*700:2500+Math.random()*4500),biteEnd:0};
+  fishing={phase:'wait',bob:sp,from:{x:P.x,z:P.z},dock:DOCKS[dk].id,biteAt:performance.now()+(luck>0||potOn('luck')?500+Math.random()*700:2500+Math.random()*4500),biteEnd:0};
   splash(sp.x,sp.y,sp.z,6,0.4);
   toast('You cast your line. Wait for a bite\u2026');
   return true;
@@ -10150,7 +10202,7 @@ function fishKey(){
 function catchFish(){
   const lucky=luck>0;if(lucky)luck--;
   const f=rollFish(fishing.dock,lucky),isNew=!fishBook[f.id];
-  fishBook[f.id]=(fishBook[f.id]||0)+1;questBump('fish');try{localStorage.setItem(FISH_KEY,JSON.stringify(fishBook));}catch(e){}
+  fishBook[f.id]=(fishBook[f.id]||0)+1;questBump('fish');x2Ev('fish');try{localStorage.setItem(FISH_KEY,JSON.stringify(fishBook));}catch(e){}
   setTimeout(function(){addCoins([2,5,12,30][f.r]||2,'you sold the '+f.name);},2500);
   splash(fishing.bob.x,fishing.bob.y,fishing.bob.z,16,0.8);
   invAdd('fish',1);
@@ -12220,7 +12272,7 @@ function setSign(i,t,r){
 }
 function onSign(m){
   if(!Number.isInteger(m.i))return;
-  if(spMetaB(vox[m.i])){spArrive(m.i,m.text);return;}
+  if(spMetaB(vox[m.i])||(dim.on&&dim.ov&&spMetaB(dim.ov[m.i]))){spArrive(m.i,m.text);return;}
   if(m.text===null||m.text===undefined){signGone(m.i);return;}
   signs.set(m.i,{t:cleanSign(m.text),r:m.r?1:0});
   const x=m.i%W,z=Math.floor(m.i/W)%D;markDirty(x,z);
@@ -14478,7 +14530,7 @@ function shopTick(dt){
   p.head.position.y=0.42+Math.abs(Math.sin(t*3))*0.02;p.head.rotation.z=Math.sin(t*0.9)*0.25;
   shop.obj.g.visible=p.g.visible=Math.hypot(SHOP.x-cam.x,SHOP.z-cam.z)<150;
   if(shopNear()&&!shop.greet){shop.greet=true;pollySay('Squawk! Coins for treats! Press E!',3);}
-  if(!shopNear()){shop.greet=false;if(shop.open&&!(shop.mode==='forge'&&forgeNear()))closeShop(false);}
+  if(!shopNear()){shop.greet=false;if(shop.open&&!(shop.mode==='forge'&&forgeNear())&&String(shop.mode).indexOf('x2')!==0)closeShop(false);}
   if(shop.bub&&performance.now()>shop.bubT){if(shop.bub.parent)shop.bub.parent.remove(shop.bub);shop.bub.material.map.dispose();shop.bub.material.dispose();shop.bub=null;}
   /* the ice cream in your hand */
   const hold=performance.now()<shop.coneT;
@@ -21457,9 +21509,9 @@ const SWORD_DMG={wood:1,stone:1.5,iron:1.75,copper:2,diamond:3,spark:5};
 const ARMOR_CUT={wood:0.15,stone:0.3,iron:0.38,copper:0.45,diamond:0.6,spark:0.8};
 const MAT_INFO={wood:{icon:'🪵',name:'wood'},stone:{icon:'🪨',name:'stone'},iron:{icon:'🔩',name:'iron'},copper:{icon:'🟠',name:'copper'},diamond:{icon:'💎',name:'diamonds'},spark:{icon:'✨',name:'spark dust'},coal:{icon:'⚫',name:'coal'}};
 /* every item, in a fixed order (it's sent over the network by position) */
-const ITEM_IDS=['trident'].concat(TIERS.map(function(t){return'sword_'+t;}),['rope','shield','bow'],TIERS.map(function(t){return'spear_'+t;}),['knives','grenades']);
+const ITEM_IDS=['trident'].concat(TIERS.map(function(t){return'sword_'+t;}),['rope','shield','bow'],TIERS.map(function(t){return'spear_'+t;}),['knives','grenades','hoe','can']);
 function isSpear(id){return typeof id==='string'&&id.indexOf('spear_')===0;}
-function itemName(id){if(id==='trident')return'The King’s trident';if(id==='rope')return'Rope';if(id==='shield')return'Shield';if(id==='bow')return'Bow';if(id==='knives')return'Throwing knives';if(id==='grenades')return'Grenades';const t=id.slice(6);return TIER_NAME[t]+(isSpear(id)?' spear':' sword');}
+function itemName(id){if(id==='hoe')return'Hoe';if(id==='can')return'Watering can';if(id==='trident')return'The King’s trident';if(id==='rope')return'Rope';if(id==='shield')return'Shield';if(id==='bow')return'Bow';if(id==='knives')return'Throwing knives';if(id==='grenades')return'Grenades';const t=id.slice(6);return TIER_NAME[t]+(isSpear(id)?' spear':' sword');}
 function itemDmg(id){return id==='trident'?3:(id&&(id.indexOf('sword_')===0||isSpear(id))?SWORD_DMG[id.slice(6)]:0);}
 /* Crafting recipes, Minecraft style: a pattern in the 3×3 grid (a mirror image works too), or a handful of
    things in any arrangement ("any"). Letters stand for what goes in each square. Recipes no bigger than 2×2
@@ -21523,7 +21575,14 @@ const RECIPES=[
   {id:'bricks',pat:['QQ','QQ'],keys:{Q:[K_CLAY]},out:{k:String(B.BRICK),n:1}},
   {id:'sandstone',pat:['GG','GG'],keys:{G:[K_SAND]},out:{k:String(B.SANDSTONE),n:1}},
   {id:'lamp',pat:[' A ','AKA',' A '],keys:{A:[K_GLASS],K:['coal']},out:{k:String(B.LAMP),n:1}},
-  {id:'tnt',pat:['GKG','KGK','GKG'],keys:{G:[K_SAND],K:['coal']},out:{k:String(B.TNT),n:1}}
+  {id:'tnt',pat:['GKG','KGK','GKG'],keys:{G:[K_SAND],K:['coal']},out:{k:String(B.TNT),n:1}},
+  /* 2.0: Island life */
+  {id:'hoe',pat:['PP',' S',' S'],keys:{P:[K_P],S:['stick']},out:{gear:'hoe'}},
+  {id:'can',pat:['I I',' I '],keys:{I:['iron']},out:{gear:'can'}},
+  {id:'scarecrow',name:'Scarecrow',pat:[' W ','WSW',' S '],keys:{W:['wheat'],S:['stick']},out:{k:String(B.SCARECROW),n:1}},
+  {id:'stove',name:'Stove',pat:['CCC','CKC','CCC'],keys:{C:K_STONE,K:['coal']},out:{k:String(B.STOVE),n:1}},
+  {id:'guestbook',name:'Guestbook',pat:['W','P'],keys:{W:K_WOOL,P:[K_P]},out:{k:String(B.GUESTBOOK),n:1}},
+  {id:'furniture',name:'2 furniture',pat:['P P','PPP'],keys:{P:[K_P]},out:{k:String(B.FURN),n:2}}
 ]);
 const GEAR_KEY='voxel-isle-gear';
 const gear=(function(){
@@ -21552,6 +21611,7 @@ function drawItemIcon(cv,id){
   const c=cv.getContext('2d');if(!c||!c.clearRect)return;
   const k=cv.width/64;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(k,0,0,k,0,0);
   if(!id){c.globalAlpha=0.35;c.font='30px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText('⚔',32,34);c.globalAlpha=1;return;}
+  if(lifeItemIcon(c,id))return;
   if(id==='trident'){c.font='40px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('🔱',32,34);return;}
   if(id==='bow'){c.font='40px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('🏹',32,34);const na=(gear.arrows||0)+(gear.fire||0);if(na){c.font='700 15px system-ui';c.textAlign='right';c.fillStyle=nextFire()?'#ff9a3c':'#fff';c.strokeStyle='#000';c.lineWidth=3;c.strokeText(String(na),60,56);c.fillText(String(na),60,56);}if(nextFire()){c.font='16px system-ui';c.textAlign='left';c.fillText('🔥',4,14);}return;}
   if(id==='grenades'){c.font='36px system-ui';c.textAlign='center';c.textBaseline='middle';c.globalAlpha=gear.grenades>0?1:0.35;c.fillText('💣',32,34);c.globalAlpha=1;if(gear.grenades){c.font='700 15px system-ui';c.textAlign='right';c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=3;c.strokeText(String(gear.grenades),60,56);c.fillText(String(gear.grenades),60,56);}return;}
@@ -21580,6 +21640,7 @@ function drawItemSlot(){
 /* ----- the models: a sword or the trident in a hand, and armour ----- */
 function makeItemModel(id){
   const g=new THREE.Group();
+  if(lifeItemModel(id,g))return g;
   if(id==='bow'){
     const wd=new THREE.MeshLambertMaterial({color:0x8a5a2b});
     const limb=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.025,6,20,Math.PI*0.8),wd);limb.rotation.z=Math.PI/2+Math.PI*0.1;limb.position.x=-0.1;g.add(limb);
@@ -22148,7 +22209,7 @@ function hitArrive(m){
   if(got&&m.fire&&!dead){gear.lastWeapon='Fire arrow';setMeAlight(p?p.name:(m.name||'Someone'));}
 }
 /* right click with an item in hand */
-function itemUse(){const id=inHand();if(id==='trident'){tridentWave();return true;}if(id==='rope'){ropeUse();return true;}if(id){toast(itemName(id)+': left click to swing it.');return true;}return false;}
+function itemUse(){if(x2Place(target)||farmHand(target))return true;const id=inHand();if(id==='trident'){tridentWave();return true;}if(id==='rope'){ropeUse();return true;}if(id){toast(itemName(id)+': left click to swing it.');return true;}return false;}
 /* ----- picking things up ----- */
 function gainItem(k,n,quiet){
   invAdd(k,n);
@@ -22308,6 +22369,7 @@ function openCraft(size){
       if(b.dataset.show){gridFill(b.dataset.show);drawCraft();return;}
       if(b.dataset.supply!==undefined){creativeSupply();drawCraft();return;}
       if(b.dataset.eat){eat(b.dataset.eat);drawCraft();return;}
+      if(b.dataset.seed){farmSeedPick(b.dataset.seed);drawCraft();return;}
       if(b.dataset.drink){drink(b.dataset.drink);drawCraft();return;}
       if(b.dataset.craft)craft(b.dataset.craft);else if(b.dataset.hold){gear.held=b.dataset.hold;gearSave();drawItemSlot();selectSlot(ITEM_SLOT);drawCraft();}
       else if(b.dataset.wear){gear.wear=b.dataset.wear==='none'?null:b.dataset.wear;if(b.dataset.wear==='none'){gear.wear=null;gear.noArmor=true;}else gear.noArmor=false;gearSave();drawCraft();renderHearts();}});}
@@ -22323,7 +22385,7 @@ function closeCraft(relock){
 }
 /* creative: a stack of every material, so you can craft anything */
 /* (no spark dust: that you still have to find, in the owls' lab or the Glimmer) */
-function creativeSupply(){if(survival())return false;['stick','coal','iron','copper','diamond','apple','berries','fish','wheat','egg','mushroom','potato','carrot',String(B.GOLD),'bottle',String(B.MAGMA)].concat([K_L,K_P,K_SAND,K_CLAY,K_GLASS,String(B.STONE),String(B.WHITE)]).forEach(function(k){if(invGet(k)<64)inv[k]=64;});invChanged();toast('✨ Creative supply: 64 of every material (except spark dust: find that in the owls’ lab or the Glimmer).');return true;}
+function creativeSupply(){if(survival())return false;['stick','coal','iron','copper','diamond','apple','berries','fish','wheat','egg','mushroom','potato','carrot','pumpkin','melon','coralfruit','starberry',String(B.GOLD),'bottle',String(B.MAGMA)].concat([K_L,K_P,K_SAND,K_CLAY,K_GLASS,String(B.STONE),String(B.WHITE)]).forEach(function(k){if(invGet(k)<64)inv[k]=64;});invChanged();toast('✨ Creative supply: 64 of every material (except spark dust: find that in the owls’ lab or the Glimmer).');return true;}
 function drawCraft(){
   const el=$('craft');if(!el)return;
   const n=cg.size,m=gridMatch(),owned=m&&ownsOut(m);
@@ -22337,6 +22399,7 @@ function drawCraft(){
   h+='<h4>Your bag</h4><div class="bag">'+(keysHave.length?keysHave.map(function(k){return'<button type="button" class="bi'+(cg.cur===k?' on':'')+'" data-take="'+k+'" title="'+keyName(k)+'" aria-label="'+keyName(k)+' ×'+invGet(k)+'">'+iconHTML(k,invGet(k))+'</button>';}).join(''):'<p class="sub">Empty. Mine some blocks: logs, stone, ores…</p>')+'</div>';
   {const foods=Object.keys(FOOD).filter(function(f){return invGet(f)>0;});
     h+='<h4>Food'+(survival()?' · '+(hunger/2)+' of '+(HUNGER_MAX/2)+' 🍗':'')+'</h4><div class="bag">'+(foods.length?foods.map(function(f){return'<button type="button" class="bi food" data-eat="'+f+'" title="Eat: '+keyName(f)+' (+'+(FOOD[f]/2)+' 🍗)" aria-label="Eat '+keyName(f)+', '+invGet(f)+' left">'+iconHTML(f,invGet(f))+'</button>';}).join('')+'<p class="sub">Click a food to eat it.</p>':'<p class="sub">No food. Apples come from leaves; berries, wheat, carrots and potatoes from digging grass and soil; mushrooms from deep stone and gravel; eggs from Bazza’s; fish from fishing. Cook with coal, and bake bread, cookies, stew, pie and cake in the grid.</p>')+'</div>';}
+  h+=x2SeedRow();
   {const pots=Object.keys(POTIONS).filter(function(p){return invGet('potion_'+p)>0;});
     h+='<h4>Potions</h4><div class="bag">'+(pots.length?pots.map(function(p){return'<button type="button" class="bi food" data-drink="'+p+'" title="Drink: '+POTIONS[p].n+' ('+POTIONS[p].d+')" aria-label="Drink '+POTIONS[p].n+', '+invGet('potion_'+p)+' left">'+iconHTML('potion_'+p,invGet('potion_'+p))+'</button>';}).join('')+'<p class="sub">Click a potion to drink it.</p>':'<p class="sub">No potions. Make glass bottles (3 glass in a V), then brew: a bottle with apple and berries heals, copper for swiftness, a carrot for leaping, a carrot and gold for night vision, magma for fire resistance, wheat for slow falling, berries and a mushroom for regeneration, spark dust and a mushroom for invisibility.</p>')+'</div>';}
   if(!survival())h+='<button type="button" class="ghost" data-supply="1">✨ Creative supply (64 of every material, not spark dust)</button>';
@@ -23523,7 +23586,7 @@ function wispTick(dt){
    X2.hint: (h) -> a hint to show instead of h, or null ({t, pri}: pri wins over the island's own hints)
    X2.tick: run every frame with the real time step
    X2.cmd: chat commands, by name (arg, needAdmin) */
-const X2={e:[],hint:[],tick:[],cmd:{}};
+const X2={e:[],hint:[],tick:[],cmd:{},rate:{}};
 function x2Use(){for(let i=0;i<X2.e.length;i++){try{if(X2.e[i]())return true;}catch(e){console.error(e);}}return false;}
 function x2Hint(h){
   for(let i=0;i<X2.hint.length;i++){
@@ -24238,7 +24301,7 @@ function isSpDir(b){return isSpGate(b)||isLaunch(b)||isDrop(b);}
 function spDir(b){return isSpGate(b)?b-B.SPGATE:isLaunch(b)?b-B.LAUNCH:isDrop(b)?b-B.DROP:0;}
 function spBase(b){return isSpGate(b)?B.SPGATE:isLaunch(b)?B.LAUNCH:isDrop(b)?B.DROP:b;}
 /* the blocks that keep a setting */
-function spMetaB(b){return isSpGate(b)||isDrop(b)||b===B.SPEAKER||b===B.CHIP||(b>=B.DELAY&&b<B.DELAY+4);}
+function spMetaB(b){return b===B.CROP||b===B.GUESTBOOK||b===B.FURN||isSpGate(b)||isDrop(b)||b===B.SPEAKER||b===B.CHIP||(b>=B.DELAY&&b<B.DELAY+4);}
 function isRSCell(b){return(b>=B.WIRE&&b<=B.PETBED)||(b>=B.SPGATE&&b<=B.CHIP);}
 /* ----- the settings ----- */
 function spText(i){return spm.get(i)||'';}
@@ -24246,25 +24309,32 @@ function spKind(i){const w=spText(i).toLowerCase().split(/\s+/)[0];return SP_KIN
 function spCountN(i){const m=/(\d+)/.exec(spText(i));const n=m?+m[1]:4;return Math.max(1,Math.min(15,n||4));}
 function spDelayN(i){const m=/(\d+)/.exec(spText(i));const n=m?+m[1]:3;return Math.max(1,Math.min(8,n||3));}
 function spDropStock(i){const m=/^(\d+)\s+(\d+)/.exec(spText(i));if(!m)return{b:0,n:0};const b=+m[1],n=Math.min(64,+m[2]);return b>0&&b<=LASTB&&n>0?{b:b,n:n}:{b:0,n:0};}
-function spSave(){if(inRoom())return;try{const a=[];spm.forEach(function(t,i){a.push([i,t]);});localStorage.setItem(SP_KEY,JSON.stringify(a));}catch(e){}}
+function spSave(){if(inRoom())return;clearTimeout(spSave.t);spSave.t=setTimeout(spSaveNow,400);}
+function spSaveNow(){if(inRoom())return;try{const a=[];spm.forEach(function(t,i){a.push([i,t]);});localStorage.setItem(SP_KEY,JSON.stringify(a));}catch(e){}}
 function spLoad(list){
   spm.clear();
   let a=list;if(!a){try{a=JSON.parse(localStorage.getItem(SP_KEY)||'[]');}catch(e){a=[];}}
   if(!Array.isArray(a))return;
-  a.forEach(function(q){const i=q[0];if(Number.isInteger(i)&&i>=0&&i<vox.length&&spMetaB(vox[i]))spm.set(i,cleanSign(q[1]));});
+  a.forEach(function(q){const i=q[0];if(Number.isInteger(i)&&i>=0&&i<vox.length&&spMetaB(vox[i]))spm.set(i,spClean(q[1],vox[i]));});
+  if(FARM)FARM.scanned=false;
 }
+function spClean(t,b){return b===B.GUESTBOOK?String(t==null?'':t).replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,240):cleanSign(t);}
+/* in a room, settings go out in batches (a field planted quickly is a lot of them) */
+const spQ=new Map();let spQT=0;
+function spQueue(i,t){spQ.set(i,t);if(!spQT)spQT=setTimeout(spFlush,120);}
+function spFlush(){spQT=0;const a=[];spQ.forEach(function(t,i){a.push([i,t]);});spQ.clear();for(let k=0;k<a.length;k+=30)netSend({t:'metas',list:a.slice(k,k+30)});}
 /* setting one: on your own it's saved at once; in a room it goes to the room like a sign's words */
 function spSet(i,t,quiet){
-  t=cleanSign(t);
-  if(!spMetaB(vox[i]))return false;
+  t=spClean(t,vox[i]);
+  if(!spMetaB(vox[i])||dim.on)return false;
   spm.set(i,t);rs.hist.delete(i);rs.spState&&rs.spState.delete(i);
   const x=i%W,z=Math.floor(i/W)%D;markDirty(x,z);
-  if(inRoom())netSend({t:'sign',i:i,text:t,r:0});else spSave();
+  if(inRoom())spQueue(i,t);else spSave();
   if(!quiet)toast('✨ '+spDescribe(i));
   return true;
 }
-function spArrive(i,t){if(t===null||t===undefined){spm.delete(i);}else spm.set(i,cleanSign(t));rs.hist.delete(i);const x=i%W,z=Math.floor(i/W)%D;markDirty(x,z);}
-function spGone(i){if(spm.delete(i)&&!inRoom())spSave();rs.chipOut.delete(i);rs.spState.delete(i);}
+function spArrive(i,t){const old=spm.get(i);if(t===null||t===undefined){spm.delete(i);}else spm.set(i,spClean(t,vox[i]));if(vox[i]===B.GUESTBOOK&&t)gbArrive(i,old);rs.hist.delete(i);const x=i%W,z=Math.floor(i/W)%D;markDirty(x,z);}
+function spGone(i){if(dim.on)return;if(spm.delete(i)&&!inRoom())spSave();rs.chipOut.delete(i);rs.spState.delete(i);}
 function spDescribe(i){
   const b=vox[i];
   if(isSpGate(b)){const k=spKind(i);return SP_KIND_NAME[k]+(k==='count'?' (a pulse every '+spCountN(i)+')':'');}
@@ -25069,6 +25139,8 @@ ACH.push(['seas','Uncharted','Sail past the edge of the map into the Uncharted S
   ['isl_sky','Sky charted','Discover a sky archipelago.','Discovered islands'],['isl_five','Five seas','Discover an island of every kind.','Discovered islands'],
   ['isl_ten','Cartographer','Discover ten islands.','Discovered islands'],['sealoot','Ruin raider','Open a ruin’s loot chest out at sea.','Discovered islands']);
 ACH.push(['krakenslayer','Krakenslayer','Beat the Kraken in a raid by Atlantis.','The deep']);
+ACH.push(['farmer','Green thumb','Harvest a ripe crop.','Island life'],['chef','Island chef','Cook all eight dishes at a stove.','Island life'],['stallkeeper','Open for business','Sell something at your night-market stall.','Island life'],
+  ['jobs3','Odd-job owl','Finish all three of the day’s dock jobs.','Island life'],['streak3','On a roll','Finish all the dock jobs three days running.','Island life'],['guestbook','Dear diary','Sign someone else’s guestbook.','Island life']);
 const ACH_KEY='voxel-isle-achievements';
 const achs=(function(){try{const q=JSON.parse(localStorage.getItem(ACH_KEY)||'{}');return q&&typeof q==='object'?q:{};}catch(e){return{};}})();
 function achieve(id){
@@ -25078,6 +25150,857 @@ function achieve(id){
   if(typeof renderAchievements==='function')renderAchievements();
   return true;
 }
+/* ====================== Island life (2.0) ======================
+   - Farming. A hoe (crafted, or from /farm in creative) tills grass or dirt into soil. With your hand (slot 0)
+     picked, right click soil to plant the seeds you've chosen (click a seed in your inventory, or /seed). Six
+     crops: wheat, carrots, pumpkins, melons, coral-fruit (only grows well by water) and starberries (grow at
+     night). Each goes through four stages; a ripe one gives its harvest and seeds back when you break it, an
+     unripe one just the seed. Crops grow faster in the seasons they like, in the rain and when they've been
+     watered (the watering can: right click a crop; fill it up by water), and keep growing while you're away.
+     By day the pigeons peck at crops and set them back, unless a scarecrow stands within 8 blocks.
+   - The stove: right click (or E) for eight recipes cooked from the farm. Each fills you up and gives a boost.
+   - Night-market stalls: after dark, four empty stalls stand by the night market. Put things from your bag on
+     one with a price; other players buy them (on your own, night owls come by now and then). A seed cart sells
+     seeds there too. The market packs up at dawn and unsold things come back to your bag.
+   - The dock noticeboard, on the East Beach jet dock: three jobs a day (the same for everyone), paid in coins.
+     Finish all three on days in a row for a streak and a bonus.
+   - Houses: your bed is your spawn point and your house. Furniture (eight kinds, right click to choose), and a
+     guestbook visitors can sign. In a room, /visit Name (or Visit in the room list) takes you to their house.
+   Crops, furniture and guestbooks keep their state like a sign's words (saved with the island, shared in a
+   room). On your own you run the farm; in a room the host does, and everyone else sees what it sends. */
+const FARM_KEY='voxel-isle-farm',JOBS_KEY='voxel-isle-jobs';
+const CROPS={
+  wheat:{n:'Wheat',i:'🌾',grow:300,out:'wheat',k:[3,4],seas:{spring:1.2,summer:1.4,autumn:1,winter:0.4},d:'quick, and loves summer'},
+  carrot:{n:'Carrots',i:'🥕',grow:360,out:'carrot',k:[2,4],seas:{spring:1.4,summer:1,autumn:1.2,winter:0.5},d:'best in spring'},
+  pumpkin:{n:'Pumpkin',i:'🎃',grow:540,out:'pumpkin',k:[1,1],seas:{spring:0.8,summer:1.1,autumn:1.6,winter:0.3},d:'slow, and loves autumn'},
+  melon:{n:'Melon',i:'🍉',grow:540,out:'melon',k:[3,5],seas:{spring:1,summer:1.6,autumn:0.8,winter:0.2},d:'slow, and loves summer'},
+  coral:{n:'Coral-fruit',i:'🪸',grow:480,out:'coralfruit',k:[2,3],seas:{spring:1,summer:1.2,autumn:1,winter:0.8},water:true,d:'needs water within two blocks'},
+  star:{n:'Starberries',i:'⭐',grow:420,out:'starberry',k:[2,4],seas:{spring:1,summer:0.8,autumn:1.1,winter:1.4},night:true,d:'grows at night, even in winter'}
+};
+const CROP_IDS=Object.keys(CROPS);
+CROP_IDS.forEach(function(k){ITEM_INFO['seed_'+k]={n:CROPS[k].n.replace(/s$/,'')+' seeds',i:'🌱'};});
+ITEM_INFO.pumpkin={n:'Pumpkin',i:'🎃'};ITEM_INFO.melon={n:'Melon slice',i:'🍉'};ITEM_INFO.coralfruit={n:'Coral-fruit',i:'🪸'};ITEM_INFO.starberry={n:'Starberry',i:'⭐'};
+FOOD.pumpkin=2;FOOD.melon=2;FOOD.coralfruit=2;FOOD.starberry=2;
+/* the stove's eight dishes, and the boost each gives */
+const DISHES=[
+  {id:'pumpkin_soup',n:'Pumpkin soup',i:'🥣',need:{pumpkin:1,carrot:1},food:6,buff:'full',secs:300},
+  {id:'carrot_cake',n:'Carrot cake',i:'🍰',need:{carrot:2,wheat:1,egg:1},food:5,buff:'night',secs:180},
+  {id:'melon_sorbet',n:'Melon sorbet',i:'🍧',need:{melon:2,berries:1},food:3,buff:'speed',secs:120},
+  {id:'star_tart',n:'Starberry tart',i:'🥮',need:{starberry:2,wheat:1},food:4,buff:'jump',secs:120},
+  {id:'coral_salad',n:'Coral-fruit salad',i:'🥗',need:{coralfruit:2,carrot:1},food:4,buff:'gills',secs:240},
+  {id:'fish_stew',n:'Fisherman’s stew',i:'🫕',need:{fish:1,carrot:1,potato:1},food:6,buff:'luck',secs:300},
+  {id:'harvest_pie',n:'Harvest pie',i:'🍮',need:{pumpkin:1,wheat:2,egg:1},food:8,buff:'regen',secs:30},
+  {id:'star_smoothie',n:'Starberry smoothie',i:'🥤',need:{starberry:1,melon:1},food:3,buff:'slowfall',secs:120}
+];
+const DISH={};DISHES.forEach(function(d){DISH[d.id]=d;ITEM_INFO[d.id]={n:d.n,i:d.i};FOOD[d.id]=d.food;});
+POTIONS.full={n:'Warm belly',i:'🥣',secs:300,d:'you don’t get hungry'};
+POTIONS.gills={n:'Gills',i:'🫧',secs:240,d:'you can breathe under water'};
+POTIONS.luck={n:'Lucky line',i:'🎣',secs:300,d:'fish bite much sooner'};
+const BUFF_TEXT={full:'you won’t get hungry',night:'you can see in the dark',speed:'you run faster',jump:'you jump higher',gills:'you can breathe under water',luck:'fish bite much sooner',regen:'you heal quickly',slowfall:'you drift down gently'};
+function x2Dish(k){return!!DISH[k];}
+/* eating a dish: its boost */
+function x2Ate(k){
+  const d=DISH[k];if(!d)return;
+  const now=performance.now();pot[d.buff]=Math.max(pot[d.buff]||0,now)+d.secs*1000;if(d.buff==='regen')pot.regenT=now;
+  renderEffects();
+  setTimeout(function(){toast(d.i+' '+d.n+': '+BUFF_TEXT[d.buff]+' for '+(d.secs>=60?Math.round(d.secs/60)+' minutes':d.secs+' seconds')+'.');},900);
+}
+/* your farming things, kept in this browser */
+var FARM=null;   /* (a var: the world loader can write cells before this part of the script has run) */
+const farmPrefs=(function(){let q={};try{q=JSON.parse(localStorage.getItem(FARM_KEY)||'{}')||{};}catch(e){q={};}
+  return{seed:CROPS[q.seed]?q.seed:'wheat',can:isFinite(q.can)?Math.max(0,Math.min(10,q.can|0)):10,cooked:q.cooked&&typeof q.cooked==='object'?q.cooked:{},kit:!!q.kit,stall:Array.isArray(q.stall)?q.stall:null};})();
+function farmSave(){try{localStorage.setItem(FARM_KEY,JSON.stringify(farmPrefs));}catch(e){}}
+/* things left on a stall when the page closed come back to your bag */
+if(farmPrefs.stall){farmPrefs.stall.forEach(function(g){if(g&&typeof g[0]==='string'&&g[1]>0)invAdd(g[0],Math.min(99,g[1]|0));});farmPrefs.stall=null;farmSave();invSaveNow();}
+FARM={cells:new Set(),scare:new Set(),scanned:false,mem:new Map(),t:0,pecks:new Map(),wet:new Map(),near:[],safe:new Set(),nearT:0};
+function farmCell(i,b,was){
+  if(!FARM)return;
+  if(b===B.CROP)FARM.cells.add(i);else if(was===B.CROP){FARM.cells.delete(i);FARM.mem.delete(i);}
+  if(b===B.SCARECROW)FARM.scare.add(i);else if(was===B.SCARECROW)FARM.scare.delete(i);
+}
+function farmScan(){
+  FARM.cells.clear();FARM.scare.clear();FARM.mem.clear();
+  for(let i=0;i<vox.length;i++){const b=vox[i];if(b===B.CROP)FARM.cells.add(i);else if(b===B.SCARECROW)FARM.scare.add(i);}
+  FARM.scanned=true;
+}
+function farmAuth(){return!dim.on&&(!inRoom()||!!net.host);}
+/* a crop's state: "kind progress(0-1000) time watered-until" */
+function cropMeta(i){const a=spText(i).split(' ');return{k:CROPS[a[0]]?a[0]:'wheat',p:Math.max(0,Math.min(1,(+a[1]||0)/1000)),t:+a[2]||0,w:+a[3]||0};}
+function cropText(m){return m.k+' '+Math.round(Math.max(0,Math.min(1,m.p))*1000)+' '+Math.floor(m.t)+' '+Math.floor(m.w||0);}
+function cropStage(p){return p>=1?3:p>=2/3?2:p>=1/3?1:0;}
+function rainingNow(){return env.weather==='rain'||env.weather==='storm';}
+function seasonNow(){const s=season();return s==='bonfire'?'autumn':s;}
+function cropNearWater(i){
+  const x=i%W,z=Math.floor(i/W)%D,y=Math.floor(i/SLAB)-1;
+  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)for(let dy=-1;dy<=1;dy++)if(get(x+dx,y+dy,z+dz)===B.WATER)return true;
+  return false;
+}
+/* how fast it grows now, in whole-crops per second */
+function cropRate(i,m,now,away){
+  const c=CROPS[m.k];let r=(c.seas[seasonNow()]||1)/c.grow;
+  if(!away){
+    if(m.w>now||rainingNow())r*=1.6;
+    if(c.night)r*=envDark()?1.8:0.35;
+  }
+  if(c.water&&!cropNearWater(i))r*=0.25;
+  return r;
+}
+/* the farm's clock: whoever runs the farm moves every crop on, and writes it down when a stage changes */
+function farmGrow(now){
+  const gone=[],writes=[];
+  FARM.cells.forEach(function(i){
+    if(vox[i]!==B.CROP){gone.push([i,0]);return;}
+    if(vox[i-SLAB]!==B.SOIL){gone.push([i,1]);return;}
+    const txt=spText(i);let m=FARM.mem.get(i);
+    if(!m||m.txt!==txt){const c=cropMeta(i);m={k:c.k,p:c.p,t:c.t||now,w:c.w,txt:txt,save:now};FARM.mem.set(i,m);if(!txt)writes.push(i);}
+    const dt=now-m.t;if(dt<=0)return;
+    const p0=m.p;m.p=Math.min(1,m.p+dt*cropRate(i,m,now,dt>30));m.t=now;
+    if(cropStage(m.p)!==cropStage(p0)||(m.p!==p0&&now-m.save>120))writes.push(i);
+  });
+  gone.forEach(function(q){FARM.cells.delete(q[0]);FARM.mem.delete(q[0]);if(q[1]){const i=q[0];setBlock(i%W,Math.floor(i/SLAB),Math.floor(i/W)%D,0);}});
+  writes.forEach(function(i){const m=FARM.mem.get(i);if(!m)return;m.save=now;m.txt=cropText(m);spSet(i,m.txt,true);});
+}
+/* changing a crop: the farm's runner does it; anyone else asks them */
+function farmChange(list,how){
+  if(!list.length)return;
+  if(!farmAuth()){if(inRoom()&&!dim.on)lifeSend('farm',{act:how,l:list.slice(0,40)});return;}
+  const now=nowS();
+  list.forEach(function(i){
+    if(vox[i]!==B.CROP)return;
+    const c=cropMeta(i);let m=FARM.mem.get(i);if(!m||m.txt!==spText(i)){m={k:c.k,p:c.p,t:c.t||now,w:c.w,save:now};FARM.mem.set(i,m);}
+    m.p=Math.min(1,m.p+Math.max(0,now-m.t)*cropRate(i,m,now,false));m.t=now;
+    if(how==='water')m.w=now+300;
+    if(how==='peck')m.p=Math.max(0,m.p-0.12);
+    m.save=now;m.txt=cropText(m);spSet(i,m.txt,true);
+  });
+}
+X2.game=X2.game||{};
+X2.game.farm=function(by,d){
+  if(by===net.you||!farmAuth()||!d||!Array.isArray(d.l))return;
+  /* only watering comes from guests (pecks are worked out here), and not too often */
+  const now=performance.now(),k='farm:'+by;if(d.act!=='water'||now-(X2.rate[k]||0)<300)return;X2.rate[k]=now;
+  farmChange(d.l.slice(0,9).filter(function(i){return Number.isInteger(i)&&i>=0&&i<vox.length;}),'water');
+};
+function lifeSend(kind,data){if(inRoom())netSend({t:'game',kind:kind,data:data});}
+/* scarecrows keep pigeons off everything within 8 blocks */
+function scareNear(i){
+  const x=i%W,z=Math.floor(i/W)%D,y=Math.floor(i/SLAB);
+  for(const s of FARM.scare){const sx=s%W,sz=Math.floor(s/W)%D,sy=Math.floor(s/SLAB);if(Math.abs(sx-x)<=8&&Math.abs(sz-z)<=8&&Math.abs(sy-y)<=3)return true;}
+  return false;
+}
+/* what everyone does: crops look wet when watered or rained on, and pigeons go for the ones nobody guards */
+function farmLook(now){
+  const near=[],safe=new Set();
+  FARM.cells.forEach(function(i){
+    const x=i%W,z=Math.floor(i/W)%D;if(Math.abs(x+0.5-P.x)>40||Math.abs(z+0.5-P.z)>40)return;
+    near.push(i);if(scareNear(i))safe.add(i);
+    const m=cropMeta(i),wet=m.w>now||rainingNow();
+    if(FARM.wet.get(i)!==wet){FARM.wet.set(i,wet);markDirty(x,z);}
+  });
+  FARM.near=near;FARM.safe=safe;
+}
+function farmPigeons(){
+  if(!FARM.near.length||!birds.pigeons.length||dim.on)return;
+  birds.pigeons.forEach(function(q){
+    if(q.mode!=='ground'){q.crop=-1;return;}
+    if(seedNear(q.x,q.z,3))return;
+    let best=-1,bd=10;
+    FARM.near.forEach(function(i){if(FARM.safe.has(i))return;const d=Math.hypot(i%W+0.5-q.x,Math.floor(i/W)%D+0.5-q.z);if(d<bd){bd=d;best=i;}});
+    q.crop=best;if(best<0)return;
+    const cx=best%W+0.5,cz=Math.floor(best/W)%D+0.5;
+    if(bd>1.35){const a=Math.atan2(q.z-cz,q.x-cx);q.tx=cx+Math.cos(a)*1.05;q.tz=cz+Math.sin(a)*1.05;}
+    const pk=q.peck>0;
+    if(pk&&!q.pk&&bd<=1.6){
+      const n=(FARM.pecks.get(best)||0)+1;FARM.pecks.set(best,n);
+      if(n>=4){FARM.pecks.delete(best);const x=best%W,z=Math.floor(best/W)%D,y=Math.floor(best/SLAB);blockBurst(x,y,z,B.LEAVES,5,0.5);farmChange([best],'peck');FARM.pecked=(FARM.pecked||0)+1;}
+    }
+    q.pk=pk;
+  });
+}
+X2.tick.push(function(dt){
+  if(!ready||!FARM)return;
+  if(!FARM.scanned)farmScan();
+  farmPigeons();
+  FARM.t+=dt;if(FARM.t<1)return;FARM.t=0;
+  const now=nowS();
+  farmLook(now);
+  if(farmAuth())farmGrow(now);
+});
+/* ----- the hoe, the watering can, planting and harvest ----- */
+function farmSeedPick(k){
+  if(!CROPS[k]){toast('Seeds can be: '+CROP_IDS.join(', ')+'.');return false;}
+  farmPrefs.seed=k;farmSave();toast('🌱 You’ll plant '+CROPS[k].n.toLowerCase()+' ('+CROPS[k].d+')'+(survival()?': you have '+invGet('seed_'+k)+' seeds.':'.'));
+  return true;
+}
+function farmTill(t){
+  const x=t.x,y=t.y,z=t.z;
+  if(get(x,y+1,z)!==0){toast('Clear the block on top first.');return true;}
+  if(!mayEditCell(x,y,z)){toast('You can’t change that here.');return true;}
+  if(dim.on){toast('🌱 Farming is on the island for now.');return true;}
+  const was=t.b;
+  if(!setBlock(x,y,z,B.SOIL))return true;
+  blockBurst(x,y+1,z,B.DIRT,5,0.4);
+  if(survival()&&was===B.GRASS){const r=Math.random();if(r<0.25)gainItem('seed_wheat',1);else if(r<0.35)gainItem('seed_carrot',1);}
+  return true;
+}
+function farmPlant(t){
+  const x=t.x,y=t.y,z=t.z,k=farmPrefs.seed,c=CROPS[k];
+  if(dim.on){toast('🌱 Farming is on the island for now.');return true;}
+  if(get(x,y+1,z)!==0)return false;
+  if(!mayEditCell(x,y+1,z)){toast('You can’t change that here.');return true;}
+  if(survival()&&invGet('seed_'+k)<1){
+    const other=CROP_IDS.filter(function(q){return invGet('seed_'+q)>0;})[0];
+    if(!other){toast('🌱 You’ve no seeds. Till grass with a hoe, harvest ripe crops, or buy them at the night market’s seed cart.');return true;}
+    farmPrefs.seed=other;farmSave();return farmPlant(t);
+  }
+  if(!setBlock(x,y+1,z,B.CROP))return true;
+  if(survival())invTake('seed_'+k,1);
+  const i=((y+1)*D+z)*W+x;spSet(i,cropText({k:k,p:0,t:nowS(),w:0}),true);
+  if(FARM)FARM.cells.add(i);
+  x2Ev('plant');
+  return true;
+}
+function nearWaterMe(){
+  const x=Math.floor(P.x),y=Math.floor(P.y),z=Math.floor(P.z);
+  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=1;dy++)if(get(x+dx,y+dy,z+dz)===B.WATER)return true;
+  return false;
+}
+function farmWater(t){
+  if(t&&(t.b===B.CROP||t.b===B.SOIL)){
+    if(farmPrefs.can<1){toast('🚿 The watering can is empty. Use it by some water to fill it up.');return true;}
+    const cy=t.b===B.CROP?t.y:t.y+1,list=[];
+    for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const i=(cy*D+t.z+dz)*W+t.x+dx;if(t.x+dx>=0&&t.x+dx<W&&t.z+dz>=0&&t.z+dz<D&&vox[i]===B.CROP)list.push(i);}
+    if(!list.length){toast('🚿 Nothing planted there to water.');return true;}
+    farmPrefs.can--;farmSave();drawItemSlot();
+    splash(t.x+0.5,cy+0.6,t.z+0.5,10,0.5);
+    farmChange(list,'water');
+    for(let k=0;k<list.length;k++)x2Ev('water');
+    toast('🚿 Watered '+list.length+' crop'+(list.length===1?'':'s')+'. They’ll grow faster for 5 minutes. ('+farmPrefs.can+' of 10 left)');
+    return true;
+  }
+  if(nearWaterMe()){farmPrefs.can=10;farmSave();drawItemSlot();toast('🚿 You fill the watering can (10 waterings).');return true;}
+  toast('🚿 Right click crops to water them. Use it by water to fill it.');
+  return true;
+}
+/* right click with your hand (slot 0): the hoe tills, the can waters, anything else plants on soil */
+function farmHand(t){
+  const h=inHand();
+  if(h==='can')return farmWater(t);
+  if(!t)return false;
+  if(h==='hoe'&&(t.b===B.GRASS||t.b===B.DIRT))return farmTill(t);
+  if(t.b===B.SOIL&&farmPlant(t))return true;
+  return false;
+}
+/* breaking a crop: ripe, its harvest and a seed or two; not yet, the seed back */
+function x2BreakPre(x,y,z,b){
+  if(b!==B.CROP)return null;
+  const i=(y*D+z)*W+x,m=cropMeta(i),c=CROPS[m.k];
+  return function(){
+    if(m.p>=1){
+      const n=c.k[0]+Math.floor(Math.random()*(c.k[1]-c.k[0]+1));
+      gainItem(c.out,n);invAdd('seed_'+m.k,1+(Math.random()<0.5?1:0));
+      toast(c.i+' A ripe harvest: '+n+' '+keyName(c.out).toLowerCase()+(n>1&&!/s$/.test(keyName(c.out))?'s':'')+', and seeds.');
+      x2Ev('harvest');achieve('farmer');
+    }else gainItem('seed_'+m.k,1);
+  };
+}
+/* ----- what you see: soil, crops, a scarecrow, the stove, a guestbook and furniture ----- */
+function isLifeShape(b){return b===B.CROP||b===B.SCARECROW||b===B.GUESTBOOK||b===B.FURN;}
+function lifeShape(out,b,x,y,z,x0,z0,lt){
+  const i=(y*D+z)*W+x,T=function(t){return[t,t,t,t,t,t];},glow=Math.max(lt,LCURVE[13]);
+  const A=function(a,c,t,l){addBox(out,x,y,z,x0,z0,a,c,Array.isArray(t)?t:T(t),l||lt);};
+  if(b===B.CROP){
+    const m=cropMeta(i),st=cropStage(m.p),wet=m.w>nowS()||rainingNow();
+    A([0,0,0],[1,0.02,1],wet?192:191);
+    const lf=198,h=[0.22,0.45,0.7,0.9][st];
+    const tuft=function(px,pz,hh,t){A([px-0.05,0.02,pz-0.05],[px+0.05,hh,pz+0.05],t||lf);};
+    if(m.k==='wheat'){[[0.25,0.25],[0.5,0.3],[0.75,0.25],[0.3,0.55],[0.7,0.55],[0.25,0.8],[0.5,0.75],[0.75,0.8]].forEach(function(p,k){tuft(p[0],p[1],h-(k%3)*0.04,st>=2?199:lf);if(st>=2)A([p[0]-0.07,h-0.18,p[1]-0.07],[p[0]+0.07,h-(k%3)*0.04,p[1]+0.07],199);});}
+    else if(m.k==='carrot'){[[0.3,0.3],[0.7,0.3],[0.3,0.7],[0.7,0.7]].forEach(function(p){tuft(p[0],p[1],h*0.8);A([p[0]-0.12,h*0.5,p[1]-0.03],[p[0]+0.12,h*0.8,p[1]+0.03],lf);if(st===3)A([p[0]-0.08,0.02,p[1]-0.08],[p[0]+0.08,0.16,p[1]+0.08],206);});}
+    else if(m.k==='pumpkin'||m.k==='melon'){
+      const side=m.k==='pumpkin'?207:209,top=m.k==='pumpkin'?208:210;
+      A([0.15,0.02,0.45],[0.85,0.08,0.55],lf);A([0.45,0.02,0.15],[0.55,0.08,0.85],lf);
+      if(st===0)tuft(0.5,0.5,0.25);
+      if(st>=1)A([0.1,0.02,0.1],[0.35,0.18,0.35],lf);
+      if(st===2)A([0.35,0.02,0.35],[0.65,0.3,0.65],[top,side,side,side,side,side]);
+      if(st===3)A([0.12,0.02,0.12],[0.88,0.78,0.88],[top,side,side,side,side,side]);
+      if(st===3&&m.k==='pumpkin')A([0.46,0.78,0.46],[0.54,0.9,0.54],BT[B.LOG][1]);
+    }
+    else if(m.k==='coral'){[[0.3,0.35],[0.65,0.3],[0.5,0.7]].forEach(function(p,k){A([p[0]-0.05,0.02,p[1]-0.05],[p[0]+0.05,h,p[1]+0.05],211);A([p[0]-0.15,h*0.6,p[1]-0.04],[p[0]+0.15,h*0.6+0.08,p[1]+0.04],211);if(st===3)A([p[0]-0.09,h-0.05,p[1]-0.09],[p[0]+0.09,h+0.1,p[1]+0.09],[206,206,206,206,206,206],glow);});}
+    else{/* starberries: a dark little bush; ripe, it's studded with glowing berries */
+      A([0.2,0.02,0.2],[0.8,Math.max(0.2,h*0.75),0.8],lf);
+      if(st===3)[[0.2,0.4,0.3],[0.8,0.3,0.6],[0.45,0.62,0.2],[0.6,0.5,0.8],[0.3,0.55,0.75]].forEach(function(p){A([p[0]-0.07,p[1]-0.07,p[2]-0.07],[p[0]+0.07,p[1]+0.07,p[2]+0.07],212,glow);});
+    }
+    return;
+  }
+  if(b===B.SCARECROW){
+    const lg=BT[B.LOG][1];
+    A([0.45,0,0.45],[0.55,0.7,0.55],lg);
+    A([0.1,0.5,0.45],[0.9,0.58,0.55],lg);
+    A([0.3,0.3,0.36],[0.7,0.62,0.64],[195,195,213,213,213,213]);
+    A([0.36,0.62,0.36],[0.64,0.86,0.64],195);
+    A([0.3,0.86,0.3],[0.7,0.9,0.7],214);A([0.38,0.9,0.38],[0.62,1,0.62],214);
+    return;
+  }
+  if(b===B.GUESTBOOK){
+    const wd=BT[B.PLANKS][0];
+    A([0.2,0,0.2],[0.8,0.1,0.8],wd);A([0.42,0.1,0.42],[0.58,0.7,0.58],wd);A([0.15,0.7,0.2],[0.85,0.8,0.8],wd);
+    A([0.2,0.8,0.25],[0.8,0.86,0.75],[197,196,196,196,196,196]);
+    return;
+  }
+  /* furniture: what it is and which way it faces */
+  const fm=furnMeta(i),d=fm.d,wd=BT[B.PLANKS][0],dk=214;
+  const turn=function(px,pz){return d===0?[px,pz]:d===1?[1-pz,px]:d===2?[1-px,1-pz]:[pz,1-px];};
+  const R=function(a,c,t,l){const p=turn(a[0],a[2]),q=turn(c[0],c[2]);A([Math.min(p[0],q[0]),a[1],Math.min(p[1],q[1])],[Math.max(p[0],q[0]),c[1],Math.max(p[1],q[1])],t,l);};
+  const legs=function(h,t,inset){const s=inset||0.12;[[s,s],[1-s-0.08,s],[s,1-s-0.08],[1-s-0.08,1-s-0.08]].forEach(function(p){R([p[0],0,p[1]],[p[0]+0.08,h,p[1]+0.08],t);});};
+  if(fm.k==='chair'){legs(0.45,wd,0.18);R([0.15,0.45,0.15],[0.85,0.55,0.85],wd);R([0.15,0.55,0.75],[0.85,1.05,0.85],wd);}
+  else if(fm.k==='table'){legs(0.88,wd,0.08);R([0,0.88,0],[1,1,1],wd);}
+  else if(fm.k==='sofa'){R([0,0,0.1],[1,0.45,0.9],213);R([0,0.45,0.68],[1,0.95,0.9],213);R([0,0.45,0.1],[0.14,0.7,0.68],213);R([0.86,0.45,0.1],[1,0.7,0.68],213);}
+  else if(fm.k==='bookshelf'){R([0,0,0.3],[1,1,1],[dk,dk,dk,dk,dk,dk]);R([0.06,0.06,0.28],[0.94,0.46,0.3],218);R([0.06,0.54,0.28],[0.94,0.94,0.3],218);}
+  else if(fm.k==='plant'){A([0.3,0,0.3],[0.7,0.32,0.7],216);A([0.25,0.32,0.25],[0.75,0.75,0.75],198);A([0.35,0.75,0.35],[0.65,0.95,0.65],198);}
+  else if(fm.k==='lamp'){A([0.35,0,0.35],[0.65,0.06,0.65],dk);A([0.46,0.06,0.46],[0.54,0.7,0.54],dk);A([0.25,0.7,0.25],[0.75,1,0.75],215,glow);}
+  else if(fm.k==='clock'){R([0.18,0,0.3],[0.82,1,0.95],dk);R([0.25,0.62,0.28],[0.75,0.92,0.3],217);}
+  else{/* wardrobe */R([0.05,0,0.25],[0.95,1,1],wd);R([0.49,0.08,0.23],[0.51,0.95,0.25],dk);R([0.42,0.45,0.22],[0.46,0.55,0.25],dk);R([0.54,0.45,0.22],[0.58,0.55,0.25],dk);}
+}
+/* ----- furniture ----- */
+const FURN_KINDS=['chair','table','sofa','bookshelf','plant','lamp','clock','wardrobe'];
+const FURN_ICON={chair:'🪑',table:'🍽️',sofa:'🛋️',bookshelf:'📚',plant:'🪴',lamp:'💡',clock:'🕰️',wardrobe:'🚪'};
+function furnMeta(i){const a=spText(i).toLowerCase().split(' '),k=FURN_KINDS.indexOf(a[0])>=0?a[0]:'chair',d=+a[1];return{k:k,d:d>=0&&d<=3?d|0:2};}
+function furnKind(t){const w=String(t||'').toLowerCase().trim().replace(/s$/,'').split(/\s+/)[0];if(FURN_KINDS.indexOf(w)>=0)return w;return{couch:'sofa',shelf:'bookshelf',books:'bookshelf',bookcase:'bookshelf',pot:'plant',flower:'plant',light:'lamp',cupboard:'wardrobe',desk:'table',seat:'chair',stool:'chair'}[w]||null;}
+/* placing a new block: furniture faces you, a guestbook is yours */
+function x2Placed(x,y,z,b){
+  const i=(y*D+z)*W+x;
+  if(b===B.FURN){spSet(i,'chair '+((facingDir()+2)%4),true);toast('🪑 A chair. Right click it to make it a table, sofa, bookshelf, plant, lamp, clock or wardrobe.');}
+  if(b===B.GUESTBOOK){spSet(i,lifeName()+'|',true);toast('📖 Your guestbook. Visitors can right click it to sign it.');}
+  if(b===B.SCARECROW){x2Ev('scarecrow');toast('🧑‍🌾 A scarecrow: pigeons keep off crops within 8 blocks.');}
+}
+/* your name as the island-life things show it (read only: the game's own myName() is what saves it) */
+function lifeName(){return String((nName&&nName.value)||'').trim().replace(/\|/g,'').slice(0,16)||'Player';}
+function lifeEdit(i,what){
+  const x=i%W,z=Math.floor(i/W)%D,y=Math.floor(i/SLAB);
+  if(what!=='gb'&&!mayEditCell(x,y,z)){toast('You can’t change that here.');return true;}
+  if(dim.on){toast('That only works on the island for now.');return true;}
+  signEdit={i:i,r:0,spark:true,life:what};
+  openChat(what==='furn'?furnMeta(i).k:'');
+  const el=$('chatIn');el.placeholder=what==='furn'?'chair, table, sofa, bookshelf, plant, lamp, clock or wardrobe, then Enter':'a short note for the guestbook, then Enter';el.maxLength=SIGN_MAX;
+  return true;
+}
+/* what you typed in the box */
+function lifeSubmit(se,text){
+  const b=vox[se.i];
+  if(se.life==='furn'&&b===B.FURN){const k=furnKind(text);if(!k){toast('Furniture can be: '+FURN_KINDS.join(', ')+'.');return;}spSet(se.i,k+' '+furnMeta(se.i).d,true);toast(FURN_ICON[k]+' A '+k+'.');return;}
+  if(se.life==='gb'&&b===B.GUESTBOOK){gbSign(se.i,text);return;}
+}
+/* ----- the guestbook: "owner|Name: note|Name: note", newest last ----- */
+const GB_MAX=240;
+function gbRead(i){const a=spText(i).split('|');return{owner:a[0]||'',lines:a.slice(1).filter(Boolean)};}
+function gbSign(i,text){
+  const note=cleanSign(text).replace(/\|/g,'/').slice(0,48);if(!note){toast('📖 Write a few words to sign it.');return false;}
+  const g=gbRead(i);
+  /* anyone may sign a guestbook, even where they can't build: then the host writes it in for them */
+  if(inRoom()&&!net.host&&!mayEditCell(i%W,Math.floor(i/SLAB),Math.floor(i/W)%D))lifeSend('gb',{i:i,note:note});
+  else gbAdd(i,lifeName(),note);
+  toast('📖 You signed '+(g.owner&&g.owner!==lifeName()?g.owner+'’s':'the')+' guestbook.');
+  if(g.owner!==lifeName()){x2Ev('guest');achieve('guestbook');}
+  return true;
+}
+function gbAdd(i,name,note){
+  if(vox[i]!==B.GUESTBOOK)return false;
+  const g=gbRead(i);g.lines.push(name+': '+note);
+  let t=g.owner+'|'+g.lines.join('|');while(t.length>GB_MAX&&g.lines.length>1){g.lines.shift();t=g.owner+'|'+g.lines.join('|');}
+  return spSet(i,t,true);
+}
+X2.game.gb=function(by,d){
+  if(!net.host||by===net.you||!d||!Number.isInteger(d.i)||d.i<0||d.i>=vox.length||vox[d.i]!==B.GUESTBOOK)return;
+  const now=performance.now(),k='gb:'+by;if(now-(X2.rate[k]||0)<2500)return;X2.rate[k]=now;
+  const p=net.peers.get(by),note=cleanSign(String(d.note||'')).replace(/\|/g,'/').slice(0,48);if(!p||!note)return;
+  gbAdd(d.i,String(p.name||'Someone').replace(/\|/g,'').slice(0,16)||'Someone',note);
+};
+function gbOpen(i){
+  const g=gbRead(i),mine=!g.owner||g.owner===lifeName();
+  lifePanel('x2book',function(){
+    let h='<div class="shead"><b>📖 '+(g.owner?esc(g.owner)+'’s guestbook':'Guestbook')+'</b><button type="button" class="ghost" data-x2close="1" aria-label="Close">✕</button></div>';
+    const gg=gbRead(i);
+    h+='<p class="sub">'+(gg.lines.length?gg.lines.length+' signature'+(gg.lines.length===1?'':'s')+', newest first.':'Nobody has signed it yet.')+'</p><div class="quests">'+gg.lines.slice().reverse().map(function(l){return'<div>'+esc(l)+'</div>';}).join('')+'</div>';
+    h+='<p><button type="button" class="go" data-x2sign="1">✍️ Sign it</button>'+(mine&&gg.lines.length?' <button type="button" class="ghost" data-x2wipe="1">Clear it</button>':'')+'</p>';
+    return h;
+  },function(b){
+    if(b.dataset.x2sign){closeShop(true);lifeEdit(i,'gb');return;}
+    if(b.dataset.x2wipe){spSet(i,(g.owner||lifeName())+'|',true);lifeRedraw();}
+  },{i:i});
+}
+/* someone signed your guestbook */
+function gbArrive(i,old){
+  if(vox[i]!==B.GUESTBOOK)return;
+  const a=gbRead(i),o=String(old||'').split('|').slice(1).filter(Boolean);
+  if(a.owner===lifeName()&&a.lines.length&&a.lines.join('|')!==o.join('|')){const l=a.lines[a.lines.length-1];if(l.indexOf(lifeName()+':')!==0)toast('📖 '+l.split(':')[0]+' signed your guestbook!');}
+}
+/* your seeds, in the inventory: click one to plant that kind */
+function x2SeedRow(){
+  const have=CROP_IDS.filter(function(k){return invGet('seed_'+k)>0;});
+  return'<h4>Seeds · planting '+CROPS[farmPrefs.seed].i+' '+CROPS[farmPrefs.seed].n.toLowerCase()+'</h4><div class="bag">'+(have.length?have.map(function(k){return'<button type="button" class="bi'+(farmPrefs.seed===k?' on':'')+'" data-seed="'+k+'" title="Plant '+CROPS[k].n.toLowerCase()+'" aria-label="Plant '+CROPS[k].n.toLowerCase()+', '+invGet('seed_'+k)+' seeds">'+iconHTML('seed_'+k,invGet('seed_'+k))+'<small>'+CROPS[k].i+'</small></button>';}).join('')+'<p class="sub">Click seeds to plant that kind (with your hand, slot 0, on tilled soil).</p>':'<p class="sub">No seeds yet. Till grass with a hoe, harvest ripe crops, or buy them from the seed cart at the night market.</p>')+'</div>';
+}
+/* ----- a little dialog, in the same box as the island shop ----- */
+const lp={draw:null,on:null,at:null};
+function lifePanel(mode,draw,on,at){
+  shop.mode=mode;lp.draw=draw;lp.on=on;lp.at=at||null;
+  let el=$('shop');
+  if(!el){el=document.createElement('div');el.id='shop';el.setAttribute('role','dialog');$('app').appendChild(el);}
+  el.setAttribute('aria-label','Island life');
+  if(!el.x2){el.x2=true;el.addEventListener('click',function(ev){
+    if(String(shop.mode).indexOf('x2')!==0)return;
+    const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.x2close){closeShop(true);return;}
+    if(lp.on)lp.on(b);
+  });}
+  shop.open=true;el.hidden=false;keys.clear();stopHold();
+  if(locked)try{document.exitPointerLock();}catch(e){}
+  lifeRedraw();
+  return true;
+}
+function lifeRedraw(){const el=$('shop');if(!el||!shop.open||String(shop.mode).indexOf('x2')!==0||!lp.draw)return;el.innerHTML=lp.draw();}
+function lifeOpen(){return shop.open&&String(shop.mode).indexOf('x2')===0;}
+/* walk away and it shuts */
+X2.tick.push(function(){
+  if(!lifeOpen()||!lp.at)return;
+  const a=lp.at,ax=a.i!==undefined?a.i%W+0.5:a.x,az=a.i!==undefined?Math.floor(a.i/W)%D+0.5:a.z;
+  if(Math.hypot(P.x-ax,P.z-az)>6)closeShop(false);
+  else if(a.i!==undefined&&vox[a.i]!==a.b&&a.b)closeShop(false);
+});
+/* ----- the stove ----- */
+function dishCan(d){return Object.keys(d.need).every(function(k){return invGet(k)>=d.need[k];});}
+function stoveOpen(i){
+  return lifePanel('x2stove',function(){
+    let h='<div class="shead"><b>🍳 The stove</b><button type="button" class="ghost" data-x2close="1" aria-label="Close">✕</button></div>';
+    h+='<p class="sub">Cook what you grow. Every dish fills you up and gives you a boost for a while: eat it from your inventory (I).</p><div class="sgrid">';
+    DISHES.forEach(function(d){
+      const can=dishCan(d);
+      h+='<div class="sitem'+(farmPrefs.cooked[d.id]?' own':'')+'"><div class="sic">'+d.i+'</div><div class="snm">'+d.n+'</div><div class="sds">'+Object.keys(d.need).map(function(k){return(ITEM_INFO[k]?ITEM_INFO[k].i:'')+' '+d.need[k]+' '+keyName(k).toLowerCase()+' ('+invGet(k)+')';}).join('<br>')+'<br><i>'+BUFF_TEXT[d.buff]+', '+(d.secs>=60?Math.round(d.secs/60)+' min':d.secs+' s')+'</i></div><button type="button" class="go" data-x2cook="'+d.id+'"'+(can?'':' disabled')+'>Cook</button></div>';
+    });
+    return h+'</div>';
+  },function(b){if(b.dataset.x2cook){stoveCook(b.dataset.x2cook,i);lifeRedraw();}},{i:i,b:B.STOVE});
+}
+function stoveCook(id,i){
+  const d=DISH[id];if(!d)return false;
+  if(!dishCan(d)){toast('🍳 You need '+Object.keys(d.need).map(function(k){return d.need[k]+' '+keyName(k).toLowerCase();}).join(', ')+'.');return false;}
+  Object.keys(d.need).forEach(function(k){invTake(k,d.need[k]);});
+  invAdd(d.id,1);
+  farmPrefs.cooked[d.id]=1;farmSave();
+  if(i!==undefined&&i>=0)splash(i%W+0.5,Math.floor(i/SLAB)+1.2,Math.floor(i/W)%D+0.5,8,0.3);
+  toast(d.i+' '+d.n+'! It’s in your inventory: eat it for '+BUFF_TEXT[d.buff].replace(/^you /,'').replace(/^won’t/,'no')+'.');
+  x2Ev('cook');
+  if(DISHES.every(function(q){return farmPrefs.cooked[q.id];}))achieve('chef');
+  return true;
+}
+/* ----- the night market's stalls (players' own) and the seed cart ----- */
+const PSTALLS=[{x:62.5,z:76.5,col:0xe0604a},{x:70.5,z:77.5,col:0x5aa0e8},{x:90.5,z:77.5,col:0x7bd06a},{x:98.5,z:76.5,col:0xc07ae8}];
+const SEEDCART={x:80.5,z:76.5};
+const SEED_PRICE={wheat:2,carrot:2,pumpkin:4,melon:4,coral:6,star:6};
+const stalls={list:[null,null,null,null],objs:null,cart:null,wait:[],npcT:30,sendT:0,was:false};
+function meId(){return inRoom()?net.you:'me';}
+function myStall(){for(let s=0;s<stalls.list.length;s++){const q=stalls.list[s];if(q&&q.id===meId())return s;}return-1;}
+function stallSave(){const s=myStall();farmPrefs.stall=s>=0?stalls.list[s].goods.map(function(g){return[g.k,g.n];}):null;farmSave();invSaveNow();}
+function stallSend(s){
+  const q=stalls.list[s];
+  if(q&&q.id===meId())lifeSend('stall',{act:'set',s:s,name:q.name,goods:q.goods.map(function(g){return[g.k,g.n,g.p];})});
+  else if(!q)lifeSend('stall',{act:'clear',s:s});
+  stallLabel(s);
+}
+/* shut your stall: what's left comes back to your bag */
+function stallClose(why){
+  const s=myStall();if(s<0)return false;
+  const back=stalls.list[s].goods.filter(function(g){return g.n>0;});
+  back.forEach(function(g){invAdd(g.k,g.n);});
+  stalls.list[s]=null;stallSave();stallSend(s);
+  if(why)toast('🏮 '+why+(back.length?' Your unsold things are back in your bag.':''));
+  return true;
+}
+function stallPrice(k){if(DISH[k])return 8;if(/^seed_/.test(k))return 2;if(k==='pumpkin')return 5;if(k==='melon'||k==='coralfruit'||k==='starberry'||k==='fish')return 3;return 2;}
+function stallAdd(s,k){
+  if(!envDark()){toast('🏮 The night market opens after dark.');return false;}
+  let q=stalls.list[s];
+  if(q&&q.id!==meId())return false;
+  const mine=myStall();if(mine>=0&&mine!==s){toast('🏮 You already have stall '+(mine+1)+'.');return false;}
+  if(invGet(k)<1)return false;
+  if(!q){q=stalls.list[s]={id:meId(),name:lifeName(),goods:[]};}
+  let g=q.goods.filter(function(x){return x.k===k;})[0];
+  if(!g){if(q.goods.length>=3){toast('🏮 A stall holds three kinds of thing.');return false;}g={k:k,n:0,p:stallPrice(k)};q.goods.push(g);}
+  if(g.n>=16){toast('🏮 Sixteen of each, at most.');return false;}
+  invTake(k,1);g.n++;stallSave();stallSend(s);
+  return true;
+}
+function stallTake(s,gi){
+  const q=stalls.list[s];if(!q||q.id!==meId())return false;const g=q.goods[gi];if(!g)return false;
+  if(g.n>0)invAdd(g.k,g.n);q.goods.splice(gi,1);
+  if(!q.goods.length){stalls.list[s]=null;}
+  stallSave();stallSend(s);return true;
+}
+function stallSetPrice(s,gi,dp){const q=stalls.list[s];if(!q||q.id!==meId()||!q.goods[gi])return;q.goods[gi].p=Math.max(1,Math.min(99,q.goods[gi].p+dp));stallSend(s);}
+/* buying from someone's stall: your coins go now, the thing comes when the stall says it's sold */
+function stallBuy(s,gi){
+  const q=stalls.list[s];if(!q)return false;const g=q.goods[gi];if(!g||g.n<1)return false;
+  if(q.id===meId())return false;
+  if(shopSave.coins<g.p){toast('🪙 That’s '+g.p+' coins, and you’ve '+shopSave.coins+'.');return false;}
+  addCoins(-g.p);
+  const w={s:s,k:g.k,p:g.p,to:q.id,t:performance.now()};stalls.wait.push(w);
+  lifeSend('stall',{act:'buy',to:q.id,s:s,k:g.k,p:g.p});
+  return true;
+}
+X2.game.stall=function(by,d){
+  if(!d||by===net.you)return;
+  const s=d.s|0;if(s<0||s>=stalls.list.length)return;
+  if(d.act==='set'&&Array.isArray(d.goods)){
+    const mine=stalls.list[s]&&stalls.list[s].id===net.you;
+    if(mine){if(String(by)<String(net.you)){stallClose('Someone else set up on stall '+(s+1)+' at the same moment, so you’ve stepped back.');}else{stallSend(s);return;}}
+    stalls.list[s]={id:by,name:String(d.name||'Someone').slice(0,16),goods:d.goods.slice(0,3).filter(function(g){return Array.isArray(g)&&typeof g[0]==='string';}).map(function(g){return{k:String(g[0]).slice(0,24),n:Math.max(0,Math.min(16,g[1]|0)),p:Math.max(1,Math.min(99,g[2]|0))};})};
+    stallLabel(s);lifeRedraw();return;
+  }
+  if(d.act==='clear'){if(stalls.list[s]&&stalls.list[s].id===by){stalls.list[s]=null;stallLabel(s);lifeRedraw();}return;}
+  if(d.act==='buy'&&d.to===net.you){
+    const q=stalls.list[s],g=q&&q.id===net.you?q.goods.filter(function(x){return x.k===d.k;})[0]:null;
+    const ok=!!g&&g.n>0&&g.p===(d.p|0);
+    if(ok){g.n--;const pp=net.peers.get(by);addCoins(g.p,(pp?pp.name:'Someone')+' bought '+keyName(g.k).toLowerCase()+' at your stall');x2Ev('sell');achieve('stallkeeper');if(q.goods.every(function(x){return x.n<1;}))q.goods=q.goods.filter(function(x){return x.n>0;});if(!q.goods.length)stalls.list[s]=null;stallSave();stallSend(s);lifeRedraw();}
+    lifeSend('stall',{act:'sold',to:by,s:s,k:d.k,p:d.p|0,ok:ok?1:0});
+    return;
+  }
+  if(d.act==='sold'&&d.to===net.you){
+    const k=stalls.wait.findIndex(function(w){return w.s===s&&w.k===d.k&&w.p===(d.p|0);});if(k<0)return;
+    const w=stalls.wait.splice(k,1)[0];
+    if(d.ok){gainItem(w.k,1);toast('🏮 You bought '+keyName(w.k).toLowerCase()+' for '+w.p+' coins.');}else{addCoins(w.p);toast('🏮 Sold out, sorry. Your coins are back.');}
+    lifeRedraw();
+  }
+};
+X2.join=X2.join||[];
+X2.join.push(function(){const s=myStall();if(s>=0)stallSend(s);houseSend();});
+function stallLabel(s){
+  if(!stalls.objs)return;const o=stalls.objs[s];if(!o)return;
+  const q=stalls.list[s],t=q?q.name+'’s stall':'Free stall';
+  if(o.lt===t)return;o.lt=t;
+  if(o.lb){o.g.remove(o.lb);o.lb.material.map.dispose();o.lb.material.dispose();}
+  o.lb=makeLabel(t);o.lb.position.set(0,2.9,0);o.lb.scale.set(Math.min(3.4,0.8+t.length*0.12),0.42,1);o.g.add(o.lb);
+}
+function stallMesh(col,cart){
+  const g=new THREE.Group(),lam=function(c,e){return new THREE.MeshLambertMaterial({color:c,emissive:e||0x000000});};
+  const bx=function(w,h,d,x,y,z,mt){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);o.position.set(x,y,z);g.add(o);return o;};
+  const wood=lam(0x7a5532,0x1a1008),cloth=lam(col,new THREE.Color(col).multiplyScalar(0.35).getHex());
+  if(cart){
+    bx(1.8,0.7,1.0,0,0.75,0,wood);
+    [[-0.7,0.55],[0.7,0.55],[-0.7,-0.55],[0.7,-0.55]].forEach(function(p){const w=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,0.08,12),lam(0x3a2a1a));w.rotation.x=Math.PI/2;w.position.set(p[0],0.32,p[1]);g.add(w);});
+    [-0.8,0.8].forEach(function(x){bx(0.07,1.3,0.07,x,1.6,0.42,wood);});bx(2.0,0.1,1.2,0,2.25,0.15,cloth);
+    ['#e85a4a','#f0a83c','#7bd06a','#9fd8ff'].forEach(function(c,k){bx(0.32,0.14,0.24,-0.6+k*0.4,1.17,0,lam(new THREE.Color(c).getHex(),0x101010));});
+    return g;
+  }
+  bx(2.4,0.9,1.0,0,0.45,0,wood);bx(2.5,0.08,1.1,0,0.92,0,lam(0x5a3c22));
+  [[-1.15,-0.45],[1.15,-0.45],[-1.15,0.45],[1.15,0.45]].forEach(function(p){bx(0.08,2.3,0.08,p[0],1.15,p[1],wood);});
+  for(let k=0;k<5;k++)bx(0.5,0.08,1.3,-1.0+k*0.5,2.32,0,k%2?lam(0xfff4e0,0x302820):cloth);
+  const lantern=bx(0.18,0.24,0.18,0,2.05,-0.4,lam(0xffd070,0xc08020));lantern.userData.glow=1;
+  return g;
+}
+function stallsTick(){
+  if(!ready)return;
+  const open=envDark()&&!dim.on;
+  if(!stalls.objs){
+    stalls.objs=PSTALLS.map(function(p){const g=stallMesh(p.col,false);g.position.set(p.x,FIELD_Y,p.z);g.visible=false;scene.add(g);return{g:g,lb:null,lt:''};});
+    stalls.cart=stallMesh(0x5bbf6a,true);stalls.cart.position.set(SEEDCART.x,FIELD_Y,SEEDCART.z);stalls.cart.visible=false;scene.add(stalls.cart);
+    for(let s=0;s<PSTALLS.length;s++)stallLabel(s);
+  }
+  const vis=open&&Math.hypot(cam.x-80,cam.z-78)<160;
+  stalls.objs.forEach(function(o){o.g.visible=vis;});stalls.cart.visible=vis;
+  /* dawn packs it all up */
+  if(!open&&stalls.was){stallClose('Dawn: the night market packs up.');for(let s=0;s<stalls.list.length;s++)if(stalls.list[s]&&stalls.list[s].id!==meId()){stalls.list[s]=null;stallLabel(s);}}
+  stalls.was=open;
+  /* joining or leaving a room: your stall (under your old name) packs up, and everyone else's goes */
+  {const rk=inRoom()?net.code+':'+net.you:'';
+   if(stalls.rk!==undefined&&stalls.rk!==rk){let back=0;for(let s=0;s<stalls.list.length;s++){const q=stalls.list[s];if(q&&(q.id==='me'||q.id===stalls.you)){q.goods.forEach(function(g){if(g.n>0){invAdd(g.k,g.n);back++;}});}stalls.list[s]=null;stallLabel(s);}stallSave();if(back)toast('🏮 Your stall packed up: its things are back in your bag.');}
+   stalls.rk=rk;stalls.you=net.you;}
+  /* stalls of players who've gone */
+  for(let s=0;s<stalls.list.length;s++){const q=stalls.list[s];if(q&&q.id!==meId()&&(!inRoom()||!net.peers.has(q.id))){stalls.list[s]=null;stallLabel(s);}}
+  /* coins for things that never came */
+  const now=performance.now();
+  stalls.wait=stalls.wait.filter(function(w){if(now-w.t>8000){addCoins(w.p);toast('🏮 The stall didn’t answer. Your '+w.p+' coins are back.');return false;}return true;});
+  /* night owls come by and buy */
+  const s=myStall();
+  if(open&&s>=0){
+    stalls.npcT-=0.25;
+    if(stalls.npcT<=0){
+      stalls.npcT=(inRoom()?50:25)+Math.random()*30;
+      const q=stalls.list[s],have=q.goods.filter(function(g){return g.n>0;});
+      if(have.length){const g=have[Math.floor(Math.random()*have.length)];g.n--;addCoins(g.p,'a night owl bought '+keyName(g.k).toLowerCase()+' at your stall 🦉');x2Ev('sell');achieve('stallkeeper');q.goods=q.goods.filter(function(x){return x.n>0;});if(!q.goods.length)stalls.list[s]=null;stallSave();stallSend(s);lifeRedraw();}
+    }
+    stalls.sendT-=0.25;if(stalls.sendT<=0){stalls.sendT=20;stallSend(s);}
+  }
+}
+setInterval(function(){try{stallsTick();}catch(e){}},250);
+function stallNear(){for(let s=0;s<PSTALLS.length;s++){const p=PSTALLS[s];if(Math.hypot(P.x-p.x,P.z-p.z)<2.4&&Math.abs(P.y-FIELD_Y)<3)return s;}return-1;}
+function cartNear(){return Math.hypot(P.x-SEEDCART.x,P.z-SEEDCART.z)<2.4&&Math.abs(P.y-FIELD_Y)<3;}
+function stallOpen(s){
+  if(!envDark()){toast('🏮 The night market opens after dark.');return true;}
+  return lifePanel('x2stall',function(){
+    const q=stalls.list[s],mine=!q||q.id===meId();
+    let h='<div class="shead"><b>🏮 '+(q?esc(q.name)+'’s stall':'Stall '+(s+1)+' (free)')+'</b><span class="purse">🪙 '+shopSave.coins+'</span><button type="button" class="ghost" data-x2close="1" aria-label="Close">✕</button></div>';
+    if(!mine){
+      h+='<p class="sub">Buy something: the coins go to '+esc(q.name)+'.</p><div class="sgrid">';
+      q.goods.forEach(function(g,gi){h+='<div class="sitem"><div class="sic">'+iconHTML(g.k,null)+'</div><div class="snm">'+esc(keyName(g.k))+'</div><div class="sds">'+g.n+' left</div><button type="button" class="go" data-x2buy="'+gi+'"'+(g.n>0&&shopSave.coins>=g.p?'':' disabled')+'>🪙 '+g.p+'</button></div>';});
+      return h+'</div>';
+    }
+    h+='<p class="sub">'+(q?'Your stall. ':'Set up shop: ')+'click things in your bag to put them out (three kinds, up to sixteen of each), and set your prices. Other players can buy them'+(inRoom()?'':', and night owls come by now and then')+'. At dawn the market packs up and whatever’s left comes back.</p>';
+    if(q){h+='<div class="sgrid">';q.goods.forEach(function(g,gi){h+='<div class="sitem own"><div class="sic">'+iconHTML(g.k,null)+'</div><div class="snm">'+esc(keyName(g.k))+' ×'+g.n+'</div><div class="sds">🪙 '+g.p+' each</div><div><button type="button" class="ghost" data-x2p="'+gi+':-1">−</button> <button type="button" class="ghost" data-x2p="'+gi+':1">+</button></div><button type="button" class="ghost" data-x2take="'+gi+'">Take back</button></div>';});h+='</div><p><button type="button" class="ghost" data-x2shut="1">Close my stall</button></p>';}
+    const ks=Object.keys(inv).filter(function(k){return invGet(k)>0;}).slice(0,40);
+    h+='<h4>Your bag</h4><div class="bag">'+(ks.length?ks.map(function(k){return'<button type="button" class="bi" data-x2add="'+esc(k)+'" title="'+esc(keyName(k))+'" aria-label="Put out '+esc(keyName(k))+'">'+iconHTML(k,invGet(k))+'</button>';}).join(''):'<p class="sub">Your bag is empty.</p>')+'</div>';
+    return h;
+  },function(b){
+    if(b.dataset.x2buy!==undefined){stallBuy(s,+b.dataset.x2buy);}
+    else if(b.dataset.x2add){stallAdd(s,b.dataset.x2add);}
+    else if(b.dataset.x2take!==undefined){stallTake(s,+b.dataset.x2take);}
+    else if(b.dataset.x2p){const a=b.dataset.x2p.split(':');stallSetPrice(s,+a[0],+a[1]);}
+    else if(b.dataset.x2shut){stallClose('You close your stall.');}
+    lifeRedraw();
+  },{x:PSTALLS[s].x,z:PSTALLS[s].z});
+}
+function cartOpen(){
+  if(!envDark()){toast('🌱 The seed cart comes out after dark, with the night market.');return true;}
+  return lifePanel('x2seeds',function(){
+    let h='<div class="shead"><b>🌱 The seed cart</b><span class="purse">🪙 '+shopSave.coins+'</span><button type="button" class="ghost" data-x2close="1" aria-label="Close">✕</button></div><p class="sub">Seeds for the farm. Till grass with a hoe, then plant with your hand (slot 0) picked.</p><div class="sgrid">';
+    CROP_IDS.forEach(function(k){const c=CROPS[k];h+='<div class="sitem"><div class="sic">'+c.i+'</div><div class="snm">'+c.n+'</div><div class="sds">'+c.d+'. You have '+invGet('seed_'+k)+'.</div><button type="button" class="go" data-x2seed="'+k+'"'+(shopSave.coins>=SEED_PRICE[k]?'':' disabled')+'>🪙 '+SEED_PRICE[k]+' for 4</button></div>';});
+    return h+'</div>';
+  },function(b){const k=b.dataset.x2seed;if(k&&CROPS[k]&&shopSave.coins>=SEED_PRICE[k]){addCoins(-SEED_PRICE[k]);gainItem('seed_'+k,4);lifeRedraw();}},SEEDCART);
+}
+/* ----- the dock noticeboard: three jobs a day ----- */
+const JOB_POOL=[
+  {id:'harvest',t:'Harvest 8 ripe crops',n:8,ev:'harvest',r:25},
+  {id:'plant',t:'Plant 10 seeds',n:10,ev:'plant',r:20},
+  {id:'water',t:'Water 12 crops',n:12,ev:'water',r:15},
+  {id:'cook',t:'Cook 2 dishes at a stove',n:2,ev:'cook',r:25},
+  {id:'fish',t:'Catch 3 fish off a dock',n:3,ev:'fish',r:20},
+  {id:'sell',t:'Sell 2 things at your night-market stall',n:2,ev:'sell',r:30},
+  {id:'wheat',t:'Bring 6 wheat to the board',n:6,give:'wheat',r:20},
+  {id:'carrot',t:'Bring 5 carrots to the board',n:5,give:'carrot',r:20},
+  {id:'pumpkin',t:'Bring 2 pumpkins to the board',n:2,give:'pumpkin',r:30},
+  {id:'melon',t:'Bring 4 melon slices to the board',n:4,give:'melon',r:25},
+  {id:'guest',t:'Sign someone’s guestbook',n:1,ev:'guest',r:15},
+  {id:'scarecrow',t:'Put up a scarecrow',n:1,ev:'scarecrow',r:10}
+];
+const jobs=(function(){let q={};try{q=JSON.parse(localStorage.getItem(JOBS_KEY)||'{}')||{};}catch(e){q={};}
+  return{day:String(q.day||''),prog:q.prog&&typeof q.prog==='object'?q.prog:{},paid:q.paid&&typeof q.paid==='object'?q.paid:{},streak:q.streak|0,last:String(q.last||''),best:q.best|0,force:null};})();
+function jobsSave(){try{localStorage.setItem(JOBS_KEY,JSON.stringify({day:jobs.day,prog:jobs.prog,paid:jobs.paid,streak:jobs.streak,last:jobs.last,best:jobs.best}));}catch(e){}}
+function jobDay(){return jobs.force||todayKey();}
+function dayBefore(k){const a=k.split('-').map(Number),d=new Date(a[0],a[1]-1,a[2]-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+/* today's three: the same for everyone, picked from the date */
+function jobsToday(){
+  const k=jobDay();let h=0;for(let c=0;c<k.length;c++)h=(h*31+k.charCodeAt(c))>>>0;
+  const pool=JOB_POOL.slice(),out=[];
+  while(out.length<3){h=(h*1103515245+12345)>>>0;out.push(pool.splice(h%pool.length,1)[0]);}
+  return out;
+}
+function jobsRoll(){if(jobs.day!==jobDay()){jobs.day=jobDay();jobs.prog={};jobs.paid={};jobsSave();}}
+function jobDone(j){return(jobs.prog[j.id]|0)>=j.n;}
+function jobPay(j){
+  if(jobs.paid[j.id]||!jobDone(j))return;
+  jobs.paid[j.id]=1;addCoins(j.r,'a job done: '+j.t.toLowerCase());
+  const all=jobsToday();
+  if(all.every(function(q){return jobs.paid[q.id];})){
+    jobs.streak=jobs.last===dayBefore(jobDay())?jobs.streak+1:1;jobs.last=jobDay();jobs.best=Math.max(jobs.best,jobs.streak);
+    const bonus=10*Math.min(5,jobs.streak);
+    setTimeout(function(){addCoins(bonus,'all three jobs done: a '+jobs.streak+'-day streak 🔥');},1200);
+    achieve('jobs3');if(jobs.streak>=3)achieve('streak3');
+  }
+  jobsSave();lifeRedraw();
+}
+/* something happened that a job might count */
+function x2Ev(ev,n){
+  jobsRoll();
+  jobsToday().forEach(function(j){if(j.ev===ev&&!jobDone(j)){jobs.prog[j.id]=Math.min(j.n,(jobs.prog[j.id]|0)+(n||1));if(jobDone(j))jobPay(j);}});
+  jobsSave();
+}
+function jobGive(j){
+  if(!j.give||jobDone(j))return false;
+  const want=j.n-(jobs.prog[j.id]|0),have=Math.min(want,invGet(j.give));
+  if(have<1){toast('📋 You’ve no '+keyName(j.give).toLowerCase()+' to bring.');return false;}
+  invTake(j.give,have);jobs.prog[j.id]=(jobs.prog[j.id]|0)+have;jobsSave();
+  if(jobDone(j))jobPay(j);else toast('📋 '+have+' handed in. '+(j.n-jobs.prog[j.id])+' to go.');
+  return true;
+}
+function boardPos(){const d=DOCKS[0];if(!d||d.x0===undefined)return null;return{x:d.x0+1.5,y:d.top,z:d.dx?d.cz-3.5:d.z0+1.5,yaw:d.dx>0?-Math.PI/2:0};}
+const board={g:null};
+function boardTick(){
+  if(!ready||board.g)return;
+  const b=boardPos();if(!b)return;
+  const g=new THREE.Group(),wood=new THREE.MeshLambertMaterial({color:0x7a5532,emissive:0x1a1008});
+  [-0.8,0.8].forEach(function(x){const p=new THREE.Mesh(new THREE.BoxGeometry(0.12,2.2,0.12),wood);p.position.set(x,1.1,0);g.add(p);});
+  const cv=document.createElement('canvas');cv.width=256;cv.height=160;const c=cv.getContext('2d');
+  if(c&&c.fillRect){c.fillStyle='#8a6038';c.fillRect(0,0,256,160);c.fillStyle='#c79a62';c.fillRect(8,8,240,144);
+    [['#fff4c8',20,40,90,70],['#d8f0ff',130,30,100,60],['#ffd8e0',60,100,120,46]].forEach(function(n){c.fillStyle=n[0];c.fillRect(n[1],n[2],n[3],n[4]);});
+    c.fillStyle='#3a2a1a';c.font='bold 30px sans-serif';c.textAlign='center';c.fillText('JOBS',128,34);}
+  const tex=new THREE.CanvasTexture(cv);
+  const face=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.12,0.08),[wood,wood,wood,wood,new THREE.MeshLambertMaterial({map:tex,emissive:0x202020}),new THREE.MeshLambertMaterial({map:tex,emissive:0x202020})]);
+  face.position.set(0,1.55,0.04);g.add(face);
+  g.position.set(b.x,b.y,b.z);g.rotation.y=b.yaw;scene.add(g);board.g=g;
+}
+X2.tick.push(function(){if(!board.g)boardTick();});
+function boardNear(){const b=boardPos();return!!b&&!dim.on&&Math.hypot(P.x-b.x,P.z-b.z)<2.6&&Math.abs(P.y-b.y)<3;}
+function boardOpen(){
+  jobsRoll();
+  return lifePanel('x2board',function(){
+    const js=jobsToday(),ok=js.filter(jobDone).length;
+    let h='<div class="shead"><b>📋 The dock noticeboard</b><span class="purse">🔥 '+jobs.streak+'</span><button type="button" class="ghost" data-x2close="1" aria-label="Close">✕</button></div>';
+    h+='<p class="sub">Three jobs a day, the same for everyone. '+ok+' of 3 done today. Finish all three on days in a row for a streak and a bonus'+(jobs.best?' (your best: '+jobs.best+' days)':'')+'.</p><div class="sgrid">';
+    js.forEach(function(j){const n=Math.min(j.n,jobs.prog[j.id]|0),done=jobDone(j);
+      h+='<div class="sitem'+(done?' own':'')+'"><div class="sic">'+(done?'✅':j.give?(ITEM_INFO[j.give]?ITEM_INFO[j.give].i:'📦'):'📌')+'</div><div class="snm">'+esc(j.t)+'</div><div class="sds">'+n+' of '+j.n+' · 🪙 '+j.r+'</div>'+(j.give&&!done?'<button type="button" class="go" data-x2give="'+j.id+'"'+(invGet(j.give)>0?'':' disabled')+'>Hand in ('+invGet(j.give)+')</button>':'')+'</div>';});
+    return h+'</div>';
+  },function(b){const id=b.dataset.x2give;if(id){const j=jobsToday().filter(function(q){return q.id===id;})[0];if(j)jobGive(j);lifeRedraw();}},boardPos());
+}
+/* ----- houses: your bed is your house; in a room, everyone's are shared for /visit ----- */
+const houses=new Map();
+function houseSend(){if(inRoom()&&myBed)lifeSend('house',{x:myBed.x,y:myBed.y,z:myBed.z,name:lifeName()});}
+X2.game.house=function(by,d){if(by===net.you||!d)return;const x=+d.x,y=+d.y,z=+d.z;if(!(x>=0&&x<W&&z>=0&&z<D&&y>=0&&y<H))return;houses.set(by,{x:x,y:y,z:z,name:String(d.name||'').slice(0,16)});if(typeof renderRoom==='function')try{renderRoom();}catch(e){}};
+function x2Bed(old){
+  houseSend();
+  if(!old||old.x!==myBed.x||old.y!==myBed.y||old.z!==myBed.z)setTimeout(function(){toast('🛏️ This bed is your spawn point now, and your house: in a room, others can /visit you here.');},1200);
+}
+function houseOf(id){if(id==='me'||id===net.you)return myBed;const h=houses.get(id);return h&&net.peers.has(id)?h:null;}
+function x2Visit(id){
+  const h=houseOf(id);if(!h){sysChat('No house to visit there yet: a house is where someone last slept in a bed.');return false;}
+  if(dim.on){sysChat('Houses are on the island. Come home first.');return false;}
+  if(heliCaptive&&heliCaptive()){sysChat('You’ve been kidnapped! No command will get you out of this one.');return false;}
+  if(heli.seat){sysChat('Get out of the helicopter first (E).');return false;}
+  if(iceMe){sysChat('You’re frozen!');return false;}
+  if(P.cable){sysChat('Get out of the cable car first.');return false;}
+  moveLeaveAll();
+  /* stand beside the bed, on a free spot */
+  let spot=null;
+  for(const o of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[0,2]]){const x=h.x+o[0],z=h.z+o[1];if(!solidB(get(x,h.y,z))&&!solidB(get(x,h.y+1,z))&&solidB(get(x,h.y-1,z))){spot=[x+0.5,h.y,z+0.5];break;}}
+  if(!spot)spot=[h.x+0.5,h.y+1.2,h.z+0.5];
+  const nm=id==='me'||id===net.you?'your house':(houses.get(id).name||'their')+'’s house';
+  tpTo(spot[0],spot[1],spot[2],nm);
+  return true;
+}
+/* the room list: a Visit button beside anyone with a house */
+function x2PeerBtns(p,btn){
+  if(!houses.has(p.id))return btn;
+  const sp=document.createElement('span');if(btn)sp.appendChild(btn);
+  const v=document.createElement('button');v.type='button';v.className='ghost';v.textContent='🏠 Visit';v.setAttribute('aria-label','Visit '+p.name+'’s house');
+  v.addEventListener('click',function(){if(x2Visit(p.id)){try{setPlaying(true);}catch(e){}}});
+  sp.appendChild(v);return sp;
+}
+/* ----- E (the use key) and right click ----- */
+X2.e.push(function(){
+  if(lifeOpen()){closeShop(true);return true;}
+  if(boardNear()){boardOpen();return true;}
+  const s=stallNear();if(s>=0&&!dim.on){stallOpen(s);return true;}
+  if(cartNear()&&!dim.on){cartOpen();return true;}
+  aim();
+  if(target&&target.b===B.STOVE){stoveOpen((target.y*D+target.z)*W+target.x);return true;}
+  if(target&&target.b===B.GUESTBOOK){gbOpen((target.y*D+target.z)*W+target.x);return true;}
+  return false;
+});
+/* right click on one of these blocks, whatever you hold */
+function x2Place(t){
+  if(!t)return false;
+  const i=(t.y*D+t.z)*W+t.x;
+  if(t.b===B.STOVE){stoveOpen(i);return true;}
+  if(t.b===B.GUESTBOOK){gbOpen(i);return true;}
+  if(t.b===B.FURN){lifeEdit(i,'furn');return true;}
+  return false;
+}
+/* the hint at the bottom of the screen */
+X2.hint.push(function(){
+  if(!playing)return null;
+  if(boardNear())return{t:'<b>E</b> 📋 The dock noticeboard: today’s jobs',pri:1};
+  {const s=stallNear();if(s>=0&&!dim.on)return{t:envDark()?'<b>E</b> 🏮 '+(stalls.list[s]?esc(stalls.list[s].name)+'’s stall':'A free stall: set up shop'):'🏮 A night-market stall (opens after dark)',pri:1};}
+  if(cartNear()&&!dim.on)return{t:envDark()?'<b>E</b> 🌱 The seed cart':'🌱 The seed cart comes out after dark',pri:1};
+  if(!target)return null;
+  const b=target.b,i=(target.y*D+target.z)*W+target.x,h=sel===ITEM_SLOT?inHand():null;
+  if(b===B.CROP){const m=cropMeta(i),c=CROPS[m.k],st=cropStage(m.p);return{t:c.i+' '+c.n+': '+(st===3?'<b>ripe</b>, break it to harvest':['a sprout','growing','nearly ripe'][st]+' ('+Math.round(m.p*100)+'%)')+(m.w>nowS()?' · watered':'')+(h==='can'?' · <b>right click</b> to water':''),pri:1};}
+  if(b===B.SOIL)return{t:h==='can'?'🚿 Tilled soil':sel===ITEM_SLOT?'🌱 <b>right click</b> to plant '+CROPS[farmPrefs.seed].n.toLowerCase()+(survival()?' ('+invGet('seed_'+farmPrefs.seed)+' seeds)':'')+' · /seed to switch':'🌱 Tilled soil: pick your hand (0) to plant',pri:1};
+  if(h==='hoe'&&(b===B.GRASS||b===B.DIRT))return{t:'<b>right click</b> to till it into soil',pri:1};
+  if(b===B.STOVE)return{t:'<b>right click</b> 🍳 Cook at the stove',pri:1};
+  if(b===B.GUESTBOOK){const g=gbRead(i);return{t:'<b>right click</b> 📖 '+(g.owner?esc(g.owner)+'’s guestbook':'Guestbook')+' ('+g.lines.length+' signed)',pri:1};}
+  if(b===B.FURN){const k=furnMeta(i).k;return{t:FURN_ICON[k]+' '+k[0].toUpperCase()+k.slice(1)+' · <b>right click</b> to change it',pri:1};}
+  if(b===B.SCARECROW)return{t:'🧑‍🌾 A scarecrow: no pigeons on crops within 8 blocks',pri:1};
+  return null;
+});
+/* ----- the item slot: the hoe and the watering can ----- */
+function lifeItemIcon(c,id){
+  c.font='38px system-ui';c.textAlign='center';c.textBaseline='middle';
+  if(id==='hoe'){c.fillText('⛏️',32,34);return true;}
+  if(id==='can'){c.fillText('🚿',32,34);c.font='700 15px system-ui';c.textAlign='right';c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=3;c.strokeText(String(farmPrefs.can),58,56);c.fillText(String(farmPrefs.can),58,56);return true;}
+  return false;
+}
+function lifeItemModel(id,g){
+  if(id==='hoe'){
+    const wd=new THREE.MeshLambertMaterial({color:0x8a5a2b}),st=new THREE.MeshLambertMaterial({color:0x9da1a8});
+    const sh=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.0,0.06),wd);sh.position.y=0.35;g.add(sh);
+    const bl=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.08,0.06),st);bl.position.set(0.11,0.82,0);g.add(bl);
+    return true;
+  }
+  if(id==='can'){
+    const m=new THREE.MeshLambertMaterial({color:0x5a9ad8});
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.18,0.3,10),m);body.position.y=0.18;g.add(body);
+    const sp=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,0.36,6),m);sp.position.set(0.22,0.28,0);sp.rotation.z=-0.9;g.add(sp);
+    const hd=new THREE.Mesh(new THREE.TorusGeometry(0.1,0.02,6,12,Math.PI),m);hd.position.set(-0.05,0.36,0);g.add(hd);
+    return true;
+  }
+  return false;
+}
+/* ----- commands ----- */
+X2.cmd.farm=function(){
+  sysChat('🌱 Farming: till grass or dirt with a hoe, pick your hand (slot 0) and right click the soil to plant. Crops grow in four stages; break a ripe one to harvest it. They like their season, rain and the watering can, and pigeons peck at them unless a scarecrow is near. Seeds: '+CROP_IDS.map(function(k){return CROPS[k].i+' '+k;}).join(', ')+'. /seed picks which.');
+  if(!survival()){
+    ['hoe','can'].forEach(function(id){if(gear.items.indexOf(id)<0)gear.items.push(id);});gearSave();
+    CROP_IDS.forEach(function(k){if(invGet('seed_'+k)<8)inv['seed_'+k]=8;});invChanged();
+    farmPrefs.can=10;farmPrefs.kit=true;farmSave();gear.held='hoe';drawItemSlot();
+    sysChat('✨ Creative: here’s a hoe, a watering can and 8 of every seed. Press 0 for your hand (and 0 again to swap tools).');
+  }else sysChat('Craft a hoe (2 planks over 2 sticks) and a watering can (3 iron in a V) at a crafting table.');
+  return true;
+};
+X2.cmd.seed=function(arg){
+  const a=String(arg||'').toLowerCase().trim().replace(/s$/,'').replace(/^coral-?fruit$/,'coral').replace(/^starberr(y|ie)$/,'star');
+  if(!a){sysChat('🌱 You’re planting '+CROPS[farmPrefs.seed].n.toLowerCase()+'. Seeds you have: '+CROP_IDS.map(function(k){return k+' '+invGet('seed_'+k);}).join(', ')+'. /seed carrot (or wheat, pumpkin, melon, coral, star) to switch.');return true;}
+  return farmSeedPick(a);
+};
+X2.cmd.cook=function(){sysChat('🍳 The stove (in the block picker): right click it to cook. '+DISHES.map(function(d){return d.i+' '+d.n+' ('+BUFF_TEXT[d.buff]+')';}).join('; ')+'.');return true;};
+X2.cmd.stall=X2.cmd.stalls=function(){sysChat('🏮 After dark, four free stalls stand by the night market on the north side of the meadow, with a seed cart. E at a free one to put things from your bag out for sale, with your own prices. In a room other players buy them; on your own, night owls come by. At dawn whatever’s left comes back to your bag.');return true;};
+X2.cmd.jobs=function(){jobsRoll();const js=jobsToday();sysChat('📋 Today’s jobs (the noticeboard on the East Beach jet dock): '+js.map(function(j){return(jobDone(j)?'✅ ':'')+j.t+' ('+Math.min(j.n,jobs.prog[j.id]|0)+'/'+j.n+', 🪙 '+j.r+')';}).join('; ')+'. Streak: '+jobs.streak+' day'+(jobs.streak===1?'':'s')+'.');return true;};
+X2.cmd.visit=function(arg){
+  const a=String(arg||'').toLowerCase().trim();
+  if(!a||a==='me'||a==='home'){if(!inRoom()||!a){if(!a&&inRoom()&&houses.size){sysChat('🏠 Houses you can visit: '+Array.from(houses.keys()).filter(function(id){return net.peers.has(id);}).map(function(id){return houses.get(id).name;}).join(', ')+'. /visit Name (or /visit me).');return true;}}return x2Visit('me');}
+  let id=null;net.peers.forEach(function(p,k){if(!id&&String(p.name||'').toLowerCase().indexOf(a)===0)id=k;});
+  if(!id){sysChat('Nobody called '+arg+' is here.');return true;}
+  return x2Visit(id);
+};
+X2.cmd.house=function(){sysChat(myBed?'🏠 Your house is your bed, at '+myBed.x+', '+myBed.y+', '+myBed.z+'. /visit me goes there. Make it home with furniture (eight kinds) and a guestbook, from the block picker.':'🏠 Sleep in a bed and it becomes your house (and where you wake up).');return true;};
+/* test hooks */
+if(window.__isle)window.__isle.life={
+  ids:function(){return{soil:B.SOIL,crop:B.CROP,scare:B.SCARECROW,stove:B.STOVE,gb:B.GUESTBOOK,furn:B.FURN,grass:B.GRASS,dirt:B.DIRT,water:B.WATER,stone:B.STONE,planks:B.PLANKS};},
+  meta:function(x,y,z){return spText((y*D+z)*W+x);},crop:function(x,y,z){const i=(y*D+z)*W+x;if(vox[i]!==B.CROP)return null;const c=cropMeta(i),q=FARM.mem.get(i),m=q&&q.txt===spText(i)?q:c,now=nowS(),p=Math.min(1,m.p+(m===q?Math.max(0,now-m.t)*cropRate(i,m,now,false):0));return{k:m.k,p:p,stage:cropStage(p),wet:m.w>now};},
+  grow:function(s){const now=nowS();FARM.mem.forEach(function(m){m.t-=s;});FARM.cells.forEach(function(i){if(!FARM.mem.has(i)){const c=cropMeta(i);FARM.mem.set(i,{k:c.k,p:c.p,t:(c.t||now)-s,w:c.w,txt:spText(i),save:now});}});farmGrow(now);return FARM.cells.size;},
+  rate:function(x,y,z){const i=(y*D+z)*W+x,m=cropMeta(i);return cropRate(i,m,nowS(),false);},
+  tick:function(){const now=nowS();farmLook(now);if(farmAuth())farmGrow(now);},
+  hand:function(t){return farmHand(t);},target:function(x,y,z){return{x:x,y:y,z:z,b:get(x,y,z),ny:1};},
+  seed:function(k){return farmSeedPick(k);},prefs:function(){return JSON.parse(JSON.stringify(farmPrefs));},
+  give:function(id){if(gear.items.indexOf(id)<0)gear.items.push(id);gear.held=id;gearSave();selectSlot(ITEM_SLOT);drawItemSlot();return inHand();},
+  peck:function(x,y,z){farmChange([(y*D+z)*W+x],'peck');},scare:function(x,y,z){return scareNear((y*D+z)*W+x);},
+  pigeonsAt:function(x,z){let n=0;birds.pigeons.forEach(function(q){q.mode='ground';q.x=x;q.z=z;q.y=groundAt(x,z);n++;});farmLook(nowS());farmPigeons();return birds.pigeons.map(function(q){return q.crop;});},
+  pecked:function(){return FARM.pecked||0;},
+  cook:function(id){return stoveCook(id);},eat:function(k){return eat(k);},buff:function(k){return potOn(k);},
+  stove:function(x,y,z){return stoveOpen((y*D+z)*W+x);},panel:function(){return lifeOpen()?shop.mode:null;},close:function(){closeShop(false);},
+  stalls:function(){return stalls.list.map(function(q){return q?{id:q.id,name:q.name,goods:q.goods.map(function(g){return[g.k,g.n,g.p];})}:null;});},
+  stallAdd:function(s,k){return stallAdd(s,k);},stallBuy:function(s,g){return stallBuy(s,g);},stallClose:function(){return stallClose('test');},stallPos:function(s){return PSTALLS[s];},
+  npc:function(){stalls.npcT=0;stallsTick();},waits:function(){return stalls.wait.length;},
+  jobs:function(){jobsRoll();return jobsToday().map(function(j){return{id:j.id,n:j.n,have:jobs.prog[j.id]|0,paid:!!jobs.paid[j.id],give:j.give||null};});},
+  ev:function(e,n){x2Ev(e,n);},give2:function(id){const j=jobsToday().filter(function(q){return q.id===id;})[0];return j?jobGive(j):false;},
+  streak:function(){return{streak:jobs.streak,last:jobs.last,best:jobs.best};},day:function(k){jobs.force=k||null;jobsRoll();return jobDay();},
+  board:function(){return boardPos();},boardOpen:function(){return boardOpen();},
+  furn:function(x,y,z){return furnMeta((y*D+z)*W+x);},submit:function(x,y,z,what,t){lifeSubmit({i:(y*D+z)*W+x,life:what},t);return spText((y*D+z)*W+x);},
+  placed:function(x,y,z){x2Placed(x,y,z,get(x,y,z));},gb:function(x,y,z){return gbRead((y*D+z)*W+x);},gbSign:function(x,y,z,t){return gbSign((y*D+z)*W+x,t);},
+  houses:function(){return Array.from(houses.entries()).map(function(e){return[e[0],e[1].name];});},visit:function(id){return x2Visit(id);},bed:function(){return myBed;},
+  setBed:function(x,y,z){const old=myBed;myBed={x:x,y:y,z:z};try{localStorage.setItem(BED_KEY,JSON.stringify(myBed));}catch(e){}x2Bed(old);return myBed;},
+  cells:function(){return FARM.cells.size;},
+  atlas:function(){return atlas.toDataURL();},
+  chunk:function(x,z){const k=chunks.findIndex(function(c){return c.cx===Math.floor(x/CH)&&c.cz===Math.floor(z/CH);});const c=chunks[k];if(!c)return null;const g=c.mo&&c.mo.geometry,pa=g&&g.attributes.position;let my=0;if(pa)for(let j=1;j<pa.array.length;j+=3)my=Math.max(my,pa.array[j]);return{k:k,mo:!!c.mo,vis:!!(c.mo&&c.mo.visible),inScene:!!(c.mo&&c.mo.parent),n:pa?pa.count:0,maxY:my,dirty:dirty.has(k),ready:ready};},
+  mesh:function(x,z){try{const m=buildChunk(Math.floor(x/CH),Math.floor(z/CH));return m.O.p.length;}catch(e){return String(e&&e.stack);}},
+  brk:function(x,y,z){target={x:x,y:y,z:z,b:get(x,y,z),nx:0,ny:1,nz:0};breakBlock();return get(x,y,z);}
+};
+function x2Joined(){(X2.join||[]).forEach(function(f){try{f();}catch(e){}});}
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */

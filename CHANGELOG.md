@@ -248,3 +248,135 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
   where they can't build
 
 `h/commands`, `h/tools`, `h/post`, `h/sky-dimension` and the hub tests still pass.
+
+### Phase 5 — Island life
+
+**What's new**
+
+- **Farming.**
+  - **The hoe** (2 planks over 2 sticks) tills grass or dirt into soil. In survival, tilling grass sometimes turns
+    up a wheat or carrot seed.
+  - **Planting:** pick your hand (slot 0) and right click soil to plant the seed chosen with `/seed`, or click a
+    seed in the inventory (I). In survival it uses a seed.
+  - **Six crops:**
+    - Wheat is quick and loves summer.
+    - Carrots do best in spring.
+    - Pumpkins are slow and love autumn.
+    - Melons are slow and love summer.
+    - Coral-fruit needs water within two blocks.
+    - Starberries grow at night, even in winter.
+  - **Growth:** every crop grows in four stages, faster in the seasons it likes, faster in rain, and faster for five
+    minutes after watering. Breaking a ripe crop gives its harvest plus one or two seeds. Breaking an unripe one
+    gives its seed back.
+  - **The watering can** (3 iron in a V) waters a 3×3 patch. It holds 10 waterings, and you refill it by using it
+    next to water.
+  - **Pigeons** land on unguarded crops and peck them back.
+  - **The scarecrow** (wheat and sticks) keeps pigeons off everything within 8 blocks.
+  - **Time away:** crops keep growing while you're away, using the plain rate for the time you missed.
+- **The stove** (8 stone around 1 coal). Press E or right click it to cook eight dishes. Each one fills you up and
+  gives a boost:
+
+  | Dish | Boost |
+  |---|---|
+  | Pumpkin soup | no hunger |
+  | Carrot cake | night vision |
+  | Melon sorbet | speed |
+  | Starberry tart | high jumps |
+  | Coral-fruit salad | breathing underwater |
+  | Fisherman's stew | fish bite sooner |
+  | Harvest pie | healing |
+  | Starberry smoothie | slow falling |
+
+  Dishes can be eaten even when you're full.
+- **The night market.**
+  - **Stalls:** after dark, four stalls stand on the meadow. Press E at a free one to set out up to three kinds of
+    thing, 16 of each, at prices you choose.
+  - **Selling:** other players in a room buy from you, and on your own, night owls come by now and then.
+  - **Unsold goods:** anything left comes back to your bag at dawn, when you leave or join a room, or the next time
+    the page loads.
+  - **The seed cart** sells every kind of seed.
+- **The dock noticeboard** at East Beach.
+  - **Jobs:** three jobs a day, picked from twelve by the date, so everyone gets the same ones. They are things like
+    harvesting, planting, watering, cooking, fishing, selling, delivering produce, signing a guestbook or putting up
+    a scarecrow.
+  - **Rewards:** each job pays coins. Doing all three on days in a row builds a streak, with a bonus of up to 50
+    coins.
+- **Houses.**
+  - **Your bed is your house.** The bed you last slept in was already your spawn point. Now the game says so, and in
+    a room it's shared as your house.
+  - **Visiting:** `/visit <name>` (or 🏠 Visit by a name in the room list) takes you beside someone's bed.
+  - **Furniture** (planks; makes 2) goes down as a chair facing you. Right click it to make it a table, sofa,
+    bookshelf, plant, lamp, clock or wardrobe.
+  - **The guestbook** (wool on planks) is yours when you place it. Anyone can right click it to read it and sign it.
+- **Help:** `/farm`, `/seed`, `/cook`, `/stall`, `/jobs`, `/house` and `/visit` each explain their part. They are
+  in `/help` and in the guide.
+- **Creative:** `/farm` in creative gives you a hoe, a can and 8 of every seed.
+- **Achievements:**
+  - Green thumb: a ripe harvest.
+  - Island chef: cook all eight dishes.
+  - Open for business: a sale.
+  - Odd-job owl: all three jobs in a day.
+  - On a roll: a 3-day streak.
+  - Dear diary: sign someone else's guestbook.
+- **Mobile:**
+  - Tilling, planting, watering, furniture and the guestbook use the place button.
+  - The stove, stalls, seed cart and board use the use button, the same as E on a keyboard.
+
+**Decisions**
+
+- **One crop block, not one per crop and stage.** A crop's kind, growth, last update and watering are stored with
+  the block, like a sign's words. That took 6 new block ids (soil 244, crop 245, scarecrow 246, stove 247,
+  guestbook 248, furniture 249), and ids 250 to 255 are still free. The room server's block limit goes up to match,
+  and it keeps these as it does spark settings.
+- **One computer grows the crops.** On your own that's you. In a room it's the host. A crop's metadata is rewritten
+  only when it changes stage or every two minutes, not every tick. When a guest waters crops, the request goes to
+  the host. Pigeon pecks are worked out on the host.
+- **Room messages for block settings are batched.** The room server takes up to 30 settings per message, at about 8
+  messages a second, and checks build permission for each cell, as it does for a sign.
+- **Settings are for the island only.** Farming, furniture, guestbooks and spark settings don't save in the Glimmer
+  or at sea. They say so if you try.
+- **Planting uses the hand slot.** With a block picked, right clicking soil places the block as usual, so building
+  on soil still works.
+- **Furniture is solid,** so you can stand on a table. Pick it with the block picker. It's one block with eight
+  looks, not eight blocks.
+- **"Your house" is your bed.** The game has no house plots, and the bed already set your spawn. Building round it
+  is up to you.
+- **Stall goods are held back from your bag while they're on sale.** That way they can't be sold twice, and they come
+  back whatever happens. Your bag is now also saved straight away when a stall takes from it and when the page
+  closes. Before, it saved 300 ms after a change.
+- **Anyone can sign a guestbook,** even where they can't build. In a room, a visitor's note goes to the host, who
+  writes it in. A guestbook keeps the newest 240 characters.
+- **Anyone can water.** It only helps a crop, so guests may water where they can't build. Only watering is accepted
+  from guests, and not more often than every 0.3 s.
+- **Night owls buy less often in a room** (every 50 to 80 s instead of 25 to 55 s), so players buying from each
+  other matters more.
+
+**Fixed while testing**
+
+- **Your name reset to "Player" after a reload in a room.** An island-life helper shadowed the game's own
+  `myName()`, which is what saves your name. It's now `lifeName()`, and it only reads the name.
+- **The noticeboard never appeared.** Its builder now runs on the frame tick until the board is built.
+
+**Tests:** `h/life.e2e.js` (72 checks):
+- tilling and planting all six crops
+- growth stages and rates: water, coral-fruit away from water, every crop ripening
+- harvesting
+- pigeons and a scarecrow's range
+- cooking all eight dishes, and their buffs
+- the jobs: the same three for the same day, pay, a streak building and breaking
+- furniture kinds
+- guestbook signing and its 240-character limit
+- the bed as your house
+- a stall: by day and by night, a night owl buying, and the goods coming back after a reload
+- everything kept after a reload
+- a two-player room:
+  - crops, furniture and guestbooks sent to a guest who joins
+  - a host's new crop and its growth reaching the guest
+  - a guest's watering reaching the host
+  - the host's house, the Visit button and `/visit`
+  - a guest signing the host's guestbook
+  - buying from the host's stall
+  - the stall packing up at dawn
+- `/help` entries
+
+`h/spark`, `h/commands`, `h/tools`, `h/seas`, `h/sessions` and the hub tests still pass.

@@ -46,6 +46,7 @@ Type `/help` in chat for the full list. The useful ones:
 - `/chart` opens the sea chart, and `/compass` shows or hides your compass. See [The Uncharted Seas](#the-uncharted-seas).
 - `/kraken` calls up the Kraken. See [The Kraken raid](#the-kraken-raid).
 - `/sparktest` builds and visits the spark showroom. See [Spark 2.0](#spark-20).
+- `/farm`, `/seed`, `/cook`, `/stall`, `/jobs`, `/house` and `/visit` explain island life. See [Island life](#island-life).
 - In a room, the host and admins can also use `/time`, `/weather`, `/announce`, `/freeze`, `/give` and `/kill`.
 
 ## What's in the game
@@ -107,6 +108,14 @@ New spark parts sit alongside wire, levers, lamps, NOT gates, delays and pistons
 - **Item dropper**: pops out blocks you've loaded into it.
 
 To change a part's setting, right click it (on a phone, tap the place button while looking at it), type the new setting in the box that opens and press Enter. `/sparktest` builds a showroom with every part wired up.
+
+## Island life
+
+- **Farming**: craft a hoe (2 planks over 2 sticks) and till grass or dirt. Pick your hand (slot 0) and right click the soil to plant. There are six crops: wheat, carrots, pumpkins, melons, coral-fruit (it needs water within two blocks) and starberries (they grow at night). Each crop has seasons it likes, and rain or a watering can (3 iron in a V) makes it grow faster. Crops grow in four stages. Break a ripe one to harvest it and get seeds back. Pigeons peck at crops unless a scarecrow stands within 8 blocks. `/seed <kind>` picks which seed you plant.
+- **The stove** (8 stone around 1 coal) cooks eight dishes. Each dish fills you up and gives a boost: no hunger, night vision, speed, high jumps, breathing underwater, better fishing, healing or slow falling.
+- **The night market**: after dark, press E at one of the four stalls on the meadow to set out up to three kinds of thing at your own prices. Other players buy from you, and on your own, night owls come by now and then. Anything unsold comes back to your bag at dawn. The seed cart sells seeds.
+- **The dock noticeboard** at East Beach has three jobs a day, the same for everyone. Finish all three on days in a row to build a streak and a coin bonus.
+- **Houses**: the bed you last slept in is your spawn point and your house. Furniture (a chair you can turn into a table, sofa, bookshelf, plant, lamp, clock or wardrobe) and a guestbook make it a home. In a room, others can `/visit` it, or press 🏠 Visit by your name in the room list, and sign your guestbook.
 
 ## Multiplayer
 

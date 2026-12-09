@@ -78,7 +78,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('after a reload the guest is back in the same room, same session', (await bo.evaluate(() => window.__isle.net.code)) === code && (await bo.evaluate(() => window.__isle.net.uid)) === uid);
   await wait(800);
   const bos = await ann.evaluate(() => { let n = 0; window.__isle.net.peers.forEach((p) => { if (p.name === 'Bo') n++; }); return n; });
-  check('and the host sees one Bo', bos === 1, bos);
+  check('and the host sees one Bo', bos === 1, [bos, await ann.evaluate(() => Array.from(window.__isle.net.peers.values()).map((p) => p.name))]);
   await bo.waitForFunction(() => window.__isle.dims().sky === 2, null, { timeout: 10000 }).catch(() => {});
   check('with the room’s sky', (await bo.evaluate(() => window.__isle.dims().sky)) === 2);
   // leaving on purpose forgets the room, so a reload stays home

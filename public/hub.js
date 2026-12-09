@@ -22,7 +22,7 @@ const W = 352, D = 352, H = 80;
 const FX = 80, FZ = 92, FIELD_R = 24;
 const SEA_SECTORS = 25, SEA_HOME = 12; // the Uncharted Seas: a 5x5 grid of sectors, the island in the middle
 function cleanSeed(v) { return Number.isInteger(v) && v > 0 && v < 2147483648 ? v : null; }
-const MAX_BLOCK = 243; // 230-243 Spark 2.0's gates, launchers, droppers, speaker and chip (2.0); 228-229 the Kraken trophy and ink block (2.0); 208-227 the Uncharted Seas' island blocks (2.0); 200-207 inner corner stairs (wood, stone); 198-199 ghost block, beacon; 185-197 top slabs, corner stairs, sky blocks; 183-184 runway, sponge; 177-182 the Glimmer's blocks (glimmoss, glimstone, spark ore, glimcrystal, glimwood, starleaf); 176 crafting table; 175 cherry blossom; 166-174 display, elevator, belts, paint bucket (tool), beat block, pet house; 156-165 slime, rails, spark doors, daylight sensor, glow blocks; 114-155 pistons, sticky pistons, their heads and observers, 93-113 redstone (wire, lever, button, plate, redstone block, lamp, NOT gates, delays, TNT, note block), 92 cracked stone (hides the tunnels), 91 lava, 90 magma, 89 obsidian, 88 Bazza's ostrich egg, 12 is water, 13 to 23 underground blocks, 24 marble, 25 gold, 26 snow, 27-28 bed, 29-32 door, 33-44 colours, 45 ice, 46 sign, 47 fence, 48-49 slabs, 50-57 stairs, 58-61 slides, 62-73 wool, 74-85 carpets, 86 glass pane, 87 zip line post
+const MAX_BLOCK = 249; // 244-249 Island life's soil, crop, scarecrow, stove, guestbook and furniture (2.0); 230-243 Spark 2.0's gates, launchers, droppers, speaker and chip (2.0); 228-229 the Kraken trophy and ink block (2.0); 208-227 the Uncharted Seas' island blocks (2.0); 200-207 inner corner stairs (wood, stone); 198-199 ghost block, beacon; 185-197 top slabs, corner stairs, sky blocks; 183-184 runway, sponge; 177-182 the Glimmer's blocks (glimmoss, glimstone, spark ore, glimcrystal, glimwood, starleaf); 176 crafting table; 175 cherry blossom; 166-174 display, elevator, belts, paint bucket (tool), beat block, pet house; 156-165 slime, rails, spark doors, daylight sensor, glow blocks; 114-155 pistons, sticky pistons, their heads and observers, 93-113 redstone (wire, lever, button, plate, redstone block, lamp, NOT gates, delays, TNT, note block), 92 cracked stone (hides the tunnels), 91 lava, 90 magma, 89 obsidian, 88 Bazza's ostrich egg, 12 is water, 13 to 23 underground blocks, 24 marble, 25 gold, 26 snow, 27-28 bed, 29-32 door, 33-44 colours, 45 ice, 46 sign, 47 fence, 48-49 slabs, 50-57 stairs, 58-61 slides, 62-73 wool, 74-85 carpets, 86 glass pane, 87 zip line post
 const SIGN = 46, SIGN_MAX = 60, EGG = 88;
 // Doors: bottom and top, shut or open. Anyone may open or shut one, even in a building that can't be changed.
 const DOOR = 29, DOOR_TOP = 30, DOOR_OPEN = 31, DOOR_TOP_OPEN = 32;
@@ -308,7 +308,9 @@ function skisNews(room, extra) { broadcast(room, Object.assign({ t: 'skis', skis
 /* signs: the words on each sign block, which anyone who may change that block may write */
 function cleanSignText(t) { return String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, SIGN_MAX); }
 // a spark part's setting (2.0: gates, delays, droppers, speakers and chips) travels like a sign's words
-function sparkMeta(b) { return (b >= 108 && b <= 111) || (b >= 230 && b <= 233) || (b >= 238 && b <= 243); }
+function sparkMeta(b) { return (b >= 108 && b <= 111) || (b >= 230 && b <= 233) || (b >= 238 && b <= 243) || b === 245 || b === 248 || b === 249; }
+// a guestbook (2.0) holds more words than a sign
+function cleanMetaText(t, b) { return b === 248 ? String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 240) : cleanSignText(t); }
 function signList(room) { const a = []; room.signs.forEach((v, i) => { const b = room.edits.get(i); if (b === SIGN || sparkMeta(b)) a.push([i, v.t, v.r]); }); return a; }
 function signGone(room, i) { if (room.signs.delete(i)) broadcast(room, { t: 'sign', i, text: null }); }
 function canEditAt(room, peer, x, z) {
@@ -1092,6 +1094,30 @@ function handle(peer, msg) {
       heliNews(room, { act: msg.home ? 'home' : 'spawn', by: peer.id });
       return;
     }
+    // 2.0: settings for many blocks at once (a field of crops, a spark build): like 'sign', in batches
+    case 'metas': {
+      if (!room || !Array.isArray(msg.list) || !msg.list.length) return;
+      const now = Date.now();
+      peer.metaTok = Math.min(16, (peer.metaTok === undefined ? 16 : peer.metaTok) + (now - (peer.metaT || now)) * 0.008);
+      peer.metaT = now;
+      if (peer.metaTok < 1) return;
+      peer.metaTok -= 1;
+      const out = [];
+      for (const q of msg.list.slice(0, 30)) {
+        if (!Array.isArray(q)) continue;
+        const i = q[0], b = room.edits.get(i);
+        if (!Number.isInteger(i) || i < 0 || i >= VOX || !sparkMeta(b)) continue;
+        const x = i % W, y = Math.floor(i / (W * D)), z = Math.floor(i / W) % D;
+        const th = thCell(x, y, z, room.lay, true);
+        const may = !isFloor(x, y, z) && th !== 'base' && (th ? thMay(th, peer.skin && peer.skin.pet) : canEditAt(room, peer, x, z)) && !lockedFor(room, peer, x, y, z);
+        if (!may) continue;
+        const v = { t: cleanMetaText(q[1], b), r: 0 };
+        room.signs.set(i, v);
+        out.push([i, v.t]);
+      }
+      if (out.length) broadcast(room, { t: 'metas', list: out, by: peer.id });
+      return;
+    }
     case 'sign': {
       // the words on a sign: the cell must hold a sign, and the writer must be allowed to change it
       if (!room || !Number.isInteger(msg.i) || msg.i < 0 || msg.i >= VOX || (room.edits.get(msg.i) !== SIGN && !sparkMeta(room.edits.get(msg.i)))) return;
@@ -1102,7 +1128,7 @@ function handle(peer, msg) {
       const th = thCell(x, y, z, room.lay, true);
       const may = !isFloor(x, y, z) && th !== 'base' && (th ? thMay(th, peer.skin && peer.skin.pet) : canEditAt(room, peer, x, z)) && !lockedFor(room, peer, x, y, z);
       if (!may) return;
-      const v = { t: cleanSignText(msg.text), r: msg.r ? 1 : 0 };
+      const v = { t: cleanMetaText(msg.text, room.edits.get(i)), r: msg.r ? 1 : 0 };
       room.signs.set(i, v);
       broadcast(room, { t: 'sign', i, text: v.t, r: v.r, by: peer.id });
       return;
