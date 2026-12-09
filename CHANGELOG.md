@@ -634,3 +634,22 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
   and the wreck. The Titan fights a little inland of the Lantern, so you can reach it on foot. All the new places
   keep clear of the cottage, treehouse, lighthouse, Mini Isle and lab.
 - **Biscuit, Mochi, B&M HQ and Slinky** are still not part of the story. The story test checks the new text too.
+
+**Tests:** `h/story.e2e.js` now has 119 checks (it had 88). They cover:
+
+- playing chapters 7 and 8 straight on from the finale
+- the eight-chapter quest log
+- Kelp's trip to the north-east sea and back
+- the workshop's guards and its lock
+- the lens's cost
+- the Vex-Titan, with its shield and the Lantern's beam
+- the end, with its badges and rewards
+- `/story replay 8`
+- a save that finished the six-chapter story, which loads into chapter 7, keeps its rewards and is told about the new chapters once
+
+The new places are checked to keep clear of the cottage, treehouse, lighthouse, Mini Isle and lab. Run on their own,
+one at a time, `story` (119/119) and `polish` pass, and `h/run.js` shows no console errors.
+
+**Fixed while testing:** on some islands the nearest beach to the Lantern was right beside it, so E by the bottle
+talked to the Lantern. The bottle now sits at least 5 blocks out (in the shallows, if there's no beach). E checks for
+the bottle before the Lantern.
