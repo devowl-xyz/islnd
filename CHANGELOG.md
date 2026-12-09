@@ -539,6 +539,9 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
 - **A Kraken grab could miss.** On your own, every tentacle is after you, and the game only looked at the first
   one. If another tentacle was mid-slap, the one holding you never actually lifted you. It now checks the tentacle
   that's holding you first. (The Kraken test caught this now and then.)
+- **The story's one-time chat note is shorter** ("🏮 New story: The Shattered Lantern. L (or 🏮, top left) opens
+  the quest log."). The old one was the only automatic chat line over 100 characters, and the 1.x chat test checks
+  that the server keeps chat lines short.
 - **Two tests shared a port with an older test** (`h/seas` with `h/perf`, `h/story` with `h/inner-corners`), so
   they couldn't run side by side. They have their own ports now.
 

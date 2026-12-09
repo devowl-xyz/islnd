@@ -26975,7 +26975,7 @@ X2.tick.push(function(dt){
       if(story.ch===0&&story.st===0&&stNear(SL.lant,8))cutPlay('intro',function(){if(story.ch===0&&story.st===0)stAdvance();});
       if(story.ch===5&&story.st===2&&!BOSS.on&&stNear(SL.fort,30))bossStart();
     }
-    if(!story.told&&playing&&!dim.on){stToldT+=0.25;if(stToldT>6){story.told=true;storySave();sysChat('🏮 New: The Shattered Lantern, the island’s story. Press L (or tap 🏮 at the top left) for the quest log. /story for more.');}}
+    if(!story.told&&playing&&!dim.on){stToldT+=0.25;if(stToldT>6){story.told=true;storySave();sysChat('🏮 New story: The Shattered Lantern. L (or 🏮, top left) opens the quest log.');}}
   }
 });
 /* the hints at the bottom of the screen */
