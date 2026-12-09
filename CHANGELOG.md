@@ -531,6 +531,11 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
   treehouse is in the north-east, and Rook's beach landed just outside its edge. The story now keeps 16 blocks
   from the cottage and the treehouse in either layout. Rook lies on open ground in the north of the island, the
   same spot in both layouts, and the story test checks the default layout too.
+- **Two 1.x test hooks had been replaced.** The Kraken raid (Phase 3) and Spark 2.0 (Phase 4) each set up a new
+  `window.__isle.kraken` / `window.__isle.spark` for their tests, and that dropped the 1.x hooks of the same name
+  (the shipwreck kraken's `kraken.u()` and Spark Dust's `spark.live()`, `grad()`, `demo()`, `life()` and `mid()`).
+  The old `h/extras` test used them. The 2.0 hooks are now added to the old ones, and none of the names clash.
+  Players never saw this: it only affected the tests.
 - **Two tests shared a port with an older test** (`h/seas` with `h/perf`, `h/story` with `h/inner-corners`), so
   they couldn't run side by side. They have their own ports now.
 

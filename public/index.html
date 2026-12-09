@@ -24596,13 +24596,13 @@ function spGateShape(out,b,x,y,z,x0,z0,lt,A){
   R([0.36,0.125,0.0],[0.64,0.24,0.2],on?65:64,on?glow:lt);
 }
 /* test hooks */
-if(window.__isle)window.__isle.spark={meta:function(i){return spText(i);},set:function(x,y,z,t){return spSet((y*D+z)*W+x,t,true);},kind:function(x,y,z){return spKind((y*D+z)*W+x);},
+if(window.__isle)window.__isle.spark=Object.assign(window.__isle.spark||{},{meta:function(i){return spText(i);},set:function(x,y,z,t){return spSet((y*D+z)*W+x,t,true);},kind:function(x,y,z){return spKind((y*D+z)*W+x);},
   out:function(x,y,z){const i=(y*D+z)*W+x;return vox[i]===B.CHIP?(rs.chipOut.get(i)||0):!!rsOut(i,vox[i]);},step:function(n){for(let k=0;k<(n||1);k++)rsStep();return rs.tick;},
   stats:function(){return{speaks:rs.speaks||0,launches:rs.launches||0,drops:rs.drops||0,booms:rs.booms,shots:spShots.length,items:spDrops.length};},parse:function(t){const r=chipParse(t);return{err:r.err,n:r.rules.length};},
   ids:function(){return{gate:B.SPGATE,launch:B.LAUNCH,drop:B.DROP,speaker:B.SPEAKER,chip:B.CHIP,wire:B.WIRE,wireOn:B.WIRE_ON,lever:B.LEVER,leverOn:B.LEVER_ON,button:B.BUTTON,buttonOn:B.BUTTON_ON,lamp:B.RLAMP,lampOn:B.RLAMP_ON,delay:B.DELAY,rsblock:B.RSBLOCK,stone:B.STONE,tnt:B.TNT,door:B.DOOR,display:B.DISPLAY};},
   edit:function(x,y,z,t){const i=(y*D+z)*W+x;spSubmit({i:i},t);return spText(i);},use:function(x,y,z){return spUse({x:x,y:y,z:z,b:get(x,y,z)});},
   tickShots:function(s){const n=Math.round(s/0.05);for(let k=0;k<n;k++){spShotsTick(0.05);spDropsTick(0.05);}return spShots.length;},drops:function(){return spDrops.map(function(d){return{x:d.x,y:d.y,z:d.z,b:d.b};});},
-  showroom:function(){return sparkShowroom();},at:function(){return SPT;}};
+  showroom:function(){return sparkShowroom();},at:function(){return SPT;}});
 /* ----- /sparktest: a showroom of every spark part, on a platform high in the sky ----- */
 let SPT=null;
 const SPT_W=46,SPT_D=14,SPT_Y=64;
@@ -25145,7 +25145,7 @@ X2.cmd.kraken=function(arg){
 X2.game=X2.game||{};
 X2.game.kr=function(by,d){if(d&&d.act==='stop'){if(net.host&&kr.on){const p=net.peers.get(by);if(p&&(p.admin||p.host))krEnd('stopped');}return;}krMsg(by,d);};
 /* test hooks */
-if(window.__isle)window.__isle.kraken={state:function(){return{on:kr.on,hp:kr.hp,max:kr.max,ph:kr.ph,head:kr.head,tg:kr.tg.map(function(g){return{k:g.k,id:g.id,s:g.s};}),inks:kr.inks.length,held:!!kr.held,cx:kr.cx,cz:kr.cz,music:!!kr.music,bar:!!$('krBar')&&$('krBar').style.display!=='none',pend:kr.pend};},
+if(window.__isle)window.__isle.kraken=Object.assign(window.__isle.kraken||{},{state:function(){return{on:kr.on,hp:kr.hp,max:kr.max,ph:kr.ph,head:kr.head,tg:kr.tg.map(function(g){return{k:g.k,id:g.id,s:g.s};}),inks:kr.inks.length,held:!!kr.held,cx:kr.cx,cz:kr.cz,music:!!kr.music,bar:!!$('krBar')&&$('krBar').style.display!=='none',pend:kr.pend};},
   start:function(o){return krStart(o||{});},end:function(){return krEnd('stopped');},hit:function(n,part){const q=part==='head'?krParts()[0]:krParts().filter(function(p){return p.part!=='head';})[0]||krParts()[0];return krHit(n,part===undefined?(q?q.part:0):part,'test',q||{x:kr.cx,y:WATER_Y,z:kr.cz});},
   parts:function(){return krParts().map(function(p){return{part:p.part,x:p.x,y:p.y,z:p.z,r:p.r};});},setHp:function(f){kr.hp=Math.max(1,Math.round(kr.max*f));kr.ph=krPhaseOf();krSend(true);return kr.ph;},
   tick:function(s){const n=Math.round(s/0.05);for(let i=0;i<n;i++)krTick(0.05);return kr.t;},near:function(x,y,z,r){const q=krNear(x,y,z,r);return q?q.part:null;},
@@ -25155,7 +25155,7 @@ if(window.__isle)window.__isle.kraken={state:function(){return{on:kr.on,hp:kr.hp
   pet:function(){kr.petT=0;return X2.krPet();},picks:function(){return[PICKS.indexOf(B.KTROPHY)>=0,PICKS.indexOf(B.INK)>=0];},inv:function(){return[invGet(String(B.KTROPHY)),invGet(String(B.INK))];},
   hatLocked:function(){return hatLocked('kraken');},ach:function(){return!!achs.krakenslayer;},storm:function(r){kr.stormSeen=false;kr.lastEnd=0;const mr=Math.random;Math.random=function(){return r;};try{env.weather='storm';krStormTick(0.05);}finally{Math.random=mr;}return kr.on;},
   clearStorm:function(){env.weather='clear';krStormTick(0.05);},set:function(k,v){return setSetting(k,v);},
-  grabMe:function(){const k=0;kr.tg=kr.tg.filter(function(g){return g.k!==k;});kr.tg.push({k:k,id:krMine(),x:P.x,z:P.z,s:'warn',t1:kr.t+0.2,hits:0});return true;}};
+  grabMe:function(){const k=0;kr.tg=kr.tg.filter(function(g){return g.k!==k;});kr.tg.push({k:k,id:krMine(),x:P.x,z:P.z,s:'warn',t1:kr.t+0.2,hits:0});return true;}});
 
 /* ---------- achievements ----------
    Little badges for doing things around the island, kept in this browser and listed on the Paused page */
