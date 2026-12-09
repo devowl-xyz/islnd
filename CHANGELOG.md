@@ -653,3 +653,6 @@ one at a time, `story` (119/119) and `polish` pass, and `h/run.js` shows no cons
 **Fixed while testing:** on some islands the nearest beach to the Lantern was right beside it, so E by the bottle
 talked to the Lantern. The bottle now sits at least 5 blocks out (in the shallows, if there's no beach). E checks for
 the bottle before the Lantern.
+- **Boss bars on phones:** the Baron's and the Titan's health bar sat on top of the quest pill on a phone, and a toast
+  covered the bar's name. That was already true in chapter 6. Now the bar sits under the pill, and toasts move below
+  the bar while a story boss is up. The same goes for the Kraken's bar when the pill is showing.
