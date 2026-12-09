@@ -589,3 +589,48 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
   island life, the story and the What's new card. `rooms`, `sessions` and `social` pass as well.
 - **Running tests side by side:** each game tab uses about 3 GB of memory. On a small machine, run the browser tests
   one at a time, or Chromium crashes ("Target crashed").
+
+### The Shattered Lantern, chapters 7 and 8
+
+**What's new**
+
+- **Two more chapters** after the Lantern is lit. Baron Vex got away at the end of chapter 6, and he isn't finished.
+  7. **Message in a bottle 🍾.** After the finale, a bottle washes up on the beach below the Lantern. It holds a page
+     of the Baron's plans for a **Vex-Titan**, to be powered by the Lantern's own light. Mapa reads the sea chart on
+     the back. Skipper Kelp sails you to the Baron's workshop on an island in the **north-east sea**. Four Vexbots
+     guard it, and the **Vex-Core** is caged inside. Bring the core home to Rook at the Lantern. He reads it: the
+     Titan is built, and the Baron will try to drain the Lantern instead.
+  8. **The Vex-Titan 🌊.** Orrin (the ghost, at night) asks a fourth riddle. Then he tells you to grind a **lens** at his
+     old workbench, from 4 copper and 1 diamond. The Titan rises out of the sea by the Lantern. It's a bigger boss
+     than the Baron's mech, with more health and a purple shield. Every few seconds the **Lantern's beam swings onto
+     it and breaks the shield**; strike then. Its stolen light goes back into the Lantern. In the final cutscene the
+     beam finds the Baron's lost pod at sea, and Kelp gives him a lift home.
+- **Rewards:** 100 coins for chapter 7, and 300 coins for chapter 8. You also get Tick's spare lens (his light now
+  reaches twice as far) and three badges: *Message received*, *Titan toppler* and *Lightbringer*.
+- **Old saves:** a save that finished chapter 6 before these chapters existed loads straight into chapter 7. It keeps
+  everything it had: the Keeper's Lantern, coat and title, and Tick at full upgrade. It's told once in chat that there
+  are two new chapters.
+- The quest log lists eight chapters, `/story replay 1` to `8` works, and the help and "What's new" texts say eight
+  chapters.
+- **Together:** in a room, friends on the same step move on together, as before. That includes taking the Vex-Core.
+  Workshop Vexbots a friend beats go down for you too, and a friend's win over the Titan counts for you if you're
+  fighting it too.
+- **Phones:** every new step uses E (the same on-screen button) and the same pill, arrow and map marker. The new
+  places are marked on the map (M) like the old ones.
+
+**Decisions**
+
+- **"The story is over" now means chapter 8 is done.** A new `lanternLit()` covers what used to happen once chapter 6 was
+  done: Rook waiting by the Lantern, and the Lantern's beam at night. Kelp's Volcano Island trips are now chapter 6
+  only, as before; they used to stop only when the story ended.
+- **The Lantern meter stays at six shards.** Chapters 7 and 8 don't add shards. The meter stays full (6/6), and the
+  pill shows the chapter's next step as usual.
+- **No new title or coat.** A new title would need the room server's skin list (`hub.js`) changed. A guest on an older
+  server would then lose it, so the rewards are coins, badges and Tick's lens instead.
+- **The lens costs 4 copper and 1 diamond.** Both come from mining (copper ore, and crystal for diamonds), like Rook's
+  iron and coal. The workbench says what's missing and where to find it.
+- **Where things go:** the north-east sea (sector 8) is next to the eastern sea from chapter 2. The workshop is on its
+  first island, and Kelp's boat waits off that island's west shore. The bottle is on the beach between the Lantern
+  and the wreck. The Titan fights a little inland of the Lantern, so you can reach it on foot. All the new places
+  keep clear of the cottage, treehouse, lighthouse, Mini Isle and lab.
+- **Biscuit, Mochi, B&M HQ and Slinky** are still not part of the story. The story test checks the new text too.

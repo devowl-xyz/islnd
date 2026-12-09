@@ -5,7 +5,10 @@
 //    boat to the eastern sea and back, gears and the workbench (Tick), Tick's light, Rook and the outpost,
 //    the Kraken as chapter 5's boss, Volcano Island, the Vexworks guards and Baron Vex's shield
 //  - the rewards: the Keeper's Lantern, the Keeper's coat and title, a fully upgraded Tick, chapter badges
-//  - Tick's shield in survival; progress kept after a reload; /story replay; old saves load
+//  - chapters 7 and 8: the bottle, Mapa's chart, Kelp to the north-east sea, the workshop's guards and the
+//    Vex-Core, Orrin's fourth riddle, the lens (4 copper, 1 diamond), the Vex-Titan and the Lantern's beam
+//  - Tick's shield in survival; progress kept after a reload; /story replay; old saves load (and a save that
+//    finished chapter 6 before chapters 7 and 8 existed carries on into chapter 7)
 //  - in a room: friends on the same step move on together, see each other's Tick and the Keeper title
 //  - Biscuit, Mochi, B&M HQ and Slinky are not touched
 // Run: node h/story.e2e.js   (needs Playwright + Chromium)
@@ -51,7 +54,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('story places are worked out', L && L.ok && L.lant && L.mapa && L.kelp && L.s1 && L.bench && L.s3 && L.rook && L.camp && L.fort, L);
   // none of them anywhere near the cottage, the treehouse, the lighthouse, the Mini Isle or the lab
   const clear = await A(() => { const L = window.__isle.story.locs(), out = [];
-    ['lant', 'mapa', 's1', 'bench', 's3', 'rook', 'camp'].concat(L.scrap.map((_, k) => 'scrap' + k)).forEach(function (k) { const p = k.indexOf('scrap') === 0 ? L.scrap[+k.slice(5)] : L[k]; if (window.__isle.story.dbg(Math.floor(p.x), Math.floor(p.z)) === 'A') out.push(k); });
+    ['lant', 'mapa', 's1', 'bench', 's3', 'rook', 'camp', 'titan'].concat(L.scrap.map((_, k) => 'scrap' + k)).forEach(function (k) { const p = k.indexOf('scrap') === 0 ? L.scrap[+k.slice(5)] : L[k]; if (window.__isle.story.dbg(Math.floor(p.x), Math.floor(p.z)) === 'A') out.push(k); });
     return out; });
   check('no story place is by the cottage, treehouse, lighthouse, Mini Isle or lab', clear.length === 0, clear);
   check('/help lists /story and /answer', await A(() => { window.__isle.cmd('/help'); const t = window.__isle.chatLines().join('\n'); return /\/story/.test(t) && /\/answer/.test(t); }));
@@ -225,7 +228,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('Rook knocks the shield down, and you win', await until(() => { const S = window.__isle, B = S.story.boss(); if (!B) return S.story.state().carry; if (!B.sh) { const P = S.player; S.sea.tp(B.x + 1.5, P.y, B.z); P.yaw = Math.atan2(-(B.x - P.x), -(B.z - P.z)); S.story.hits(1); } return false; }, null, 20000), await st());
   await tp(L.lant, 1.5, 0); await A(() => window.__isle.story.use());
   s = await st();
-  check('6 of 6: the Great Lantern burns again', s.over && s.shards === 6 && s.done.length === 6, s);
+  check('6 of 6: the Great Lantern burns again', s.lit && !s.over && s.shards === 6 && s.done.length === 6, s);
   const rw = await A(() => { return { items: JSON.parse(localStorage.getItem('voxel-isle-gear') || '{}').items || null, skin: JSON.parse(localStorage.getItem('voxel-isle-skin') || '{}'), ach: JSON.parse(localStorage.getItem('voxel-isle-achievements') || '{}') }; });
   check('the Keeper’s Lantern', (rw.items || []).indexOf('klantern') >= 0, rw.items);
   check('the Keeper title', s.title === 'keeper' && rw.skin.title === 'keeper', rw.skin);
@@ -234,6 +237,68 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('six chapter badges and the Keeper’s', ['lantern1', 'lantern2', 'lantern3', 'lantern4', 'lantern5', 'lantern6', 'keeper'].every((k) => rw.ach[k]), Object.keys(rw.ach));
   check('the HUD says so', /6\/6/.test(await A(() => window.__isle.story.hud()) || ''));
   check('the coat is unlocked in the skin menu', await A(() => window.__isle.story.coatLocked() === false));
+
+  /* ---- chapter 7: Message in a bottle ---- */
+  check('then chapter 7 begins: something washed up by the Lantern', s.ch === 6 && s.st === 0 && /washed up/.test(s.step.t) && !!L.bottle, s);
+  await A(() => window.__isle.cmd('/story')); await wait(200);
+  check('the log names chapter 7 and lists eight chapters', await A(() => /Chapter 7: Message in a bottle/i.test(document.querySelector('#shop').innerText) && document.querySelectorAll('#shop .stCh').length === 8));
+  await A(() => document.querySelector('[data-x2close]') && document.querySelector('[data-x2close]').click());
+  await tp(L.bottle, 0.8, 0); await wait(300);
+  await A(() => window.__isle.story.use());
+  check('E by the bottle reads the Baron’s page', (await st()).st === 1, await st());
+  await tp(L.mapa, 1.5, 0); await A(() => window.__isle.story.use());
+  check('Mapa reads the chart: Kelp next', (await st()).st === 2);
+  await tp(L.kelp, 1.2, 0); await A(() => window.__isle.story.use());
+  check('Kelp sails you to the north-east sea', await until(() => { const S = window.__isle.sea.state(); return S.on && S.s === 8; }, null, 20000), await A(() => window.__isle.sea.state()));
+  s = await st();
+  check('the log says raid the workshop', s.st === 3 && s.step.w === 's8' && s.step.set === 'g7', s);
+  await wait(1500);
+  const isl2 = s.step.at;
+  await A(([p]) => { const S = window.__isle; S.player.fly = true; S.sea.tp(p.x + 6, p.y + 2, p.z); }, [isl2]);
+  check('four Vexbots guard the workshop', await until(() => window.__isle.story.vbs().length === 4, null, 10000), await A(() => window.__isle.story.vbs()));
+  await A(([p]) => { const S = window.__isle; S.sea.tp(p.x + 0.4, p.y, p.z); }, [isl2]); await A(() => window.__isle.story.use());
+  check('the workshop stays locked while they guard it', !(await st()).carry && (await st()).st === 3);
+  check('beat them', await fight('g7'));
+  check('the workshop door opens', (await st()).st === 4);
+  await A(([p]) => { const S = window.__isle; S.sea.tp(p.x + 0.4, p.y, p.z); }, [isl2]); await A(() => window.__isle.story.use());
+  s = await st();
+  check('take the Vex-Core', s.carry && s.st === 5 && /Sail home/.test(s.step.t), s);
+  await A(([p]) => { const S = window.__isle; S.sea.tp(p.x + 1, 11, p.z); }, [s.step.at]);
+  await A(() => window.__isle.story.use());
+  check('Kelp’s boat takes you home again', await until(() => !window.__isle.sea.state().on, null, 20000));
+  await wait(800);
+  await tp(L.lant, 1.5, 0); await A(() => window.__isle.story.use());
+  s = await st();
+  check('Rook reads the core: chapter 7 done, chapter 8 next', s.ch === 7 && s.st === 0 && !s.carry && s.done.indexOf(7) >= 0 && s.shards === 6, s);
+  check('chapter 7’s badge', await A(() => !!JSON.parse(localStorage.getItem('voxel-isle-achievements') || '{}').lantern7));
+
+  /* ---- chapter 8: the Vex-Titan ---- */
+  await A(() => window.__isle.cmd('/time night')); await wait(1200);
+  await tp((await st()).step.at, 1.5, 0); await wait(400); await A(() => window.__isle.story.use());
+  check('Orrin’s fourth riddle', (await st()).riddle === 3);
+  await A(() => window.__isle.story.answer('light'));
+  check('answered: grind a lens', (await st()).st === 1 && /copper/.test((await st()).step.t));
+  await A(() => { window.__isle.inv.set('copper', 2); window.__isle.inv.set('diamond', 0); });
+  await tp(L.bench, 1, 0); await A(() => window.__isle.story.use());
+  check('the lens needs 4 copper and a diamond', (await st()).st === 1);
+  await A(() => { window.__isle.inv.set('copper', 5); window.__isle.inv.set('diamond', 1); window.__isle.story.use(); });
+  check('the lens is ground and fitted', (await st()).st === 2);
+  check('it takes 4 copper and 1 diamond', (await A(() => [window.__isle.inv.get('copper'), window.__isle.inv.get('diamond')])).join() === '1,0');
+  await tp(L.lant, 1.5, 0);
+  check('the Vex-Titan comes out of the sea', await until(() => window.__isle.story.titan(), null, 8000));
+  check('its health bar shows', await A(() => { const b = document.querySelector('#stBoss'); return !!b && !b.hidden && /Vex-Titan/.test(b.textContent); }));
+  const tUp = await A(() => { const S = window.__isle, B = S.story.boss(); if (!B || !B.sh) return 'down'; const P = S.player; S.sea.tp(B.x + 2, B.y - 2.5, B.z); P.yaw = Math.atan2(-(B.x - P.x), -(B.z - P.z)); S.story.hits(1); return S.story.boss().hp; });
+  check('its shield stops your sword', tUp === 'down' || tUp === 60, tUp);
+  await A(() => { window.__sawBeam = false; });
+  check('the Lantern’s beam breaks the shield, and you win', await until(() => { const S = window.__isle, B = S.story.boss(); if (!B) return S.story.state().carry; if (!B.sh) { if (S.story.beam()) window.__sawBeam = true; const P = S.player; S.sea.tp(B.x + 1.5, B.y - 2.5, B.z); P.yaw = Math.atan2(-(B.x - P.x), -(B.z - P.z)); S.story.hits(1); } return false; }, null, 30000), await st());
+  check('the beam swings onto the Titan when its shield is down', await A(() => window.__sawBeam));
+  await tp(L.lant, 1.5, 0); await A(() => window.__isle.story.use());
+  s = await st();
+  check('the stolen light goes home: the story is done', s.over && s.ch === 8 && s.done.length === 8 && s.shards === 6, s);
+  const rw2 = await A(() => JSON.parse(localStorage.getItem('voxel-isle-achievements') || '{}'));
+  check('chapter 8’s badge and the Lightbringer’s', rw2.lantern8 && rw2.beacon, Object.keys(rw2));
+  check('the HUD says the Lantern lights the way', /lights the way/.test(await A(() => window.__isle.story.hud()) || ''));
+  check('the Keeper’s rewards are all still there', s.title === 'keeper' && s.tick === 4 && await A(() => window.__isle.story.coatLocked() === false));
 
   /* ---- a reload keeps it all ---- */
   await ann.reload(); await ready(ann, 'Ann'); await A(() => window.__isle.sea.play(true)); await wait(800);
@@ -244,7 +309,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('/story replay 1 plays chapter 1’s cutscenes', await until(() => window.__isle.story.state().cut === 'intro', null, 5000));
   await A(() => { while (window.__isle.story.state().cut) window.__isle.story.cutSkip(); });
   await A(() => window.__isle.cmd('/story replay 9'));
-  check('/story replay with a bad number explains', await A(() => /replay 1 to 6/.test(window.__isle.chatLines().join('\n'))));
+  check('/story replay with a bad number explains', await A(() => /replay 1 to 8/.test(window.__isle.chatLines().join('\n'))));
+  await A(() => window.__isle.cmd('/story replay 8'));
+  check('/story replay 8 plays chapter 8’s cutscenes', await until(() => window.__isle.story.state().cut === 'ghost4', null, 5000));
+  await A(() => { while (window.__isle.story.state().cut) window.__isle.story.cutSkip(); });
 
   /* ---- an old save with no story and an old skin still loads ---- */
   const ctxO = await browser.newContext({ viewport: { width: 1100, height: 700 } });
@@ -258,6 +326,16 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     return { layout: S.story.zones().layout, out }; });
   check('in the default (spread) layout too, story places keep clear of them', spreadClear.layout === 'spread' && spreadClear.out.length === 0, spreadClear);
   await old.close();
+
+  /* ---- a save that finished the story when it had six chapters carries on into chapter 7 ---- */
+  const ctxF = await browser.newContext({ viewport: { width: 1100, height: 700 } });
+  await ctxF.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('voxel-isle-story', JSON.stringify({ ch: 6, st: 0, tick: 4, tickOn: true, track: true, carry: false, gears: 0, done: [1, 2, 3, 4, 5, 6], vb: {}, title: 'keeper', told: true, scrap: {} })); } });
+  const fin = await open('Fin', ctxF);
+  await E(fin, () => window.__isle.sea.play(true));
+  const fs = await E(fin, () => window.__isle.story.state());
+  check('an old finished save keeps its rewards and is on chapter 7', fs.ch === 6 && fs.st === 0 && fs.lit && !fs.over && fs.shards === 6 && fs.title === 'keeper' && fs.tick === 4 && /washed up/.test(fs.step.t), fs);
+  check('and is told once that there are two new chapters', await (async () => { for (let k = 0; k < 40; k++) { if (await E(fin, () => /Two new chapters/.test(window.__isle.chatLines().join('\n')))) return true; await wait(300); } return false; })());
+  await fin.close();
 
   /* ---- a room ---- */
   await A(() => { window.__isle.sea.play(false); window.__isle.more(true); }); await wait(300);

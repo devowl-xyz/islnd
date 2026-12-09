@@ -853,7 +853,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Dock jobs</dt><dd>Three a day on the East Beach dock’s noticeboard. Keep a streak. /jobs</dd>
         <dt>Houses</dt><dd>Your bed is your house. Furniture, a guestbook, /visit.</dd>
         <dt>Spark 2.0</dt><dd>Spark gates (AND, OR, XOR, counter, comparator, randomiser), speakers, TNT launchers, droppers and chips. Right click a part to change it. /sparktest shows them all.</dd>
-        <dt>The Shattered Lantern</dt><dd>The island’s story: six chapters to light the Great Lantern across the water from the shipwreck again. L (or tap 🏮 at the top left) for the quest log, M shows the way. /story</dd>
+        <dt>The Shattered Lantern</dt><dd>The island’s story: eight chapters. Light the Great Lantern across the water from the shipwreck again, then stop Baron Vex’s Vex-Titan. L (or tap 🏮 at the top left) for the quest log, M shows the way. /story</dd>
         <dt>The Kraken</dt><dd>/kraken calls it up by Atlantis, off the north coast. Hit its tentacles, then the gem on its head. Tridents, torpedoes, spears, bows, TNT and pet powers all work.</dd>
         <dt>Uncharted Seas</dt><dd>Swim or sail past the edge of the map. E in the water whistles up your skiff. M or /chart shows the sea chart.</dd>
         <dt>One ride at a time</dt><dd>Getting on something gets you off whatever you were on. A teleport, a knock-out or a trip to another world gets you off everything.</dd>
@@ -26058,18 +26058,23 @@ function x2Joined(){(X2.join||[]).forEach(function(f){try{f();}catch(e){}});}
      - Tick, a clockwork robot you build at the Lamplighter's old workbench by the Lantern, with light, jump and shield
        upgrades
      - Rook, a broken Vexbot who changes sides
-   Each chapter puts a shard back in the Lantern (the meter, top left, counts them). Your progress is your own and
+   Each chapter puts a shard back in the Lantern (the meter, top left, counts them). Then two more chapters: a bottle
+   brings Baron Vex's plans for the Vex-Titan ashore (7: Kelp sails you to his workshop in the north-east sea for its
+   core), and the Titan comes for the Lantern's light (8: a lens lets the Lantern's beam break its shield). Saves that
+   finished chapter 6 before these were added carry straight on into chapter 7. Your progress is your own and
    kept in this browser; in a room, friends on the same step share it. Cutscenes move the camera along a path with
    captions (Space or tap for the next line, Skip to skip). Everything here is drawn with meshes, so the story
    never changes the island's blocks. */
 const STORY_KEY='voxel-isle-story';
 const story=(function(){let q={};try{q=JSON.parse(localStorage.getItem(STORY_KEY)||'{}')||{};}catch(e){q={};}
   const n=function(v,lo,hi){v=v|0;return Math.max(lo,Math.min(hi,v));};
-  return{ch:n(q.ch,0,6),st:n(q.st,0,9),tick:n(q.tick,0,4),tickOn:q.tickOn!==false,track:q.track!==false,carry:!!q.carry,
-    gears:n(q.gears,0,9),done:Array.isArray(q.done)?q.done.filter(function(c){return c>=1&&c<=6;}).map(function(c){return c|0;}):[],
-    vb:q.vb&&typeof q.vb==='object'?q.vb:{},title:q.title==='keeper'?'keeper':'',told:!!q.told,scrap:q.scrap&&typeof q.scrap==='object'?q.scrap:{}};})();
-function storySave(){try{localStorage.setItem(STORY_KEY,JSON.stringify({ch:story.ch,st:story.st,tick:story.tick,tickOn:story.tickOn,track:story.track,carry:story.carry,gears:story.gears,done:story.done,vb:story.vb,title:story.title,told:story.told,scrap:story.scrap}));}catch(e){}}
-function storyOver(){return story.ch>=6;}
+  return{ch:n(q.ch,0,8),st:n(q.st,0,9),tick:n(q.tick,0,4),tickOn:q.tickOn!==false,track:q.track!==false,carry:!!q.carry,
+    gears:n(q.gears,0,9),done:Array.isArray(q.done)?q.done.filter(function(c){return c>=1&&c<=8;}).map(function(c){return c|0;}):[],
+    vb:q.vb&&typeof q.vb==='object'?q.vb:{},title:q.title==='keeper'?'keeper':'',told:!!q.told,t2:!!q.t2,scrap:q.scrap&&typeof q.scrap==='object'?q.scrap:{}};})();
+function storySave(){try{localStorage.setItem(STORY_KEY,JSON.stringify({ch:story.ch,st:story.st,tick:story.tick,tickOn:story.tickOn,track:story.track,carry:story.carry,gears:story.gears,done:story.done,vb:story.vb,title:story.title,told:story.told,t2:story.t2,scrap:story.scrap}));}catch(e){}}
+/* the end of the whole story (chapter 8); lanternLit: the Lantern is whole again (chapter 6 is done) */
+function storyOver(){return story.ch>=8;}
+function lanternLit(){return story.ch>=6;}
 function shardsIn(){return Math.min(6,story.done.length);}
 ITEM_INFO.gear={n:'Gear',i:'⚙️'};
 
@@ -26125,6 +26130,10 @@ function stLocs(){
     let best=null,bd=1e9;for(let a=0;a<64;a++){const t=a/64*Math.PI*2;for(let r=VOL.R-1;r>4;r--){const x=Math.floor(VOL.cx+Math.cos(t)*r),z=Math.floor(VOL.cz+Math.sin(t)*r);const h=groundAt(x+0.5,z+0.5);if(h>SEA+1&&h<SEA+6){const dd=Math.hypot(x-(VOL.cx+40),z-(VOL.cz-40));if(dd<bd){bd=dd;best={x:x+0.5,y:h,z:z+0.5,t:t};}break;}}}
     return best||{x:VOL.cx+VOL.R,y:SEA+2,z:VOL.cz,t:0};})();
   SL.fort={x:SL.vol.x+Math.cos(SL.vol.t)*7,y:SEA+1,z:SL.vol.z+Math.sin(SL.vol.t)*7};
+  /* chapters 7 and 8: the bottle on the beach below the Lantern (towards the wreck), and where the Titan fights (inland of it) */
+  const sx=SHIP.x-SL.lant.x,sz=SHIP.z-SL.lant.z,sl=Math.hypot(sx,sz)||1;
+  SL.bottle=stSpot(SL.lant.x+sx/sl*5,SL.lant.z+sz/sl*5,10,true,true);
+  SL.titan=stSpot(SL.lant.x-sx/sl*9,SL.lant.z-sz/sl*9,14);
   SL.ok=true;return true;
 }
 
@@ -26239,6 +26248,27 @@ function stVexFigure(holo){/* Baron Vex: a purple coat, a top hat, a monocle */
   if(holo)fig.g.traverse(function(m){if(m.isMesh&&m.material){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=0.55;m.material.depthWrite=false;if(m.material.color)m.material.color.lerp(new THREE.Color(0xff5aff),0.5);}});
   return fig;
 }
+function stBottleMesh(){/* a green glass bottle with a rolled-up page in it */
+  const g=new THREE.Group();
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.5,10),new THREE.MeshLambertMaterial({color:0x5aa86a,transparent:true,opacity:0.7}));b.rotation.z=Math.PI/2;b.position.y=0.18;g.add(b);
+  const n=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.1,0.2,8),new THREE.MeshLambertMaterial({color:0x5aa86a,transparent:true,opacity:0.7}));n.rotation.z=Math.PI/2;n.position.set(0.33,0.18,0);g.add(n);
+  stBox(g,0.06,0.08,0.08,0x9a6a3a,0.45,0.18,0);stBox(g,0.3,0.1,0.1,0xf3e6c8,-0.02,0.18,0);
+  return g;
+}
+function stCoreMesh(){/* the Vex-Core: a humming red and purple cube in a cage */
+  const g=new THREE.Group();
+  const m=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,0.5),new THREE.MeshLambertMaterial({color:0xc040ff,emissive:0x6a0a80}));m.rotation.set(0.6,0.6,0);g.add(m);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){stBox(g,0.05,0.9,0.05,0x2a2430,c[0]*0.36,0,c[1]*0.36);});
+  const h=new THREE.Mesh(new THREE.SphereGeometry(0.8,12,10),new THREE.MeshBasicMaterial({color:0xff4aff,transparent:true,opacity:0.14,depthWrite:false}));g.add(h);
+  g.userData.core=m;return g;
+}
+function stTitanMesh(){/* the Vex-Titan: the Baron's mech grown huge, dripping with kelp */
+  const g=stMechMesh();g.scale.setScalar(1.6);
+  g.traverse(function(m){if(m.isMesh&&m.material&&m.material.color&&m.material.color.getHex()===0x3a2a44){m.material=m.material.clone();m.material.color.setHex(0x1e3a4a);}});
+  for(let k=0;k<6;k++){const a=k/6*Math.PI*2,w=stBox(g,0.12,1.1,0.12,0x2e7a3a,Math.cos(a)*1.3,0.1,Math.sin(a)*1.3);w.rotation.z=0.2;}
+  g.userData.shield.material=g.userData.shield.material.clone();g.userData.shield.material.color.setHex(0xb04aff);
+  return g;
+}
 function stMechMesh(){
   const g=new THREE.Group();
   const base=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.1,1.2,12),new THREE.MeshLambertMaterial({color:0x3a2a44}));base.position.y=0.6;g.add(base);
@@ -26259,18 +26289,24 @@ const CHAPTERS=[
   {n:'Tick',i:'⚙️',sum:'You build Tick, a clockwork friend with a light in his head, and his light finds the third shard in the dark woods.'},
   {n:'The broken Vexbot',i:'🤖',sum:'You mend Rook, a Vexbot who would rather help than fight. He gives Tick springs and shows you the Baron’s outpost.'},
   {n:'From the deep',i:'🐙',sum:'The Baron wakes the Kraken. You beat it for the fifth shard, and Rook gives Tick a shield.'},
-  {n:'The Vexworks',i:'🌋',sum:'You storm the Baron’s fortress on Volcano Island, beat Baron Vex and bring the last shard home. The Lantern burns again, and the ghost remembers his name.'}
+  {n:'The Vexworks',i:'🌋',sum:'You storm the Baron’s fortress on Volcano Island, beat Baron Vex and bring the last shard home. The Lantern burns again, and the ghost remembers his name.'},
+  {n:'Message in a bottle',i:'🍾',sum:'A bottle washes up with the Baron’s plans for a Vex-Titan. Skipper Kelp sails you to his workshop in the north-east sea, and you bring its Vex-Core home to Rook.'},
+  {n:'The Vex-Titan',i:'🌊',sum:'Orrin tells you how to beat the Titan. You grind a lens, the Lantern’s beam breaks the Titan’s shield, and the stolen light goes home. Then the Lantern lights the way home for someone you didn’t expect.'}
 ];
 const ST_SEA=13;            /* the sector straight east of home */
+const ST_SEA2=8;            /* the sector north-east of home: the Baron's workshop (chapter 7) */
 const RIDDLES=[
   {q:'I have a heart of fire and a coat of glass. I sleep all day and work all night. What am I?',a:['lantern','a lantern','the lantern','lamp','a lamp','light','a light','candle'],hint:'It hangs, it glows, it begins with L…'},
   {q:'I have teeth but never bite. I turn and turn but never fight. Inside a clock I make it tick. What am I?',a:['gear','gears','a gear','cog','cogs','a cog','cogwheel'],hint:'Clocks are full of them. It begins with G…'},
-  {q:'The more of me there is, the less you see. What am I?',a:['dark','darkness','the dark','fog','the darkness','night','mist'],hint:'It falls every evening. It begins with D…'}
+  {q:'The more of me there is, the less you see. What am I?',a:['dark','darkness','the dark','fog','the darkness','night','mist'],hint:'It falls every evening. It begins with D…'},
+  {q:'I can fill a whole room, but I take up no space at all. What am I?',a:['light','the light','a light','lamplight','sunlight','beam','a beam','the beam'],hint:'The Lantern is full of it. It begins with L…'}
 ];
 /* guards: a set of Vexbots round a spot */
-const VB_SETS={g1:{n:2,hp:6},g2:{n:3,hp:6},g4:{n:4,hp:8},g6:{n:6,hp:8},boss:{n:2,hp:6}};
-function stIsland(){const a=seaPlan(seaSeed(),ST_SEA);return a&&a[0]?a[0]:null;}
-function inStSea(){return dim.on&&dim.kind==='sea'&&sea.s===ST_SEA;}
+const VB_SETS={g1:{n:2,hp:6},g2:{n:3,hp:6},g4:{n:4,hp:8},g6:{n:6,hp:8},g7:{n:4,hp:8},boss:{n:2,hp:6}};
+/* the story's sea you're in: the eastern sea, or (from chapter 7) the north-east one; 0 if neither */
+function stSeaHere(){if(!dim.on||dim.kind!=='sea')return 0;return sea.s===ST_SEA?ST_SEA:sea.s===ST_SEA2&&story.ch>=6?ST_SEA2:0;}
+function stIsland(s){const a=seaPlan(seaSeed(),s||stSeaHere()||ST_SEA);return a&&a[0]?a[0]:null;}
+function inStSea(){return!!stSeaHere();}
 function ghostPos(){if(ship.ghost&&ship.ghostOn){const g=ship.ghost.g.position;return{x:g.x,y:g.y,z:g.z};}const m=shipCell(-2,0);return{x:m.x+0.5,y:SEA+1.5,z:m.z+0.5};}
 function nightIn(){const h=envHour();if(h>=20||h<5)return 0;return Math.round((20-h)*DAY_S/24/60);}
 function ghostLine(){const m=nightIn();return m?' He only rises at night: 20:00 to 05:00 (about '+m+' minute'+(m===1?'':'s')+' from now'+(survival()?'':'; /time night skips ahead')+').':'';}
@@ -26319,10 +26355,24 @@ function stStep(){
     if(s===2)return{t:'Beat Baron Vex! Hit him when Rook knocks his shield down.',at:L.fort,w:'h'};
     return bring();
   }
+  if(c===6){
+    if(s===0)return{t:'Something has washed up on the beach below the Great Lantern. Take a look.',at:L.bottle,w:'h'};
+    if(s===1)return{t:'Show the Baron’s page to Mapa, at her map table south-east of the meadow.',at:L.mapa,w:'h'};
+    if(s<=4&&stSeaHere()!==ST_SEA2)return{t:'Ask Skipper Kelp (East Beach dock) to sail you to the north-east sea.',at:L.kelp,w:'h'};
+    if(s<=4){const I=stIsland(ST_SEA2),at=I?{x:I.cx,y:SEA+4,z:I.cz}:null;
+      return s===4?{t:'Take the Vex-Core from the Baron’s workshop.',at:at,w:'s'+ST_SEA2}:{t:'Raid the Baron’s workshop on the island: beat its four Vexbots.',at:at,w:'s'+ST_SEA2,set:'g7'};}
+    return inStSea()?{t:'Sail home: Skipper Kelp’s boat is waiting off the island’s west shore. Then take the Vex-Core to Rook at the Great Lantern.',at:stBoatSea(),w:'s'+stSeaHere()}:home('Take the Vex-Core to Rook at the Great Lantern.');
+  }
+  if(c===7){
+    if(s===0)return{t:'Ask the ghost at the shipwreck how to stop the Vex-Titan.'+ghostLine(),at:ghostPos(),w:'h'};
+    if(s===1)return{t:'Grind a lens for the Lantern at the old workbench: 4 copper and 1 diamond ('+Math.min(4,invGet('copper'))+' copper, '+Math.min(1,invGet('diamond'))+' diamond).',at:L.bench,w:'h'};
+    if(s===2)return home('Face the Vex-Titan at the Great Lantern. When the Lantern’s beam breaks its shield, strike!');
+    return home('Give the Titan’s stolen light back to the Great Lantern.');
+  }
   return null;
 }
-function stBoatSea(){const I=stIsland();return I?{x:I.cx-I.r-4,y:SEA+0.5,z:I.cz}:null;}
-function stSetAt(set){return set==='g1'?SL.s1:set==='g2'?(function(){const I=stIsland();return I?{x:I.cx,y:SEA+4,z:I.cz}:null;})():set==='g4'?SL.camp:set==='g6'||set==='boss'?SL.fort:null;}
+function stBoatSea(s){const I=stIsland(s);return I?{x:I.cx-I.r-4,y:SEA+0.5,z:I.cz}:null;}
+function stSetAt(set){return set==='g1'?SL.s1:set==='g2'||set==='g7'?(function(){const I=stIsland(set==='g7'?ST_SEA2:ST_SEA);return I?{x:I.cx,y:SEA+4,z:I.cz}:null;})():set==='g4'?SL.camp:set==='g6'?SL.fort:set==='boss'?(BOSS.kind==='titan'?SL.titan:SL.fort):null;}
 
 /* moving on: the next step (and a word to friends in a room on the same one) */
 function stAdvance(fromFriend){
@@ -26346,6 +26396,9 @@ function stShardHome(){
   story.ch=c+1;story.st=0;storySave();stDirty();lanternLook();
   lifeSend('story',{act:'shard',ch:c,w:myWorld(),x:Math.round(P.x),z:Math.round(P.z)});
   if(fin){cutPlay('finale',stFinale);return;}
+  /* chapter 7: the Vex-Core goes to Rook; chapter 8: the Titan's light goes home, and the story ends */
+  if(c===6){cutPlay('core',function(){addCoins(100,'the Baron’s Vex-Core');showAnnounce('🍾 Chapter 7 is done','Message in a bottle. Next: '+CHAPTERS[7].n+'. (L for the quest log.)');});return;}
+  if(c===7){cutPlay('finale2',stFinale2);return;}
   cutPlay('shard',function(){showAnnounce('🏮 '+shardsIn()+' of 6','Chapter '+(c+1)+', '+CHAPTERS[c].n+', is done. Next: '+CHAPTERS[c+1].n+'. (L for the quest log.)');});
 }
 function stFinale(){
@@ -26355,6 +26408,14 @@ function stFinale(){
   addCoins(250,'the Great Lantern burns again');
   achieve('keeper');
   showAnnounce('🏮 KEEPER OF THE LANTERN','The Keeper’s Lantern (your hand, 0), the Keeper’s coat (skin menu), the Keeper title and a fully upgraded Tick are yours.');
+  story.t2=true;storySave();
+  setTimeout(function(){if(story.ch===6&&story.st===0)sysChat('🍾 Chapter 7, Message in a bottle: something has washed up below the Great Lantern. (L for the quest log.)');},9000);
+}
+function stFinale2(){
+  story.tick=4;storySave();tickRebuild();
+  addCoins(300,'the Lantern lights the way');
+  achieve('beacon');
+  showAnnounce('🌊 THE LANTERN LIGHTS THE WAY','300 coins, the Lightbringer badge, and a spare lens for Tick: his light reaches twice as far now.');
 }
 
 /* ----- Vexbots ----- */
@@ -26388,6 +26449,7 @@ function vbDown(b,mine){
   if(!left&&b.set!=='boss'){
     const c=story.ch,s=story.st;
     if(c===3&&s===2){stAdvance(true);stDirty();toast('🔓 The cage swings open. Take the shard!');}
+    else if(c===6&&(s===2||s===3)&&b.set==='g7'){story.st=3;stAdvance(true);stDirty();toast('🔓 The workshop door swings open. Take the Vex-Core!');}
     else if(c===5&&s===1){stAdvance(true);cutPlay('vex',bossStart);}
     else toast('✨ The shard is free. Grab it!');
   }
@@ -26397,7 +26459,7 @@ X2.storyMelee=function(id,dmg,sp){
   const reach=sp?5:3.8,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let best=null,bd=reach;
   VB.list.forEach(function(b){if(b.down)return;const dx=b.x-P.x,dz=b.z-P.z,d=Math.hypot(dx,dz);if(d>bd||Math.abs(b.y-P.y-1)>2.6)return;if(d>0.6&&(dx*fx+dz*fz)/d<0.4)return;bd=d;best=b;});
   if(best){vbHit(best,dmg);return true;}
-  if(BOSS.on&&!BOSS.shield){const dx=BOSS.x-P.x,dz=BOSS.z-P.z,d=Math.hypot(dx,dz);if(d<reach+2.2&&Math.abs(BOSS.y-P.y)<5){bossHit(dmg);return true;}}
+  if(BOSS.on&&!BOSS.shield){const dx=BOSS.x-P.x,dz=BOSS.z-P.z,d=Math.hypot(dx,dz);if(d<reach+(BOSS.kind==='titan'?3.4:2.2)&&Math.abs(BOSS.y-P.y)<5.5){bossHit(dmg);return true;}}
   return false;
 };
 function vbTick(dt){
@@ -26429,16 +26491,20 @@ function vbZap(b){
 }
 
 /* ----- Baron Vex ----- */
-const BOSS={on:false,g:null,hp:0,max:0,x:0,y:0,z:0,t:0,shield:true,shT:0,boltT:3,bolts:[],adds:0,bar:null};
-function bossStart(){
+/* kind: 'vex' (chapter 6, at the Vexworks; Rook knocks the shield down) or 'titan' (chapter 8, by the Lantern; its beam does) */
+const BOSS={on:false,kind:'vex',at:null,g:null,hp:0,max:0,x:0,y:0,z:0,t:0,shield:true,shT:0,boltT:3,bolts:[],adds:0,bar:null};
+function bossWanted(){return BOSS.kind==='titan'?story.ch===7&&story.st===2:story.ch===5&&story.st===2;}
+function bossStart(kind){
   if(BOSS.on||!SL.ok)return;
-  const n=Math.max(1,inRoom()?1+Array.from(net.peers.values()).filter(function(p){return p.cur&&Math.hypot(p.cur.x-SL.fort.x,p.cur.z-SL.fort.z)<40;}).length:1);
-  BOSS.on=true;BOSS.max=BOSS.hp=40*(1+0.5*(n-1));BOSS.t=0;BOSS.shield=true;BOSS.shT=8;BOSS.boltT=3;BOSS.adds=0;
-  BOSS.x=SL.fort.x;BOSS.z=SL.fort.z;BOSS.y=SL.fort.y+4;
-  BOSS.g=stMechMesh();BOSS.g.position.set(BOSS.x,BOSS.y,BOSS.z);scene.add(BOSS.g);
-  stRookAt(SL.fort.x+Math.cos(SL.vol.t)*-3,SL.fort.z+Math.sin(SL.vol.t)*-3);
+  BOSS.kind=kind==='titan'?'titan':'vex';const A=BOSS.at=BOSS.kind==='titan'?SL.titan:SL.fort;
+  const n=Math.max(1,inRoom()?1+Array.from(net.peers.values()).filter(function(p){return p.cur&&Math.hypot(p.cur.x-A.x,p.cur.z-A.z)<40;}).length:1);
+  BOSS.on=true;BOSS.max=BOSS.hp=(BOSS.kind==='titan'?60:40)*(1+0.5*(n-1));BOSS.t=0;BOSS.shield=true;BOSS.shT=8;BOSS.boltT=3;BOSS.adds=0;
+  BOSS.x=A.x;BOSS.z=A.z;BOSS.y=A.y+4;
+  BOSS.g=BOSS.kind==='titan'?stTitanMesh():stMechMesh();BOSS.g.position.set(BOSS.x,BOSS.y,BOSS.z);scene.add(BOSS.g);
+  if(BOSS.kind==='vex')stRookAt(SL.fort.x+Math.cos(SL.vol.t)*-3,SL.fort.z+Math.sin(SL.vol.t)*-3);
   stBar(true);
-  showAnnounce('🎩 BARON VEX','“You want your little light back? Come and take it!”');
+  if(BOSS.kind==='titan')showAnnounce('🌊 THE VEX-TITAN','“Your Lantern’s light is MINE, Keeper!”');
+  else showAnnounce('🎩 BARON VEX','“You want your little light back? Come and take it!”');
 }
 function bossHit(dmg){
   if(!BOSS.on)return;
@@ -26457,19 +26523,23 @@ function bossWin(mine){
   const at={x:BOSS.x,y:BOSS.y,z:BOSS.z};bossEnd();
   if(mine)lifeSend('story',{act:'boss'});
   story.carry=true;stAdvance(true);
-  cutPlay('vexwin',function(){toast('🏮 The last shard! Take it home to the Great Lantern.');});
+  if(BOSS.kind==='titan')cutPlay('titanwin',function(){toast('✨ The Titan’s stolen light! Give it back to the Great Lantern.');});
+  else cutPlay('vexwin',function(){toast('🏮 The last shard! Take it home to the Great Lantern.');});
   try{pembPuff(at.x,at.y,at.z);}catch(e){}
 }
 function bossTick(dt){
   if(!BOSS.on)return;
-  if(story.ch!==5||story.st!==2||dim.on||Math.hypot(P.x-SL.fort.x,P.z-SL.fort.z)>80){bossEnd();return;}
+  const A=BOSS.at||SL.fort;
+  if(!bossWanted()||dim.on||Math.hypot(P.x-A.x,P.z-A.z)>80){bossEnd();return;}
   BOSS.t+=dt;
-  BOSS.x=SL.fort.x+Math.cos(BOSS.t*0.35)*5;BOSS.z=SL.fort.z+Math.sin(BOSS.t*0.35)*5;BOSS.y=SL.fort.y+3.2+Math.sin(BOSS.t*1.3)*0.5;
+  BOSS.x=A.x+Math.cos(BOSS.t*0.35)*5;BOSS.z=A.z+Math.sin(BOSS.t*0.35)*5;BOSS.y=A.y+3.2+Math.sin(BOSS.t*1.3)*0.5;
   const g=BOSS.g;g.position.set(BOSS.x,BOSS.y,BOSS.z);g.rotation.y=Math.atan2(-(P.x-BOSS.x),-(P.z-BOSS.z));
   g.userData.flame.scale.y=0.8+Math.random()*0.4;
   /* the shield: up, then Rook hacks it down for a few seconds */
   BOSS.shT-=dt;
-  if(BOSS.shT<=0){BOSS.shield=!BOSS.shield;BOSS.shT=BOSS.shield?8:5;if(!BOSS.shield){toast('🤖 Rook: “Shield’s down! Hit him now!”');try{sndBurst(520,0.2,0.15,'triangle');}catch(e){}}else toast('🎩 “Ha! Shield’s back up!”');}
+  if(BOSS.shT<=0){BOSS.shield=!BOSS.shield;BOSS.shT=BOSS.shield?8:5;const ti=BOSS.kind==='titan';
+    if(!BOSS.shield){toast(ti?'🏮 The Lantern’s beam breaks the Titan’s shield! Strike now!':'🤖 Rook: “Shield’s down! Hit him now!”');try{sndBurst(520,0.2,0.15,'triangle');}catch(e){}}
+    else toast(ti?'🌊 The Titan’s shield crackles back up.':'🎩 “Ha! Shield’s back up!”');}
   g.userData.shield.visible=BOSS.shield;
   /* bolts: slow red orbs you can dodge */
   BOSS.boltT-=dt;
@@ -26478,7 +26548,7 @@ function bossTick(dt){
   BOSS.bolts=BOSS.bolts.filter(function(b){
     b.t+=dt;b.m.position.x+=b.vx*dt;b.m.position.y+=b.vy*dt;b.m.position.z+=b.vz*dt;
     const p=b.m.position;
-    if(Math.hypot(p.x-P.x,p.y-P.y-1,p.z-P.z)<0.9){scene.remove(b.m);if(survival())takeHit(1.5,'Baron Vex',{x:BOSS.x,z:BOSS.z});else hurtSparks(P.x,P.y+1,P.z);return false;}
+    if(Math.hypot(p.x-P.x,p.y-P.y-1,p.z-P.z)<0.9){scene.remove(b.m);if(survival())takeHit(1.5,BOSS.kind==='titan'?'The Vex-Titan':'Baron Vex',{x:BOSS.x,z:BOSS.z});else hurtSparks(P.x,P.y+1,P.z);return false;}
     if(b.t>3){scene.remove(b.m);return false;}
     return true;
   });
@@ -26488,7 +26558,7 @@ function stBar(on){
   let el=$('stBoss');
   if(!on){if(el)el.hidden=true;return;}
   if(!el){el=document.createElement('div');el.id='stBoss';el.innerHTML='<b>🎩 Baron Vex</b><div class="stbBar"><i></i></div><span></span>';$('app').appendChild(el);}
-  el.hidden=false;el.querySelector('i').style.width=(100*BOSS.hp/Math.max(1,BOSS.max)).toFixed(1)+'%';el.querySelector('span').textContent=BOSS.shield?'🛡️ shielded':'⚡ shield down!';
+  el.hidden=false;el.querySelector('b').textContent=BOSS.kind==='titan'?'🌊 The Vex-Titan':'🎩 Baron Vex';el.querySelector('i').style.width=(100*BOSS.hp/Math.max(1,BOSS.max)).toFixed(1)+'%';el.querySelector('span').textContent=BOSS.shield?'🛡️ shielded':'⚡ shield down!';
 }
 
 /* ----- Rook ----- */
@@ -26529,7 +26599,7 @@ function tickTick(dt){
   tickAnim(TK.m,TK,d,TK.t,story.tick);
   /* his light: on at night once he has it */
   const lit=story.tick>=2&&(envDark()||(dim.on&&dim.kind!=='sea'));
-  if(lit&&!TK.light){TK.light=new THREE.PointLight(0xffe8a0,1.3,14,1.6);TK.light.position.set(0,1.3,0);TK.m.g.add(TK.light);TK.light.layers.enable(1);}
+  if(lit&&!TK.light){TK.light=new THREE.PointLight(0xffe8a0,1.3,storyOver()?28:14,1.6);TK.light.position.set(0,1.3,0);TK.m.g.add(TK.light);TK.light.layers.enable(1);}
   if(TK.light)TK.light.visible=lit;
   if(TK.m.bulb)TK.m.bulb.material.color.setHex(lit?0xfff1a8:0x8a7a50);
 }
@@ -26566,7 +26636,7 @@ function tickPeers(dt){
 X2.join=X2.join||[];X2.join.push(function(){tickSend();});
 
 /* ----- the props on the island ----- */
-const SW={made:false,o:{},shard:null,shardFor:'',seaShard:null,seaBoat:null,seaBots:false,volBoat:null,bub:null,bubT:0};
+const SW={made:false,o:{},shard:null,shardFor:'',seaShard:null,seaBoat:null,seaBots:false,volBoat:null,bub:null,bubT:0,seaCamp:null,seaCore:null,heart:null};
 function stWorldMake(){
   if(SW.made||!stLocs())return;
   SW.made=true;
@@ -26581,6 +26651,7 @@ function stWorldMake(){
   add('camp',stCampMesh(),SL.camp,0);
   add('fort',stFortMesh(),SL.fort,-SL.vol.t-Math.PI/2);
   add('volBoat',stBoatMesh(),{x:SL.vol.x+Math.cos(SL.vol.t)*4,y:SEA+0.3,z:SL.vol.z+Math.sin(SL.vol.t)*4},SL.vol.t);
+  add('bottle',stBottleMesh(),SL.bottle,0.7,'🍾 A bottle',1);
   lanternLook();
 }
 /* the Lantern's look: lit sockets for the shards that are home, and a glow, and a beam once it's whole */
@@ -26603,7 +26674,13 @@ function stWorldTick(dt){
   if(SW.o.camp)SW.o.camp.userData.cage.visible=!(c===3&&s>=3);
   stShow('fort',home&&c>=5&&near(SL.fort,220));stShow('volBoat',home&&c>=5&&near(SL.fort,220));
   /* the Lantern turns its beam at night once it's whole */
-  if(SW.o.lant){const u=SW.o.lant.userData;u.piv.rotation.y=t*0.5;u.beam.visible=shardsIn()>=6&&envDark();u.glow.scale.setScalar(1+Math.sin(t*2)*0.04);}
+  stShow('bottle',home&&c===6&&s===0&&near(SL.bottle));
+  if(SW.o.bottle&&SW.o.bottle.visible)SW.o.bottle.position.y=SL.bottle.y+Math.sin(t*1.6)*0.06;
+  /* chapter 8: the Lantern swings its beam onto the Titan when its shield is down */
+  if(SW.o.lant){const u=SW.o.lant.userData,aim=BOSS.on&&BOSS.kind==='titan'&&!BOSS.shield;
+    if(aim){u.piv.rotation.y=Math.atan2(-(BOSS.z-SL.lant.z),BOSS.x-SL.lant.x);u.beam.visible=true;u.beam.material.opacity=0.34;}
+    else{u.piv.rotation.y=t*0.5;u.beam.visible=shardsIn()>=6&&envDark();u.beam.material.opacity=shardsIn()>=6?0.16:0;}
+    u.glow.scale.setScalar(1+Math.sin(t*2)*0.04);}
   /* Mapa bobs; Kelp looks out to sea */
   if(SW.o.mapa)SW.o.mapa.children[0].rotation.y=Math.sin(t*0.7)*0.3;
   /* Rook: lying broken on the beach, then waiting by the Lantern */
@@ -26625,7 +26702,13 @@ function stWorldTick(dt){
     if(I&&!SW.seaBoat){const b=stBoatSea();SW.seaBoat=seaAdd(stBoatMesh());SW.seaBoat.position.set(b.x,SEA+0.3,b.z);stTag(SW.seaBoat,'⚓ Skipper Kelp’s boat',4);dimLayer(SW.seaBoat);}
     if(I&&c===1&&s===2&&!SW.seaShard&&groundAt(I.cx,I.cz)>SEA+1){SW.seaShard=seaAdd(stShardMesh());dimLayer(SW.seaShard);}
     if(SW.seaShard){const y=groundAt(I.cx,I.cz);SW.seaShard.position.set(I.cx,y+1+Math.sin(t*2)*0.15,I.cz);SW.seaShard.rotation.y=t*1.5;SW.seaShard.visible=c===1&&s===2;}
-  }else{SW.seaBoat=null;SW.seaShard=null;}
+    /* chapter 7: the Baron's workshop, with the Vex-Core caged in it */
+    if(SW.seaCamp&&sea.objs.indexOf(SW.seaCamp)<0){SW.seaCamp=null;SW.seaCore=null;}
+    if(I&&stSeaHere()===ST_SEA2&&!SW.seaCamp){const y=groundAt(I.cx,I.cz);SW.seaCamp=seaAdd(stCampMesh());SW.seaCamp.position.set(I.cx,y,I.cz);stTag(SW.seaCamp,'⚙️ The Baron’s workshop',4.6);
+      SW.seaCore=seaAdd(stCoreMesh());SW.seaCore.position.set(I.cx,y+0.8,I.cz);}
+    if(SW.seaCamp){SW.seaCamp.userData.cage.visible=!(c===6&&s>=4);SW.seaCamp.visible=c===6&&s>=2&&s<=4;}
+    if(SW.seaCore){SW.seaCore.visible=c===6&&s>=2&&s<=4;SW.seaCore.userData.core.rotation.y=t*1.2;}
+  }else{SW.seaBoat=null;SW.seaShard=null;SW.seaCamp=null;SW.seaCore=null;}
   if(SW.bub&&performance.now()>SW.bubT){if(SW.bub.parent)SW.bub.parent.remove(SW.bub);SW.bub=null;}
 }
 function stShardWant(){const c=story.ch,s=story.st;if(c===0&&s===3)return's1';if(c===1&&s===2)return'sea';if(c===2&&s===3)return's3';if(c===3&&s===3)return'camp';return'';}
@@ -26647,19 +26730,24 @@ function stUse(){
     const b=stBoatSea();
     if(b&&Math.hypot(P.x-b.x,P.z-b.z)<5){cutPlay('ferry',function(){seaHome(SL.kelp.x-1,SL.kelp.z);P.y=SL.kelp.y+0.1;toast('⚓ Back at the East Beach dock.');});return true;}
     const I=stIsland();
-    if(c===1&&s===2&&I&&Math.hypot(P.x-I.cx,P.z-I.cz)<2.6){if(!guardsDone('g2')){toast('🤖 The Vexbots won’t let you near it! Beat them first.');return true;}stTake();return true;}
+    if(c===1&&s===2&&stSeaHere()===ST_SEA&&I&&Math.hypot(P.x-I.cx,P.z-I.cz)<2.6){if(!guardsDone('g2')){toast('🤖 The Vexbots won’t let you near it! Beat them first.');return true;}stTake();return true;}
+    if(c===6&&s>=2&&s<=4&&stSeaHere()===ST_SEA2&&I&&Math.hypot(P.x-I.cx,P.z-I.cz)<3){
+      if(s<4){toast('🤖 The workshop is locked tight while its Vexbots guard it. Beat them first.');return true;}
+      if(SW.seaCore){try{pembPuff(SW.seaCore.position.x,SW.seaCore.position.y,SW.seaCore.position.z);}catch(e){}}
+      stTake('⚡ The Vex-Core!','The Baron’s spare power core, humming and warm. Sail home and take it to Rook at the Great Lantern.');return true;}
     return false;
   }
   if(dim.on)return false;
   /* the ghost (at night) */
-  if(ghostNear()&&(((c===0&&s===1)||(c===2&&s===0)||(c===4&&s===0)))){riddleAsk(c===0?0:c===2?1:2);return true;}
+  if(ghostNear()&&(((c===0&&s===1)||(c===2&&s===0)||(c===4&&s===0)||(c===7&&s===0)))){riddleAsk(c===0?0:c===2?1:c===4?2:3);return true;}
   if(stNear(SL.mapa,3)){mapaTalk();return true;}
   if(stNear(SL.kelp,3)){kelpTalk();return true;}
   if(stNear({x:SL.vol.x+Math.cos(SL.vol.t)*4,y:SEA+1,z:SL.vol.z+Math.sin(SL.vol.t)*4},5)&&c>=5){cutPlay('ferry',function(){P.x=SL.kelp.x-1;P.z=SL.kelp.z;P.y=SL.kelp.y+0.1;P.vx=P.vy=P.vz=0;toast('⚓ Back at the East Beach dock.');});return true;}
   if(stNear(SL.lant,3.5)){
     if(story.carry){stShardHome();return true;}
     if(c===4&&s===1){stKrakenGo();return true;}
-    stSay({x:SL.lant.x,y:SL.lant.y+4,z:SL.lant.z},'','🏮 '+shardsIn()+' of 6 shards are home.'+(shardsIn()>=6?' It burns bright.':''));return true;
+    if(c===7&&s===2&&!BOSS.on){stTitanGo();return true;}
+    stSay({x:SL.lant.x,y:SL.lant.y+4,z:SL.lant.z},'','🏮 '+shardsIn()+' of 6 shards are home.'+(storyOver()?' Its light reaches every ship at sea.':shardsIn()>=6?' It burns bright.':''));return true;
   }
   if(c===2&&s<=1){const k=SL.scrap.findIndex(function(p,j){return!story.scrap[j]&&stNear(p,2.8);});if(k>=0){
     if(s===0){toast('⚙️ A smashed Vexbot. There are gears in it, but what would you do with them? (Ask the ghost first.)');return true;}
@@ -26684,14 +26772,30 @@ function stUse(){
   }
   if(c===0&&s===3&&stNear(SL.s1,2.8)){if(!guardsDone('g1')){toast('🤖 The Vexbots won’t let you near it! Beat them first.');return true;}stTake();return true;}
   if(c===3&&s===3&&stNear(SL.camp,3)){stTake();return true;}
+  /* chapter 7: the bottle; chapter 8: the lens */
+  if(c===6&&s===0&&stNear(SL.bottle,3)){cutPlay('bottle',function(){if(story.ch===6&&story.st===0)stAdvance();});return true;}
+  if(c===7&&s===1&&stNear(SL.bench,3)){
+    const cu=invGet('copper'),di=invGet('diamond');
+    if(cu<4||di<1){stSay({x:SL.bench.x,y:SL.bench.y,z:SL.bench.z,h:2.2},'🔧 The workbench','A lens needs 4 copper and 1 diamond. You have '+cu+' copper and '+di+' diamond. (Copper is in the rock; diamonds come from crystal, deep down.)','#ffd45e');return true;}
+    invTake('copper',4);invTake('diamond',1);
+    cutPlay('lens',function(){if(story.ch===7&&story.st===1)stAdvance();showAnnounce('🔍 The lens is in','Now the Lantern can aim its beam. Go and wait by the Great Lantern for the Titan.');});
+    return true;
+  }
   return false;
 }
 X2.e.push(stUse);
-function stTake(){
+function stTake(title,text){
   story.carry=true;stAdvance();
-  if(SW.shard){try{pembPuff(SW.shard.position.x,SW.shard.position.y,SW.shard.position.z);}catch(e){}}
+  if(SW.shard&&!title){try{pembPuff(SW.shard.position.x,SW.shard.position.y,SW.shard.position.z);}catch(e){}}
   try{sndBurst(660,0.2,0.15,'triangle');setTimeout(function(){sndBurst(990,0.3,0.15,'triangle');},140);}catch(e){}
-  showAnnounce('✨ A shard of the Lantern!','Take it home to the Great Lantern across the water from the shipwreck.');
+  showAnnounce(title||'✨ A shard of the Lantern!',text||'Take it home to the Great Lantern across the water from the shipwreck.');
+}
+/* chapter 8: the Titan comes out of the sea (the first time with its cutscene) */
+const STT={seen:false};
+function stTitanGo(){
+  if(BOSS.on||!(story.ch===7&&story.st===2))return;
+  if(STT.seen){bossStart('titan');return;}
+  STT.seen=true;cutPlay('titan',function(){if(story.ch===7&&story.st===2)bossStart('titan');});
 }
 function mapaTalk(){
   const c=story.ch,s=story.st,at={x:SL.mapa.x,y:SL.mapa.y,z:SL.mapa.z,h:2.6},say=function(t){stSay(at,'🦉 Mapa',t,'#bcd0ff');};
@@ -26702,8 +26806,11 @@ function mapaTalk(){
   if(c===1&&s===0){say('My maps say the second shard fell in the sea and drifted east, to an island nobody has charted. You’ll need a boat. Try Skipper Kelp on the East Beach dock.');stAdvance();return;}
   if(c===2&&s===1){say('Gears? There are three Vexbot wrecks about. I’ve marked them on your map.');return;}
   if(c===2&&s===3){say('The third shard is in the woods to the east, but it doesn’t shine on its own. Tick’s light should find it.');return;}
+  if(c===6&&s===1){say('Hoo! Let me see… This is a sea chart. North-east of home there’s an island with a little V scratched beside it. That’s his workshop! Skipper Kelp can sail you there.');stAdvance();return;}
+  if(c===6&&s>=2){say('The island north-east of home. Skipper Kelp knows the way.');return;}
+  if(c===7){say('A Titan? Hoo… Stay close to the Lantern, Keeper. Light is the one thing the Baron never understood.');return;}
   const tips=['Hoo! Every map is a story you haven’t read yet.','I’ve mapped every hill on this island. Twice.','If you’re lost, press M. Then you’re only a little bit lost.','The Lantern used to light my maps at night. I miss it.'];
-  say(storyOver()?'You did it! The Lantern’s light reaches my maps again.':tips[Math.floor(Math.random()*tips.length)]);
+  say(storyOver()?'The Lantern’s light reaches every map I’ve ever drawn now. Even the sea ones!':lanternLit()?'You did it! The Lantern’s light reaches my maps again.':tips[Math.floor(Math.random()*tips.length)]);
 }
 function kelpTalk(){
   const c=story.ch,s=story.st,at={x:SL.kelp.x,y:SL.kelp.y,z:SL.kelp.z,h:2.6},say=function(t){stSay(at,'⚓ Skipper Kelp',t,'#ffc98a');};
@@ -26713,15 +26820,18 @@ function kelpTalk(){
     if(c===1&&s===1)stAdvance();
     return;}
   if(c===5&&s===0){say('Volcano Island? The Baron’s lair? …Fine. But I’m not getting out of the boat.');cutPlay('ferry',function(){stAdvance();P.x=SL.vol.x;P.z=SL.vol.z;P.y=SL.vol.y+0.2;P.vx=P.vy=P.vz=0;P.fly=false;toast('🌋 Volcano Island. Kelp’s boat waits by the shore to take you home.');});return;}
-  if(c>=5&&!dim.on&&!storyOver()){say('Back to Volcano Island? Hop in!');cutPlay('ferry',function(){P.x=SL.vol.x;P.z=SL.vol.z;P.y=SL.vol.y+0.2;P.vx=P.vy=P.vz=0;P.fly=false;});return;}
+  if(c===6&&s>=2&&s<=4&&!dim.on){say(s===2?'The Baron’s workshop? I sailed past it once. It smelled of oil and bad ideas. Hop aboard!':'Back to the workshop? Hop in!');cutPlay('ferry',function(){if(kelpSea(ST_SEA2)&&story.ch===6&&story.st===2)stAdvance();});return;}
+  if(storyOver()){say('Gave the Baron a lift home myself, I did. He didn’t say a word the whole way. Then he said thank you.');return;}
+  if(c===5&&!dim.on){say('Back to Volcano Island? Hop in!');cutPlay('ferry',function(){P.x=SL.vol.x;P.z=SL.vol.z;P.y=SL.vol.y+0.2;P.vx=P.vy=P.vz=0;P.fly=false;});return;}
   const tips=['Ahoy! Fine weather for a sail.','Never trust a seagull. Never.','I can sail anywhere. Except up.','The seas are bigger than they look from the dock.'];
   say(tips[Math.floor(Math.random()*tips.length)]);
 }
-function kelpSea(){
-  const I=stIsland();if(!I){toast('The sea is too rough today.');return;}
-  const b=stBoatSea();
-  if(!seaGo(ST_SEA,b.x+2,b.z,-Math.PI/2)){toast('⚓ Kelp can’t sail just now. Try again in a moment.');return;}
-  toast('⚓ The eastern sea. Swim ashore and find the shard. Kelp’s boat waits here to take you home.');
+function kelpSea(to){
+  const S=to||ST_SEA,I=stIsland(S);if(!I){toast('The sea is too rough today.');return false;}
+  const b=stBoatSea(S);
+  if(!seaGo(S,b.x+2,b.z,-Math.PI/2)){toast('⚓ Kelp can’t sail just now. Try again in a moment.');return false;}
+  toast(S===ST_SEA2?'⚓ The north-east sea. The Baron’s workshop is on the island. Kelp’s boat waits here to take you home.':'⚓ The eastern sea. Swim ashore and find the shard. Kelp’s boat waits here to take you home.');
+  return true;
 }
 
 /* ----- the ghost's riddles: answer in the chat box ----- */
@@ -26741,7 +26851,7 @@ function riddleAnswer(text){
   if(r.a.indexOf(a)<0){RQ.wrong++;stSay(at,'👻 The ghost','Nay… '+(RQ.wrong>=2?r.hint:'think on it, and ask me again.'),'#7fe6ff');return;}
   RQ.k=-1;
   const c=story.ch;
-  cutPlay(k===0?'ghost1':k===1?'ghost2':'ghost3',function(){if(story.ch===c)stAdvance();});
+  cutPlay(['ghost1','ghost2','ghost3','ghost4'][k]||'ghost3',function(){if(story.ch===c)stAdvance();});
 }
 X2.cmd.answer=function(arg){if(RQ.k<0||!ghostNear()){sysChat('Answer the ghost’s riddle at the shipwreck, at night (E to talk to him).');return true;}riddleAnswer(arg);return true;};
 
@@ -26761,6 +26871,9 @@ const cut={on:false,keys:[],i:0,t:0,cb:null,el:null,props:[],from:null,showTick:
 function cutOrbit(a,r,h,ang){return[a.x+Math.cos(ang)*r,a.y+h,a.z+Math.sin(ang)*r];}
 function cutHolo(at,yaw){const f=stVexFigure(true);f.g.position.set(at.x,at.y,at.z);f.g.rotation.y=yaw||0;f.g.scale.setScalar(1.6);scene.add(f.g);dimLayer(f.g);cut.props.push(f.g);return f;}
 function cutGhost(at){const f=makeGhost();f.g.position.set(at.x,at.y,at.z);scene.add(f.g);dimLayer(f.g);cut.props.push(f.g);return f;}
+function cutProp(g,at,yaw,sc){g.position.set(at.x,at.y,at.z);g.rotation.y=yaw||0;if(sc)g.scale.setScalar(sc);scene.add(g);dimLayer(g);cut.props.push(g);return g;}
+/* out to sea from the Lantern, and a spot d blocks that way */
+function cutSeaward(d){const a=SL.lant,t=Math.atan2(SHIP.z-a.z,SHIP.x-a.x);return{x:a.x+Math.cos(t)*d,y:SEA,z:a.z+Math.sin(t)*d,t:t};}
 const CUTS={
   intro:function(){const a=SL.lant,L=[a.x,a.y+4.5,a.z],sea=Math.atan2(SHIP.z-a.z,SHIP.x-a.x);
     return[{p:cutOrbit(a,26,14,sea),l:L,d:0},
@@ -26820,9 +26933,50 @@ const CUTS={
       {p:cutOrbit(a,6,3,sea+0.1),l:[gh.x,gh.y+2,gh.z],d:6,who:'👻 Orrin',say:'I remember now. I was never a captain. My name is Orrin, and I was the Lamplighter.'},
       {p:cutOrbit(a,6,3.5,sea-0.3),l:[gh.x,gh.y+2,gh.z],d:6,who:'👻 Orrin',say:'The night the Baron broke the Lantern, a ship ran onto the rocks. I’ve watched over it ever since.'},
       {p:cutOrbit(a,8,4,sea-0.7),l:[gh.x,gh.y+2,gh.z],d:5.5,who:'👻 Orrin',say:'Keep the light, Keeper. It’s yours now.'},
-      {p:cutOrbit(a,30,16,sea),l:L,d:6,say:'The Great Lantern shines out over the sea once more. THE END.'}];}
+      {p:cutOrbit(a,30,16,sea),l:L,d:6,say:'The Great Lantern shines out over the sea once more…'},
+      {p:cutOrbit(a,16,4,sea+0.3),l:[SL.bottle.x,SL.bottle.y,SL.bottle.z],d:5,say:'…and far below it, a bottle drifts in on the tide. To be continued!'}];},
+  bottle:function(){const b=SL.bottle,a=SL.lant,L=[b.x,b.y+0.3,b.z];
+    return[{p:[b.x+5,b.y+3,b.z+5],l:L,d:0},
+      {p:[b.x+2.5,b.y+1.6,b.z+2.5],l:L,d:4.5,say:'A green bottle rolls in the shallows. There’s a page rolled up inside.'},
+      {p:[b.x+1.2,b.y+1.4,b.z+1.6],l:L,d:6,who:'📜 The page',say:'VEX-TITAN. Power: the Great Lantern’s light. Spare core kept at the workshop (north-east). Do NOT lose this page! B.V.'},
+      {p:[b.x-3,b.y+2.4,b.z+3],l:[a.x+2.5,a.y+1.4,a.z+1.5],d:5,who:'🤖 Rook',say:'That is the Baron’s writing. His pod got away… and he is building something new.',fx:function(){cut.showTick=true;}},
+      {p:[b.x-2,b.y+1.8,b.z+3.5],l:[a.x+2.5,a.y+1,a.z+1.5],d:4,who:'⚙️ Tick',say:'Tick-tock! Mapa can read sea charts!'}];},
+  core:function(){const a=SL.lant,r={x:a.x+2.5,y:a.y,z:a.z+1.5},L=[r.x,r.y+1.4,r.z],s0=cutSeaward(1);
+    return[{p:[r.x+4,r.y+3,r.z+4],l:L,d:0,fx:function(){cut.showTick=true;}},
+      {p:[r.x+2.5,r.y+2,r.z+3],l:L,d:5,who:'🤖 Rook',say:'A Vex-Core. Let me read it… beep… The Titan is already built. It hides in the deep, waiting for power.'},
+      {p:[r.x-2.5,r.y+2.2,r.z+3],l:L,d:5,who:'🤖 Rook',say:'Without this core he has only one way to power it: drain the light out of the Lantern itself.'},
+      {p:cutOrbit(a,7,3,s0.t+1.4),l:[a.x,a.y+2.4,a.z+2.5],d:5.5,who:'🎩 Baron Vex',say:'You took my core? Fine! My Titan will drink your Lantern dry instead. See you soon, Keeper!',fx:function(){cutHolo({x:a.x,y:a.y,z:a.z+2.5},Math.PI+s0.t);}},
+      {p:cutOrbit(a,12,7,s0.t+0.4),l:[a.x+Math.cos(s0.t)*40,SEA+2,a.z+Math.sin(s0.t)*40],d:4.5,say:'The hologram flickers out. Far out at sea, something very big begins to move.'}];},
+  ghost4:function(){const g=ghostPos(),L=[g.x,g.y+1.6,g.z];
+    return[{p:[g.x+5,g.y+2.5,g.z-5],l:L,d:0},
+      {p:[g.x+3.5,g.y+2,g.z-3.5],l:L,d:5,who:'👻 Orrin',say:'Light, aye. Nothing made in the dark can stand the Lantern’s light. Not even a Titan’s shield.'},
+      {p:[g.x-3,g.y+3,g.z-3.5],l:L,d:5.5,who:'👻 Orrin',say:'But a beam must be aimed. Grind a lens at my old workbench: 4 copper for the frame, and a diamond for the glass.'}];},
+  lens:function(){const a=SL.lant,L=[a.x,a.y+4.6,a.z],s0=cutSeaward(1);
+    return[{p:cutOrbit(a,8,4,s0.t+1),l:L,d:0,fx:function(){cut.showTick=true;}},
+      {p:cutOrbit(a,6,5,s0.t+1.5),l:L,d:4.5,say:'Rook lifts the new lens into the Lantern’s brass cage. Click.'},
+      {p:cutOrbit(a,5,2,s0.t+2),l:[a.x,a.y+1,a.z],d:3.5,who:'⚙️ Tick',say:'Tick-tock! Beam ready!'},
+      {p:cutOrbit(a,10,7,s0.t),l:[a.x+Math.cos(s0.t)*30,SEA+1,a.z+Math.sin(s0.t)*30],d:4.5,say:'Out at sea, the water begins to bubble and boil…'}];},
+  titan:function(){const a=SL.lant,T=SL.titan,s0=cutSeaward(26);let tt=null;
+    return[{p:cutOrbit(a,10,5,s0.t+Math.PI),l:[s0.x,SEA+3,s0.z],d:0,fx:function(){tt=stTitanMesh();cutProp(tt,{x:s0.x,y:SEA-6,z:s0.z},0);const t0=performance.now();(function up(){if(!tt||!tt.parent)return;const u=Math.min(1,(performance.now()-t0)/4000);tt.position.y=SEA-6+u*10;if(u<1)requestAnimationFrame(up);})();}},
+      {p:cutOrbit(a,9,6,s0.t+Math.PI-0.4),l:[s0.x,SEA+4,s0.z],d:5,say:'The sea bulges, and the Vex-Titan rises out of the deep, dripping with kelp.'},
+      {p:cutOrbit(a,7,3,s0.t+Math.PI-0.8),l:[s0.x,SEA+5,s0.z],d:5,who:'🎩 Baron Vex',say:'Your Lantern’s light is MINE, Keeper! Titan, drink it dry!'},
+      {p:[T.x+6,T.y+4,T.z+6],l:[a.x,a.y+3,a.z],d:5,who:'🤖 Rook',say:'Its shield is too strong for us. But when the Lantern’s beam hits it, the shield breaks. Strike then!'}];},
+  titanwin:function(){const T=SL.titan,L=[T.x,T.y+3,T.z],s0=cutSeaward(1);let pod=null;
+    return[{p:[T.x+10,T.y+5,T.z+10],l:L,d:0,fx:function(){pod=stMechMesh();pod.userData.shield.visible=false;pod.scale.setScalar(0.6);cutProp(pod,{x:T.x,y:T.y+3,z:T.z},0,0.6);}},
+      {p:[T.x+8,T.y+4,T.z+8],l:L,d:4.5,say:'The Titan staggers, sparks fly… and it falls apart in a heap of plates and kelp.'},
+      {p:[T.x+6,T.y+3,T.z+7],l:L,d:4.5,who:'🎩 Baron Vex',say:'My Titan! My beautiful… oh, BOTHER.'},
+      {p:[T.x+12,T.y+8,T.z+12],l:[T.x+Math.cos(s0.t)*30,T.y+10,T.z+Math.sin(s0.t)*30],d:4,say:'His pod sputters off over the sea, coughing smoke, into the dark.',fx:function(){const t0=performance.now();(function go(){if(!pod||!pod.parent)return;const u=(performance.now()-t0)/1000;pod.position.y=T.y+3+u*2;pod.position.x=T.x+Math.cos(s0.t)*u*7;pod.position.z=T.z+Math.sin(s0.t)*u*7;if(u<4)requestAnimationFrame(go);})();}},
+      {p:[T.x+4,T.y+3,T.z+4],l:[T.x,T.y+1,T.z],d:4,say:'In the wreck, the Titan’s heart still glows with stolen light.'}];},
+  finale2:function(){const a=SL.lant,L=[a.x,a.y+4.5,a.z],s0=cutSeaward(22),gh={x:a.x+Math.cos(s0.t)*3,y:a.y+0.4,z:a.z+Math.sin(s0.t)*3};
+    return[{p:cutOrbit(a,10,5,s0.t+1),l:L,d:0},
+      {p:cutOrbit(a,8,6,s0.t+1.6),l:L,d:5,say:'The stolen light pours back into the Great Lantern, and its beam reaches further than ever before.',fx:function(){lanternLook();try{[523,659,784,1047,1319].forEach(function(f,k){setTimeout(function(){sndBurst(f,0.5,0.12,'triangle');},k*150);});}catch(e){}}},
+      {p:cutOrbit(a,14,9,s0.t+0.2),l:[s0.x,SEA+1,s0.z],d:5,say:'Far out on the dark water, a little pod bobs about, lost. Then the beam finds it.',fx:function(){const pod=stMechMesh();pod.userData.shield.visible=false;cutProp(pod,{x:s0.x,y:SEA+0.2,z:s0.z},0,0.6);const b=stBoatMesh();cutProp(b,{x:s0.x-3,y:SEA+0.3,z:s0.z+2},s0.t);const o=stOtter();cutProp(o,{x:s0.x-3,y:SEA+0.7,z:s0.z+2.6},s0.t);}},
+      {p:cutOrbit(a,16,4,s0.t+0.1),l:[s0.x,SEA+1,s0.z],d:4,who:'⚓ Skipper Kelp',say:'Ahoy! Need a lift, Baron?'},
+      {p:cutOrbit(a,17,3,s0.t-0.1),l:[s0.x,SEA+1,s0.z],d:5.5,who:'🎩 Baron Vex',say:'…Yes. Thank you. Your Lantern… it brought me home.'},
+      {p:cutOrbit(a,7,3,s0.t+0.4),l:[gh.x,gh.y+2,gh.z],d:5.5,who:'👻 Orrin',say:'That is what it is for, Keeper. Every ship, every sailor. Even him.',fx:function(){cutGhost(gh);}},
+      {p:cutOrbit(a,30,16,s0.t),l:L,d:6,say:'The Great Lantern lights the way for everyone, and the island sleeps safe. THE END.'}];}
 };
-const CUT_FOR=[['intro','ghost1','shard'],['ferry','shard'],['ghost2','tick','shard'],['rook','rookfix','shard'],['ghost3','kraken','shard'],['ferry','vex','vexwin','finale']];
+const CUT_FOR=[['intro','ghost1','shard'],['ferry','shard'],['ghost2','tick','shard'],['rook','rookfix','shard'],['ghost3','kraken','shard'],['ferry','vex','vexwin','finale'],['bottle','ferry','core'],['ghost4','lens','titan','titanwin','finale2']];
 function cutPlay(name,cb){
   if(cut.on)cutEnd(true);
   if(!SL.ok||!CUTS[name]||!playing||(window.__isle&&window.__isle.noCuts)){if(cb)try{cb();}catch(e){console.error(e);}return;}
@@ -26896,7 +27050,7 @@ function stHud(){
   if(T&&T.x!==null){const dx=T.x-P.x,dz=T.z-P.z,d=Math.hypot(dx,dz);dist=d<4?'here':Math.round(d)+' m';
     const a=Math.atan2(dx,-dz),head=-P.yaw;ang=((a-head)*180/Math.PI+540)%360-180;}
   else if(T&&T.label==='home')dist='sail home';
-  const txt=storyOver()?'The Lantern burns again':(st?st.t:'');
+  const txt=storyOver()?'The Lantern lights the way':(st?st.t:'');
   const key=shardsIn()+'|'+txt+'|'+dist+'|'+(ang===null?'':Math.round(ang/4));
   if(key===stHudKey)return;stHudKey=key;
   el.querySelector('b').textContent='🏮 '+shardsIn()+'/6';
@@ -26922,8 +27076,9 @@ function storyLog(){
     const n=shardsIn();
     let h='<div class="shead"><b>🏮 The Shattered Lantern</b><span class="purse">'+n+' / 6</span><button type="button" class="ghost" data-x2close="1" aria-label="Close">✕</button></div>';
     h+='<div class="stMeter" aria-label="'+n+' of 6 shards">'+[0,1,2,3,4,5].map(function(k){return'<i class="'+(k<n?'on':'')+'"></i>';}).join('')+'</div>';
-    if(storyOver())h+='<p class="sub">The Great Lantern burns again, and you are its Keeper. Orrin the Lamplighter can rest. Your rewards: the Keeper’s Lantern (in your hand, 0), the Keeper’s coat (in the skin menu), the 🏮 Keeper title and Tick with every upgrade.</p>';
+    if(storyOver())h+='<p class="sub">The Great Lantern lights the way for everyone, even Baron Vex, and you are its Keeper. Orrin the Lamplighter can rest. Your rewards: the Keeper’s Lantern (in your hand, 0), the Keeper’s coat (in the skin menu), the 🏮 Keeper title, and Tick with every upgrade and a spare lens.</p>';
     else{const st=stStep(),C=CHAPTERS[story.ch];
+      if(lanternLit())h+='<p class="sub">The Great Lantern burns again, and you are its Keeper. But Baron Vex isn’t finished…</p>';
       h+='<p class="sub"><b>Chapter '+(story.ch+1)+': '+esc(C.n)+'</b></p><p class="stObj">'+(story.carry?'✨ You’re carrying a shard. ':'')+esc(st?st.t:'…')+'</p>';
       const T=stTarget();if(T&&T.x!==null)h+='<p class="sub">📍 '+Math.round(Math.hypot(T.x-P.x,T.z-P.z))+' m away. It’s marked on your map (M).</p>';}
     h+='<p><button type="button" class="ghost" data-sttrack="1">'+(story.track?'🧭 Hide the way':'🧭 Show the way')+'</button>'+(story.tick>0?' <button type="button" class="ghost" data-sttick="1">'+(story.tickOn?'⚙️ Send Tick home':'⚙️ Call Tick')+'</button>':'')+'</p>';
@@ -26953,7 +27108,7 @@ X2.game.story=function(by,d){
   if(by===net.you||!d)return;
   if(d.act==='step'&&d.ch===story.ch&&d.st===story.st&&d.w===myWorld()&&Math.hypot((+d.x||0)-P.x,(+d.z||0)-P.z)<64){
     const p=net.peers.get(by);toast('🏮 '+(p?p.name:'A friend')+' did it for both of you.');
-    if(story.ch===0&&story.st===3||story.ch===1&&story.st===2||story.ch===2&&story.st===3||story.ch===3&&story.st===3)story.carry=true;
+    if(story.ch===0&&story.st===3||story.ch===1&&story.st===2||story.ch===2&&story.st===3||story.ch===3&&story.st===3||story.ch===6&&story.st===4)story.carry=true;
     stAdvance(true);return;
   }
   if(d.act==='vb'){const b=VB.list.filter(function(q){return q.set===d.set&&q.k===d.k;})[0];if(b)vbDown(b,false);return;}
@@ -26974,20 +27129,26 @@ X2.tick.push(function(dt){
     if(SL.ok&&!cut.on&&!dim.on){
       if(story.ch===0&&story.st===0&&stNear(SL.lant,8))cutPlay('intro',function(){if(story.ch===0&&story.st===0)stAdvance();});
       if(story.ch===5&&story.st===2&&!BOSS.on&&stNear(SL.fort,30))bossStart();
+      if(story.ch===7&&story.st===2&&!BOSS.on&&stNear(SL.lant,10))stTitanGo();
     }
-    if(!story.told&&playing&&!dim.on){stToldT+=0.25;if(stToldT>6){story.told=true;storySave();sysChat('🏮 New story: The Shattered Lantern. L (or 🏮, top left) opens the quest log.');}}
+    if(!story.told&&playing&&!dim.on){stToldT+=0.25;if(stToldT>6){story.told=true;story.t2=true;storySave();sysChat('🏮 New story: The Shattered Lantern. L (or 🏮, top left) opens the quest log.');}}
+    /* a save that finished the story before chapters 7 and 8 were added: say once that there's more */
+    else if(story.told&&!story.t2&&playing&&!dim.on){stToldT+=0.25;if(stToldT>6){story.t2=true;storySave();if(story.ch>=6)sysChat('🍾 Two new chapters of The Shattered Lantern! L (or 🏮, top left) opens the quest log.');}}
   }
 });
 /* the hints at the bottom of the screen */
 X2.hint.push(function(){
   if(!SL.ok||cut.on)return null;
   const c=story.ch,s=story.st,E=function(t){return{t:'<b>E</b> '+t,pri:1};};
-  if(inStSea()){const b=stBoatSea();if(b&&Math.hypot(P.x-b.x,P.z-b.z)<5)return E('⚓ sail home with Skipper Kelp');const I=stIsland();if(c===1&&s===2&&I&&Math.hypot(P.x-I.cx,P.z-I.cz)<2.6)return E('✨ take the shard');return null;}
+  if(inStSea()){const b=stBoatSea();if(b&&Math.hypot(P.x-b.x,P.z-b.z)<5)return E('⚓ sail home with Skipper Kelp');const I=stIsland();if(c===1&&s===2&&stSeaHere()===ST_SEA&&I&&Math.hypot(P.x-I.cx,P.z-I.cz)<2.6)return E('✨ take the shard');
+    if(c===6&&s===4&&stSeaHere()===ST_SEA2&&I&&Math.hypot(P.x-I.cx,P.z-I.cz)<3)return E('⚡ take the Vex-Core');return null;}
   if(dim.on)return null;
-  if(ghostNear()&&((c===0&&s===1)||(c===2&&s===0)||(c===4&&s===0)))return E('👻 ask the ghost for help');
+  if(ghostNear()&&((c===0&&s===1)||(c===2&&s===0)||(c===4&&s===0)||(c===7&&s===0)))return E('👻 ask the ghost for help');
   if(stNear(SL.mapa,3))return E('🦉 talk to Mapa');
   if(stNear(SL.kelp,3))return E('⚓ talk to Skipper Kelp');
-  if(stNear(SL.lant,3.5))return E(story.carry?'✨ put the shard back in the Lantern':c===4&&s===1?'🐙 face what the Baron sends':'🏮 look at the Lantern');
+  if(stNear(SL.lant,3.5))return E(story.carry?(c===6?'⚡ give the Vex-Core to Rook':c===7?'✨ give the light back to the Lantern':'✨ put the shard back in the Lantern'):c===4&&s===1?'🐙 face what the Baron sends':c===7&&s===2&&!BOSS.on?'🌊 face the Vex-Titan':'🏮 look at the Lantern');
+  if(c===6&&s===0&&stNear(SL.bottle,3))return E('🍾 look at the bottle');
+  if(c===7&&s===1&&stNear(SL.bench,3))return E('🔍 grind a lens (4 copper, 1 diamond)');
   if(c===2&&s<=1&&SL.scrap.some(function(p,j){return!story.scrap[j]&&stNear(p,2.8);}))return E('⚙️ search the wreck');
   if(c===2&&s===2&&stNear(SL.bench,3))return E('🔧 build Tick');
   if(c===3&&s<=1&&stNear(SL.rook,3.5))return E(s===0?'🤖 look at the broken Vexbot':'🤖 mend Rook (4 iron, 4 coal)');
@@ -27000,14 +27161,14 @@ X2.hint.push(function(){
 X2.cmd.story=function(arg){
   const a=String(arg||'').toLowerCase().trim().split(/\s+/);
   if(!a[0]||a[0]==='log'){storyLog();return true;}
-  if(a[0]==='replay'){const n=+a[1];if(!(n>=1&&n<=6)){sysChat('/story replay 1 to 6: watch a finished chapter’s cutscenes again.');return true;}storyReplay(n);return true;}
+  if(a[0]==='replay'){const n=+a[1];if(!(n>=1&&n<=CHAPTERS.length)){sysChat('/story replay 1 to '+CHAPTERS.length+': watch a finished chapter’s cutscenes again.');return true;}storyReplay(n);return true;}
   if(a[0]==='track'){story.track=!story.track;storySave();stDirty();sysChat(story.track?'🧭 The way is shown again (top left and on the map).':'🧭 The way is hidden. /story track shows it again.');return true;}
   if(a[0]==='tick'){if(!story.tick){sysChat('You haven’t built Tick yet. That’s in chapter 3.');return true;}story.tickOn=!story.tickOn;storySave();tickSend();sysChat(story.tickOn?'⚙️ Tick is back at your side.':'⚙️ Tick has gone home for a rest. /story tick calls him back.');return true;}
   if(a[0]==='title'){if(story.title!=='keeper'){sysChat('🏮 The Keeper title is for whoever lights the Great Lantern again.');return true;}mySkin.title=mySkin.title==='keeper'?'none':'keeper';skinChanged();sysChat(mySkin.title==='keeper'?'🏮 You wear the Keeper title.':'Title hidden. /story title shows it again.');return true;}
   if(a[0]==='restart'){if(a[1]!=='yes'){sysChat('/story restart yes starts the story again from chapter 1. You keep your rewards.');return true;}
-    const keep={tick:story.tick,title:story.title,done:story.done.slice()};story.ch=0;story.st=0;story.carry=false;story.gears=0;story.vb={};story.scrap={};story.done=[];storySave();vbClear();bossEnd();lanternLook();stDirty();
+    const keep={tick:story.tick,title:story.title,done:story.done.slice()};STT.seen=false;story.ch=0;story.st=0;story.carry=false;story.gears=0;story.vb={};story.scrap={};story.done=[];storySave();vbClear();bossEnd();lanternLook();stDirty();
     if(keep.title)story.title=keep.title;story.tick=keep.title?keep.tick:0;storySave();tickRebuild();sysChat('🏮 The story starts again. Go and see the Great Lantern across the water from the shipwreck.');return true;}
-  sysChat('/story: the quest log. /story replay <1 to 6>, /story track, /story tick, /story restart yes.');
+  sysChat('/story: the quest log. /story replay <1 to '+CHAPTERS.length+'>, /story track, /story tick, /story restart yes.');
   return true;
 };
 /* ----- how the story looks ----- */
@@ -27041,10 +27202,13 @@ ACH.push(['lantern1','The first shard','Finish chapter 1 of The Shattered Lanter
   ['lantern4','A friend in Rook','Finish chapter 4 of The Shattered Lantern.','The Shattered Lantern'],
   ['lantern5','Out of the deep','Finish chapter 5 of The Shattered Lantern.','The Shattered Lantern'],
   ['lantern6','Down with the Baron','Finish chapter 6 of The Shattered Lantern.','The Shattered Lantern'],
-  ['keeper','Keeper of the Lantern','Light the Great Lantern again.','The Shattered Lantern']);
+  ['keeper','Keeper of the Lantern','Light the Great Lantern again.','The Shattered Lantern'],
+  ['lantern7','Message received','Finish chapter 7 of The Shattered Lantern.','The Shattered Lantern'],
+  ['lantern8','Titan toppler','Finish chapter 8 of The Shattered Lantern.','The Shattered Lantern'],
+  ['beacon','Lightbringer','Finish The Shattered Lantern: the Lantern lights the way for everyone.','The Shattered Lantern']);
 /* ----- for the tests ----- */
 if(window.__isle)window.__isle.story={
-  state:function(){return{ch:story.ch,st:story.st,tick:story.tick,tickOn:story.tickOn,carry:story.carry,gears:story.gears,done:story.done.slice(),title:story.title,track:story.track,over:storyOver(),shards:shardsIn(),step:(function(){const q=stStep();return q?{t:q.t,w:q.w,at:q.at?{x:q.at.x,y:q.at.y,z:q.at.z}:null,set:q.set||null}:null;})(),cut:cut.on?cut.name:null,boss:BOSS.on?{hp:BOSS.hp,max:BOSS.max,sh:BOSS.shield}:null,vb:VB.list.filter(function(b){return!b.down;}).length,riddle:RQ.k};},
+  state:function(){return{ch:story.ch,st:story.st,tick:story.tick,tickOn:story.tickOn,carry:story.carry,gears:story.gears,done:story.done.slice(),title:story.title,track:story.track,over:storyOver(),lit:lanternLit(),shards:shardsIn(),step:(function(){const q=stStep();return q?{t:q.t,w:q.w,at:q.at?{x:q.at.x,y:q.at.y,z:q.at.z}:null,set:q.set||null}:null;})(),cut:cut.on?cut.name:null,boss:BOSS.on?{hp:BOSS.hp,max:BOSS.max,sh:BOSS.shield}:null,vb:VB.list.filter(function(b){return!b.down;}).length,riddle:RQ.k};},
   locs:function(){return SL.ok?JSON.parse(JSON.stringify(SL)):null;},
   set:function(ch,st,o){story.ch=ch;story.st=st||0;Object.assign(story,o||{});storySave();vbClear();if(BOSS.on)bossEnd();lanternLook();tickRebuild();stDirty();return this.state();},
   use:function(){return stUse();},
@@ -27053,7 +27217,7 @@ if(window.__isle)window.__isle.story={
   cutSkip:function(){cutEnd(false);return cut.on;},
   hits:function(n){let k=0;for(let i=0;i<(n||1);i++){if(X2.storyMelee('sword_diamond',50,false))k++;}return k;},
   vbs:function(){return VB.list.map(function(b){return{set:b.set,k:b.k,down:!!b.down,x:b.x,y:b.y,z:b.z};});},
-  boss:function(){return BOSS.on?{hp:BOSS.hp,sh:BOSS.shield,x:BOSS.x,z:BOSS.z}:null;},
+  boss:function(){return BOSS.on?{hp:BOSS.hp,sh:BOSS.shield,x:BOSS.x,y:BOSS.y,z:BOSS.z,kind:BOSS.kind}:null;},
   answer:function(t){riddleAnswer(t);return RQ.k;},
   hud:function(){const e=$('stHud');return e&&!e.hidden?e.textContent:null;},
   tick:function(){return!!(TK.m&&TK.m.g.parent&&TK.m.g.visible);},
@@ -27062,7 +27226,9 @@ if(window.__isle)window.__isle.story={
   hurt:function(d){return takeHit(d,'test');},
   coatLocked:function(){return coatLocked('keeper');},
   zones:function(){return{layout:LAYOUT,cot:[COT.cx,COT.cz],th:[TH.cx,TH.cz],lh:[LH.cx,LH.cz],mini:[MINI.cx,MINI.cz,MINI.R],lab:[LAB.hx,LAB.hz],ship:[SHIP.x,SHIP.z],dock:[DOCKS[0].cx,DOCKS[0].cz]};},
-  texts:function(){return[stStep,mapaTalk,kelpTalk,stUse,riddleAsk,riddleAnswer,stFinale,stTake,vbDown,bossTick].map(String).concat(Object.keys(CUTS).map(function(k){return String(CUTS[k]);}),[JSON.stringify(RIDDLES),JSON.stringify(CHAPTERS)]);},
+  titan:function(){return BOSS.on&&BOSS.kind==='titan';},
+  beam:function(){const g=SW.o.lant;return!!(g&&g.userData.beam.visible&&g.userData.beam.material.opacity>0.3);},
+  texts:function(){return[stStep,mapaTalk,kelpTalk,stUse,riddleAsk,riddleAnswer,stFinale,stFinale2,stTake,vbDown,bossTick,bossStart,stShardHome].map(String).concat(Object.keys(CUTS).map(function(k){return String(CUTS[k]);}),[JSON.stringify(RIDDLES),JSON.stringify(CHAPTERS)]);},
   dbg:function(x,z){const h=origHt[z*W+x];if(Math.hypot(x-SHIP.x,z-SHIP.z)<2)return'S';if(SL.ok&&Math.hypot(x-SL.lant.x,z-SL.lant.z)<1.5)return'@';if(h<SEA+1)return'~';if(stAvoid(x,z))return'A';return stNatural(x,h,z)?'.':'#';}
 };
 /* ============ end of The Shattered Lantern ============ */
@@ -27077,7 +27243,7 @@ const WN=[
   ['🐙','The Kraken raid','A co-op boss fight off the north coast: its tentacles, then the gem on its head. /kraken'],
   ['⚡','Spark 2.0','Gates, counters, comparators, randomisers, speakers, TNT launchers, droppers and chips. /sparktest'],
   ['🌱','Island life','Farming, cooking, a night market, dock jobs, and houses with furniture and a guestbook. /farm'],
-  ['🏮','The Shattered Lantern','The island’s own story, in six chapters, with Tick, Rook and Baron Vex. Press L or /story'],
+  ['🏮','The Shattered Lantern','The island’s own story, in eight chapters, with Tick, Rook and Baron Vex. Press L or /story'],
   ['🚀','Smoother','The island draws faster, and Settings has render distance and particles.']
 ];
 const WN_LOG=[
@@ -27086,7 +27252,7 @@ const WN_LOG=[
   ['The Kraken raid',['/kraken calls it up by Atlantis. Hit the tentacles, then the gem on its head.','Three phases, ink and storms. Beat it for a trophy, ink blocks and the Kraken hat.','In a room, everyone fights it together.']],
   ['Spark 2.0',['Spark gates: AND, OR, XOR, counter, comparator and randomiser.','Speakers, TNT launchers, droppers and chips. Right click a part to change it.','/sparktest builds a showroom of every part.']],
   ['Island life',['Farming with a hoe and a watering can: six crops, seasons, pigeons and scarecrows.','The stove cooks eight dishes, each with a boost.','The night market, the dock noticeboard’s daily jobs, and your bed as your house (/visit).']],
-  ['The Shattered Lantern',['Six chapters: the ghost’s riddles, Mapa, Skipper Kelp, Tick, Rook, the Kraken and Baron Vex.','The quest log (L), a way-finding arrow, the map marker and cutscenes (/story replay).','Rewards: the Keeper’s Lantern, coat and title, and a fully upgraded Tick.']],
+  ['The Shattered Lantern',['Eight chapters: the ghost’s riddles, Mapa, Skipper Kelp, Tick, Rook, the Kraken, Baron Vex and his Vex-Titan.','The quest log (L), a way-finding arrow, the map marker and cutscenes (/story replay).','Rewards: the Keeper’s Lantern, coat and title, and a fully upgraded Tick.']],
   ['Polish',['This page, and the What’s new card.','Particles setting (high, medium or low), and the render distance.','Badges for Spark 2.0, and The Deep & Beyond for a badge in every part of 2.0.']]
 ];
 function wnSeen(){try{return localStorage.getItem(WN_KEY)===WN_VER;}catch(e){return true;}}

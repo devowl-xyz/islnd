@@ -122,12 +122,12 @@ To change a part's setting, right click it (on a phone, tap the place button whi
 
 ## The Shattered Lantern
 
-The island's story, in six chapters. Baron Vex has broken the Great Lantern into six shards. The ghost at the shipwreck (at night), Mapa the owl mapmaker and Skipper Kelp the otter captain help you win them back from his Vexbots. Along the way you build Tick, a clockwork robot, mend Rook, a Vexbot who changes sides, face the Kraken and storm the Baron's Vexworks on Volcano Island.
+The island's story, in eight chapters. Baron Vex has broken the Great Lantern into six shards. The ghost at the shipwreck (at night), Mapa the owl mapmaker and Skipper Kelp the otter captain help you win them back from his Vexbots. Along the way you build Tick, a clockwork robot, mend Rook, a Vexbot who changes sides, face the Kraken and storm the Baron's Vexworks on Volcano Island. Then, in chapters 7 and 8, a bottle brings the Baron's plans for a Vex-Titan ashore. You raid his workshop in the north-east sea, grind a lens for the Lantern (4 copper and 1 diamond), and its beam breaks the Titan's shield.
 
 - **The quest log**: press L (or tap the 🏮 pill at the top left, or type `/story`). It shows the Lantern meter, what to do next and the chapters you've finished. If you've earned the lilac car, L still calls the car, so use the pill or `/story`.
 - **The way**: the pill shows an arrow and the distance, and the map (M) marks the spot. `/story track` hides or shows them.
-- **Cutscenes**: Space, Enter or a tap for the next line, Escape or Skip to skip. `/story replay <1-6>` plays a finished chapter again.
-- **Rewards**: the Keeper's Lantern (a hand item that lights the night), the Keeper's coat (skin menu), the 🏮 Keeper title (`/story title`), Tick with every upgrade, and a badge for each chapter.
+- **Cutscenes**: Space, Enter or a tap for the next line, Escape or Skip to skip. `/story replay <1-8>` plays a finished chapter again.
+- **Rewards**: the Keeper's Lantern (a hand item that lights the night), the Keeper's coat (skin menu), the 🏮 Keeper title (`/story title`), Tick with every upgrade (and, after chapter 8, a lens that doubles his light), coins, and a badge for each chapter.
 - **Together**: in a room, friends on the same step move on together, Vexbots a friend beats go down for everyone, and you see each other's Tick. Each player's story is their own and kept in their browser.
 
 ## Settings
