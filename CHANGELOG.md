@@ -380,3 +380,114 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
 - `/help` entries
 
 `h/spark`, `h/commands`, `h/tools`, `h/seas`, `h/sessions` and the hub tests still pass.
+
+### Phase 6 — The Shattered Lantern
+
+**What's new**
+
+- **The island's story, in six chapters.** Long ago the Great Lantern kept the island's nights safe. Baron Vex broke
+  it into six shards to power his Vexworks. You win them back one chapter at a time, and the Lantern grows brighter
+  with each one.
+  1. **The light goes out.** The intro plays when you first reach the Lantern. The ghost at the shipwreck answers
+     a riddle (at night only), Mapa the owl mapmaker points the way, and two Vexbots guard the first shard.
+  2. **Over the sea.** Skipper Kelp, an otter captain on the East Beach dock, sails you to an uncharted island
+     in the eastern sea. Three Vexbots guard the shard there. Kelp's boat waits off the shore to take you home.
+  3. **A friend made of gears.** The ghost's second riddle. Pull six gears from three Vexbot wrecks and build
+     **Tick**, a clockwork robot, at the old workbench by the Lantern. Tick follows you, and only his light shows
+     the third shard in the dark woods.
+  4. **Rook.** A broken Vexbot on the north beach. Mend him with 4 iron and 4 coal and he leaves the Baron's
+     side. He gives Tick springs (you jump higher while Tick is with you), and then you raid the Vexworks outpost
+     in the eastern hills, beating four Vexbots to open the cage.
+  5. **Out of the deep.** The ghost's third riddle, and then the Baron sends the Kraken. It's the Phase 3 raid,
+     started by the Lantern, and beating it gives the fifth shard and a shield for Tick (it blocks one hit every
+     20 seconds in survival).
+  6. **The Vexworks.** Kelp sails you to Volcano Island. Beat six Vexbot guards, then Baron Vex in his mech. His
+     shield is up for 8 seconds and down for 5, when Rook knocks it out, and he fires slow bolts you can dodge.
+     He escapes in a pod and drops the last shard. The finale shows who the ghost really is.
+- **The quest log:** press L, tap the 🏮 pill at the top left, or type `/story`. It shows the Lantern meter (x of 6),
+  what to do next, how far away it is, every chapter with its badge, and buttons to show or hide the way, call
+  Tick, and replay a chapter.
+- **Finding the way:**
+  - The 🏮 pill at the top left shows the meter, the next step, an arrow and the distance.
+  - The island map (M) marks the Lantern and where you're going.
+  - Both can be hidden with `/story track`.
+- **Cutscenes** move the camera along a path between the characters, with letterbox bars and captions.
+  - Space, Enter, E or a tap moves to the next line. Escape or the Skip button skips the scene.
+  - `/story replay <n>` plays a finished chapter's cutscenes again.
+- **Rewards:**
+  - **The Keeper's Lantern**: a hand item (slot 0) that lights the way at night.
+  - **The Keeper's coat**: deep blue, with gold buttons and long tails. It's in the skin menu under Coat, locked
+    until you finish the story.
+  - **The 🏮 Keeper title**: shown before your name in rooms. `/story title` turns it on and off.
+  - **Tick with every upgrade**: light, springs and shield.
+  - **250 coins.**
+  - **Badges**: an achievement for each chapter, and one for the Keeper.
+- **Commands:** `/story` (log, `replay <n>`, `track`, `tick`, `title`, `restart yes`) and `/answer <word>` for the
+  ghost's riddles. Both are in `/help`, and the guide has a Shattered Lantern entry.
+- **In a room:**
+  - **Party steps:** a friend within 64 blocks who is on the same step moves on with you when you finish it, for
+    example by talking to Mapa or taking a shard.
+  - **Shared fights:** Vexbots a friend knocks down go down for you too, and so does Baron Vex.
+  - **Friends see each other's Tick**, and the Keeper coat and title go to everyone through the room server.
+- **Mobile:**
+  - The use button (the same as E) talks to people, takes shards and builds Tick.
+  - Tapping the 🏮 pill opens the log. Tapping a cutscene moves it on, and it has a Skip button.
+  - Riddles are answered in the chat box.
+
+**Decisions**
+
+- **Biscuit, Mochi, B&M HQ and Slinky are not in the story,** as asked. Their code is untouched. No story place
+  is within reach of the cottage, the treehouse (Slinky's home), the lighthouse (B&M HQ's hatch is in its floor),
+  the Mini Isle (B&M HQ is under its runway) or the owls' lab. The test checks that no story text names them.
+- **The Great Lantern is a new structure, not the lighthouse,** because of the B&M HQ hatch in the lighthouse
+  floor. The shipwreck is out in open sea next to the Mini Isle, so the Lantern stands on the nearest real shore,
+  facing the wreck.
+- **The ghost is the existing Captain Barnacle.** He says his story lines only on story steps. Everything he said
+  and did before, including the chest key, is unchanged. The finale reveals he was Orrin, the Lamplighter, not a
+  captain.
+- **Tick is built at a workbench by the Lantern, not in the lab.** The lab is for owl owners only and its hatch is a
+  secret, so the story stays out of it.
+- **L opens the log unless you've earned the lilac car.** L already called the car for players who had it, so
+  they keep that, and they can still use the 🏮 pill or `/story`.
+- **Every story prop is a model, not blocks,** so the story never changes anyone's world, saves or builds. Story
+  places are worked out from the island's shape when the game loads. They're only ever put on natural ground (grass,
+  sand, dirt) with open air above, never on runways, roads or buildings.
+- **Each player has their own story,** kept in this browser (`voxel-isle-story`). In a room, progress is shared
+  only by moving on together. Vexbots and Baron Vex are worked out on each player's own computer, and knock-downs
+  are passed on.
+- **The Kraken in chapter 5 is the real raid.** In a room everyone near can join in, and everyone who
+  fought it gets the shard, guests included.
+- **The coat and title are new skin options** (`coat`, `title`), so the room server passes them on and cleans them
+  like any other skin setting. Old skins get "none" for both.
+- **Riddles have more than one right answer** (for the first: "lantern", "lamp", "light" and so on), and after two
+  wrong guesses the ghost gives a hint.
+- **`/story restart yes`** starts the story again but keeps your rewards.
+
+**Fixed while testing**
+
+- **The headless smoke test (`h/run.js`) had been stopping at load since Phase 2,** because the stub page has no
+  `document.head`. The Phase 2 to 6 style blocks now check for it, and the story HUD checks its own elements.
+- **The 2.0 line in `/help` now lists `/story` and `/answer`.**
+
+**Tests:** `h/story.e2e.js` (88 checks):
+- a fresh save, the HUD pill, the quest log by L, by tapping the pill and by `/story`, and `/help`
+- story places kept clear of the cottage, treehouse, lighthouse, Mini Isle and lab
+- the intro cutscene: playing, moving on and skipping
+- all six chapters played through:
+  - the ghost only at night, his riddles with wrong and right answers, and `/answer`
+  - Mapa and Kelp
+  - the sea trip there and back
+  - every set of Vexbot guards, and shards they guard can't be taken
+  - gears and the workbench, and Tick's light finding the hidden shard
+  - Rook's iron and coal
+  - the Kraken
+  - Volcano Island, and Baron Vex's shield and defeat
+- the rewards, badges and Tick's shield
+- everything kept after a reload, and `/story replay`
+- an old save and an old skin loading
+- in a two-player room:
+  - the coat and title passing through the room server
+  - friends on the same step moving on together, and a far-away friend not
+  - a Vexbot knock-down passing on
+  - seeing each other's Tick
+- no story text naming Biscuit, Mochi, B&M HQ or Slinky

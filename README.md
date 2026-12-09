@@ -47,6 +47,7 @@ Type `/help` in chat for the full list. The useful ones:
 - `/kraken` calls up the Kraken. See [The Kraken raid](#the-kraken-raid).
 - `/sparktest` builds and visits the spark showroom. See [Spark 2.0](#spark-20).
 - `/farm`, `/seed`, `/cook`, `/stall`, `/jobs`, `/house` and `/visit` explain island life. See [Island life](#island-life).
+- `/story` opens the quest log for The Shattered Lantern (or press L), and `/answer <word>` answers the ghost's riddles. See [The Shattered Lantern](#the-shattered-lantern).
 - In a room, the host and admins can also use `/time`, `/weather`, `/announce`, `/freeze`, `/give` and `/kill`.
 
 ## What's in the game
@@ -116,6 +117,16 @@ To change a part's setting, right click it (on a phone, tap the place button whi
 - **The night market**: after dark, press E at one of the four stalls on the meadow to set out up to three kinds of thing at your own prices. Other players buy from you, and on your own, night owls come by now and then. Anything unsold comes back to your bag at dawn. The seed cart sells seeds.
 - **The dock noticeboard** at East Beach has three jobs a day, the same for everyone. Finish all three on days in a row to build a streak and a coin bonus.
 - **Houses**: the bed you last slept in is your spawn point and your house. Furniture (a chair you can turn into a table, sofa, bookshelf, plant, lamp, clock or wardrobe) and a guestbook make it a home. In a room, others can `/visit` it, or press 🏠 Visit by your name in the room list, and sign your guestbook.
+
+## The Shattered Lantern
+
+The island's story, in six chapters. Baron Vex has broken the Great Lantern into six shards. The ghost at the shipwreck (at night), Mapa the owl mapmaker and Skipper Kelp the otter captain help you win them back from his Vexbots. Along the way you build Tick, a clockwork robot, mend Rook, a Vexbot who changes sides, face the Kraken and storm the Baron's Vexworks on Volcano Island.
+
+- **The quest log**: press L (or tap the 🏮 pill at the top left, or type `/story`). It shows the Lantern meter, what to do next and the chapters you've finished. If you've earned the lilac car, L still calls the car, so use the pill or `/story`.
+- **The way**: the pill shows an arrow and the distance, and the map (M) marks the spot. `/story track` hides or shows them.
+- **Cutscenes**: Space, Enter or a tap for the next line, Escape or Skip to skip. `/story replay <1-6>` plays a finished chapter again.
+- **Rewards**: the Keeper's Lantern (a hand item that lights the night), the Keeper's coat (skin menu), the 🏮 Keeper title (`/story title`), Tick with every upgrade, and a badge for each chapter.
+- **Together**: in a room, friends on the same step move on together, Vexbots a friend beats go down for everyone, and you see each other's Tick. Each player's story is their own and kept in their browser.
 
 ## Multiplayer
 

@@ -239,7 +239,8 @@ const SKIN_STYLES = {
   rodStyle: ['pillars', 'swirl', 'tendrils', 'legs'],
   effect: ['none', 'embers', 'wind', 'bubbles', 'sparkles', 'smoke'],
   pet: ['none', 'hoot', 'snowy', 'goldie', 'biscuit', 'mochi', 'cinder', 'horse', 'slinky', 'goat', 'axel', 'fox', 'chimp', 'turtle', 'rat', 'bunny', 'penguin', 'hedgehog', 'otter', 'bee', 'frog', 'yak'],
-  petHatStyle: ['none', 'top', 'party', 'crown', 'bow', 'beanie', 'witch', 'santa', 'sparkler'], petCollarStyle: ['none', 'plain', 'bell', 'bandana', 'robe'], petSaddleStyle: ['none', 'plain', 'fancy']
+  petHatStyle: ['none', 'top', 'party', 'crown', 'bow', 'beanie', 'witch', 'santa', 'sparkler'], petCollarStyle: ['none', 'plain', 'bell', 'bandana', 'robe'], petSaddleStyle: ['none', 'plain', 'fancy'],
+  coat: ['none', 'keeper'], title: ['none', 'keeper']
 };
 const HEX6 = /^#[0-9a-f]{6}$/i, PX256 = /^[0-9a-f]{256}$/;
 function cleanSkin(raw) {

@@ -851,6 +851,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Dock jobs</dt><dd>Three a day on the East Beach dock’s noticeboard. Keep a streak. /jobs</dd>
         <dt>Houses</dt><dd>Your bed is your house. Furniture, a guestbook, /visit.</dd>
         <dt>Spark 2.0</dt><dd>Spark gates (AND, OR, XOR, counter, comparator, randomiser), speakers, TNT launchers, droppers and chips. Right click a part to change it. /sparktest shows them all.</dd>
+        <dt>The Shattered Lantern</dt><dd>The island’s story: six chapters to light the Great Lantern across the water from the shipwreck again. L (or tap 🏮 at the top left) for the quest log, M shows the way. /story</dd>
         <dt>The Kraken</dt><dd>/kraken calls it up by Atlantis, off the north coast. Hit its tentacles, then the gem on its head. Tridents, torpedoes, spears, bows, TNT and pet powers all work.</dd>
         <dt>Uncharted Seas</dt><dd>Swim or sail past the edge of the map. E in the water whistles up your skiff. M or /chart shows the sea chart.</dd>
         <dt>One ride at a time</dt><dd>Getting on something gets you off whatever you were on. A teleport, a knock-out or a trip to another world gets you off everything.</dd>
@@ -5298,7 +5299,7 @@ window.addEventListener('keydown',function(e){
   if(e.code==='Escape'&&car.menu){carOut();return;}
   if((e.code==='Escape'||e.code==='KeyB')&&butler.menu){e.preventDefault();closeButlerMenu(true);return;}
   if(e.code==='Escape'){if(!locked)setPlaying(false);return;}
-  if(e.code==='KeyL'){e.preventDefault();carCall();return;}
+  if(e.code==='KeyL'){e.preventDefault();if(X2.questKey&&X2.questKey())return;carCall();return;}
   if(e.code==='KeyI'){e.preventDefault();if(gear.open)closeCraft(true);else openCraft(2);return;}
   if(e.code==='KeyB'){e.preventDefault();if(butlerNear()&&isOwlOwner()){if(butler.menu)closeButlerMenu(true);else openButlerMenu();return;}openPicker();return;}
   if(e.code==='Space'||e.code.indexOf('Arrow')===0)e.preventDefault();
@@ -5475,9 +5476,10 @@ const SKIN_STYLES={
   rodStyle:['pillars','swirl','tendrils','legs'],
   effect:['none','embers','wind','bubbles','sparkles','smoke'],
   pet:['none','hoot','snowy','goldie','biscuit','mochi','cinder','horse','slinky','goat','axel','fox','chimp','turtle','rat','bunny','penguin','hedgehog','otter','bee','frog','yak'],
-  petHatStyle:['none','top','party','crown','bow','beanie','witch','santa','sparkler'],petCollarStyle:['none','plain','bell','bandana','robe'],petSaddleStyle:['none','plain','fancy']
+  petHatStyle:['none','top','party','crown','bow','beanie','witch','santa','sparkler'],petCollarStyle:['none','plain','bell','bandana','robe'],petSaddleStyle:['none','plain','fancy'],
+  coat:['none','keeper'],title:['none','keeper']
 };
-const STYLE_NAMES={witch:'Witch hat',santa:'Santa hat',sparkler:'Sparkler',robe:'Bathrobe',flame:'Flame hat',dragon:'Dragon helm',kraken:'Kraken hat',short:'Short',long:'Long',none:'None',eyes:'Eyes',smile:'Smile',visor:'Visor',cap:'Cap',beanie:'Beanie',crown:'Crown',
+const STYLE_NAMES={keeper:'Keeper’s coat',witch:'Witch hat',santa:'Santa hat',sparkler:'Sparkler',robe:'Bathrobe',flame:'Flame hat',dragon:'Dragon helm',kraken:'Kraken hat',short:'Short',long:'Long',none:'None',eyes:'Eyes',smile:'Smile',visor:'Visor',cap:'Cap',beanie:'Beanie',crown:'Crown',
   person:'Person',rod:'Rod creature',front:'Front only',all:'All sides',
   pillars:'Pillars',swirl:'Swirl',tendrils:'Tendrils',legs:'Legs',
   embers:'Embers',wind:'Wind',bubbles:'Bubbles',sparkles:'Sparkles',smoke:'Smoke',
@@ -5547,7 +5549,7 @@ function randomSkin(kind){
   return k;
 }
 /* fill gaps and drop anything malformed, so a bad skin from the network can't break the figure */
-const SKIN_DEFAULT=Object.assign({skin:'#e9b892',hair:'#5a3a22',shirt:'#3aa0d8',pants:'#2a3d66',shoes:'#1d1d22',hat:'#e0533d',hairStyle:'short',face:'eyes',hatStyle:'none',kind:'person',headWrap:'front',pet:'none',petHat:'#e0533d',petCollar:'#e0533d',petSaddle:'#8a5ad8',petHatStyle:'none',petCollarStyle:'none',petSaddleStyle:'none'},ROD_PRESETS.ember,headPreset('ember'));
+const SKIN_DEFAULT=Object.assign({skin:'#e9b892',hair:'#5a3a22',shirt:'#3aa0d8',pants:'#2a3d66',shoes:'#1d1d22',hat:'#e0533d',hairStyle:'short',face:'eyes',hatStyle:'none',kind:'person',headWrap:'front',pet:'none',petHat:'#e0533d',petCollar:'#e0533d',petSaddle:'#8a5ad8',petHatStyle:'none',petCollarStyle:'none',petSaddleStyle:'none',coat:'none',title:'none'},ROD_PRESETS.ember,headPreset('ember'));
 function cleanSkin(raw,fallback){
   const f=fallback||SKIN_DEFAULT;
   const o={},r=raw&&typeof raw==='object'?raw:{};
@@ -5558,6 +5560,8 @@ function cleanSkin(raw,fallback){
   return o;
 }
 /* the shop's hats stay locked until you buy them (read straight from storage, so it works before the shop loads) */
+/* the Keeper's coat: yours once the Great Lantern burns again (The Shattered Lantern) */
+function coatLocked(v){if(v!=='keeper')return false;try{const q=JSON.parse(localStorage.getItem('voxel-isle-story')||'null');return!(q&&q.title==='keeper');}catch(e){return true;}}
 function hatLocked(v){if(['top','party','pirate','cowboy','flame','dragon','kraken'].indexOf(v)<0)return false;try{const q=JSON.parse(localStorage.getItem('voxel-isle-coins')||'null');return!(q&&Array.isArray(q.hats)&&q.hats.indexOf(v)>=0);}catch(e){return true;}}
 function skinSwatch(k){return k.kind==='rod'?k.rod:k.shirt;}
 const mySkin=(function(){
@@ -5773,6 +5777,14 @@ function animateRod(f,yaw,pitch,speed,airborne,dt){
   updateFx(f.fx,dt);
 }
 
+/* the Keeper's coat: deep blue with gold buttons and long tails (The Shattered Lantern's reward) */
+let keeperGeo=null;
+function keeperCoat(g,add){
+  if(!keeperGeo)keeperGeo={body:new THREE.BoxGeometry(0.5,0.62,0.36),tail:new THREE.BoxGeometry(0.2,0.5,0.06),collar:new THREE.BoxGeometry(0.44,0.1,0.3),btn:new THREE.BoxGeometry(0.06,0.06,0.03)};
+  add(g,keeperGeo.body,'#1e3552',0,1.12);add(g,keeperGeo.collar,'#d9a93a',0,1.44);
+  const tl=add(g,keeperGeo.tail,'#1e3552',-0.13,0.66,-0.13),tr=add(g,keeperGeo.tail,'#1e3552',0.13,0.66,-0.13);tl.rotation.x=tr.rotation.x=0.12;
+  [1.3,1.14,0.98].forEach(function(y){add(g,keeperGeo.btn,'#f2c84a',0,y,0.185);});
+}
 function makeFigure(skin){
   const k=cleanSkin(skin);
   if(k.kind==='rod')return makeRodFigure(k);
@@ -5783,7 +5795,9 @@ function makeFigure(skin){
   add(legL,avGeo.shoe,k.shoes,0,-0.62);add(legR,avGeo.shoe,k.shoes,0,-0.62);
   add(g,avGeo.hips,k.pants,0,0.8);
   add(g,avGeo.torso,k.shirt,0,1.1);
-  const armL=add(g,avGeo.arm,k.shirt,-0.3,1.36),armR=add(g,avGeo.arm,k.shirt,0.3,1.36);
+  const sleeve=k.coat==='keeper'?'#1e3552':k.shirt;
+  if(k.coat==='keeper')keeperCoat(g,add);
+  const armL=add(g,avGeo.arm,sleeve,-0.3,1.36),armR=add(g,avGeo.arm,sleeve,0.3,1.36);
   armL.rotation.z=-0.12;armR.rotation.z=0.12;
   add(armL,avGeo.hand,k.skin,0,-0.53);add(armR,avGeo.hand,k.skin,0,-0.53);
   const head=new THREE.Group();head.position.y=1.66;g.add(head);
@@ -5843,7 +5857,7 @@ function ridePose(f,on){
 }
 function makeAvatar(p){
   const f=makeFigure(p.skin);
-  const label=makeLabel(p.name);f.g.add(label);
+  const label=makeLabel((p.skin&&p.skin.title==='keeper'?'🏮 ':'')+p.name);f.g.add(label);
   f.g.visible=false;scene.add(f.g);
   f.label=label;p.av=f;
 }
@@ -6543,6 +6557,7 @@ function buildSkinUI(){
     {label:'Trousers',color:'pants',kind:'person'},
     {label:'Shoes',color:'shoes',kind:'person'},
     {label:'Hat',style:'hatStyle',color:'hat'},
+    {label:'Coat',style:'coat',kind:'person'},
     {label:'Start from',presets:true,kind:'rod'},
     {label:'Paint your head',painter:true,kind:'rod'},
     {label:'Painting shows on',style:'headWrap',kind:'rod'},
@@ -6571,7 +6586,7 @@ function buildSkinUI(){
       const seg=document.createElement('div');seg.className='seg';
       skinCtl[gr.style]=SKIN_STYLES[gr.style].map(function(v){
         const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=STYLE_NAMES[v];b.dataset.v=v;
-        b.addEventListener('click',function(){if(gr.style==='hatStyle'&&hatLocked(v)){toast(v==='kraken'?'🔒 Beat the Kraken (/kraken) to earn the Kraken hat.':'🔒 Buy the '+STYLE_NAMES[v].toLowerCase()+' at the Island Shop, by where you start.');return;}mySkin[gr.style]=v;skinChanged();});
+        b.addEventListener('click',function(){if(gr.style==='coat'&&coatLocked(v)){toast('🔒 Finish The Shattered Lantern (press L) to earn the Keeper’s coat.');return;}if(gr.style==='hatStyle'&&hatLocked(v)){toast(v==='kraken'?'🔒 Beat the Kraken (/kraken) to earn the Kraken hat.':'🔒 Buy the '+STYLE_NAMES[v].toLowerCase()+' at the Island Shop, by where you start.');return;}mySkin[gr.style]=v;skinChanged();});
         seg.appendChild(b);return b;
       });
       box.appendChild(seg);
@@ -6600,6 +6615,7 @@ function syncSkinUI(){
   skinOpts.querySelectorAll('[data-kind]').forEach(function(el){el.hidden=el.dataset.kind!==mySkin.kind;});
   drawPainter();
   Object.keys(SKIN_STYLES).forEach(function(n){(skinCtl[n]||[]).forEach(function(b){b.classList.toggle('on',b.dataset.v===mySkin[n]);});});
+  (skinCtl.coat||[]).forEach(function(b){const lk=coatLocked(b.dataset.v);b.textContent=STYLE_NAMES[b.dataset.v]+(lk?' 🔒':'');b.classList.toggle('locked',lk);});
   (skinCtl.hatStyle||[]).forEach(function(b){const lk=hatLocked(b.dataset.v);b.textContent=STYLE_NAMES[b.dataset.v]+(lk?' 🔒':'');b.classList.toggle('locked',lk);});
   Object.keys(SKIN_COLORS).forEach(function(n){
     const c=skinCtl[n];if(!c)return;
@@ -9519,7 +9535,9 @@ const COMMANDS=[
   ['stall','','the night market’s player stalls: sell things after dark'],
   ['jobs','','the dock noticeboard’s three jobs for today, and your streak'],
   ['house','','your house: the bed you last slept in, with furniture and a guestbook'],
-  ['visit','[name]','visit someone’s house in a room (/visit me for your own)']
+  ['visit','[name]','visit someone’s house in a room (/visit me for your own)'],
+  ['story','[replay n|track|tick|title|restart yes]','The Shattered Lantern: the quest log (or press L, or tap 🏮). Replay a chapter’s cutscenes, show or hide the way, call Tick, wear the Keeper title'],
+  ['answer','<word>','answer the ghost’s riddle at the shipwreck (at night)']
 ];
 function cmdAdmin(){return!inRoom()||net.host||net.admin;}
 function runCommand(t){
@@ -9576,7 +9594,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -10410,6 +10428,7 @@ function drawMap(){
   /* (anyone in the lab's secret room shows at the spot farthest from everyone else instead) */
   net.peers.forEach(function(p){if(!p.cur)return;const dc=p.tgt&&p.tgt.sx?p.tgt:null,px=dc?dc.sx:p.cur.x,pz=dc?dc.sz:p.cur.z;if(!dc&&(labHidden(p.cur.x,p.cur.y+0.5,p.cur.z)||(p.tgt&&p.tgt.iv)))return;if(p.tgt&&peerAway(p.tgt))return;c.fillStyle=skinSwatch(p.skin);c.beginPath();c.arc(px*k,pz*k,5,0,Math.PI*2);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();c.fillStyle='#fff';c.fillText(p.name,px*k,pz*k+13);});
   if(sec.decoy){c.save();c.strokeStyle='#b48aff';c.lineWidth=2;if(c.setLineDash)c.setLineDash([4,3]);c.beginPath();c.arc(sec.decoy.x*k,sec.decoy.z*k,8,0,Math.PI*2);c.stroke();c.restore();c.fillStyle='#b48aff';c.fillText('🤫 where they see you',sec.decoy.x*k,sec.decoy.z*k-14);}
+  if(X2.mapDraw)try{X2.mapDraw(c,k);}catch(e){}
   /* you: an arrow the way you face */
   c.save();c.translate(P.x*k,P.z*k);c.rotate(-P.yaw);c.fillStyle='#ffd45e';c.beginPath();c.moveTo(0,-10);c.lineTo(7,7);c.lineTo(0,3);c.lineTo(-7,7);c.closePath();c.fill();c.strokeStyle='#14202a';c.lineWidth=2;c.stroke();c.restore();
 }
@@ -11252,6 +11271,7 @@ function frameBody(now){
   renderPreview(dt);
   camera.position.set(cam.x,cam.y,cam.z);
   camera.rotation.set(P.pitch,P.yaw,0);
+  if(X2.cam)X2.cam(camera);
   /* dying: the view drops to the ground and tips over */
   if(dead){const u=Math.min(1,(performance.now()-dead.t)/600),e=u*u*(3-2*u);camera.position.y-=e*1.25;camera.rotation.z=e*0.55;}
   else{try{const hu=(performance.now()-gear.hurtT)/300;if(hu>=0&&hu<1){const a=(1-hu)*0.06;camera.rotation.z+=(Math.random()-0.5)*a*2;camera.rotation.x+=(Math.random()-0.5)*a;camera.position.y-=(1-hu)*0.08;}}catch(e){}}
@@ -14913,6 +14933,7 @@ function labStep(prevVy,dt){
   const now=performance.now();
   if(now<labState.boots&&P.vy>7.5&&prevVy<=0.5&&!P.fly)P.vy*=1.75;
   else if(potOn('jump')&&P.vy>7.5&&prevVy<=0.5&&!P.fly)P.vy*=1.45;
+  else if(X2.tickJump&&X2.tickJump()&&P.vy>7.5&&prevVy<=0.5&&!P.fly)P.vy*=1.25;
   if(now<labState.gravity&&!P.fly&&P.vy<prevVy)P.vy=prevVy+(P.vy-prevVy)*0.35;
   /* the spring pad: jump on it and it fires you up the shaft and out on to the grass */
   if(Math.hypot(P.x-LAB.pad.x,P.z-LAB.pad.z)<1.1&&P.y<LAB.iy0+0.6&&!P.fly&&P.vy>5&&prevVy<=0.5&&(isOwlOwner()||infil())){if(MINI.cave)tubeOut();else{P.vy=Math.sqrt(2*28*(LAB.hs-LAB.iy0+1.6));labState.up=true;}}
@@ -21509,9 +21530,9 @@ const SWORD_DMG={wood:1,stone:1.5,iron:1.75,copper:2,diamond:3,spark:5};
 const ARMOR_CUT={wood:0.15,stone:0.3,iron:0.38,copper:0.45,diamond:0.6,spark:0.8};
 const MAT_INFO={wood:{icon:'🪵',name:'wood'},stone:{icon:'🪨',name:'stone'},iron:{icon:'🔩',name:'iron'},copper:{icon:'🟠',name:'copper'},diamond:{icon:'💎',name:'diamonds'},spark:{icon:'✨',name:'spark dust'},coal:{icon:'⚫',name:'coal'}};
 /* every item, in a fixed order (it's sent over the network by position) */
-const ITEM_IDS=['trident'].concat(TIERS.map(function(t){return'sword_'+t;}),['rope','shield','bow'],TIERS.map(function(t){return'spear_'+t;}),['knives','grenades','hoe','can']);
+const ITEM_IDS=['trident'].concat(TIERS.map(function(t){return'sword_'+t;}),['rope','shield','bow'],TIERS.map(function(t){return'spear_'+t;}),['knives','grenades','hoe','can','klantern']);
 function isSpear(id){return typeof id==='string'&&id.indexOf('spear_')===0;}
-function itemName(id){if(id==='hoe')return'Hoe';if(id==='can')return'Watering can';if(id==='trident')return'The King’s trident';if(id==='rope')return'Rope';if(id==='shield')return'Shield';if(id==='bow')return'Bow';if(id==='knives')return'Throwing knives';if(id==='grenades')return'Grenades';const t=id.slice(6);return TIER_NAME[t]+(isSpear(id)?' spear':' sword');}
+function itemName(id){if(id==='klantern')return'The Keeper’s Lantern';if(id==='hoe')return'Hoe';if(id==='can')return'Watering can';if(id==='trident')return'The King’s trident';if(id==='rope')return'Rope';if(id==='shield')return'Shield';if(id==='bow')return'Bow';if(id==='knives')return'Throwing knives';if(id==='grenades')return'Grenades';const t=id.slice(6);return TIER_NAME[t]+(isSpear(id)?' spear':' sword');}
 function itemDmg(id){return id==='trident'?3:(id&&(id.indexOf('sword_')===0||isSpear(id))?SWORD_DMG[id.slice(6)]:0);}
 /* Crafting recipes, Minecraft style: a pattern in the 3×3 grid (a mirror image works too), or a handful of
    things in any arrangement ("any"). Letters stand for what goes in each square. Recipes no bigger than 2×2
@@ -22147,6 +22168,7 @@ function hurtPose(fig,t0){
 }
 function takeHit(dmg,who,from){
   if(dead)return false;
+  if(X2.shield&&X2.shield(dmg,who))return false;
   const now=performance.now();
   if(now<labState.shield||now<(vault.god||0)||now<butler.shieldT){toast('🛡️ '+(who||'Something')+' hits your force field. Nothing gets through.');return false;}
   if(blocking()){
@@ -22183,7 +22205,7 @@ function swordAttack(){
   const now=performance.now(),sp=isSpear(id);if(now-gear.lastHit<(sp?600:420))return true;
   gear.lastHit=now;gear.swing++;gear.swingT=now;
   /* a spear reaches further than a sword */
-  const t=attackTarget(sp?SPEAR_REACH:3.4);if(!t)return!!(X2.krMelee&&X2.krMelee(id,dmg,sp));
+  const t=attackTarget(sp?SPEAR_REACH:3.4);if(!t)return!!((X2.storyMelee&&X2.storyMelee(id,dmg,sp))||(X2.krMelee&&X2.krMelee(id,dmg,sp)));
   if(t.dummy)dummyHit(t.dummy,dmg);
   else if(t.wisp)wispHit(t.wisp,dmg,P);
   else{netSend({t:'hit',to:t.peer.id,w:ITEM_IDS.indexOf(id)});pvpHit();}
@@ -24221,7 +24243,7 @@ function cmpTick(){
   if(T){const a=(Math.atan2(T.x-P.x,-(T.z-P.z))*180/Math.PI+360)%360;let d=((a-head+540)%360)-180;mk.style.left=(50+Math.max(-90,Math.min(90,d))/90*50)+'%';mk.hidden=false;tx.textContent=T.d!==null?Math.round(T.d)+' m to an '+T.label:'→ '+T.label;}
   else{mk.hidden=true;tx.textContent=sea.isl.length||dim.on?'every island here is charted':'';}
 }
-(function(){const st=document.createElement('style');st.textContent='#compass{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);width:min(320px,calc(100vw - 200px));height:34px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;overflow:hidden;z-index:3;pointer-events:none}#compass .cmpStrip{position:absolute;inset:0}#compass .cmpStrip span{position:absolute;top:3px;transform:translateX(-50%);font:700 12px var(--display);color:#fff}#compass .cmpMark{position:absolute;top:0;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid #ffd45e;transform:translateX(-50%)}#compass .cmpTxt{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:600 10px var(--body);color:#ffd45e}';document.head.appendChild(st);})();
+(function(){const st=document.createElement('style');st.textContent='#compass{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);width:min(320px,calc(100vw - 200px));height:34px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;overflow:hidden;z-index:3;pointer-events:none}#compass .cmpStrip{position:absolute;inset:0}#compass .cmpStrip span{position:absolute;top:3px;transform:translateX(-50%);font:700 12px var(--display);color:#fff}#compass .cmpMark{position:absolute;top:0;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid #ffd45e;transform:translateX(-50%)}#compass .cmpTxt{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:600 10px var(--body);color:#ffd45e}';if(document.head)document.head.appendChild(st);})();
 X2.cmd.compass=function(){if(invGet('compass')<1){sysChat('You don’t have a compass. You get one the first time you sail out into the Uncharted Seas.');return true;}sea.cmpOn=!sea.cmpOn;try{localStorage.setItem('voxel-isle-compass',sea.cmpOn?'1':'0');}catch(e){}sysChat('🧭 Compass '+(sea.cmpOn?'shown':'hidden')+'.');return true;};
 try{sea.cmpOn=localStorage.getItem('voxel-isle-compass')!=='0';}catch(e){}
 /* ----- the sea chart ----- */
@@ -25027,7 +25049,7 @@ X2.tick.push(krTick);
   '#krBar .krI{height:100%;background:linear-gradient(#ff7aa8,#c8306a);transition:width .25s}#krBar .krP{position:absolute;top:0;bottom:0;width:3px;background:#111}'+
   '@media (max-width:640px){#krBar{top:calc(env(safe-area-inset-top) + 96px);width:calc(100vw - 32px)}body.krOn #toast{top:142px}}'+
   '#krInk{position:absolute;inset:0;pointer-events:none;z-index:6;background:radial-gradient(circle at 50% 55%,rgba(16,8,30,.55),rgba(16,8,30,.97) 70%);opacity:0;transition:opacity .3s}';
-  document.head.appendChild(st);})();
+  if(document.head)document.head.appendChild(st);})();
 function krHud(){
   let el=$('krBar');const show=krHere()&&playing;
   if(!el){if(!show){document.body.classList.remove('krOn');return;}el=document.createElement('div');el.id='krBar';el.innerHTML='<div class="krT"><span>🐙 THE KRAKEN</span><span class="krPh"></span></div><div class="krO"><div class="krI"></div><i class="krP" style="left:33.3%"></i><i class="krP" style="left:66.6%"></i></div>';$('app').appendChild(el);}
@@ -25088,6 +25110,7 @@ function krWin(ids){
   showAnnounce('🐙 KRAKENSLAYER!','You get a Kraken trophy, 16 ink blocks and 100 coins'+(first?', and the Kraken hat (in the skin menu)':'')+'.');
   try{sndBurst(392,0.4,0.12,'triangle');setTimeout(function(){sndBurst(523,0.4,0.12,'triangle');},180);setTimeout(function(){sndBurst(784,0.6,0.12,'triangle');},360);}catch(e){}
   if(story&&story.onWin)try{story.onWin();}catch(e){console.error(e);}
+  if(X2.krWon)try{X2.krWon();}catch(e){console.error(e);}
 }
 /* the trophy and ink go in the block picker once you've won */
 function krPicks(){if(shopSave.hats.indexOf('kraken')>=0){[B.INK,B.KTROPHY].forEach(function(b){if(PICKS.indexOf(b)<0)PICKS.push(b);});}}
@@ -25486,6 +25509,7 @@ function lifeEdit(i,what){
 }
 /* what you typed in the box */
 function lifeSubmit(se,text){
+  if(se.life==='story'){riddleAnswer(text);return;}
   const b=vox[se.i];
   if(se.life==='furn'&&b===B.FURN){const k=furnKind(text);if(!k){toast('Furniture can be: '+FURN_KINDS.join(', ')+'.');return;}spSet(se.i,k+' '+furnMeta(se.i).d,true);toast(FURN_ICON[k]+' A '+k+'.');return;}
   if(se.life==='gb'&&b===B.GUESTBOOK){gbSign(se.i,text);return;}
@@ -25921,11 +25945,20 @@ X2.hint.push(function(){
 /* ----- the item slot: the hoe and the watering can ----- */
 function lifeItemIcon(c,id){
   c.font='38px system-ui';c.textAlign='center';c.textBaseline='middle';
+  if(id==='klantern'){c.fillText('🏮',32,34);return true;}
   if(id==='hoe'){c.fillText('⛏️',32,34);return true;}
   if(id==='can'){c.fillText('🚿',32,34);c.font='700 15px system-ui';c.textAlign='right';c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=3;c.strokeText(String(farmPrefs.can),58,56);c.fillText(String(farmPrefs.can),58,56);return true;}
   return false;
 }
 function lifeItemModel(id,g){
+  if(id==='klantern'){
+    const br=new THREE.MeshLambertMaterial({color:0xc8952e}),gl=new THREE.MeshBasicMaterial({color:0xffd45e});
+    const core=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.24,0.2),gl);core.position.y=0.3;g.add(core);
+    [[0.11,0.11],[-0.11,0.11],[0.11,-0.11],[-0.11,-0.11]].forEach(function(q){const b=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.3,0.04),br);b.position.set(q[0],0.3,q[1]);g.add(b);});
+    const top=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.05,0.28),br);top.position.y=0.47;g.add(top);const bot=top.clone();bot.position.y=0.14;g.add(bot);
+    const hd=new THREE.Mesh(new THREE.TorusGeometry(0.08,0.015,6,12,Math.PI),br);hd.position.y=0.5;g.add(hd);
+    return true;
+  }
   if(id==='hoe'){
     const wd=new THREE.MeshLambertMaterial({color:0x8a5a2b}),st=new THREE.MeshLambertMaterial({color:0x9da1a8});
     const sh=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.0,0.06),wd);sh.position.y=0.35;g.add(sh);
@@ -26001,6 +26034,1024 @@ if(window.__isle)window.__isle.life={
   brk:function(x,y,z){target={x:x,y:y,z:z,b:get(x,y,z),nx:0,ny:1,nz:0};breakBlock();return get(x,y,z);}
 };
 function x2Joined(){(X2.join||[]).forEach(function(f){try{f();}catch(e){}});}
+/* ============ ISLND 2.0, Phase 6: The Shattered Lantern ============ */
+/* ========== 2.0: The Shattered Lantern ==========
+   The island's story, in six chapters. Long ago the Great Lantern on the shore looking out at the shipwreck kept the
+   island's nights safe. Baron Vex has smashed it and carried its six shards off to power his Vexworks. You
+   bring them back one chapter at a time, with:
+     - the ghost at the shipwreck (the Lamplighter: he only comes out at night, and he talks in riddles)
+     - Mapa, the owl mapmaker, at her map table south-east of the meadow
+     - Skipper Kelp, the otter captain at the end of the East Beach dock, who sails you where you need to go
+     - Tick, a clockwork robot you build at the Lamplighter's old workbench by the Lantern, with light, jump and shield
+       upgrades
+     - Rook, a broken Vexbot who changes sides
+   Each chapter puts a shard back in the Lantern (the meter, top left, counts them). Your progress is your own and
+   kept in this browser; in a room, friends on the same step share it. Cutscenes move the camera along a path with
+   captions (Space or tap for the next line, Skip to skip). Everything here is drawn with meshes, so the story
+   never changes the island's blocks. */
+const STORY_KEY='voxel-isle-story';
+const story=(function(){let q={};try{q=JSON.parse(localStorage.getItem(STORY_KEY)||'{}')||{};}catch(e){q={};}
+  const n=function(v,lo,hi){v=v|0;return Math.max(lo,Math.min(hi,v));};
+  return{ch:n(q.ch,0,6),st:n(q.st,0,9),tick:n(q.tick,0,4),tickOn:q.tickOn!==false,track:q.track!==false,carry:!!q.carry,
+    gears:n(q.gears,0,9),done:Array.isArray(q.done)?q.done.filter(function(c){return c>=1&&c<=6;}).map(function(c){return c|0;}):[],
+    vb:q.vb&&typeof q.vb==='object'?q.vb:{},title:q.title==='keeper'?'keeper':'',told:!!q.told,scrap:q.scrap&&typeof q.scrap==='object'?q.scrap:{}};})();
+function storySave(){try{localStorage.setItem(STORY_KEY,JSON.stringify({ch:story.ch,st:story.st,tick:story.tick,tickOn:story.tickOn,track:story.track,carry:story.carry,gears:story.gears,done:story.done,vb:story.vb,title:story.title,told:story.told,scrap:story.scrap}));}catch(e){}}
+function storyOver(){return story.ch>=6;}
+function shardsIn(){return Math.min(6,story.done.length);}
+ITEM_INFO.gear={n:'Gear',i:'⚙️'};
+
+/* ----- where things are: worked out once from the island's shape ----- */
+const SL={ok:false};
+function stAvoid(x,z){
+  if(x>=COT.x0-8&&x<=COT.x1+8&&z>=COT.z0-8&&z<=COT.z1+8)return true;            /* the cottage's yard */
+  if(x>=TH.x0-6&&x<=TH.x1+6&&z>=TH.z0-6&&z<=TH.sz1+6)return true;              /* the treehouse */
+  if(Math.hypot(x-LH.cx,z-LH.cz)<18)return true;                                /* the lighthouse */
+  if(MINI.cx&&Math.hypot(x-MINI.cx,z-MINI.cz)<MINI.R+14)return true;           /* the Mini Isle */
+  if(x>=LAB.x0-4&&x<=LAB.x1+4&&z>=LAB.z0-4&&z<=LAB.z1+4)return true;           /* right over the lab */
+  if(Math.pow(Math.pow(Math.abs(x-80),4)+Math.pow(Math.abs(z-92),4),0.25)<FIELD_R+4)return true; /* the meadow itself */
+  return false;
+}
+/* the island as it grew: grass, sand, dirt or snow on top and open air above, so nothing lands on a runway or in a house */
+const ST_TOPS=[B.GRASS,B.SAND,B.DIRT,B.SNOW,B.GRAVEL,B.CLAY];
+function stNatural(x,h,z){
+  if(ST_TOPS.indexOf(vox[((h-1)*D+z)*W+x])<0)return false;
+  for(let y=h;y<h+4;y++){const b=vox[(y*D+z)*W+x];if(b!==B.AIR&&b!==B.LEAVES)return false;}
+  return true;
+}
+/* the nearest flat, dry patch to (x, z) within r; beach: a low one by the sea */
+function stSpot(x,z,r,beach,loose){
+  let best=null,bd=1e9;
+  for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){
+    const cx=Math.floor(x)+dx,cz=Math.floor(z)+dz,d=dx*dx+dz*dz;
+    if(d>=bd||cx<4||cz<4||cx>W-5||cz>D-5)continue;
+    const h=origHt[cz*W+cx];if(h<SEA+1||(beach&&h>SEA+3))continue;
+    let ok=true;for(let a=-1;a<=1&&ok;a++)for(let c=-1;c<=1;c++)if(Math.abs(origHt[(cz+c)*W+cx+a]-h)>1||!stNatural(cx+a,origHt[(cz+c)*W+cx+a],cz+c)){ok=false;break;}
+    if(!ok||(!loose&&stAvoid(cx,cz)))continue;
+    bd=d;best={x:cx+0.5,z:cz+0.5};
+  }
+  if(!best&&r<64)return stSpot(x,z,r+16,beach,loose);
+  if(!best)best={x:Math.floor(x)+0.5,z:Math.floor(z)+0.5};
+  best.y=groundAt(best.x,best.z);
+  return best;
+}
+function stLocs(){
+  if(SL.ok)return true;
+  if(!ready||dim.on||!origHt)return false;
+  const d=DOCKS[0];if(!d||d.x0===undefined)return false;
+  SL.lant=stSpot(SHIP.x,SHIP.z-8,24);
+  SL.mapa=stSpot(102,110,16);
+  SL.kelp={x:d.x1-1.5,y:d.top,z:d.cz+2.5};
+  SL.boat={x:d.x1+2.5,y:SEA+0.3,z:d.cz+3.5};
+  SL.s1=stSpot(170,150,26);
+  SL.scrap=[stSpot(205,95,20),stSpot(185,200,20),stSpot(135,205,20)];
+  SL.bench=stSpot(SL.lant.x+5,SL.lant.z+4,9);
+  SL.s3=stSpot(232,150,24);
+  SL.rook=stSpot(205,26,40,true);
+  SL.camp=stSpot(282,112,26);
+  SL.vol=(function(){/* Volcano Island's shore, on the side facing home */
+    let best=null,bd=1e9;for(let a=0;a<64;a++){const t=a/64*Math.PI*2;for(let r=VOL.R-1;r>4;r--){const x=Math.floor(VOL.cx+Math.cos(t)*r),z=Math.floor(VOL.cz+Math.sin(t)*r);const h=groundAt(x+0.5,z+0.5);if(h>SEA+1&&h<SEA+6){const dd=Math.hypot(x-(VOL.cx+40),z-(VOL.cz-40));if(dd<bd){bd=dd;best={x:x+0.5,y:h,z:z+0.5,t:t};}break;}}}
+    return best||{x:VOL.cx+VOL.R,y:SEA+2,z:VOL.cz,t:0};})();
+  SL.fort={x:SL.vol.x+Math.cos(SL.vol.t)*7,y:SEA+1,z:SL.vol.z+Math.sin(SL.vol.t)*7};
+  SL.ok=true;return true;
+}
+
+/* ----- the people and things: simple blocky models ----- */
+function stBox(g,w,h,dd,col,x,y,z,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),new THREE.MeshLambertMaterial(Object.assign({color:col},o||{})));m.position.set(x||0,y||0,z||0);g.add(m);return m;}
+function stTag(g,t,y){const l=makeLabel(t);l.position.set(0,y,0);l.scale.set(Math.max(1.6,t.length*0.13),0.45,1);g.add(l);return l;}
+function stOwl(){/* Mapa: a grey-blue owl in round spectacles, with a rolled map */
+  const g=new THREE.Group();
+  stBox(g,0.8,0.9,0.7,0x7f93b0,0,0.55,0);stBox(g,0.56,0.6,0.08,0xf3e6c8,0,0.5,-0.36);
+  stBox(g,0.76,0.6,0.66,0x8fa3c0,0,1.28,0);
+  [-1,1].forEach(function(s){stBox(g,0.2,0.2,0.04,0xffffff,s*0.18,1.32,-0.34);stBox(g,0.1,0.1,0.03,0x14202a,s*0.18,1.32,-0.37);
+    stBox(g,0.26,0.04,0.03,0xd4a640,s*0.18,1.44,-0.37);stBox(g,0.26,0.04,0.03,0xd4a640,s*0.18,1.2,-0.37);stBox(g,0.04,0.26,0.03,0xd4a640,s*0.31,1.32,-0.37);
+    stBox(g,0.14,0.22,0.14,0x6a7f9c,s*0.28,1.66,0);stBox(g,0.14,0.6,0.5,0x6a7f9c,s*0.45,0.6,0.02);});
+  stBox(g,0.12,0.12,0.12,0xf0a030,0,1.18,-0.4);
+  const sc=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.7,10),new THREE.MeshLambertMaterial({color:0xf3e6c8}));sc.rotation.z=Math.PI/2;sc.position.set(0,0.55,-0.5);g.add(sc);
+  [-1,1].forEach(function(s){stBox(g,0.12,0.08,0.22,0xf0a030,s*0.15,0.04,-0.06);});
+  return g;
+}
+function stOtter(){/* Skipper Kelp: a brown otter in a captain's cap */
+  const g=new THREE.Group();
+  stBox(g,0.62,0.95,0.5,0x7a5232,0,0.6,0);stBox(g,0.44,0.62,0.06,0xd8b88c,0,0.6,-0.26);
+  stBox(g,0.56,0.48,0.5,0x8a6040,0,1.3,0);stBox(g,0.36,0.22,0.08,0xd8b88c,0,1.2,-0.27);
+  [-1,1].forEach(function(s){stBox(g,0.08,0.08,0.03,0x14202a,s*0.13,1.38,-0.26);stBox(g,0.12,0.12,0.1,0x6a4428,s*0.22,1.58,0);stBox(g,0.14,0.5,0.16,0x6a4428,s*0.38,0.7,-0.05);});
+  stBox(g,0.1,0.07,0.04,0x2a1a10,0,1.27,-0.32);
+  stBox(g,0.6,0.16,0.56,0xf4f4f4,0,1.62,0);stBox(g,0.62,0.05,0.24,0x1d1d22,0,1.56,-0.34);stBox(g,0.16,0.1,0.04,0xd4a640,0,1.64,-0.29);
+  const tl=stBox(g,0.18,0.12,0.7,0x6a4428,0,0.2,0.5);tl.rotation.x=-0.3;
+  return g;
+}
+function stBoatMesh(){
+  const g=new THREE.Group();
+  stBox(g,1.8,0.5,4,0x9a5a2a,0,0.2,0);stBox(g,1.4,0.12,3.6,0xc88a4a,0,0.46,0);stBox(g,0.12,3,0.12,0x6a4022,0,1.9,0.3);
+  const sail=stBox(g,0.04,2.2,1.6,0xf4efe0,0.08,2.1,0.9);sail.material.side=THREE.DoubleSide;
+  stBox(g,0.5,0.3,0.04,0xe0533d,0.1,3.3,0.3);
+  return g;
+}
+function stTickMesh(lvl){/* Tick: a brass clockwork robot with a wind-up key */
+  const g=new THREE.Group(),brass=0xc9a04a;
+  const body=stBox(g,0.5,0.46,0.4,brass,0,0.5,0);
+  stBox(g,0.36,0.3,0.04,0x8a6a2a,0,0.5,-0.21);
+  const head=new THREE.Group();head.position.y=0.92;g.add(head);
+  stBox(head,0.42,0.36,0.38,0xd8b060);
+  const eye=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.06,14),new THREE.MeshBasicMaterial({color:0x5ae0ff}));eye.rotation.x=Math.PI/2;eye.position.set(0,0.02,-0.2);head.add(eye);
+  stBox(head,0.04,0.16,0.04,0x6a5020,0,0.26,0);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,8),new THREE.MeshBasicMaterial({color:lvl>=2?0xfff1a8:0x8a7a50}));bulb.position.y=0.36;head.add(bulb);
+  const key=new THREE.Group();key.position.set(0,0.5,0.24);g.add(key);stBox(key,0.04,0.04,0.16,0x8a6a2a,0,0,0.06);stBox(key,0.3,0.12,0.03,0x8a6a2a,0,0,0.15);
+  const legs=[-1,1].map(function(s){return stBox(g,0.12,0.28,0.14,0x8a6a2a,s*0.14,0.14,0);});
+  if(lvl>=3)[-1,1].forEach(function(s){const sp=new THREE.Mesh(new THREE.TorusGeometry(0.06,0.02,6,10),new THREE.MeshLambertMaterial({color:0x9aa4b0}));sp.rotation.x=Math.PI/2;sp.position.set(s*0.14,0.02,0);g.add(sp);});
+  let ring=null;if(lvl>=4){ring=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.03,6,24),new THREE.MeshBasicMaterial({color:0x6ad0ff,transparent:true,opacity:0.6}));ring.rotation.x=Math.PI/2;ring.position.y=0.6;g.add(ring);}
+  return{g:g,head:head,key:key,legs:legs,bulb:bulb,ring:ring,body:body};
+}
+function stVexbot(col){/* a Vexbot: a dark drone with a red V for a face */
+  const g=new THREE.Group();
+  const b=new THREE.Mesh(new THREE.SphereGeometry(0.42,14,10),new THREE.MeshLambertMaterial({color:col||0x2a2228}));b.scale.y=0.7;g.add(b);
+  [-1,1].forEach(function(s){const v=stBox(g,0.32,0.07,0.05,0xff2a3a,s*0.12,0.02,-0.4,{emissive:0x801018});v.rotation.z=s*0.5;});
+  stBox(g,0.9,0.05,0.1,0x3a3038,0,0.22,0);stBox(g,0.1,0.05,0.9,0x3a3038,0,0.22,0);
+  const rot=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.02,16),new THREE.MeshBasicMaterial({color:0xcfd6e0,transparent:true,opacity:0.35}));rot.position.y=0.28;g.add(rot);
+  stBox(g,0.14,0.14,0.14,0xffd23a,0,-0.32,0,{emissive:0x403000});
+  return g;
+}
+function stShardMesh(){
+  const g=new THREE.Group();
+  const m=new THREE.Mesh(new THREE.OctahedronGeometry(0.42,0),new THREE.MeshLambertMaterial({color:0xffe08a,emissive:0xffb020,transparent:true,opacity:0.92}));m.scale.y=1.5;g.add(m);
+  const h=new THREE.Mesh(new THREE.SphereGeometry(0.9,12,10),new THREE.MeshBasicMaterial({color:0xffd060,transparent:true,opacity:0.15,depthWrite:false}));g.add(h);
+  g.userData.core=m;return g;
+}
+function stLanternMesh(){/* the Great Lantern: a stone column with a brass cage and six shard sockets */
+  const g=new THREE.Group();
+  stBox(g,2.2,0.5,2.2,0x8a8a92,0,0.25,0);stBox(g,1.4,3.2,1.4,0x9a9aa4,0,2.1,0);stBox(g,1.9,0.3,1.9,0x7a7a84,0,3.85,0);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){stBox(g,0.12,1.6,0.12,0xc9a04a,c[0]*0.75,4.8,c[1]*0.75);});
+  stBox(g,1.8,0.2,1.8,0xc9a04a,0,5.7,0);const roof=new THREE.Mesh(new THREE.ConeGeometry(1.3,0.9,4),new THREE.MeshLambertMaterial({color:0x5a6a7a}));roof.rotation.y=Math.PI/4;roof.position.y=6.25;g.add(roof);
+  const core=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.1,0.9),new THREE.MeshLambertMaterial({color:0x3a3a44,emissive:0x000000,transparent:true,opacity:0.85}));core.position.y=4.75;g.add(core);
+  const sockets=[];for(let k=0;k<6;k++){const a=k/6*Math.PI*2,s=new THREE.Mesh(new THREE.OctahedronGeometry(0.16,0),new THREE.MeshLambertMaterial({color:0x4a4a52}));s.position.set(Math.cos(a)*0.75,3.0+0.2*(k%2),Math.sin(a)*0.75);g.add(s);sockets.push(s);}
+  const glow=new THREE.Mesh(new THREE.SphereGeometry(2.2,16,12),new THREE.MeshBasicMaterial({color:0xffd070,transparent:true,opacity:0,depthWrite:false}));glow.position.y=4.75;g.add(glow);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.4,3.5,26,16,1,true),new THREE.MeshBasicMaterial({color:0xfff0b0,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));beam.rotation.z=Math.PI/2;beam.position.set(13,4.75,0);
+  const piv=new THREE.Group();piv.position.y=0;piv.add(beam);g.add(piv);
+  g.userData={core:core,sockets:sockets,glow:glow,beam:beam,piv:piv};
+  return g;
+}
+function stBenchMesh(){
+  const g=new THREE.Group();
+  stBox(g,2,0.12,1,0x9a6a3a,0,0.9,0);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){stBox(g,0.1,0.9,0.1,0x6a4428,c[0]*0.9,0.45,c[1]*0.4);});
+  stBox(g,0.3,0.24,0.2,0x5a6066,-0.6,1.08,0);
+  [[0.2,0.2],[0.6,-0.1]].forEach(function(p){const t=new THREE.Mesh(new THREE.TorusGeometry(0.14,0.05,6,10),new THREE.MeshLambertMaterial({color:0xc9a04a}));t.rotation.x=Math.PI/2;t.position.set(p[0],1,p[1]);g.add(t);});
+  return g;
+}
+function stScrapMesh(){
+  const g=new THREE.Group();
+  stBox(g,1.4,0.5,1.0,0x4a4248,0,0.25,0);const a=stBox(g,0.8,0.5,0.7,0x3a3238,0.2,0.7,0.1);a.rotation.y=0.6;
+  const v=stBox(g,0.3,0.06,0.05,0x802028,-0.3,0.6,-0.5);v.rotation.z=0.4;
+  const t=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.07,6,10),new THREE.MeshLambertMaterial({color:0xc9a04a}));t.position.set(-0.4,0.62,0.2);g.add(t);
+  return g;
+}
+function stCampMesh(){/* the Vexworks outpost: crates, a red flag and a cage */
+  const g=new THREE.Group();
+  [[-3,-2],[3,-2.5],[-2.5,3]].forEach(function(p,k){stBox(g,1.4,1.2,1.4,k%2?0x4a4248:0x5a3036,p[0],0.6,p[1]);stBox(g,1.5,0.1,0.2,0xff3a4a,p[0],1.0,p[1]-0.7);});
+  stBox(g,0.1,4,0.1,0x3a3a40,3,2,3);const fl=stBox(g,1.2,0.7,0.04,0xc0202c,3.6,3.6,3);fl.material.side=THREE.DoubleSide;
+  const cage=new THREE.Group();g.add(cage);
+  for(let k=0;k<8;k++){const a=k/8*Math.PI*2;stBox(cage,0.06,1.6,0.06,0x2a2a30,Math.cos(a)*0.7,0.8,Math.sin(a)*0.7);}
+  stBox(cage,1.6,0.08,1.6,0x2a2a30,0,1.6,0);
+  g.userData.cage=cage;return g;
+}
+function stFortMesh(){/* the Vexworks: a black and red fortress on Volcano Island */
+  const g=new THREE.Group(),dark=0x2a2430,red=0xa0202c;
+  [[-6,0,0.6,7,12],[6,0,0.6,7,12],[0,-6,12,7,0.6]].forEach(function(w){stBox(g,w[2],w[3],w[4],dark,w[0],w[3]/2,w[1]);});
+  [[-6,-6],[6,-6]].forEach(function(p){stBox(g,2.2,10,2.2,dark,p[0],5,p[1]);stBox(g,2.4,0.5,2.4,red,p[0],10.2,p[1]);});
+  stBox(g,12.2,0.5,0.7,red,0,7.2,-6);stBox(g,3,4,0.2,0x401018,0,2,-5.7);
+  const sign=makeLabel('⚙️ THE VEXWORKS ⚙️');sign.position.set(0,8.6,-6.4);sign.scale.set(4.6,0.8,1);g.add(sign);
+  return g;
+}
+function stVexFigure(holo){/* Baron Vex: a purple coat, a top hat, a monocle */
+  const fig=makeFigure({skin:'#e8c4a0',hair:'#2a2a2a',shirt:'#5a2a7a',pants:'#2a1a3a',shoes:'#111111',hat:'#1d1d22',hairStyle:'short',face:'visor',hatStyle:'top',kind:'person'});
+  if(holo)fig.g.traverse(function(m){if(m.isMesh&&m.material){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=0.55;m.material.depthWrite=false;if(m.material.color)m.material.color.lerp(new THREE.Color(0xff5aff),0.5);}});
+  return fig;
+}
+function stMechMesh(){
+  const g=new THREE.Group();
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.1,1.2,12),new THREE.MeshLambertMaterial({color:0x3a2a44}));base.position.y=0.6;g.add(base);
+  stBox(g,3.6,0.3,0.5,0xa0202c,0,0.7,0);
+  [-1,1].forEach(function(s){const arm=stBox(g,0.4,0.4,1.8,0x2a2430,s*1.9,0.9,-0.4);arm.rotation.y=s*0.2;stBox(g,0.6,0.6,0.4,0xff3a4a,s*2.05,0.9,-1.4,{emissive:0x600010});});
+  const fl=new THREE.Mesh(new THREE.ConeGeometry(0.7,1.2,10),new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:0.7}));fl.rotation.x=Math.PI;fl.position.y=-0.5;g.add(fl);
+  const vex=stVexFigure(false);vex.g.position.y=0.9;g.add(vex.g);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1.25,16,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0x9fe0ff,transparent:true,opacity:0.25,depthWrite:false}));dome.position.y=1.2;g.add(dome);
+  const shield=new THREE.Mesh(new THREE.SphereGeometry(2.8,18,14),new THREE.MeshBasicMaterial({color:0x5ab0ff,transparent:true,opacity:0.22,depthWrite:false}));shield.position.y=1.4;g.add(shield);
+  g.userData={flame:fl,shield:shield};
+  return g;
+}
+
+/* ----- the chapters ----- */
+const CHAPTERS=[
+  {n:'The light goes out',i:'🕯️',sum:'The Great Lantern is dark. The ghost at the shipwreck sends you to Mapa, and you win back the first shard from two Vexbots.'},
+  {n:'Charting the dark',i:'🗺️',sum:'Skipper Kelp sails you out to the eastern sea, where the second shard washed up on an uncharted island.'},
+  {n:'Tick',i:'⚙️',sum:'You build Tick, a clockwork friend with a light in his head, and his light finds the third shard in the dark woods.'},
+  {n:'The broken Vexbot',i:'🤖',sum:'You mend Rook, a Vexbot who would rather help than fight. He gives Tick springs and shows you the Baron’s outpost.'},
+  {n:'From the deep',i:'🐙',sum:'The Baron wakes the Kraken. You beat it for the fifth shard, and Rook gives Tick a shield.'},
+  {n:'The Vexworks',i:'🌋',sum:'You storm the Baron’s fortress on Volcano Island, beat Baron Vex and bring the last shard home. The Lantern burns again, and the ghost remembers his name.'}
+];
+const ST_SEA=13;            /* the sector straight east of home */
+const RIDDLES=[
+  {q:'I have a heart of fire and a coat of glass. I sleep all day and work all night. What am I?',a:['lantern','a lantern','the lantern','lamp','a lamp','light','a light','candle'],hint:'It hangs, it glows, it begins with L…'},
+  {q:'I have teeth but never bite. I turn and turn but never fight. Inside a clock I make it tick. What am I?',a:['gear','gears','a gear','cog','cogs','a cog','cogwheel'],hint:'Clocks are full of them. It begins with G…'},
+  {q:'The more of me there is, the less you see. What am I?',a:['dark','darkness','the dark','fog','the darkness','night','mist'],hint:'It falls every evening. It begins with D…'}
+];
+/* guards: a set of Vexbots round a spot */
+const VB_SETS={g1:{n:2,hp:6},g2:{n:3,hp:6},g4:{n:4,hp:8},g6:{n:6,hp:8},boss:{n:2,hp:6}};
+function stIsland(){const a=seaPlan(seaSeed(),ST_SEA);return a&&a[0]?a[0]:null;}
+function inStSea(){return dim.on&&dim.kind==='sea'&&sea.s===ST_SEA;}
+function ghostPos(){if(ship.ghost&&ship.ghostOn){const g=ship.ghost.g.position;return{x:g.x,y:g.y,z:g.z};}const m=shipCell(-2,0);return{x:m.x+0.5,y:SEA+1.5,z:m.z+0.5};}
+function nightIn(){const h=envHour();if(h>=20||h<5)return 0;return Math.round((20-h)*DAY_S/24/60);}
+function ghostLine(){const m=nightIn();return m?' He only rises at night: 20:00 to 05:00 (about '+m+' minute'+(m===1?'':'s')+' from now'+(survival()?'':'; /time night skips ahead')+').':'';}
+/* what you're doing now: words for the quest log, where to go, and which world that's in */
+function stStep(){
+  const c=story.ch,s=story.st;if(!stLocs())return null;
+  const L=SL,lant={x:L.lant.x,y:L.lant.y,z:L.lant.z};
+  const home=function(t,extra){return{t:t,at:lant,w:'h',extra:extra};};
+  const bring=function(){return inStSea()?{t:'Sail home: Skipper Kelp’s boat is waiting off the island’s west shore. Then bring the shard to the Great Lantern.',at:stBoatSea(),w:'s'+ST_SEA}:home('Bring the shard home to the Great Lantern across the water from the shipwreck.');};
+  if(c===0){
+    if(s===0)return home('Go and see the Great Lantern on the shore, looking out at the shipwreck.');
+    if(s===1)return{t:'Talk to the ghost at the shipwreck.'+ghostLine(),at:ghostPos(),w:'h'};
+    if(s===2)return{t:'Find Mapa the mapmaker, at her map table south-east of the meadow.',at:L.mapa,w:'h'};
+    if(s===3)return{t:'Win back the first shard. Two Vexbots guard it!',at:L.s1,w:'h',set:'g1'};
+    return bring();
+  }
+  if(c===1){
+    if(s===0)return{t:'Ask Mapa where the next shard fell.',at:L.mapa,w:'h'};
+    if(s===1)return{t:'Find Skipper Kelp at the end of the East Beach dock.',at:L.kelp,w:'h'};
+    if(s===2){const I=stIsland();return inStSea()?{t:'Find the shard on the island. Three Vexbots guard it!',at:I?{x:I.cx,y:SEA+4,z:I.cz}:null,w:'s'+ST_SEA,set:'g2'}:{t:'Ask Skipper Kelp (East Beach dock) to sail you back out to the eastern sea.',at:L.kelp,w:'h'};}
+    return bring();
+  }
+  if(c===2){
+    if(s===0)return{t:'Ask the ghost at the shipwreck what to do next.'+ghostLine(),at:ghostPos(),w:'h'};
+    if(s===1){const k=L.scrap.findIndex(function(p,j){return!story.scrap[j];});return{t:'Collect 6 gears from the Vexbot wrecks Mapa marked ('+story.gears+' of 6).',at:k>=0?L.scrap[k]:L.bench,w:'h'};}
+    if(s===2)return{t:'Build Tick at the old workbench beside the Great Lantern.',at:L.bench,w:'h'};
+    if(s===3)return{t:'Find the third shard in the dark woods to the east. Only Tick’s light can show it.',at:L.s3,w:'h',vague:true};
+    return bring();
+  }
+  if(c===3){
+    if(s===0)return{t:'Something crashed on the north beach. Go and see.',at:L.rook,w:'h'};
+    if(s===1)return{t:'Mend the broken Vexbot: bring him 4 iron and 4 coal ('+Math.min(4,invGet('iron'))+' iron, '+Math.min(4,invGet('coal'))+' coal).',at:L.rook,w:'h'};
+    if(s===2)return{t:'Raid the Vexworks outpost in the eastern hills: beat its four Vexbots.',at:L.camp,w:'h',set:'g4'};
+    if(s===3)return{t:'Take the shard from the cage.',at:L.camp,w:'h'};
+    return bring();
+  }
+  if(c===4){
+    if(s===0)return{t:'Ask the ghost at the shipwreck about the Baron’s plan.'+ghostLine(),at:ghostPos(),w:'h'};
+    if(s===1)return home('Go to the Great Lantern and face what the Baron sends.');
+    if(s===2)return{t:'Beat the Kraken!',at:{x:kr.cx||KR.x,y:SEA+2,z:kr.cz||KR.z},w:'h'};
+    return bring();
+  }
+  if(c===5){
+    if(s===0)return{t:'Ask Skipper Kelp (East Beach dock) to sail you to Volcano Island.',at:L.kelp,w:'h'};
+    if(s===1)return{t:'Storm the Vexworks: beat its six Vexbot guards.',at:L.fort,w:'h',set:'g6'};
+    if(s===2)return{t:'Beat Baron Vex! Hit him when Rook knocks his shield down.',at:L.fort,w:'h'};
+    return bring();
+  }
+  return null;
+}
+function stBoatSea(){const I=stIsland();return I?{x:I.cx-I.r-4,y:SEA+0.5,z:I.cz}:null;}
+function stSetAt(set){return set==='g1'?SL.s1:set==='g2'?(function(){const I=stIsland();return I?{x:I.cx,y:SEA+4,z:I.cz}:null;})():set==='g4'?SL.camp:set==='g6'||set==='boss'?SL.fort:null;}
+
+/* moving on: the next step (and a word to friends in a room on the same one) */
+function stAdvance(fromFriend){
+  const c=story.ch,s=story.st;
+  if(!fromFriend)lifeSend('story',{act:'step',ch:c,st:s,w:myWorld(),x:Math.round(P.x),z:Math.round(P.z)});
+  story.st++;storySave();stDirty();
+  stOnStep();
+}
+/* things that happen as a step begins */
+function stOnStep(){
+  const c=story.ch,s=story.st;
+  if(c===2&&s===3&&story.tick<2){story.tick=2;storySave();tickRebuild();}
+  if(c===4&&s===3&&story.tick<4){story.tick=4;storySave();tickRebuild();}
+}
+/* a shard goes back in the Lantern: the chapter is done */
+function stShardHome(){
+  const c=story.ch;story.carry=false;
+  if(story.done.indexOf(c+1)<0)story.done.push(c+1);
+  achieve('lantern'+(c+1));
+  const fin=c===5;
+  story.ch=c+1;story.st=0;storySave();stDirty();lanternLook();
+  lifeSend('story',{act:'shard',ch:c,w:myWorld(),x:Math.round(P.x),z:Math.round(P.z)});
+  if(fin){cutPlay('finale',stFinale);return;}
+  cutPlay('shard',function(){showAnnounce('🏮 '+shardsIn()+' of 6','Chapter '+(c+1)+', '+CHAPTERS[c].n+', is done. Next: '+CHAPTERS[c+1].n+'. (L for the quest log.)');});
+}
+function stFinale(){
+  if(gear.items.indexOf('klantern')<0){gear.items.push('klantern');gearSave();}
+  story.title='keeper';story.tick=4;storySave();tickRebuild();
+  mySkin.title='keeper';if(mySkin.kind!=='rod')mySkin.coat='keeper';try{skinChanged();}catch(e){}
+  addCoins(250,'the Great Lantern burns again');
+  achieve('keeper');
+  showAnnounce('🏮 KEEPER OF THE LANTERN','The Keeper’s Lantern (your hand, 0), the Keeper’s coat (skin menu), the Keeper title and a fully upgraded Tick are yours.');
+}
+
+/* ----- Vexbots ----- */
+const VB={list:[],set:null};
+function vbClear(){VB.list.forEach(function(b){if(b.g.parent)b.g.parent.remove(b.g);});VB.list=[];VB.set=null;}
+function vbSpawn(set,at){
+  vbClear();VB.set=set;
+  const S=VB_SETS[set],down=story.vb[set]|0;
+  for(let k=0;k<S.n;k++){
+    const a=k/S.n*Math.PI*2,x=at.x+Math.cos(a)*3.5,z=at.z+Math.sin(a)*3.5,y=groundAt(x,z)+1.6;
+    const g=stVexbot();g.position.set(x,y,z);scene.add(g);dimLayer(g);
+    VB.list.push({set:set,k:k,g:g,x:x,y:y,z:z,hx:x,hz:z,hp:S.hp,max:S.hp,down:k<down,zapT:1+Math.random()*2,t:Math.random()*6});
+    if(k<down)g.visible=false;
+  }
+}
+function guardsDone(set){return(story.vb[set]|0)>=VB_SETS[set].n;}
+function vbLeft(){return VB.list.filter(function(b){return!b.down;}).length;}
+function vbHit(b,dmg){
+  if(b.down)return;
+  b.hp-=dmg;hurtSparks(b.x,b.y,b.z);try{sndBurst(900,0.06,0.18,'square');}catch(e){}
+  const dx=b.x-P.x,dz=b.z-P.z,l=Math.hypot(dx,dz)||1;b.x+=dx/l*1.2;b.z+=dz/l*1.2;
+  if(b.hp<=0)vbDown(b,true);
+}
+function vbDown(b,mine){
+  if(b.down)return;b.down=true;b.g.visible=false;
+  try{pembPuff(b.x,b.y-0.5,b.z);}catch(e){}
+  if(b.set!=='boss'){story.vb[b.set]=(story.vb[b.set]|0)+1;storySave();}
+  if(mine){lifeSend('story',{act:'vb',set:b.set,k:b.k});if(Math.random()<0.5&&story.ch>=2)gainItem('gear',1);}
+  const left=vbLeft();
+  if(b.set!=='boss')toast(left?'🤖 Vexbot down! '+left+' to go.':'🤖 That’s all of them!');
+  if(!left&&b.set!=='boss'){
+    const c=story.ch,s=story.st;
+    if(c===3&&s===2){stAdvance(true);stDirty();toast('🔓 The cage swings open. Take the shard!');}
+    else if(c===5&&s===1){stAdvance(true);cutPlay('vex',bossStart);}
+    else toast('✨ The shard is free. Grab it!');
+  }
+}
+/* swinging a sword or spear at them */
+X2.storyMelee=function(id,dmg,sp){
+  const reach=sp?5:3.8,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let best=null,bd=reach;
+  VB.list.forEach(function(b){if(b.down)return;const dx=b.x-P.x,dz=b.z-P.z,d=Math.hypot(dx,dz);if(d>bd||Math.abs(b.y-P.y-1)>2.6)return;if(d>0.6&&(dx*fx+dz*fz)/d<0.4)return;bd=d;best=b;});
+  if(best){vbHit(best,dmg);return true;}
+  if(BOSS.on&&!BOSS.shield){const dx=BOSS.x-P.x,dz=BOSS.z-P.z,d=Math.hypot(dx,dz);if(d<reach+2.2&&Math.abs(BOSS.y-P.y)<5){bossHit(dmg);return true;}}
+  return false;
+};
+function vbTick(dt){
+  const st=stStep(),want=st&&st.set&&(st.w===myWorld())?st.set:null;
+  if(want&&want!==VB.set){const at=stSetAt(want);if(at&&Math.hypot(P.x-at.x,P.z-at.z)<70)vbSpawn(want,at);}
+  if(!want&&VB.set&&VB.set!=='boss')vbClear();
+  if(VB.set&&VB.set!=='boss'&&want===VB.set){const at=stSetAt(want);if(at&&Math.hypot(P.x-at.x,P.z-at.z)>90)vbClear();}
+  const now=performance.now();
+  VB.list.forEach(function(b){
+    if(b.down)return;
+    b.t+=dt;
+    const dx=P.x-b.x,dz=P.z-b.z,d=Math.hypot(dx,dz),chase=d<14&&!cut.on&&!dead;
+    let tx=b.hx+Math.cos(b.t*0.7+b.k)*2,tz=b.hz+Math.sin(b.t*0.7+b.k)*2;
+    if(chase&&d>2.4){tx=P.x-dx/d*2.4;tz=P.z-dz/d*2.4;}
+    const mx=tx-b.x,mz=tz-b.z,ml=Math.hypot(mx,mz),sp=chase?3.4:1.4;
+    if(ml>0.05){const k=Math.min(1,sp*dt/ml);b.x+=mx*k;b.z+=mz*k;}
+    const gy=groundAt(b.x,b.z)+1.4+Math.sin(b.t*2.2)*0.2;b.y+=(Math.max(gy,chase?P.y+1.2:gy)-b.y)*Math.min(1,dt*3);
+    b.g.position.set(b.x,b.y,b.z);b.g.rotation.y=Math.atan2(-dx,-dz);
+    b.zapT-=dt;
+    if(chase&&d<7&&b.zapT<=0){b.zapT=2.2+Math.random();vbZap(b);}
+  });
+}
+function vbZap(b){
+  const g=new THREE.Group(),pts=[];for(let k=0;k<=6;k++){const u=k/6;pts.push(new THREE.Vector3(b.x+(P.x-b.x)*u+(k&&k<6?(Math.random()-0.5)*0.5:0),b.y+(P.y+1-b.y)*u+(k&&k<6?(Math.random()-0.5)*0.5:0),b.z+(P.z-b.z)*u));}
+  const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xff4a5a}));g.add(ln);scene.add(g);dimLayer(g);
+  setTimeout(function(){scene.remove(g);ln.geometry.dispose();},160);
+  try{sndBurst(1800,0.08,0.12,'sawtooth');}catch(e){}
+  if(survival())takeHit(1,'A Vexbot',{x:b.x,z:b.z});else hurtSparks(P.x,P.y+1,P.z);
+}
+
+/* ----- Baron Vex ----- */
+const BOSS={on:false,g:null,hp:0,max:0,x:0,y:0,z:0,t:0,shield:true,shT:0,boltT:3,bolts:[],adds:0,bar:null};
+function bossStart(){
+  if(BOSS.on||!SL.ok)return;
+  const n=Math.max(1,inRoom()?1+Array.from(net.peers.values()).filter(function(p){return p.cur&&Math.hypot(p.cur.x-SL.fort.x,p.cur.z-SL.fort.z)<40;}).length:1);
+  BOSS.on=true;BOSS.max=BOSS.hp=40*(1+0.5*(n-1));BOSS.t=0;BOSS.shield=true;BOSS.shT=8;BOSS.boltT=3;BOSS.adds=0;
+  BOSS.x=SL.fort.x;BOSS.z=SL.fort.z;BOSS.y=SL.fort.y+4;
+  BOSS.g=stMechMesh();BOSS.g.position.set(BOSS.x,BOSS.y,BOSS.z);scene.add(BOSS.g);
+  stRookAt(SL.fort.x+Math.cos(SL.vol.t)*-3,SL.fort.z+Math.sin(SL.vol.t)*-3);
+  stBar(true);
+  showAnnounce('🎩 BARON VEX','“You want your little light back? Come and take it!”');
+}
+function bossHit(dmg){
+  if(!BOSS.on)return;
+  BOSS.hp=Math.max(0,BOSS.hp-dmg);hurtSparks(BOSS.x,BOSS.y+1,BOSS.z);try{sndBurst(300,0.1,0.2,'square');}catch(e){}
+  const q=Math.floor(4*(1-BOSS.hp/BOSS.max));
+  if(q>BOSS.adds&&BOSS.hp>0){BOSS.adds=q;vbSpawn('boss',{x:BOSS.x,z:BOSS.z});toast('🎩 “Vexbots! Get them!”');}
+  if(BOSS.hp<=0)bossWin(true);
+}
+function bossEnd(){
+  if(BOSS.g&&BOSS.g.parent)BOSS.g.parent.remove(BOSS.g);BOSS.g=null;BOSS.on=false;
+  BOSS.bolts.forEach(function(b){if(b.m.parent)b.m.parent.remove(b.m);});BOSS.bolts=[];
+  if(VB.set==='boss')vbClear();stBar(false);
+}
+function bossWin(mine){
+  if(!BOSS.on)return;
+  const at={x:BOSS.x,y:BOSS.y,z:BOSS.z};bossEnd();
+  if(mine)lifeSend('story',{act:'boss'});
+  story.carry=true;stAdvance(true);
+  cutPlay('vexwin',function(){toast('🏮 The last shard! Take it home to the Great Lantern.');});
+  try{pembPuff(at.x,at.y,at.z);}catch(e){}
+}
+function bossTick(dt){
+  if(!BOSS.on)return;
+  if(story.ch!==5||story.st!==2||dim.on||Math.hypot(P.x-SL.fort.x,P.z-SL.fort.z)>80){bossEnd();return;}
+  BOSS.t+=dt;
+  BOSS.x=SL.fort.x+Math.cos(BOSS.t*0.35)*5;BOSS.z=SL.fort.z+Math.sin(BOSS.t*0.35)*5;BOSS.y=SL.fort.y+3.2+Math.sin(BOSS.t*1.3)*0.5;
+  const g=BOSS.g;g.position.set(BOSS.x,BOSS.y,BOSS.z);g.rotation.y=Math.atan2(-(P.x-BOSS.x),-(P.z-BOSS.z));
+  g.userData.flame.scale.y=0.8+Math.random()*0.4;
+  /* the shield: up, then Rook hacks it down for a few seconds */
+  BOSS.shT-=dt;
+  if(BOSS.shT<=0){BOSS.shield=!BOSS.shield;BOSS.shT=BOSS.shield?8:5;if(!BOSS.shield){toast('🤖 Rook: “Shield’s down! Hit him now!”');try{sndBurst(520,0.2,0.15,'triangle');}catch(e){}}else toast('🎩 “Ha! Shield’s back up!”');}
+  g.userData.shield.visible=BOSS.shield;
+  /* bolts: slow red orbs you can dodge */
+  BOSS.boltT-=dt;
+  if(BOSS.boltT<=0&&!cut.on){BOSS.boltT=2.2;const m=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,8),new THREE.MeshBasicMaterial({color:0xff3a5a}));m.position.set(BOSS.x,BOSS.y+1,BOSS.z);scene.add(m);
+    const dx=P.x-BOSS.x,dy=P.y+1-(BOSS.y+1),dz=P.z-BOSS.z,l=Math.hypot(dx,dy,dz)||1;BOSS.bolts.push({m:m,vx:dx/l*9,vy:dy/l*9,vz:dz/l*9,t:0});}
+  BOSS.bolts=BOSS.bolts.filter(function(b){
+    b.t+=dt;b.m.position.x+=b.vx*dt;b.m.position.y+=b.vy*dt;b.m.position.z+=b.vz*dt;
+    const p=b.m.position;
+    if(Math.hypot(p.x-P.x,p.y-P.y-1,p.z-P.z)<0.9){scene.remove(b.m);if(survival())takeHit(1.5,'Baron Vex',{x:BOSS.x,z:BOSS.z});else hurtSparks(P.x,P.y+1,P.z);return false;}
+    if(b.t>3){scene.remove(b.m);return false;}
+    return true;
+  });
+  stBar(true);
+}
+function stBar(on){
+  let el=$('stBoss');
+  if(!on){if(el)el.hidden=true;return;}
+  if(!el){el=document.createElement('div');el.id='stBoss';el.innerHTML='<b>🎩 Baron Vex</b><div class="stbBar"><i></i></div><span></span>';$('app').appendChild(el);}
+  el.hidden=false;el.querySelector('i').style.width=(100*BOSS.hp/Math.max(1,BOSS.max)).toFixed(1)+'%';el.querySelector('span').textContent=BOSS.shield?'🛡️ shielded':'⚡ shield down!';
+}
+
+/* ----- Rook ----- */
+const ROOK={g:null,fixed:false};
+function stRookAt(x,z){
+  if(!ROOK.g){ROOK.g=stVexbot(0x6a7078);ROOK.g.children.forEach(function(m){if(m.material&&m.material.emissive&&m.material.color.getHex()===0xff2a3a){m.material=m.material.clone();m.material.color.setHex(0x5ad1ff);m.material.emissive.setHex(0x104060);}});stTag(ROOK.g,'🤖 Rook',1.1);scene.add(ROOK.g);}
+  ROOK.g.position.set(x,groundAt(x,z)+1.4,z);ROOK.g.rotation.z=0;ROOK.g.visible=true;
+}
+
+/* ----- Tick ----- */
+const TK={m:null,lvl:-1,x:0,y:0,z:0,yaw:0,t:0,light:null,shT:0,peers:new Map()};
+function tickRebuild(){
+  if(TK.m&&TK.m.g.parent)TK.m.g.parent.remove(TK.m.g);TK.m=null;TK.light=null;TK.lvl=-1;
+  tickSend();
+}
+function tickWith(){return story.tick>0&&story.tickOn&&!!TK.m&&TK.m.g.visible&&Math.hypot(TK.x-P.x,TK.z-P.z)<8;}
+function tickFollow(o,tx,ty,tz,dt,fast){
+  const dx=tx-o.x,dz=tz-o.z,d=Math.hypot(dx,dz);
+  if(d>30){o.x=tx;o.z=tz;o.y=ty;}
+  else if(d>0.2){const k=Math.min(1,(fast?6:3.5)*dt);o.x+=dx*k;o.z+=dz*k;}
+  const gy=Math.max(groundAt(o.x,o.z),ty-4);o.y+=(gy-o.y)*Math.min(1,dt*8);
+  if(d>0.3)o.yaw=Math.atan2(-dx,-dz);
+  return d;
+}
+function tickAnim(m,o,d,t,lvl){
+  m.g.position.set(o.x,o.y+(d>0.5?Math.abs(Math.sin(t*9))*0.12:0),o.z);m.g.rotation.y=o.yaw;
+  m.key.rotation.z=t*3;m.legs[0].position.y=0.14+(d>0.5?Math.sin(t*12)*0.05:0);m.legs[1].position.y=0.14-(d>0.5?Math.sin(t*12)*0.05:0);
+  if(m.ring){m.ring.rotation.z=t;m.ring.material.opacity=0.35+0.25*Math.sin(t*3);}
+}
+function tickTick(dt){
+  const want=story.tick>0&&story.tickOn&&!dead;
+  if(!want){if(TK.m)TK.m.g.visible=false;return;}
+  if(!TK.m||TK.lvl!==story.tick){if(TK.m&&TK.m.g.parent)TK.m.g.parent.remove(TK.m.g);TK.m=stTickMesh(story.tick);TK.lvl=story.tick;scene.add(TK.m.g);TK.m.g.traverse(function(o){o.layers.enable(1);});TK.x=P.x+1;TK.z=P.z+1;TK.y=P.y;TK.light=null;}
+  TK.m.g.visible=!cut.on||cut.showTick;
+  TK.t+=dt;
+  const bx=P.x+Math.sin(P.yaw)*1.6+Math.cos(P.yaw)*0.9,bz=P.z+Math.cos(P.yaw)*1.6-Math.sin(P.yaw)*0.9;
+  const d=tickFollow(TK,bx,P.y,bz,dt,false);
+  tickAnim(TK.m,TK,d,TK.t,story.tick);
+  /* his light: on at night once he has it */
+  const lit=story.tick>=2&&(envDark()||(dim.on&&dim.kind!=='sea'));
+  if(lit&&!TK.light){TK.light=new THREE.PointLight(0xffe8a0,1.3,14,1.6);TK.light.position.set(0,1.3,0);TK.m.g.add(TK.light);TK.light.layers.enable(1);}
+  if(TK.light)TK.light.visible=lit;
+  if(TK.m.bulb)TK.m.bulb.material.color.setHex(lit?0xfff1a8:0x8a7a50);
+}
+/* Tick's springs: a higher jump while he's with you */
+X2.tickJump=function(){return story.tick>=3&&tickWith();};
+/* Tick's shield: stops one hit every 20 seconds */
+X2.shield=function(dmg,who){
+  if(story.tick<4||!tickWith())return false;
+  const now=performance.now();if(now<TK.shT)return false;
+  TK.shT=now+20000;
+  if(TK.m&&TK.m.ring){TK.m.ring.scale.setScalar(3);setTimeout(function(){if(TK.m&&TK.m.ring)TK.m.ring.scale.setScalar(1);},400);}
+  toast('🛡️ Tick’s shield stops '+(who?who+'’s':'the')+' hit! (It’s ready again in 20 seconds.)');
+  try{sndBurst(1200,0.12,0.2,'triangle');}catch(e){}
+  return true;
+};
+function tickSend(){if(inRoom())lifeSend('tick',{l:story.tickOn?story.tick:0});}
+X2.game=X2.game||{};
+X2.game.tick=function(by,d){
+  if(by===net.you||!d)return;const l=Math.max(0,Math.min(4,d.l|0));
+  const q=TK.peers.get(by);if(q&&q.m.g.parent)q.m.g.parent.remove(q.m.g);
+  if(!l){TK.peers.delete(by);return;}
+  const m=stTickMesh(l);scene.add(m.g);m.g.traverse(function(o){o.layers.enable(1);});m.g.visible=false;
+  TK.peers.set(by,{m:m,l:l,x:0,y:0,z:0,yaw:0,t:0,on:false});
+};
+function tickPeers(dt){
+  TK.peers.forEach(function(q,id){
+    const p=net.peers.get(id);
+    if(!p||!p.cur||!p.av){q.m.g.visible=false;if(!p){if(q.m.g.parent)q.m.g.parent.remove(q.m.g);TK.peers.delete(id);}return;}
+    q.m.g.visible=p.av.g.visible;if(!q.m.g.visible)return;
+    if(!q.on){q.x=p.cur.x+1;q.z=p.cur.z+1;q.y=p.cur.y;q.on=true;}
+    q.t+=dt;const d=tickFollow(q,p.cur.x+1.2,p.cur.y,p.cur.z+1.2,dt,true);tickAnim(q.m,q,d,q.t,q.l);
+  });
+}
+X2.join=X2.join||[];X2.join.push(function(){tickSend();});
+
+/* ----- the props on the island ----- */
+const SW={made:false,o:{},shard:null,shardFor:'',seaShard:null,seaBoat:null,seaBots:false,volBoat:null,bub:null,bubT:0};
+function stWorldMake(){
+  if(SW.made||!stLocs())return;
+  SW.made=true;
+  const add=function(k,g,p,yaw,tag,ty){g.position.set(p.x,p.y,p.z);if(yaw!==undefined)g.rotation.y=yaw;if(tag)stTag(g,tag,ty||2.4);scene.add(g);SW.o[k]=g;return g;};
+  add('lant',stLanternMesh(),SL.lant,0,'🏮 The Great Lantern',7.2);
+  const owl=new THREE.Group();owl.add(stOwl());const tb=new THREE.Group();stBox(tb,1.6,0.1,1,0x9a6a3a,0,0.9,0);stBox(tb,1.4,0.02,0.8,0xf3e6c8,0,0.96,0);stBox(tb,0.1,0.9,0.1,0x6a4428,-0.7,0.45,-0.4);stBox(tb,0.1,0.9,0.1,0x6a4428,0.7,0.45,0.4);stBox(tb,0.1,0.9,0.1,0x6a4428,-0.7,0.45,0.4);stBox(tb,0.1,0.9,0.1,0x6a4428,0.7,0.45,-0.4);tb.position.set(0,0,-1.3);owl.add(tb);
+  add('mapa',owl,SL.mapa,Math.PI,'🗺️ Mapa the mapmaker',2.3);
+  add('kelp',stOtter(),SL.kelp,-Math.PI/2,'⚓ Skipper Kelp',2.3);
+  add('boat',stBoatMesh(),SL.boat,0);
+  add('bench',stBenchMesh(),SL.bench,0,'🔧 Tinker’s bench',1.8);
+  SW.o.scraps=SL.scrap.map(function(p,k){const g=stScrapMesh();g.position.set(p.x,p.y,p.z);g.rotation.y=k*1.7;stTag(g,'⚙️ Vexbot wreck',1.6);scene.add(g);return g;});
+  add('camp',stCampMesh(),SL.camp,0);
+  add('fort',stFortMesh(),SL.fort,-SL.vol.t-Math.PI/2);
+  add('volBoat',stBoatMesh(),{x:SL.vol.x+Math.cos(SL.vol.t)*4,y:SEA+0.3,z:SL.vol.z+Math.sin(SL.vol.t)*4},SL.vol.t);
+  lanternLook();
+}
+/* the Lantern's look: lit sockets for the shards that are home, and a glow, and a beam once it's whole */
+function lanternLook(){
+  const g=SW.o.lant;if(!g)return;const u=g.userData,n=shardsIn();
+  u.sockets.forEach(function(s,k){s.material.color.setHex(k<n?0xffd060:0x4a4a52);if(s.material.emissive)s.material.emissive.setHex(k<n?0xa06000:0);});
+  u.core.material.emissive.setHex(n?(n>=6?0xffc040:0x604010+0x101000*n):0);
+  u.glow.material.opacity=n>=6?0.22:n*0.025;u.beam.material.opacity=n>=6?0.16:0;
+}
+function stShow(k,on){const g=SW.o[k];if(g)g.visible=on;}
+function stWorldTick(dt){
+  if(!SW.made){stWorldMake();if(!SW.made)return;}
+  const home=!dim.on,c=story.ch,s=story.st,t=performance.now()/1000;
+  const near=function(p,r){return Math.hypot(cam.x-p.x,cam.z-p.z)<(r||170);};
+  stShow('lant',home&&near(SL.lant,260));
+  stShow('mapa',home&&near(SL.mapa));stShow('kelp',home&&near(SL.kelp));stShow('boat',home&&near(SL.boat));
+  stShow('bench',home&&story.ch>=2&&near(SL.bench));
+  SW.o.scraps.forEach(function(g,k){g.visible=home&&c===2&&s<=1&&!story.scrap[k]&&near(SL.scrap[k]);});
+  stShow('camp',home&&c===3&&near(SL.camp));
+  if(SW.o.camp)SW.o.camp.userData.cage.visible=!(c===3&&s>=3);
+  stShow('fort',home&&c>=5&&near(SL.fort,220));stShow('volBoat',home&&c>=5&&near(SL.fort,220));
+  /* the Lantern turns its beam at night once it's whole */
+  if(SW.o.lant){const u=SW.o.lant.userData;u.piv.rotation.y=t*0.5;u.beam.visible=shardsIn()>=6&&envDark();u.glow.scale.setScalar(1+Math.sin(t*2)*0.04);}
+  /* Mapa bobs; Kelp looks out to sea */
+  if(SW.o.mapa)SW.o.mapa.children[0].rotation.y=Math.sin(t*0.7)*0.3;
+  /* Rook: lying broken on the beach, then waiting by the Lantern */
+  if(home&&(c===3&&s<=1)){stRookAt(SL.rook.x,SL.rook.z);ROOK.g.rotation.z=s===0||s===1?1.2:0;ROOK.g.position.y=SL.rook.y+0.4;}
+  else if(home&&((c===3&&s>=2)||c===4||(c===5&&s!==2)||c>=6)){const a=SL.lant;stRookAt(a.x+2.5,a.z+1.5);}
+  else if(ROOK.g&&!BOSS.on)ROOK.g.visible=false;
+  if(ROOK.g&&ROOK.g.visible&&!(c===3&&s<=1))ROOK.g.position.y+=Math.sin(t*2)*0.004;
+  /* the shard you're after */
+  const want=stShardWant();
+  if(want!==SW.shardFor){if(SW.shard&&SW.shard.parent)SW.shard.parent.remove(SW.shard);SW.shard=null;SW.shardFor=want;
+    if(want&&want!=='sea'){const p=stShardPos();SW.shard=stShardMesh();SW.shard.position.set(p.x,p.y+1,p.z);scene.add(SW.shard);}}
+  if(SW.shard){SW.shard.rotation.y=t*1.5;SW.shard.position.y=stShardPos().y+1+Math.sin(t*2)*0.15;
+    let vis=home;if(want==='s3')vis=home&&tickWith()&&story.tick>=2&&Math.hypot(TK.x-SL.s3.x,TK.z-SL.s3.z)<9;
+    if(want==='s1'&&!guardsDone('g1'))vis=home;SW.shard.visible=vis;}
+  /* out at sea: the shard, its guards and Kelp's boat on the eastern island */
+  if(inStSea()){
+    const I=stIsland();
+    if(SW.seaBoat&&sea.objs.indexOf(SW.seaBoat)<0){SW.seaBoat=null;SW.seaShard=null;}
+    if(I&&!SW.seaBoat){const b=stBoatSea();SW.seaBoat=seaAdd(stBoatMesh());SW.seaBoat.position.set(b.x,SEA+0.3,b.z);stTag(SW.seaBoat,'⚓ Skipper Kelp’s boat',4);dimLayer(SW.seaBoat);}
+    if(I&&c===1&&s===2&&!SW.seaShard&&groundAt(I.cx,I.cz)>SEA+1){SW.seaShard=seaAdd(stShardMesh());dimLayer(SW.seaShard);}
+    if(SW.seaShard){const y=groundAt(I.cx,I.cz);SW.seaShard.position.set(I.cx,y+1+Math.sin(t*2)*0.15,I.cz);SW.seaShard.rotation.y=t*1.5;SW.seaShard.visible=c===1&&s===2;}
+  }else{SW.seaBoat=null;SW.seaShard=null;}
+  if(SW.bub&&performance.now()>SW.bubT){if(SW.bub.parent)SW.bub.parent.remove(SW.bub);SW.bub=null;}
+}
+function stShardWant(){const c=story.ch,s=story.st;if(c===0&&s===3)return's1';if(c===1&&s===2)return'sea';if(c===2&&s===3)return's3';if(c===3&&s===3)return'camp';return'';}
+function stShardPos(){const w=SW.shardFor;return w==='s1'?SL.s1:w==='s3'?SL.s3:w==='camp'?SL.camp:SL.s1;}
+/* a speech bubble over someone */
+function stSay(at,who,text,col){
+  if(SW.bub&&SW.bub.parent)SW.bub.parent.remove(SW.bub);
+  SW.bub=makeBubble(text,who,col||'#ffd45e');SW.bub.position.set(at.x,at.y+(at.h||2.9),at.z);scene.add(SW.bub);dimLayer(SW.bub);SW.bubT=performance.now()+7000;
+  sysChat((who?who+': ':'')+text);
+}
+
+/* ----- E: talking and taking things ----- */
+function stNear(p,r){return!!p&&Math.hypot(P.x-p.x,P.z-p.z)<(r||2.8)&&Math.abs(P.y-p.y)<4;}
+function stUse(){
+  if(!SL.ok||cut.on)return false;
+  const c=story.ch,s=story.st;
+  /* out at sea: Kelp's boat home, and the shard */
+  if(inStSea()){
+    const b=stBoatSea();
+    if(b&&Math.hypot(P.x-b.x,P.z-b.z)<5){cutPlay('ferry',function(){seaHome(SL.kelp.x-1,SL.kelp.z);P.y=SL.kelp.y+0.1;toast('⚓ Back at the East Beach dock.');});return true;}
+    const I=stIsland();
+    if(c===1&&s===2&&I&&Math.hypot(P.x-I.cx,P.z-I.cz)<2.6){if(!guardsDone('g2')){toast('🤖 The Vexbots won’t let you near it! Beat them first.');return true;}stTake();return true;}
+    return false;
+  }
+  if(dim.on)return false;
+  /* the ghost (at night) */
+  if(ghostNear()&&(((c===0&&s===1)||(c===2&&s===0)||(c===4&&s===0)))){riddleAsk(c===0?0:c===2?1:2);return true;}
+  if(stNear(SL.mapa,3)){mapaTalk();return true;}
+  if(stNear(SL.kelp,3)){kelpTalk();return true;}
+  if(stNear({x:SL.vol.x+Math.cos(SL.vol.t)*4,y:SEA+1,z:SL.vol.z+Math.sin(SL.vol.t)*4},5)&&c>=5){cutPlay('ferry',function(){P.x=SL.kelp.x-1;P.z=SL.kelp.z;P.y=SL.kelp.y+0.1;P.vx=P.vy=P.vz=0;toast('⚓ Back at the East Beach dock.');});return true;}
+  if(stNear(SL.lant,3.5)){
+    if(story.carry){stShardHome();return true;}
+    if(c===4&&s===1){stKrakenGo();return true;}
+    stSay({x:SL.lant.x,y:SL.lant.y+4,z:SL.lant.z},'','🏮 '+shardsIn()+' of 6 shards are home.'+(shardsIn()>=6?' It burns bright.':''));return true;
+  }
+  if(c===2&&s<=1){const k=SL.scrap.findIndex(function(p,j){return!story.scrap[j]&&stNear(p,2.8);});if(k>=0){
+    if(s===0){toast('⚙️ A smashed Vexbot. There are gears in it, but what would you do with them? (Ask the ghost first.)');return true;}
+    story.scrap[k]=1;story.gears=Math.min(6,story.gears+2);gainItem('gear',2);storySave();stDirty();
+    toast('⚙️ You pull two gears out of the wreck ('+story.gears+' of 6).');
+    if(story.gears>=6)stAdvance();
+    return true;}}
+  if(c===2&&s===2&&stNear(SL.bench,3)){
+    if(invGet('gear')<6&&story.gears<6){toast('⚙️ You need 6 gears.');return true;}
+    invTake('gear',Math.min(6,invGet('gear')));story.tick=2;storySave();
+    cutPlay('tick',function(){stAdvance();tickSend();showAnnounce('⚙️ Tick is ready!','He follows you around and lights the dark. /story tick sends him home or calls him back.');});
+    return true;
+  }
+  if(c===2&&s===3&&SW.shard&&SW.shard.visible&&stNear(SL.s3,2.8)){stTake();return true;}
+  if(c===3&&s===0&&stNear(SL.rook,3.5)){cutPlay('rook',function(){stAdvance();});return true;}
+  if(c===3&&s===1&&stNear(SL.rook,3.5)){
+    const fi=invGet('iron'),fc=invGet('coal');
+    if(fi<4||fc<4){stSay({x:SL.rook.x,y:SL.rook.y,z:SL.rook.z},'🤖 Rook','…need… 4 iron… 4 coal… (you have '+fi+' iron and '+fc+' coal)','#8fd0ff');return true;}
+    invTake('iron',4);invTake('coal',4);story.tick=Math.max(story.tick,3);storySave();
+    cutPlay('rookfix',function(){stAdvance();tickRebuild();showAnnounce('🤖 Rook is on your side','Tick has springs now: jump higher while he’s with you.');});
+    return true;
+  }
+  if(c===0&&s===3&&stNear(SL.s1,2.8)){if(!guardsDone('g1')){toast('🤖 The Vexbots won’t let you near it! Beat them first.');return true;}stTake();return true;}
+  if(c===3&&s===3&&stNear(SL.camp,3)){stTake();return true;}
+  return false;
+}
+X2.e.push(stUse);
+function stTake(){
+  story.carry=true;stAdvance();
+  if(SW.shard){try{pembPuff(SW.shard.position.x,SW.shard.position.y,SW.shard.position.z);}catch(e){}}
+  try{sndBurst(660,0.2,0.15,'triangle');setTimeout(function(){sndBurst(990,0.3,0.15,'triangle');},140);}catch(e){}
+  showAnnounce('✨ A shard of the Lantern!','Take it home to the Great Lantern across the water from the shipwreck.');
+}
+function mapaTalk(){
+  const c=story.ch,s=story.st,at={x:SL.mapa.x,y:SL.mapa.y,z:SL.mapa.z,h:2.6},say=function(t){stSay(at,'🦉 Mapa',t,'#bcd0ff');};
+  if(c===0&&s===2){
+    const armed=gear.items.some(function(id){return itemDmg(id)>0;});
+    if(!armed){gear.items.push('sword_wood');gearSave();}
+    say('A shard of the Lantern? Hoo! My maps glow where it fell: in the middle of the island. Vexbots are guarding it'+(armed?', so take your sword.':'. Here, take this wooden sword.'));stAdvance();return;}
+  if(c===1&&s===0){say('My maps say the second shard fell in the sea and drifted east, to an island nobody has charted. You’ll need a boat. Try Skipper Kelp on the East Beach dock.');stAdvance();return;}
+  if(c===2&&s===1){say('Gears? There are three Vexbot wrecks about. I’ve marked them on your map.');return;}
+  if(c===2&&s===3){say('The third shard is in the woods to the east, but it doesn’t shine on its own. Tick’s light should find it.');return;}
+  const tips=['Hoo! Every map is a story you haven’t read yet.','I’ve mapped every hill on this island. Twice.','If you’re lost, press M. Then you’re only a little bit lost.','The Lantern used to light my maps at night. I miss it.'];
+  say(storyOver()?'You did it! The Lantern’s light reaches my maps again.':tips[Math.floor(Math.random()*tips.length)]);
+}
+function kelpTalk(){
+  const c=story.ch,s=story.st,at={x:SL.kelp.x,y:SL.kelp.y,z:SL.kelp.z,h:2.6},say=function(t){stSay(at,'⚓ Skipper Kelp',t,'#ffc98a');};
+  if((c===1&&s===1)||(c===1&&s===2&&!dim.on)){
+    say('An otter never says no to an adventure! Hop aboard!');
+    cutPlay('ferry',kelpSea);
+    if(c===1&&s===1)stAdvance();
+    return;}
+  if(c===5&&s===0){say('Volcano Island? The Baron’s lair? …Fine. But I’m not getting out of the boat.');cutPlay('ferry',function(){stAdvance();P.x=SL.vol.x;P.z=SL.vol.z;P.y=SL.vol.y+0.2;P.vx=P.vy=P.vz=0;P.fly=false;toast('🌋 Volcano Island. Kelp’s boat waits by the shore to take you home.');});return;}
+  if(c>=5&&!dim.on&&!storyOver()){say('Back to Volcano Island? Hop in!');cutPlay('ferry',function(){P.x=SL.vol.x;P.z=SL.vol.z;P.y=SL.vol.y+0.2;P.vx=P.vy=P.vz=0;P.fly=false;});return;}
+  const tips=['Ahoy! Fine weather for a sail.','Never trust a seagull. Never.','I can sail anywhere. Except up.','The seas are bigger than they look from the dock.'];
+  say(tips[Math.floor(Math.random()*tips.length)]);
+}
+function kelpSea(){
+  const I=stIsland();if(!I){toast('The sea is too rough today.');return;}
+  const b=stBoatSea();
+  if(!seaGo(ST_SEA,b.x+2,b.z,-Math.PI/2)){toast('⚓ Kelp can’t sail just now. Try again in a moment.');return;}
+  toast('⚓ The eastern sea. Swim ashore and find the shard. Kelp’s boat waits here to take you home.');
+}
+
+/* ----- the ghost's riddles: answer in the chat box ----- */
+const RQ={k:-1,wrong:0};
+function riddleAsk(k){
+  RQ.k=k;RQ.wrong=0;
+  const g=ghostPos(),r=RIDDLES[k];
+  stSay({x:g.x,y:g.y,z:g.z,h:3.4},'👻 The ghost','A riddle for ye, if ye want my help. '+r.q,'#7fe6ff');
+  signEdit={i:-1,r:0,spark:true,life:'story'};
+  openChat('');
+  const el=$('chatIn');if(el){el.placeholder='Your answer to the ghost’s riddle, then Enter';el.maxLength=40;}
+}
+function riddleAnswer(text){
+  const k=RQ.k;if(k<0)return;
+  const a=String(text||'').toLowerCase().replace(/[^a-z ]/g,'').trim(),r=RIDDLES[k],g=ghostPos(),at={x:g.x,y:g.y,z:g.z,h:3.4};
+  if(!a)return;
+  if(r.a.indexOf(a)<0){RQ.wrong++;stSay(at,'👻 The ghost','Nay… '+(RQ.wrong>=2?r.hint:'think on it, and ask me again.'),'#7fe6ff');return;}
+  RQ.k=-1;
+  const c=story.ch;
+  cutPlay(k===0?'ghost1':k===1?'ghost2':'ghost3',function(){if(story.ch===c)stAdvance();});
+}
+X2.cmd.answer=function(arg){if(RQ.k<0||!ghostNear()){sysChat('Answer the ghost’s riddle at the shipwreck, at night (E to talk to him).');return true;}riddleAnswer(arg);return true;};
+
+/* ----- the Kraken (chapter 5) ----- */
+const SK={t:0,won:false};
+function stKrakenGo(){
+  if(kr.on){toast('🐙 The Kraken is already up. Go and beat it!');if(story.st===1)stAdvance();return;}
+  cutPlay('kraken',function(){SK.t=performance.now();SK.won=false;if(story.ch===4&&story.st===1)stAdvance();krStart({story:{onWin:function(){},onEnd:function(){}}});});
+}
+X2.krWon=function(){if(story.ch===4&&story.st===2){SK.won=true;story.carry=true;stAdvance(true);showAnnounce('✨ The fifth shard!','It was in the Kraken’s ink sac. Rook makes Tick a shield from the ink, too. Take the shard home to the Lantern.');}};
+function stKrakenTick(){
+  if(story.ch===4&&story.st===2&&!kr.on&&performance.now()-SK.t>8000&&!SK.won){story.st=1;storySave();stDirty();toast('🐙 The Kraken got away. Go back to the Great Lantern to face it again.');}
+}
+
+/* ----- cutscenes: the camera moves along a path while people talk ----- */
+const cut={on:false,keys:[],i:0,t:0,cb:null,el:null,props:[],from:null,showTick:false,name:''};
+function cutOrbit(a,r,h,ang){return[a.x+Math.cos(ang)*r,a.y+h,a.z+Math.sin(ang)*r];}
+function cutHolo(at,yaw){const f=stVexFigure(true);f.g.position.set(at.x,at.y,at.z);f.g.rotation.y=yaw||0;f.g.scale.setScalar(1.6);scene.add(f.g);dimLayer(f.g);cut.props.push(f.g);return f;}
+function cutGhost(at){const f=makeGhost();f.g.position.set(at.x,at.y,at.z);scene.add(f.g);dimLayer(f.g);cut.props.push(f.g);return f;}
+const CUTS={
+  intro:function(){const a=SL.lant,L=[a.x,a.y+4.5,a.z],sea=Math.atan2(SHIP.z-a.z,SHIP.x-a.x);
+    return[{p:cutOrbit(a,26,14,sea),l:L,d:0},
+      {p:cutOrbit(a,16,8,sea+0.6),l:L,d:5,say:'Long ago, the Great Lantern kept the island’s nights safe. Ships found their way home by its light.'},
+      {p:cutOrbit(a,9,5,sea+1.1),l:L,d:4.5,say:'Then, one night, it went dark.'},
+      {p:cutOrbit(a,7,3,sea+1.5),l:[a.x,a.y+2.4,a.z+2.5],d:5,who:'🎩 Baron Vex',say:'Ha! Your little Lantern’s six shards power my Vexworks now. Good luck finding them, islanders!',fx:function(){cutHolo({x:a.x,y:a.y,z:a.z+2.5},Math.PI+sea);}},
+      {p:cutOrbit(a,12,6,sea+1.9),l:[SHIP.x,SEA+2,SHIP.z],d:5,say:'Maybe the ghost at the shipwreck remembers how it was made. He only comes out at night.'}];},
+  ghost1:function(){const g=ghostPos(),L=[g.x,g.y+1.6,g.z];
+    return[{p:[g.x+5,g.y+2.5,g.z+5],l:L,d:0},
+      {p:[g.x+3.5,g.y+2,g.z+3.5],l:L,d:4.5,who:'👻 The ghost',say:'Aye… a lantern. I kept one once, long ago. Or I think I did.'},
+      {p:[g.x-3.5,g.y+2.5,g.z+3.5],l:L,d:5,who:'👻 The ghost',say:'The first shard fell where the owls draw the world. Find Mapa the mapmaker, south-east of the meadow.'}];},
+  ghost2:function(){const g=ghostPos(),L=[g.x,g.y+1.6,g.z];
+    return[{p:[g.x+5,g.y+2.5,g.z-5],l:L,d:0},
+      {p:[g.x+3.5,g.y+2,g.z-3.5],l:L,d:4.5,who:'👻 The ghost',say:'Gears, aye. A helper made of gears could see in the dark, where the third shard hides.'},
+      {p:[g.x-3,g.y+3,g.z-3.5],l:L,d:5,who:'👻 The ghost',say:'Pull gears from the Baron’s broken Vexbots, and build it at the old workbench beside the Lantern. It was mine once, I think.'}];},
+  ghost3:function(){const g=ghostPos(),L=[g.x,g.y+1.6,g.z];
+    return[{p:[g.x-5,g.y+2.5,g.z+5],l:L,d:0},
+      {p:[g.x-3.5,g.y+2,g.z+3.5],l:L,d:4.5,who:'👻 The ghost',say:'The dark, aye. The Baron has woken something in the deep, and it hates the light.'},
+      {p:[g.x+3,g.y+3,g.z+3.5],l:L,d:5,who:'👻 The ghost',say:'Stand by the Lantern and face it. I’ll be watching from the wreck.'}];},
+  shard:function(){const a=SL.lant,L=[a.x,a.y+4.5,a.z],t0=performance.now()/1000*0.2;
+    return[{p:cutOrbit(a,8,5,t0),l:L,d:0},
+      {p:cutOrbit(a,6,4.5,t0+1.2),l:L,d:4.5,say:'The shard clicks into place. '+shardsIn()+' of 6: the Lantern glows a little brighter.',fx:function(){lanternLook();try{sndBurst(523,0.3,0.12,'triangle');setTimeout(function(){sndBurst(784,0.5,0.12,'triangle');},200);}catch(e){}}}];},
+  ferry:function(){const b=SL.boat,L=[b.x,b.y+1.5,b.z];
+    return inStSea()?[{p:[P.x+6,P.y+5,P.z+6],l:[P.x,P.y+1,P.z],d:0},{p:[P.x+3,P.y+8,P.z-6],l:[P.x,P.y,P.z],d:2.5,who:'⚓ Skipper Kelp',say:'Home we go! Hold on to your hat!'}]
+      :[{p:[b.x-6,b.y+4,b.z+7],l:L,d:0},{p:[b.x+5,b.y+3,b.z+6],l:L,d:3,who:'⚓ Skipper Kelp',say:'Hop aboard! Hold on to your hat!'}];},
+  tick:function(){const a=SL.bench,L=[a.x,a.y+1,a.z];
+    return[{p:[a.x+4,a.y+3,a.z+4],l:L,d:0,fx:function(){cut.showTick=true;}},
+      {p:[a.x+2.5,a.y+2,a.z+3],l:L,d:3.5,say:'Click… whirr… tick-tock!',fx:function(){TK.x=a.x;TK.z=a.z+1.2;TK.y=a.y;}},
+      {p:[a.x+1.5,a.y+1.6,a.z+3],l:[a.x,a.y+0.8,a.z+1.2],d:5,who:'⚙️ Tick',say:'Hello! I’m Tick. I tick. And I have a light in my head! Shall we find some shards?'}];},
+  rook:function(){const a=SL.rook,L=[a.x,a.y+0.8,a.z];
+    return[{p:[a.x+5,a.y+3,a.z+5],l:L,d:0},
+      {p:[a.x+2.5,a.y+1.5,a.z+2.5],l:L,d:5,who:'🤖 The Vexbot',say:'…system… damaged… Don’t… scrap… me…'},
+      {p:[a.x-2.5,a.y+1.8,a.z+2.5],l:L,d:5,who:'🤖 Rook',say:'Unit name: Rook. Repairs needed: 4 iron… 4 coal… Help… please?'}];},
+  rookfix:function(){const a=SL.rook,L=[a.x,a.y+1.2,a.z];
+    return[{p:[a.x+4,a.y+2.5,a.z+4],l:L,d:0,fx:function(){if(ROOK.g){ROOK.g.rotation.z=0;ROOK.g.position.y=a.y+1.4;}cut.showTick=true;}},
+      {p:[a.x+3,a.y+2,a.z+3],l:L,d:5,who:'🤖 Rook',say:'Systems online. The Baron built me to fight. I would rather help.'},
+      {p:[a.x-3,a.y+2,a.z+3],l:L,d:5,who:'🤖 Rook',say:'His outpost is in the eastern hills, with the fourth shard. And, Tick, hold still… there. Springs!'},
+      {p:[a.x-2,a.y+1.5,a.z+3.5],l:L,d:3.5,who:'⚙️ Tick',say:'Boing! Tick-tock-boing!'}];},
+  kraken:function(){const a=SL.lant,L=[a.x,a.y+3,a.z],to=Math.atan2((KR.z)-a.z,(KR.x)-a.x);
+    return[{p:cutOrbit(a,9,4,to+Math.PI),l:L,d:0},
+      {p:cutOrbit(a,7,3.5,to+Math.PI-0.5),l:[a.x,a.y+2.4,a.z+2.5],d:5,who:'🎩 Baron Vex',say:'Still at it? Then say hello to my pet. I found it at the bottom of the sea!',fx:function(){cutHolo({x:a.x,y:a.y,z:a.z+2.5},0);}},
+      {p:cutOrbit(a,4,8,to+Math.PI),l:[a.x+Math.cos(to)*40,SEA+3,a.z+Math.sin(to)*40],d:4.5,say:'Out at sea, something huge stirs in the deep…'}];},
+  vex:function(){const f=SL.fort,L=[f.x,f.y+4,f.z];
+    return[{p:[f.x+14,f.y+8,f.z+14],l:L,d:0},
+      {p:[f.x+9,f.y+6,f.z+9],l:L,d:5,who:'🎩 Baron Vex',say:'So you made it to my Vexworks. Impressive, for an islander.',fx:function(){cutHolo({x:f.x,y:f.y+1,z:f.z},Math.PI/4);}},
+      {p:[f.x+6,f.y+4,f.z+8],l:L,d:4.5,who:'🎩 Baron Vex',say:'But my Vex-Mech has a shield nothing can get through!'},
+      {p:[f.x-6,f.y+4,f.z+8],l:[f.x,f.y+2,f.z],d:4.5,who:'🤖 Rook',say:'Nothing except me. I’ll knock his shield down. Hit him while it’s off!'}];},
+  vexwin:function(){const f=SL.fort,L=[f.x,f.y+4,f.z];let pod=null;
+    return[{p:[f.x+10,f.y+5,f.z+10],l:L,d:0,fx:function(){pod=stMechMesh();pod.userData.shield.visible=false;pod.scale.setScalar(0.6);pod.position.set(f.x,f.y+3,f.z);scene.add(pod);cut.props.push(pod);}},
+      {p:[f.x+8,f.y+4,f.z+8],l:L,d:4.5,who:'🎩 Baron Vex',say:'Curses! My beautiful machine! This isn’t over, Keeper!'},
+      {p:[f.x+12,f.y+8,f.z+12],l:[f.x,f.y+30,f.z],d:3.5,say:'The Baron’s escape pod rockets off over the sea.',fx:function(){const t0=performance.now();(function up(){if(!pod||!pod.parent)return;const u=(performance.now()-t0)/1000;pod.position.y=f.y+3+u*u*8;pod.position.x=f.x+u*6;if(u<3.5)requestAnimationFrame(up);})();}},
+      {p:[f.x+5,f.y+3,f.z+5],l:[f.x,f.y+1,f.z],d:3.5,say:'Something bright drops into the sand: the last shard!'}];},
+  finale:function(){const a=SL.lant,L=[a.x,a.y+4.5,a.z],sea=Math.atan2(SHIP.z-a.z,SHIP.x-a.x),gh={x:a.x+Math.cos(sea)*3,y:a.y+0.4,z:a.z+Math.sin(sea)*3};
+    return[{p:cutOrbit(a,10,5,sea+1),l:L,d:0},
+      {p:cutOrbit(a,8,6,sea+1.6),l:L,d:5,say:'The sixth shard clicks into place, and the Great Lantern blazes into light!',fx:function(){lanternLook();try{[523,659,784,1047].forEach(function(f,k){setTimeout(function(){sndBurst(f,0.5,0.12,'triangle');},k*160);});}catch(e){}}},
+      {p:cutOrbit(a,7,3,sea+0.4),l:[gh.x,gh.y+2,gh.z],d:5,who:'👻 The ghost',say:'Six shards. It burns again, just as it did when I was alive.',fx:function(){cutGhost(gh);}},
+      {p:cutOrbit(a,6,3,sea+0.1),l:[gh.x,gh.y+2,gh.z],d:6,who:'👻 Orrin',say:'I remember now. I was never a captain. My name is Orrin, and I was the Lamplighter.'},
+      {p:cutOrbit(a,6,3.5,sea-0.3),l:[gh.x,gh.y+2,gh.z],d:6,who:'👻 Orrin',say:'The night the Baron broke the Lantern, a ship ran onto the rocks. I’ve watched over it ever since.'},
+      {p:cutOrbit(a,8,4,sea-0.7),l:[gh.x,gh.y+2,gh.z],d:5.5,who:'👻 Orrin',say:'Keep the light, Keeper. It’s yours now.'},
+      {p:cutOrbit(a,30,16,sea),l:L,d:6,say:'The Great Lantern shines out over the sea once more. THE END.'}];}
+};
+const CUT_FOR=[['intro','ghost1','shard'],['ferry','shard'],['ghost2','tick','shard'],['rook','rookfix','shard'],['ghost3','kraken','shard'],['ferry','vex','vexwin','finale']];
+function cutPlay(name,cb){
+  if(cut.on)cutEnd(true);
+  if(!SL.ok||!CUTS[name]||!playing||(window.__isle&&window.__isle.noCuts)){if(cb)try{cb();}catch(e){console.error(e);}return;}
+  let keys=null;try{keys=CUTS[name]();}catch(e){console.error(e);}
+  if(!keys||!keys.length){if(cb)cb();return;}
+  cut.on=true;cut.name=name;cut.keys=keys;cut.i=0;cut.t=0;cut.cb=cb||null;cut.props=[];cut.showTick=false;
+  cut.from={p:keys[0].p,l:keys[0].l};
+  let el=$('stCut');
+  if(!el){el=document.createElement('div');el.id='stCut';el.innerHTML='<div class="cbar top"></div><div class="cbar bot"><div class="csay"><b></b><span></span></div><button type="button" class="ghost cskip">Skip ⏭</button></div>';$('app').appendChild(el);
+    el.querySelector('.cskip').addEventListener('click',function(e){e.stopPropagation();cutEnd(false);});
+    el.addEventListener('click',function(){cutNext();});}
+  el.hidden=false;cut.el=el;
+  cutKey();
+}
+function cutKey(){
+  const k=cut.keys[cut.i];if(!k)return;
+  if(k.fx)try{k.fx();}catch(e){console.error(e);}
+  const el=cut.el;el.querySelector('.csay b').textContent=k.who||'';el.querySelector('.csay span').textContent=k.say||'';el.querySelector('.csay').style.visibility=k.say?'visible':'hidden';
+}
+function cutNext(){if(!cut.on)return;const k=cut.keys[cut.i];if(k){cut.from={p:k.p,l:k.l};}cut.i++;cut.t=0;if(cut.i>=cut.keys.length){cutEnd(false);return;}cutKey();}
+function cutEnd(quiet){
+  if(!cut.on)return;
+  for(;cut.i<cut.keys.length;cut.i++){const k=cut.keys[cut.i];if(k.fx&&cut.i>0&&k.fx.length===0&&/lanternLook/.test(String(k.fx)))try{k.fx();}catch(e){}}
+  cut.on=false;cut.props.forEach(function(o){if(o.parent)o.parent.remove(o);});cut.props=[];
+  if(cut.el)cut.el.hidden=true;
+  const cb=cut.cb;cut.cb=null;
+  if(cb&&!quiet)try{cb();}catch(e){console.error(e);}
+  else if(cb&&quiet)try{cb();}catch(e){console.error(e);}
+}
+function cutTick(dt){
+  if(!cut.on)return;
+  keys.clear();P.vx=P.vz=0;
+  const k=cut.keys[cut.i];if(!k){cutEnd(false);return;}
+  cut.t+=dt;
+  const dur=k.d||0.01;
+  if(cut.t>=dur+(k.say?Math.max(0,(k.say.length-60)/30):0)){cutNext();}
+}
+X2.cam=function(camera){
+  if(!cut.on)return;
+  const k=cut.keys[cut.i];if(!k)return;
+  const u0=Math.min(1,cut.t/(k.d||0.01)),u=u0*u0*(3-2*u0),f=cut.from;
+  const lp=function(a,b){return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];};
+  const p=lp(f.p,k.p),l=lp(f.l,k.l);
+  camera.position.set(p[0],p[1],p[2]);camera.lookAt(l[0],l[1],l[2]);
+};
+window.addEventListener('keydown',function(e){
+  if(!cut.on)return;
+  if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();cutEnd(false);return;}
+  if(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'){e.preventDefault();e.stopImmediatePropagation();cutNext();return;}
+  e.stopImmediatePropagation();
+},true);
+
+/* ----- the HUD: the Lantern meter, what to do, and an arrow ----- */
+let stHudKey='';
+function stDirty(){stHudKey='';lifeRedraw();}
+function stTarget(){
+  if(!story.track||storyOver())return null;
+  const st=stStep();if(!st||!st.at)return null;
+  if(st.w!==myWorld())return st.w==='h'&&dim.on&&dim.kind==='sea'?{x:null,label:'home',st:st}:null;
+  return{x:st.at.x,y:st.at.y,z:st.at.z,st:st};
+}
+function stHud(){
+  let el=$('stHud');
+  const show=playing&&!cut.on&&(story.track||story.ch>0)&&!(story.ch===0&&story.st===0&&!story.told&&false);
+  if(!el){if(!show)return;el=document.createElement('button');el.type='button';el.id='stHud';el.setAttribute('aria-label','The Shattered Lantern: quest log');el.innerHTML='<b></b><span class="sht"></span><i class="sha">➤</i><em></em>';$('app').appendChild(el);
+    el.addEventListener('click',function(e){e.stopPropagation();storyLog();});}
+  if(!el.querySelector||!el.querySelector('b'))return;
+  el.hidden=!show;document.body.classList.toggle('stOn',show);if(!show)return;
+  const st=storyOver()?null:stStep(),T=stTarget();
+  let dist='',ang=null;
+  if(T&&T.x!==null){const dx=T.x-P.x,dz=T.z-P.z,d=Math.hypot(dx,dz);dist=d<4?'here':Math.round(d)+' m';
+    const a=Math.atan2(dx,-dz),head=-P.yaw;ang=((a-head)*180/Math.PI+540)%360-180;}
+  else if(T&&T.label==='home')dist='sail home';
+  const txt=storyOver()?'The Lantern burns again':(st?st.t:'');
+  const key=shardsIn()+'|'+txt+'|'+dist+'|'+(ang===null?'':Math.round(ang/4));
+  if(key===stHudKey)return;stHudKey=key;
+  el.querySelector('b').textContent='🏮 '+shardsIn()+'/6';
+  el.querySelector('.sht').textContent=story.track?txt.replace(/ \(.*?\)\.?$/,'').slice(0,64)+(txt.length>64?'…':''):'';
+  const ar=el.querySelector('.sha');ar.hidden=ang===null||!story.track;if(ang!==null)ar.style.transform='rotate('+(ang-90).toFixed(0)+'deg)';
+  el.querySelector('em').textContent=story.track?dist:'';
+}
+/* on the island map (M): a lantern where you're going */
+X2.mapDraw=function(c,k){
+  if(dim.on||!SL.ok)return;
+  const T=stTarget();
+  if(SW.o.lant){c.fillStyle='#ffd45e';c.strokeStyle='#14202a';c.lineWidth=2;c.beginPath();c.arc(SL.lant.x*k,SL.lant.z*k,5,0,Math.PI*2);c.fill();c.stroke();}
+  if(!T||T.x===null)return;
+  const x=T.x*k,z=T.z*k,pulse=4+2*Math.sin(performance.now()/250);
+  c.save();c.strokeStyle='#ffd45e';c.lineWidth=3;c.beginPath();c.arc(x,z,(T.st.vague?16:9)+pulse,0,Math.PI*2);c.stroke();
+  c.fillStyle='#ffd45e';c.beginPath();c.moveTo(x,z-8);c.lineTo(x+6,z);c.lineTo(x,z+8);c.lineTo(x-6,z);c.closePath();c.fill();c.strokeStyle='#14202a';c.lineWidth=2;c.stroke();
+  c.fillStyle='#fff';c.fillText('🏮',x,z-18);c.restore();
+};
+
+/* ----- the quest log (L) ----- */
+function storyLog(){
+  return lifePanel('x2story',function(){
+    const n=shardsIn();
+    let h='<div class="shead"><b>🏮 The Shattered Lantern</b><span class="purse">'+n+' / 6</span><button type="button" class="ghost" data-x2close="1" aria-label="Close">✕</button></div>';
+    h+='<div class="stMeter" aria-label="'+n+' of 6 shards">'+[0,1,2,3,4,5].map(function(k){return'<i class="'+(k<n?'on':'')+'"></i>';}).join('')+'</div>';
+    if(storyOver())h+='<p class="sub">The Great Lantern burns again, and you are its Keeper. Orrin the Lamplighter can rest. Your rewards: the Keeper’s Lantern (in your hand, 0), the Keeper’s coat (in the skin menu), the 🏮 Keeper title and Tick with every upgrade.</p>';
+    else{const st=stStep(),C=CHAPTERS[story.ch];
+      h+='<p class="sub"><b>Chapter '+(story.ch+1)+': '+esc(C.n)+'</b></p><p class="stObj">'+(story.carry?'✨ You’re carrying a shard. ':'')+esc(st?st.t:'…')+'</p>';
+      const T=stTarget();if(T&&T.x!==null)h+='<p class="sub">📍 '+Math.round(Math.hypot(T.x-P.x,T.z-P.z))+' m away. It’s marked on your map (M).</p>';}
+    h+='<p><button type="button" class="ghost" data-sttrack="1">'+(story.track?'🧭 Hide the way':'🧭 Show the way')+'</button>'+(story.tick>0?' <button type="button" class="ghost" data-sttick="1">'+(story.tickOn?'⚙️ Send Tick home':'⚙️ Call Tick')+'</button>':'')+'</p>';
+    h+='<h4>Chapters</h4><div class="quests">'+CHAPTERS.map(function(C,k){const d=story.done.indexOf(k+1)>=0,cur=k===story.ch;
+      return'<div class="stCh'+(d?' done':'')+(cur?' cur':'')+'"><span>'+(d?'🏅':cur?C.i:'🔒')+'</span><div><b>'+(k+1)+'. '+(d||cur?esc(C.n):'???')+'</b>'+(d?'<small>'+esc(C.sum)+'</small>':'')+'</div>'+(d?'<button type="button" class="ghost" data-streplay="'+(k+1)+'">▶ Replay</button>':'')+'</div>';}).join('')+'</div>';
+    h+='<p class="sub">Your story is your own and kept in this browser. In a room, friends on the same step move on together. /story for more.</p>';
+    return h;
+  },function(b){
+    if(b.dataset.sttrack){story.track=!story.track;storySave();stDirty();return;}
+    if(b.dataset.sttick){story.tickOn=!story.tickOn;storySave();tickSend();stDirty();return;}
+    if(b.dataset.streplay){closeShop(true);storyReplay(+b.dataset.streplay);}
+  },null);
+}
+X2.questKey=function(){if(fr.won&&frCanWin())return false;storyLog();return true;};
+function storyReplay(n){
+  if(story.done.indexOf(n)<0){sysChat('Finish chapter '+n+' first, then you can replay it.');return false;}
+  if(dim.on){sysChat('Replays play on the island. Come home first.');return false;}
+  const list=CUT_FOR[n-1].filter(function(k){return k!=='ferry';});let i=0;
+  sysChat('▶ Replaying chapter '+n+': '+CHAPTERS[n-1].n+'. (Space for the next line, Escape to stop.)');
+  const next=function(){if(i>=list.length)return;const k=list[i++];stReplayHold=true;cutPlay(k,function(){stReplayHold=false;if(cut.on)return;setTimeout(next,300);});};
+  next();return true;
+}
+let stReplayHold=false;
+
+/* ----- in a room: friends on the same step ----- */
+X2.game.story=function(by,d){
+  if(by===net.you||!d)return;
+  if(d.act==='step'&&d.ch===story.ch&&d.st===story.st&&d.w===myWorld()&&Math.hypot((+d.x||0)-P.x,(+d.z||0)-P.z)<64){
+    const p=net.peers.get(by);toast('🏮 '+(p?p.name:'A friend')+' did it for both of you.');
+    if(story.ch===0&&story.st===3||story.ch===1&&story.st===2||story.ch===2&&story.st===3||story.ch===3&&story.st===3)story.carry=true;
+    stAdvance(true);return;
+  }
+  if(d.act==='vb'){const b=VB.list.filter(function(q){return q.set===d.set&&q.k===d.k;})[0];if(b)vbDown(b,false);return;}
+  if(d.act==='boss'&&BOSS.on){bossWin(false);return;}
+  if(d.act==='shard'&&d.ch===story.ch&&story.carry&&d.w===myWorld()&&Math.hypot((+d.x||0)-P.x,(+d.z||0)-P.z)<24){stShardHome();}
+};
+
+/* ----- the main tick ----- */
+let stT=0,stToldT=0;
+X2.tick.push(function(dt){
+  if(!ready)return;
+  dt=Math.min(0.1,dt||0.016);
+  cutTick(dt);
+  stWorldTick(dt);tickTick(dt);tickPeers(dt);
+  if(SL.ok){vbTick(dt);bossTick(dt);}
+  stT-=dt;if(stT<=0){stT=0.25;
+    stHud();stKrakenTick();
+    if(SL.ok&&!cut.on&&!dim.on){
+      if(story.ch===0&&story.st===0&&stNear(SL.lant,8))cutPlay('intro',function(){if(story.ch===0&&story.st===0)stAdvance();});
+      if(story.ch===5&&story.st===2&&!BOSS.on&&stNear(SL.fort,30))bossStart();
+    }
+    if(!story.told&&playing&&!dim.on){stToldT+=0.25;if(stToldT>6){story.told=true;storySave();sysChat('🏮 New: The Shattered Lantern, the island’s story. Press L (or tap 🏮 at the top left) for the quest log. /story for more.');}}
+  }
+});
+/* the hints at the bottom of the screen */
+X2.hint.push(function(){
+  if(!SL.ok||cut.on)return null;
+  const c=story.ch,s=story.st,E=function(t){return{t:'<b>E</b> '+t,pri:1};};
+  if(inStSea()){const b=stBoatSea();if(b&&Math.hypot(P.x-b.x,P.z-b.z)<5)return E('⚓ sail home with Skipper Kelp');const I=stIsland();if(c===1&&s===2&&I&&Math.hypot(P.x-I.cx,P.z-I.cz)<2.6)return E('✨ take the shard');return null;}
+  if(dim.on)return null;
+  if(ghostNear()&&((c===0&&s===1)||(c===2&&s===0)||(c===4&&s===0)))return E('👻 ask the ghost for help');
+  if(stNear(SL.mapa,3))return E('🦉 talk to Mapa');
+  if(stNear(SL.kelp,3))return E('⚓ talk to Skipper Kelp');
+  if(stNear(SL.lant,3.5))return E(story.carry?'✨ put the shard back in the Lantern':c===4&&s===1?'🐙 face what the Baron sends':'🏮 look at the Lantern');
+  if(c===2&&s<=1&&SL.scrap.some(function(p,j){return!story.scrap[j]&&stNear(p,2.8);}))return E('⚙️ search the wreck');
+  if(c===2&&s===2&&stNear(SL.bench,3))return E('🔧 build Tick');
+  if(c===3&&s<=1&&stNear(SL.rook,3.5))return E(s===0?'🤖 look at the broken Vexbot':'🤖 mend Rook (4 iron, 4 coal)');
+  if(SW.shard&&SW.shard.visible&&Math.hypot(P.x-SW.shard.position.x,P.z-SW.shard.position.z)<2.8)return E('✨ take the shard');
+  if(c>=5&&stNear({x:SL.vol.x+Math.cos(SL.vol.t)*4,y:SEA+1,z:SL.vol.z+Math.sin(SL.vol.t)*4},5))return E('⚓ sail home with Skipper Kelp');
+  return null;
+});
+
+/* ----- /story ----- */
+X2.cmd.story=function(arg){
+  const a=String(arg||'').toLowerCase().trim().split(/\s+/);
+  if(!a[0]||a[0]==='log'){storyLog();return true;}
+  if(a[0]==='replay'){const n=+a[1];if(!(n>=1&&n<=6)){sysChat('/story replay 1 to 6: watch a finished chapter’s cutscenes again.');return true;}storyReplay(n);return true;}
+  if(a[0]==='track'){story.track=!story.track;storySave();stDirty();sysChat(story.track?'🧭 The way is shown again (top left and on the map).':'🧭 The way is hidden. /story track shows it again.');return true;}
+  if(a[0]==='tick'){if(!story.tick){sysChat('You haven’t built Tick yet. That’s in chapter 3.');return true;}story.tickOn=!story.tickOn;storySave();tickSend();sysChat(story.tickOn?'⚙️ Tick is back at your side.':'⚙️ Tick has gone home for a rest. /story tick calls him back.');return true;}
+  if(a[0]==='title'){if(story.title!=='keeper'){sysChat('🏮 The Keeper title is for whoever lights the Great Lantern again.');return true;}mySkin.title=mySkin.title==='keeper'?'none':'keeper';skinChanged();sysChat(mySkin.title==='keeper'?'🏮 You wear the Keeper title.':'Title hidden. /story title shows it again.');return true;}
+  if(a[0]==='restart'){if(a[1]!=='yes'){sysChat('/story restart yes starts the story again from chapter 1. You keep your rewards.');return true;}
+    const keep={tick:story.tick,title:story.title,done:story.done.slice()};story.ch=0;story.st=0;story.carry=false;story.gears=0;story.vb={};story.scrap={};story.done=[];storySave();vbClear();bossEnd();lanternLook();stDirty();
+    if(keep.title)story.title=keep.title;story.tick=keep.title?keep.tick:0;storySave();tickRebuild();sysChat('🏮 The story starts again. Go and see the Great Lantern across the water from the shipwreck.');return true;}
+  sysChat('/story: the quest log. /story replay <1 to 6>, /story track, /story tick, /story restart yes.');
+  return true;
+};
+/* ----- how the story looks ----- */
+(function(){const st=document.createElement('style');st.textContent=
+  '#stHud{position:absolute;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 92px);z-index:5;display:flex;align-items:center;gap:6px;max-width:min(380px,calc(100vw - 32px));padding:5px 11px;border:0;border-radius:12px;background:rgba(10,22,32,.62);color:#fff;font:600 13px var(--body);text-align:left;cursor:pointer;pointer-events:auto;box-shadow:none}'+
+  '#stHud b{color:#ffd45e;white-space:nowrap}#stHud .sht{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#stHud .sha{font-style:normal;color:#ffd45e;display:inline-block;transition:transform .2s}#stHud em{font-style:normal;color:#9fe3ff;white-space:nowrap}'+
+  'body.stOn #effects{top:calc(env(safe-area-inset-top) + 130px)}'+
+  '#stCut{position:fixed;inset:0;z-index:40;cursor:pointer;-webkit-user-select:none;user-select:none}#stCut .cbar{position:absolute;left:0;right:0;background:#000}#stCut .top{top:0;height:11vh}'+
+  '#stCut .bot{bottom:0;min-height:17vh;display:flex;align-items:center;justify-content:center;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}'+
+  '#stCut .csay{max-width:760px;color:#fff;font:600 17px/1.45 var(--body);text-align:center;animation:stIn .35s ease-out}#stCut .csay b{display:block;color:#ffd45e;font:700 14px var(--display,system-ui);margin-bottom:2px}'+
+  '#stCut .cskip{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 2vh);color:#fff;border-color:#fff;background:rgba(0,0,0,.4);min-height:40px}'+
+  '@keyframes stIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}'+
+  '#stBoss{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 52px);transform:translateX(-50%);width:min(440px,78vw);z-index:7;pointer-events:none;text-align:center;font:700 13px var(--display,system-ui);color:#fff;text-shadow:0 2px 0 #000}'+
+  '#stBoss .stbBar{height:14px;border:3px solid #111;background:#221a30;border-radius:4px;overflow:hidden;margin:3px 0}#stBoss .stbBar i{display:block;height:100%;background:linear-gradient(#ffb04a,#d0581e);transition:width .25s}#stBoss span{font:600 12px var(--body)}'+
+  '#shop .stMeter{display:flex;gap:6px;margin:4px 0 10px}#shop .stMeter i{flex:1;height:16px;border:2px solid currentColor;border-radius:3px;opacity:.35}#shop .stMeter i.on{background:#ffd45e;opacity:1;box-shadow:0 0 8px #ffd45e}'+
+  '#shop .stObj{font:600 15px/1.45 var(--body);padding:8px 10px;border-left:4px solid #ffd45e;background:rgba(255,212,94,.12)}'+
+  '#shop .stCh{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.25)}#shop .stCh>span{font-size:22px;width:28px;text-align:center}#shop .stCh>div{flex:1;min-width:0}#shop .stCh small{display:block;opacity:.75;font-weight:500}#shop .stCh.cur b{color:#d89a12}#shop .stCh:not(.done):not(.cur){opacity:.55}'+
+  '@media (max-width:640px){#stHud{top:calc(env(safe-area-inset-top) + 88px);font-size:12px}#stCut .csay{font-size:15px}#stBoss{top:calc(env(safe-area-inset-top) + 96px);width:calc(100vw - 32px)}}';
+if(document.head)document.head.appendChild(st);})();
+/* ----- the Keeper's Lantern: held at night, it lights the way ----- */
+let klLight=null;
+X2.tick.push(function(){
+  const on=playing&&!dim.on&&heldItem()==='klantern'&&envDark();
+  if(on&&!klLight){klLight=new THREE.PointLight(0xffd45e,1.4,16,1.6);scene.add(klLight);}
+  if(klLight){klLight.visible=on;if(on)klLight.position.set(P.x+Math.cos(P.yaw)*0.4,P.y+1.2,P.z-Math.sin(P.yaw)*0.4);}
+});
+/* ----- chapter badges and the Keeper ----- */
+ACH.push(['lantern1','The first shard','Finish chapter 1 of The Shattered Lantern.','The Shattered Lantern'],
+  ['lantern2','Sea legs','Finish chapter 2 of The Shattered Lantern.','The Shattered Lantern'],
+  ['lantern3','Tick-tock','Finish chapter 3 of The Shattered Lantern.','The Shattered Lantern'],
+  ['lantern4','A friend in Rook','Finish chapter 4 of The Shattered Lantern.','The Shattered Lantern'],
+  ['lantern5','Out of the deep','Finish chapter 5 of The Shattered Lantern.','The Shattered Lantern'],
+  ['lantern6','Down with the Baron','Finish chapter 6 of The Shattered Lantern.','The Shattered Lantern'],
+  ['keeper','Keeper of the Lantern','Light the Great Lantern again.','The Shattered Lantern']);
+/* ----- for the tests ----- */
+if(window.__isle)window.__isle.story={
+  state:function(){return{ch:story.ch,st:story.st,tick:story.tick,tickOn:story.tickOn,carry:story.carry,gears:story.gears,done:story.done.slice(),title:story.title,track:story.track,over:storyOver(),shards:shardsIn(),step:(function(){const q=stStep();return q?{t:q.t,w:q.w,at:q.at?{x:q.at.x,y:q.at.y,z:q.at.z}:null,set:q.set||null}:null;})(),cut:cut.on?cut.name:null,boss:BOSS.on?{hp:BOSS.hp,max:BOSS.max,sh:BOSS.shield}:null,vb:VB.list.filter(function(b){return!b.down;}).length,riddle:RQ.k};},
+  locs:function(){return SL.ok?JSON.parse(JSON.stringify(SL)):null;},
+  set:function(ch,st,o){story.ch=ch;story.st=st||0;Object.assign(story,o||{});storySave();vbClear();if(BOSS.on)bossEnd();lanternLook();tickRebuild();stDirty();return this.state();},
+  use:function(){return stUse();},
+  advance:function(){stAdvance();return this.state();},
+  cutNext:function(){cutNext();return cut.on;},
+  cutSkip:function(){cutEnd(false);return cut.on;},
+  hits:function(n){let k=0;for(let i=0;i<(n||1);i++){if(X2.storyMelee('sword_diamond',50,false))k++;}return k;},
+  vbs:function(){return VB.list.map(function(b){return{set:b.set,k:b.k,down:!!b.down,x:b.x,y:b.y,z:b.z};});},
+  boss:function(){return BOSS.on?{hp:BOSS.hp,sh:BOSS.shield,x:BOSS.x,z:BOSS.z}:null;},
+  answer:function(t){riddleAnswer(t);return RQ.k;},
+  hud:function(){const e=$('stHud');return e&&!e.hidden?e.textContent:null;},
+  tick:function(){return!!(TK.m&&TK.m.g.parent&&TK.m.g.visible);},
+  peerTicks:function(){let n=0;TK.peers.forEach(function(q){if(q.m&&q.m.g.parent&&q.m.g.visible)n++;});return n;},
+  peerSkins:function(){return Array.from(net.peers.values()).map(function(p){return p.skin;});},
+  hurt:function(d){return takeHit(d,'test');},
+  coatLocked:function(){return coatLocked('keeper');},
+  texts:function(){return[stStep,mapaTalk,kelpTalk,stUse,riddleAsk,riddleAnswer,stFinale,stTake,vbDown,bossTick].map(String).concat(Object.keys(CUTS).map(function(k){return String(CUTS[k]);}),[JSON.stringify(RIDDLES),JSON.stringify(CHAPTERS)]);},
+  dbg:function(x,z){const h=origHt[z*W+x];if(Math.hypot(x-SHIP.x,z-SHIP.z)<2)return'S';if(SL.ok&&Math.hypot(x-SL.lant.x,z-SL.lant.z)<1.5)return'@';if(h<SEA+1)return'~';if(stAvoid(x,z))return'A';return stNatural(x,h,z)?'.':'#';}
+};
+/* ============ end of The Shattered Lantern ============ */
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */
