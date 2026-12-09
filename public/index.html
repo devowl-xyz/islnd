@@ -26132,7 +26132,9 @@ function stLocs(){
   SL.fort={x:SL.vol.x+Math.cos(SL.vol.t)*7,y:SEA+1,z:SL.vol.z+Math.sin(SL.vol.t)*7};
   /* chapters 7 and 8: the bottle on the beach below the Lantern (towards the wreck), and where the Titan fights (inland of it) */
   const sx=SHIP.x-SL.lant.x,sz=SHIP.z-SL.lant.z,sl=Math.hypot(sx,sz)||1;
-  SL.bottle=stSpot(SL.lant.x+sx/sl*5,SL.lant.z+sz/sl*5,10,true,true);
+  SL.bottle=stSpot(SL.lant.x+sx/sl*6,SL.lant.z+sz/sl*6,8,true,true);
+  if(Math.hypot(SL.bottle.x-SL.lant.x,SL.bottle.z-SL.lant.z)<5){/* no beach that far out: it bobs in the shallows instead */
+    const bx=SL.lant.x+sx/sl*6,bz=SL.lant.z+sz/sl*6;SL.bottle={x:bx,z:bz,y:Math.max(SEA,groundAt(bx,bz))};}
   SL.titan=stSpot(SL.lant.x-sx/sl*9,SL.lant.z-sz/sl*9,14);
   SL.ok=true;return true;
 }
@@ -26743,6 +26745,7 @@ function stUse(){
   if(stNear(SL.mapa,3)){mapaTalk();return true;}
   if(stNear(SL.kelp,3)){kelpTalk();return true;}
   if(stNear({x:SL.vol.x+Math.cos(SL.vol.t)*4,y:SEA+1,z:SL.vol.z+Math.sin(SL.vol.t)*4},5)&&c>=5){cutPlay('ferry',function(){P.x=SL.kelp.x-1;P.z=SL.kelp.z;P.y=SL.kelp.y+0.1;P.vx=P.vy=P.vz=0;toast('⚓ Back at the East Beach dock.');});return true;}
+  if(c===6&&s===0&&stNear(SL.bottle,3)){cutPlay('bottle',function(){if(story.ch===6&&story.st===0)stAdvance();});return true;}
   if(stNear(SL.lant,3.5)){
     if(story.carry){stShardHome();return true;}
     if(c===4&&s===1){stKrakenGo();return true;}
@@ -26772,8 +26775,7 @@ function stUse(){
   }
   if(c===0&&s===3&&stNear(SL.s1,2.8)){if(!guardsDone('g1')){toast('🤖 The Vexbots won’t let you near it! Beat them first.');return true;}stTake();return true;}
   if(c===3&&s===3&&stNear(SL.camp,3)){stTake();return true;}
-  /* chapter 7: the bottle; chapter 8: the lens */
-  if(c===6&&s===0&&stNear(SL.bottle,3)){cutPlay('bottle',function(){if(story.ch===6&&story.st===0)stAdvance();});return true;}
+  /* chapter 8: the lens (chapter 7's bottle is above, before the Lantern) */
   if(c===7&&s===1&&stNear(SL.bench,3)){
     const cu=invGet('copper'),di=invGet('diamond');
     if(cu<4||di<1){stSay({x:SL.bench.x,y:SL.bench.y,z:SL.bench.z,h:2.2},'🔧 The workbench','A lens needs 4 copper and 1 diamond. You have '+cu+' copper and '+di+' diamond. (Copper is in the rock; diamonds come from crystal, deep down.)','#ffd45e');return true;}
@@ -27146,8 +27148,8 @@ X2.hint.push(function(){
   if(ghostNear()&&((c===0&&s===1)||(c===2&&s===0)||(c===4&&s===0)||(c===7&&s===0)))return E('👻 ask the ghost for help');
   if(stNear(SL.mapa,3))return E('🦉 talk to Mapa');
   if(stNear(SL.kelp,3))return E('⚓ talk to Skipper Kelp');
-  if(stNear(SL.lant,3.5))return E(story.carry?(c===6?'⚡ give the Vex-Core to Rook':c===7?'✨ give the light back to the Lantern':'✨ put the shard back in the Lantern'):c===4&&s===1?'🐙 face what the Baron sends':c===7&&s===2&&!BOSS.on?'🌊 face the Vex-Titan':'🏮 look at the Lantern');
   if(c===6&&s===0&&stNear(SL.bottle,3))return E('🍾 look at the bottle');
+  if(stNear(SL.lant,3.5))return E(story.carry?(c===6?'⚡ give the Vex-Core to Rook':c===7?'✨ give the light back to the Lantern':'✨ put the shard back in the Lantern'):c===4&&s===1?'🐙 face what the Baron sends':c===7&&s===2&&!BOSS.on?'🌊 face the Vex-Titan':'🏮 look at the Lantern');
   if(c===7&&s===1&&stNear(SL.bench,3))return E('🔍 grind a lens (4 copper, 1 diamond)');
   if(c===2&&s<=1&&SL.scrap.some(function(p,j){return!story.scrap[j]&&stNear(p,2.8);}))return E('⚙️ search the wreck');
   if(c===2&&s===2&&stNear(SL.bench,3))return E('🔧 build Tick');
