@@ -31,8 +31,9 @@ Without the server (for example on GitHub Pages) the game still runs, and rooms 
 | C | Grappling hook (for owners of Hoot, Snowy and Shelly) |
 | T / G | Pet powers |
 | J | Autopilot, in a plane you're flying |
+| L | The Shattered Lantern's quest log (or calls the lilac car, if you've earned it) |
 | Enter | Chat (type `/` for commands) |
-| Esc | Pause menu: settings, pets, fish book, account |
+| Esc | Pause menu: settings, pets, fish book, badges, account, and what's new in 2.0 |
 
 ## Commands
 
@@ -47,6 +48,7 @@ Type `/help` in chat for the full list. The useful ones:
 - `/kraken` calls up the Kraken. See [The Kraken raid](#the-kraken-raid).
 - `/sparktest` builds and visits the spark showroom. See [Spark 2.0](#spark-20).
 - `/farm`, `/seed`, `/cook`, `/stall`, `/jobs`, `/house` and `/visit` explain island life. See [Island life](#island-life).
+- `/whatsnew` shows what's new in ISLND 2.0.
 - `/story` opens the quest log for The Shattered Lantern (or press L), and `/answer <word>` answers the ghost's riddles. See [The Shattered Lantern](#the-shattered-lantern).
 - In a room, the host and admins can also use `/time`, `/weather`, `/announce`, `/freeze`, `/give` and `/kill`.
 
@@ -128,6 +130,17 @@ The island's story, in six chapters. Baron Vex has broken the Great Lantern into
 - **Rewards**: the Keeper's Lantern (a hand item that lights the night), the Keeper's coat (skin menu), the 🏮 Keeper title (`/story title`), Tick with every upgrade, and a badge for each chapter.
 - **Together**: in a room, friends on the same step move on together, Vexbots a friend beats go down for everyone, and you see each other's Tick. Each player's story is their own and kept in their browser.
 
+## Settings
+
+In the pause menu (Esc, then Everything else):
+
+- **Volume** and **mouse speed**.
+- **Render distance**: how far you can see, from 96 to 260 blocks. Lower is faster.
+- **Particles**: high, medium or low. Low draws about a quarter of the sparks, splashes, rain and snow, which helps
+  slower phones.
+- **Colour-blind map markers**, **blocky shapes**, whether the Kraken can rise in storms, boss music, the game mode
+  and the debug screen.
+
 ## Multiplayer
 
 - **Host a room** from the start card. You get a 5-character code and an invite link (`?room=CODE`). Others join with the code.
@@ -172,4 +185,4 @@ Open the pause menu, go to **Account**, and pick a username and password. Your s
 npm test
 ```
 
-`npm test` runs every test in `h/` in turn and stops at the first failure. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright.
+`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story` and `h/polish`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright.

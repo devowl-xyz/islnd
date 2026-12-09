@@ -12,7 +12,7 @@
 const { chromium } = require('playwright');
 const { server } = require('../server.js');
 
-const PORT = 18196, URL = 'http://localhost:' + PORT + '/?layout=classic';
+const PORT = 18401, URL = 'http://localhost:' + PORT + '/?layout=classic';
 let fails = 0;
 function check(name, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok || extra === undefined ? '' : '  got ' + JSON.stringify(extra))); if (!ok) fails++; }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -25,12 +25,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.evaluate(() => window.__isle.more(true));
     await page.fill('#nName', name);
   };
-  const open = async (name, ctx) => {
+  const open = async (name, ctx, url) => {
     ctx = ctx || await browser.newContext({ viewport: { width: 1100, height: 700 } });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => { console.log(name + ' pageerror', e.message); fails++; });
     page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) { console.log(name + ' console.error', m.text()); fails++; } });
-    await page.goto(URL);
+    await page.goto(url || URL);
     await ready(page, name);
     return page;
   };
@@ -249,10 +249,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   /* ---- an old save with no story and an old skin still loads ---- */
   const ctxO = await browser.newContext({ viewport: { width: 1100, height: 700 } });
   await ctxO.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('voxel-isle-skin', JSON.stringify({ skin: '#e9b892', hair: '#5a3a22', shirt: '#3aa0d8', pants: '#2a3d66', shoes: '#1d1d22', hat: '#e0533d', hairStyle: 'short', face: 'eyes', hatStyle: 'none', kind: 'person' })); } });
-  const old = await open('Old', ctxO);
+  const old = await open('Old', ctxO, 'http://localhost:' + PORT + '/');  // the default (spread) layout
   const os = await E(old, () => window.__isle.story.state());
   check('an old save starts the story fresh', os.ch === 0 && os.st === 0 && !os.over, os);
   check('an old skin gets no coat and no title', await E(old, () => { const k = JSON.parse(localStorage.getItem('voxel-isle-skin') || '{}'); return (k.coat || 'none') === 'none' && (k.title || 'none') === 'none'; }));
+  const spreadClear = await E(old, () => { const S = window.__isle, L = S.story.locs(), out = [];
+    ['lant', 'mapa', 's1', 'bench', 's3', 'rook', 'camp'].concat(L.scrap.map((_, k) => 'scrap' + k)).forEach(function (k) { const p = k.indexOf('scrap') === 0 ? L.scrap[+k.slice(5)] : L[k]; if (S.story.dbg(Math.floor(p.x), Math.floor(p.z)) === 'A') out.push(k); });
+    return { layout: S.story.zones().layout, out }; });
+  check('in the default (spread) layout too, story places keep clear of them', spreadClear.layout === 'spread' && spreadClear.out.length === 0, spreadClear);
   await old.close();
 
   /* ---- a room ---- */

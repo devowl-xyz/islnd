@@ -676,6 +676,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Hotbar</dt><dd>Pick a block, or + for every block.</dd>
       </dl>
       <button class="morelink" id="openMore" type="button"><span>Everything else</span><span>→</span></button>
+      <button class="ghost wide" id="openNew" type="button">✨ What’s new in 2.0</button>
     </div>
     <div class="card" id="moreCard" hidden>
       <div class="morehead"><button class="ghost" id="closeMore" type="button">← Controls</button></div>
@@ -683,6 +684,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
       <button class="go ribbon" id="play2" type="button">Play</button>
       <p class="sub" id="sub">One island, one wide flat meadow. Dig, stack and build whatever you like.</p>
       <button class="ghost wide" id="openSkin" type="button"><span class="dot" id="skinDot"></span>Customise your character</button>
+      <div class="pets" id="newSec"><h3>What’s new in 2.0</h3><div id="newList"></div></div>
       <div class="pets" id="acctSec"><h3>Account</h3><div id="acctBox"></div></div>
       <div class="pets" id="pets"><h3>Pets</h3><div id="petList"></div></div>
       <div class="pets" id="palSec"><h3>Sky Palace</h3><p class="hintp" id="palHint"></p><div id="palList"></div></div>
@@ -832,7 +834,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Disco</dt><dd>Campsite at night. E at the decks.</dd>
         <dt>Teams</dt><dd>/team red, /team base, /team deposit 10</dd>
         <dt>Gifts</dt><dd>/gift Name 10, or hat pirate, or glow.</dd>
-        <dt>Settings</dt><dd>Volume, view, mouse, blocky shapes, game mode. On this page.</dd>
+        <dt>Settings</dt><dd>Volume, render distance, particles, mouse, blocky shapes, game mode. On this page.</dd>
         <dt>Badges</dt><dd>On this page, at the bottom.</dd>
         <dt>Pet powers</dt><dd>T. Lift, dash, fly, or turn into food.</dd>
         <dt>Second powers</dt><dd>G. Owl Eyes, Frost Wings, Lucky Fin, fire.</dd>
@@ -4525,6 +4527,7 @@ const splTex=(function(){
 const splPts=new THREE.Points(splGeo,new THREE.PointsMaterial({map:splTex,color:0xe8f6ff,size:0.18,transparent:true,depthWrite:false}));
 splPts.frustumCulled=false;splPts.renderOrder=3;scene.add(splPts);
 function splash(x,y,z,n,pow){
+  if(PFX<1)n=Math.max(1,Math.round(n*PFX));
   for(let k=0;k<n;k++){
     const p=spl[splNext];splNext=(splNext+1)%SPL;
     const a=Math.random()*Math.PI*2,r=(0.5+Math.random())*1.8*pow;
@@ -9536,6 +9539,7 @@ const COMMANDS=[
   ['jobs','','the dock noticeboard’s three jobs for today, and your streak'],
   ['house','','your house: the bed you last slept in, with furniture and a guestbook'],
   ['visit','[name]','visit someone’s house in a room (/visit me for your own)'],
+  ['whatsnew','','what’s new in ISLND 2.0 (the full list is in Everything else, under What’s new)'],
   ['story','[replay n|track|tick|title|restart yes]','The Shattered Lantern: the quest log (or press L, or tap 🏮). Replay a chapter’s cutscenes, show or hide the way, call Tick, wear the Keeper title'],
   ['answer','<word>','answer the ghost’s riddle at the shipwreck (at night)']
 ];
@@ -9594,7 +9598,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /whatsnew. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -11506,7 +11510,7 @@ function envTick(dt,covered){
   const isSnow=env.weather==='snow',heavy=env.weather==='storm';
   rain.visible=show&&!isSnow;snow.visible=show&&isSnow;
   if(rain.visible){
-    const p=rain.geometry.attributes.position.array,n=Math.floor(RAIN_N*(heavy?1:0.6)*envOut.precip),wx=heavy?-5:-1.5;
+    const p=rain.geometry.attributes.position.array,n=Math.floor(RAIN_N*(heavy?1:0.6)*envOut.precip*PFX),wx=heavy?-5:-1.5;
     for(let i=0;i<RAIN_N;i++){
       const d=rain.drops[i];
       if(i>=n){p[i*6+1]=p[i*6+4]=-999;continue;}
@@ -11519,9 +11523,10 @@ function envTick(dt,covered){
     rain.material.color.setRGB(0.55+0.3*envOut.L,0.62+0.3*envOut.L,0.75+0.25*envOut.L);
   }
   if(snow.visible){
-    const p=snow.geometry.attributes.position.array,t=clock;
+    const p=snow.geometry.attributes.position.array,t=clock,sn=Math.floor(SNOW_N*PFX);
     for(let i=0;i<SNOW_N;i++){
       const f=snow.flakes[i];
+      if(i>=sn){p[i*3+1]=-999;continue;}
       f.y-=f.v*dt;
       if(f.y<-10){f.y+=30;f.x=(Math.random()-0.5)*2*PRECIP_R;f.z=(Math.random()-0.5)*2*PRECIP_R;}
       p[i*3]=cam.x+f.x+Math.sin(t*0.8+f.p)*0.6;p[i*3+1]=cam.y+f.y;p[i*3+2]=cam.z+f.z+Math.cos(t*0.7+f.p)*0.6;
@@ -11542,7 +11547,10 @@ function fwInit(){
   fwPts=new THREE.Points(g,new THREE.PointsMaterial({map:splTex,size:2.0,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
   fwPts.frustumCulled=false;fwPts.renderOrder=4;scene.add(fwPts);
 }
+/* the particle level (Settings): 1 is everything, less drops that share of sparks, splashes, rain and snow */
+var PFX=1;
 function fwSpark(x,y,z,vx,vy,vz,c,life,drag){
+  if(PFX<1&&Math.random()>PFX)return;
   const p=fwP[fwNext];fwNext=(fwNext+1)%FW_N;
   p.x=x;p.y=y;p.z=z;p.vx=vx;p.vy=vy;p.vz=vz;p.r=c[0];p.g=c[1];p.b=c[2];p.t=life;p.life=life;p.drag=drag||1.2;
 }
@@ -19188,7 +19196,7 @@ function renderLeague(){
    On the Paused page: sound volume, view distance, mouse sensitivity, and colour-blind map markers (letters
    on the map's markers as well as colours). Kept in this browser */
 const SET_KEY='voxel-isle-settings';
-const settings=(function(){const d={vol:0.7,view:196,sens:1,cb:false};try{const q=JSON.parse(localStorage.getItem(SET_KEY)||'null');if(q&&typeof q==='object'){if(isFinite(q.vol))d.vol=Math.max(0,Math.min(1,+q.vol));if(isFinite(q.view))d.view=Math.max(96,Math.min(260,+q.view));if(isFinite(q.sens))d.sens=Math.max(0.3,Math.min(3,+q.sens));d.cb=!!q.cb;if(q.krakenAuto===false)d.krakenAuto=false;if(q.bossMusic===false)d.bossMusic=false;}}catch(e){}return d;})();
+const settings=(function(){const d={vol:0.7,view:196,sens:1,cb:false};try{const q=JSON.parse(localStorage.getItem(SET_KEY)||'null');if(q&&typeof q==='object'){if(isFinite(q.vol))d.vol=Math.max(0,Math.min(1,+q.vol));if(isFinite(q.view))d.view=Math.max(96,Math.min(260,+q.view));if(isFinite(q.sens))d.sens=Math.max(0.3,Math.min(3,+q.sens));d.cb=!!q.cb;if(q.krakenAuto===false)d.krakenAuto=false;if(q.bossMusic===false)d.bossMusic=false;if(['high','medium','low'].indexOf(q.particles)>=0)d.particles=q.particles;}}catch(e){}return d;})();
 function settingsSave(){try{localStorage.setItem(SET_KEY,JSON.stringify(settings));}catch(e){}}
 function soundOn(){return settings.vol>0.001;}
 function sfxVol(){return settings.vol;}
@@ -19208,7 +19216,8 @@ function renderSettings(){
   if(!el.dataset.built){
     el.dataset.built='1';
     el.innerHTML='<label class="setrow"><span>Volume</span><input type="range" id="setVol" min="0" max="1" step="0.05"><b id="setVolV"></b></label>'+
-      '<label class="setrow"><span>View distance</span><input type="range" id="setView" min="96" max="260" step="4"><b id="setViewV"></b></label>'+
+      '<label class="setrow"><span>Render distance</span><input type="range" id="setView" min="96" max="260" step="4"><b id="setViewV"></b></label>'+
+      '<label class="setrow"><span>Particles</span><select id="setPfx"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>'+
       '<label class="setrow"><span>Mouse speed</span><input type="range" id="setSens" min="0.3" max="3" step="0.1"><b id="setSensV"></b></label>'+
       '<label class="setrow chk"><input type="checkbox" id="setCB"><span>Colour-blind map markers</span></label>'+
       '<label class="setrow chk"><input type="checkbox" id="setBlocky"><span>Blocky shapes (reloads the game)</span></label>'+
@@ -19218,6 +19227,7 @@ function renderSettings(){
       '<label class="setrow chk"><input type="checkbox" id="setDbg"><span>Debug screen (F3)</span></label>';
     $('setVol').addEventListener('input',function(e){setSetting('vol',e.target.value);});
     $('setView').addEventListener('input',function(e){setSetting('view',e.target.value);});
+    $('setPfx').addEventListener('change',function(e){if(typeof pfxSet==='function')pfxSet(e.target.value);});
     $('setSens').addEventListener('input',function(e){setSetting('sens',e.target.value);});
     $('setCB').addEventListener('change',function(e){setSetting('cb',e.target.checked);});
     $('setBlocky').addEventListener('change',function(e){setBlocky(e.target.checked);});
@@ -19229,6 +19239,7 @@ function renderSettings(){
   $('setDbg').checked=DBG.on;
   $('setVol').value=settings.vol;$('setVolV').textContent=Math.round(settings.vol*100)+'%';
   $('setView').value=settings.view;$('setViewV').textContent=settings.view+' blocks';
+  $('setPfx').value=settings.particles||'high';
   $('setSens').value=settings.sens;$('setSensV').textContent=settings.sens.toFixed(1)+'×';
   $('setCB').checked=settings.cb;
   $('setBlocky').checked=BLOCKY;
@@ -26063,8 +26074,8 @@ ITEM_INFO.gear={n:'Gear',i:'⚙️'};
 /* ----- where things are: worked out once from the island's shape ----- */
 const SL={ok:false};
 function stAvoid(x,z){
-  if(x>=COT.x0-8&&x<=COT.x1+8&&z>=COT.z0-8&&z<=COT.z1+8)return true;            /* the cottage's yard */
-  if(x>=TH.x0-6&&x<=TH.x1+6&&z>=TH.z0-6&&z<=TH.sz1+6)return true;              /* the treehouse */
+  if(x>=COT.x0-16&&x<=COT.x1+16&&z>=COT.z0-16&&z<=COT.z1+16)return true;        /* the cottage and its yard */
+  if(x>=TH.x0-16&&x<=TH.x1+16&&z>=TH.z0-16&&z<=TH.sz1+16)return true;          /* the treehouse (and Slinky under it) */
   if(Math.hypot(x-LH.cx,z-LH.cz)<18)return true;                                /* the lighthouse */
   if(MINI.cx&&Math.hypot(x-MINI.cx,z-MINI.cz)<MINI.R+14)return true;           /* the Mini Isle */
   if(x>=LAB.x0-4&&x<=LAB.x1+4&&z>=LAB.z0-4&&z<=LAB.z1+4)return true;           /* right over the lab */
@@ -26106,7 +26117,7 @@ function stLocs(){
   SL.scrap=[stSpot(205,95,20),stSpot(185,200,20),stSpot(135,205,20)];
   SL.bench=stSpot(SL.lant.x+5,SL.lant.z+4,9);
   SL.s3=stSpot(232,150,24);
-  SL.rook=stSpot(205,26,40,true);
+  SL.rook=stSpot(172,40,30);
   SL.camp=stSpot(282,112,26);
   SL.vol=(function(){/* Volcano Island's shore, on the side facing home */
     let best=null,bd=1e9;for(let a=0;a<64;a++){const t=a/64*Math.PI*2;for(let r=VOL.R-1;r>4;r--){const x=Math.floor(VOL.cx+Math.cos(t)*r),z=Math.floor(VOL.cz+Math.sin(t)*r);const h=groundAt(x+0.5,z+0.5);if(h>SEA+1&&h<SEA+6){const dd=Math.hypot(x-(VOL.cx+40),z-(VOL.cz-40));if(dd<bd){bd=dd;best={x:x+0.5,y:h,z:z+0.5,t:t};}break;}}}
@@ -26288,7 +26299,7 @@ function stStep(){
     return bring();
   }
   if(c===3){
-    if(s===0)return{t:'Something crashed on the north beach. Go and see.',at:L.rook,w:'h'};
+    if(s===0)return{t:'Something crashed in the north of the island. Go and see.',at:L.rook,w:'h'};
     if(s===1)return{t:'Mend the broken Vexbot: bring him 4 iron and 4 coal ('+Math.min(4,invGet('iron'))+' iron, '+Math.min(4,invGet('coal'))+' coal).',at:L.rook,w:'h'};
     if(s===2)return{t:'Raid the Vexworks outpost in the eastern hills: beat its four Vexbots.',at:L.camp,w:'h',set:'g4'};
     if(s===3)return{t:'Take the shard from the cage.',at:L.camp,w:'h'};
@@ -27048,10 +27059,101 @@ if(window.__isle)window.__isle.story={
   peerSkins:function(){return Array.from(net.peers.values()).map(function(p){return p.skin;});},
   hurt:function(d){return takeHit(d,'test');},
   coatLocked:function(){return coatLocked('keeper');},
+  zones:function(){return{layout:LAYOUT,cot:[COT.cx,COT.cz],th:[TH.cx,TH.cz],lh:[LH.cx,LH.cz],mini:[MINI.cx,MINI.cz,MINI.R],lab:[LAB.hx,LAB.hz],ship:[SHIP.x,SHIP.z],dock:[DOCKS[0].cx,DOCKS[0].cz]};},
   texts:function(){return[stStep,mapaTalk,kelpTalk,stUse,riddleAsk,riddleAnswer,stFinale,stTake,vbDown,bossTick].map(String).concat(Object.keys(CUTS).map(function(k){return String(CUTS[k]);}),[JSON.stringify(RIDDLES),JSON.stringify(CHAPTERS)]);},
   dbg:function(x,z){const h=origHt[z*W+x];if(Math.hypot(x-SHIP.x,z-SHIP.z)<2)return'S';if(SL.ok&&Math.hypot(x-SL.lant.x,z-SL.lant.z)<1.5)return'@';if(h<SEA+1)return'~';if(stAvoid(x,z))return'A';return stNatural(x,h,z)?'.':'#';}
 };
 /* ============ end of The Shattered Lantern ============ */
+/* ============ ISLND 2.0, Phase 7: polish ============
+   - "What's new in 2.0": a card shown once after the update, and again from the button on the start screen,
+     the changelog section in Everything else (the pause menu) or /whatsnew
+   - Particles (high, medium or low) in Settings; the view distance is now called the render distance
+   - badges for Spark 2.0, and one for earning a badge in every part of 2.0 */
+const WN_KEY='voxel-isle-whatsnew',WN_VER='2.0';
+const WN=[
+  ['🌊','Uncharted Seas','Sail past the edge of the map to find five kinds of island, ruins with loot, a sea chart (M) and a compass. /chart'],
+  ['🐙','The Kraken raid','A co-op boss fight off the north coast: its tentacles, then the gem on its head. /kraken'],
+  ['⚡','Spark 2.0','Gates, counters, comparators, randomisers, speakers, TNT launchers, droppers and chips. /sparktest'],
+  ['🌱','Island life','Farming, cooking, a night market, dock jobs, and houses with furniture and a guestbook. /farm'],
+  ['🏮','The Shattered Lantern','The island’s own story, in six chapters, with Tick, Rook and Baron Vex. Press L or /story'],
+  ['🚀','Smoother','The island draws faster, and Settings has render distance and particles.']
+];
+const WN_LOG=[
+  ['Foundation',['The ground draws as big joined shapes, a fifth fewer triangles.','Far-off things too small to see are skipped.','The debug screen (F3) shows how much was skipped.']],
+  ['Uncharted Seas',['Past the edge of the map: five kinds of island (jungle, ice, mushroom, desert and sky).','Ruins with loot chests, a sea chart (M at sea or /chart) and a compass (/compass).','Your skiff: E in the water.']],
+  ['The Kraken raid',['/kraken calls it up by Atlantis. Hit the tentacles, then the gem on its head.','Three phases, ink and storms. Beat it for a trophy, ink blocks and the Kraken hat.','In a room, everyone fights it together.']],
+  ['Spark 2.0',['Spark gates: AND, OR, XOR, counter, comparator and randomiser.','Speakers, TNT launchers, droppers and chips. Right click a part to change it.','/sparktest builds a showroom of every part.']],
+  ['Island life',['Farming with a hoe and a watering can: six crops, seasons, pigeons and scarecrows.','The stove cooks eight dishes, each with a boost.','The night market, the dock noticeboard’s daily jobs, and your bed as your house (/visit).']],
+  ['The Shattered Lantern',['Six chapters: the ghost’s riddles, Mapa, Skipper Kelp, Tick, Rook, the Kraken and Baron Vex.','The quest log (L), a way-finding arrow, the map marker and cutscenes (/story replay).','Rewards: the Keeper’s Lantern, coat and title, and a fully upgraded Tick.']],
+  ['Polish',['This page, and the What’s new card.','Particles setting (high, medium or low), and the render distance.','Badges for Spark 2.0, and The Deep & Beyond for a badge in every part of 2.0.']]
+];
+function wnSeen(){try{return localStorage.getItem(WN_KEY)===WN_VER;}catch(e){return true;}}
+function wnShow(){
+  let el=$('wn2');
+  if(!el){
+    el=document.createElement('div');el.id='wn2';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','wn2t');
+    el.innerHTML='<div class="wnc"><p class="wnk">ISLND 2.0</p><h2 id="wn2t">The Deep &amp; Beyond</h2><ul>'+WN.map(function(w){return'<li><span class="wni">'+w[0]+'</span><div><b>'+esc(w[1])+'</b><small>'+esc(w[2])+'</small></div></li>';}).join('')+
+      '</ul><div class="wnb"><button type="button" class="go" data-wn="go">Let’s go</button><button type="button" class="ghost" data-wn="log">All the changes</button></div></div>';
+    $('app').appendChild(el);
+    el.addEventListener('click',function(e){const b=e.target.closest?e.target.closest('[data-wn]'):null;if(e.target===el||(b&&b.dataset.wn==='go'))wnClose();else if(b&&b.dataset.wn==='log'){wnClose();wnLog();}});
+  }
+  el.hidden=false;wnOn=true;
+  setTimeout(function(){const g=el.querySelector('[data-wn="go"]');if(g&&g.focus)try{g.focus();}catch(e){}},30);
+  return true;
+}
+let wnOn=false,wnT=0;
+function wnClose(){const el=$('wn2');if(el)el.hidden=true;wnOn=false;try{localStorage.setItem(WN_KEY,WN_VER);}catch(e){}}
+/* the changelog in Everything else (the pause menu) */
+function wnRender(){
+  const el=$('newList');if(!el||el.dataset.built)return;el.dataset.built='1';
+  el.innerHTML=WN_LOG.map(function(p){return'<div class="wnlog"><b>'+esc(p[0])+'</b><ul>'+p[1].map(function(t){return'<li>'+esc(t)+'</li>';}).join('')+'</ul></div>';}).join('')+
+    '<p class="hintp">Everything from 1.x still works, and old saves load as they were.</p>';
+}
+function wnLog(){
+  if(playing)setPlaying(false);
+  setMore(true);wnRender();
+  const sec=$('newSec'),d=sec&&sec.closest?sec.closest('details'):null;if(d)d.open=true;
+  if(sec&&sec.scrollIntoView)setTimeout(function(){try{sec.scrollIntoView({block:'start'});}catch(e){}},30);
+  return true;
+}
+{const b=$('openNew');if(b)b.addEventListener('click',function(){wnShow();});}
+{const b=$('newSec');if(b){const d=b.closest?b.closest('details'):null;if(d)d.addEventListener('toggle',function(){if(d.open)wnRender();});wnRender();}}
+window.addEventListener('keydown',function(e){if(!wnOn)return;if(e.code==='Escape'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();wnClose();}},true);
+/* once, on the start screen, after the island is ready (headless test browsers skip it unless ?whatsnew=1) */
+X2.tick.push(function(dt){
+  if(wnOn||wnT<0)return;
+  if(wnSeen()||typeof navigator==='undefined'||(navigator.webdriver&&!/[?&]whatsnew=1/.test(location.search))){wnT=-1;return;}
+  if(playing)return;
+  wnT+=Math.min(0.1,dt||0.016);if(wnT>1.2){wnT=-1;wnShow();}
+});
+X2.cmd.whatsnew=function(){wnShow();return true;};
+(function(){const st=document.createElement('style');st.textContent=
+  '#wn2{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55);box-sizing:border-box}#wn2[hidden]{display:none}'+
+  '#wn2 .wnc{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:#fff;color:#000;border:3px solid #000;padding:22px 22px 18px;box-shadow:8px 8px 0 #000}'+
+  '#wn2 .wnk{margin:0;font:700 13px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#5c5c5c}#wn2 h2{margin:2px 0 12px;font:900 30px/1.05 var(--display);text-transform:uppercase}'+
+  '#wn2 ul{list-style:none;margin:0 0 14px;padding:0}#wn2 li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid #e2e2e2}#wn2 .wni{font-size:24px;line-height:1;width:30px;text-align:center;flex:0 0 auto}'+
+  '#wn2 li b{display:block;font:700 15px var(--body)}#wn2 li small{display:block;font:500 13px/1.4 var(--body);color:#333}'+
+  '#wn2 .wnb{display:flex;gap:10px;flex-wrap:wrap}#wn2 .wnb .go{flex:1 1 160px;width:auto}#wn2 .wnb .ghost{flex:1 1 140px;color:#000;border-color:#000}'+
+  '#openNew{margin-top:12px}.wnlog{margin:0 0 10px}.wnlog b{display:block;font:700 14px var(--body)}.wnlog ul{margin:4px 0 0;padding-left:18px}.wnlog li{margin:2px 0}';
+if(document.head)document.head.appendChild(st);})();
+
+/* ----- badges for Spark 2.0, and The Deep & Beyond ----- */
+ACH.push(['sparkshow','Showroom','Visit the spark showroom (/sparktest).','Spark 2.0'],
+  ['sparktune','Tinkerer','Change a spark gate, speaker, dropper or chip (right click it).','Spark 2.0'],
+  ['sparkfire','Wired up','Power a speaker, TNT launcher or dropper with a spark.','Spark 2.0'],
+  ['deepbeyond','The Deep & Beyond','Earn a badge in every part of 2.0: the seas, the deep, Spark 2.0, island life and the Lantern.','ISLND 2.0']);
+const WN_GROUPS=['Discovered islands','The deep','Spark 2.0','Island life','The Shattered Lantern'];
+function wnCheckAll(){if(achs.deepbeyond)return;if(WN_GROUPS.every(function(g){return ACH.some(function(a){return a[3]===g&&achs[a[0]];});}))achieve('deepbeyond');}
+{const a0=achieve;achieve=function(id){const r=a0(id);if(r&&id!=='deepbeyond')try{wnCheckAll();}catch(e){}return r;};}
+if(X2.cmd.sparktest){const f=X2.cmd.sparktest;X2.cmd.sparktest=function(arg,na){const r=f(arg,na);if(r===true)setTimeout(function(){achieve('sparkshow');},1500);return r;};}
+{const f=spUse;spUse=function(t){const r=f(t);if(r)achieve('sparktune');return r;};}
+{const f=spFire;spFire=function(i,b){const r=f(i,b);try{if(!achs.sparkfire&&!dim.on){const x=i%W,z=Math.floor(i/W)%D,y=Math.floor(i/(W*D));if(Math.hypot(x-P.x,y-P.y,z-P.z)<24)achieve('sparkfire');}}catch(e){}return r;};}
+setTimeout(function(){try{wnCheckAll();}catch(e){}},3000);
+/* ----- the particle level: high, medium or low ----- */
+function pfxSet(v){if(['high','medium','low'].indexOf(v)<0)v='high';settings.particles=v;PFX=v==='low'?0.25:v==='medium'?0.55:1;settingsSave();return v;}
+pfxSet(settings.particles||'high');
+if(window.__isle)window.__isle.polish={whatsnew:function(){return wnShow();},close:function(){wnClose();return wnSeen();},on:function(){return wnOn;},seen:function(){return wnSeen();},log:function(){return wnLog();},pfx:function(v){if(v)pfxSet(v);return{level:settings.particles,f:PFX};},checkAll:function(){wnCheckAll();return!!achs.deepbeyond;}};
+/* ============ end of Phase 7 ============ */
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */

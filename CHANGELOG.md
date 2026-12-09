@@ -395,7 +395,7 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
   3. **A friend made of gears.** The ghost's second riddle. Pull six gears from three Vexbot wrecks and build
      **Tick**, a clockwork robot, at the old workbench by the Lantern. Tick follows you, and only his light shows
      the third shard in the dark woods.
-  4. **Rook.** A broken Vexbot on the north beach. Mend him with 4 iron and 4 coal and he leaves the Baron's
+  4. **Rook.** A broken Vexbot has crashed in the north of the island. Mend him with 4 iron and 4 coal and he leaves the Baron's
      side. He gives Tick springs (you jump higher while Tick is with you), and then you raid the Vexworks outpost
      in the eastern hills, beating four Vexbots to open the cage.
   5. **Out of the deep.** The ghost's third riddle, and then the Baron sends the Kraken. It's the Phase 3 raid,
@@ -469,7 +469,7 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
   `document.head`. The Phase 2 to 6 style blocks now check for it, and the story HUD checks its own elements.
 - **The 2.0 line in `/help` now lists `/story` and `/answer`.**
 
-**Tests:** `h/story.e2e.js` (88 checks):
+**Tests:** `h/story.e2e.js` (89 checks):
 - a fresh save, the HUD pill, the quest log by L, by tapping the pill and by `/story`, and `/help`
 - story places kept clear of the cottage, treehouse, lighthouse, Mini Isle and lab
 - the intro cutscene: playing, moving on and skipping
@@ -491,3 +491,55 @@ rewarded, the hat shows, and the fight carries on when the host leaves). `h/seas
   - a Vexbot knock-down passing on
   - seeing each other's Tick
 - no story text naming Biscuit, Mochi, B&M HQ or Slinky
+
+### Phase 7 — Polish and release
+
+**What's new**
+
+- **"What's new in 2.0".**
+  - **The card:** shown once, on the start screen, after the island is ready, with the six big things in 2.0.
+    "Let's go" (or Escape) closes it for good. "All the changes" opens the full list.
+  - **Opening it again:** the ✨ What's new in 2.0 button under Everything else on the start screen, or `/whatsnew`.
+- **The in-game changelog.** Everything else (which is the pause menu once you're playing) has a What's new in
+  2.0 section, with what each phase added.
+- **Settings:**
+  - **Particles:** high, medium or low. Medium draws about half of the sparks (fireworks, hits, puffs), water
+    splashes, rain and snow. Low draws about a quarter.
+  - **Render distance:** the old "View distance" slider is now called that, because that's what it sets (96 to
+    260 blocks).
+  - Both are saved with your other settings.
+- **Badges:**
+  - **Spark 2.0** gets three: Showroom (visit `/sparktest`), Tinkerer (change a spark part) and Wired up (power a
+    speaker, launcher or dropper).
+  - **The Deep & Beyond** is for earning a badge in each part of 2.0: the seas, the deep, Spark 2.0, island life
+    and the Lantern. Players who already have those get it when the game loads.
+- **`npm test`** now runs the 2.0 tests too. Each 2.0 test has its own port, so tests can run side by side.
+
+**Decisions**
+
+- **The What's new card isn't shown to automated test browsers** (`navigator.webdriver`) unless the address has
+  `?whatsnew=1`. Otherwise it would sit in front of the buttons that the 80 older tests click. Real players always
+  see it once.
+- **It's shown to new players too,** not only to people updating from 1.x. It's a quick tour of the newest
+  things, and it's one click to close.
+- **Achievements were already in the game** (Badges, in Everything else), and every phase added its own. Phase 7
+  fills the one gap, Spark 2.0, and adds one badge that ties 2.0 together.
+
+**Fixed while testing**
+
+- **Story places in the default (spread) layout.** The tests use the classic layout. In the default one, the
+  treehouse is in the north-east, and Rook's beach landed just outside its edge. The story now keeps 16 blocks
+  from the cottage and the treehouse in either layout. Rook lies on open ground in the north of the island, the
+  same spot in both layouts, and the story test checks the default layout too.
+- **Two tests shared a port with an older test** (`h/seas` with `h/perf`, `h/story` with `h/inner-corners`), so
+  they couldn't run side by side. They have their own ports now.
+
+**Tests:** `h/polish.e2e.js` (27 checks):
+- the What's new card:
+  - showing once, the features it lists, and that it's a labelled dialog
+  - closing, being remembered after a reload, and opening again from the button, Escape and `/whatsnew`
+  - "All the changes" opening the changelog, which covers every phase
+  - test browsers not getting it unless asked
+- the render distance and particle settings: levels, being kept after a reload, and old settings loading as high
+- the Spark 2.0 badges and The Deep & Beyond
+- the card on a phone: it fits, and tapping closes it
