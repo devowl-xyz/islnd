@@ -27344,7 +27344,7 @@ if(window.__isle)window.__isle.polish={whatsnew:function(){return wnShow();},clo
    - Offline, or inside a page that blocks GitHub, it says nothing.
    - Browser tests (navigator.webdriver) don't call GitHub; they drive it through window.__isle.upd. */
 const UPD={url:'https://api.github.com/repos/devowl-xyz/islnd/commits?sha=main&path=public&per_page=1',every:180000,
-  base:null,told:null,pend:null,last:-1e9,wait:0,busy:false,n:0,err:'',off:!!(navigator&&navigator.webdriver),src:null};
+  base:null,told:null,pend:null,last:-1e9,wait:0,busy:false,n:0,err:'',off:typeof fetch!=='function'||typeof navigator==='undefined'||!!navigator.webdriver,src:null};
 function updFetch(){
   if(UPD.src)return Promise.resolve(UPD.src());
   return fetch(UPD.url,{cache:'no-cache'}).then(function(r){
@@ -27356,7 +27356,8 @@ function updFetch(){
 function updCheck(){
   if(UPD.busy)return Promise.resolve(null);
   UPD.busy=true;UPD.last=performance.now();UPD.n++;
-  return updFetch().then(function(q){UPD.busy=false;UPD.err='';UPD.wait=0;if(q&&q.sha)updSeen(q);return q;},
+  let p;try{p=updFetch();}catch(e){p=Promise.reject(e);}
+  return p.then(function(q){UPD.busy=false;UPD.err='';UPD.wait=0;if(q&&q.sha)updSeen(q);return q;},
     function(e){UPD.busy=false;UPD.err=String(e&&e.message||e);return null;});
 }
 function updSeen(q){
@@ -27373,7 +27374,7 @@ function updTell(){
 }
 setInterval(function(){
   updTell();
-  if(UPD.off||document.hidden)return;
+  if(UPD.off||(typeof document!=='undefined'&&document.hidden))return;
   if(performance.now()-UPD.last>=UPD.every+UPD.wait)updCheck();
 },15000);
 if(!UPD.off)setTimeout(updCheck,4000);

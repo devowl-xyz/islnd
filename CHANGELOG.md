@@ -691,3 +691,5 @@ the bottle before the Lantern.
 - **Tests don't call GitHub.** Browser tests run with `navigator.webdriver`, so the automatic check stays off there.
   `h/update.e2e.js` (15 checks) drives it with fake commits through `window.__isle.upd`, and makes one real request
   to GitHub to confirm the browser can reach it.
+- **Fixed while testing:** `h/run.js` runs the game script in plain Node, where there's no `navigator` or `fetch`, and
+  the check stopped the script there. Now it switches itself off when they're missing.
