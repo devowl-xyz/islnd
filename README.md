@@ -69,7 +69,7 @@ Type `/help` in chat for the full list. The useful ones:
 - **Bedwars:** a team game in the sky arena. Start it with `/bedwars`.
 - **PvP arena:** a floating fighting ground in the sky, a main platform with four satellites joined by plank bridges. `/pvp` takes you there, and sword hits land on other players; `/pvp leave` takes you out.
 - **The Sky Bomber:** a bomber with cannons, a machine gun and bombs. Owl and turtle owners can climb aboard.
-- **The army base:** a hidden hangar far out to sea under camouflage netting, behind sandbags and watchtowers, for owl owners, Slinky’s owner and Shelly’s owner. The bomber is parked there until you deploy it from the console (E); Tab opens its control panel (flight, mission and systems sections, with a status line saying what it is doing). The base sits in its own sea pocket, cut out of the land in the far south-east.
+- **The army base:** a hidden hangar far out to sea under camouflage netting, behind sandbags and watchtowers, for owl owners, Slinky’s owner and Shelly’s owner. The bomber is parked there until you deploy it from the console (E); Tab opens its control panel (flight, mission and systems sections, with a status line saying what it is doing). The base stands on a rock of its own far out in the open south-east sea, at (420, 420).
 - **Games:** tag, hide and seek, build battle, races, and capture the flag.
 
 ## The Uncharted Seas
@@ -210,4 +210,4 @@ Open the pause menu, go to **Account**, and pick a username and password. Your s
 npm test
 ```
 
-`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep`, `h/inventory` and `h/museum`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.
+`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep`, `h/inventory`, `h/museum` and `h/ocean`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.

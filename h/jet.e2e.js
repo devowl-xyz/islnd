@@ -43,12 +43,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     let top = 0, minClear = 99, lowest = 99;
     for (let t = 0; t < C; t += 0.5) {
       const q = I.autoPose(t); top = Math.max(top, q.y);
-      { const x = Math.floor(q.x), z = Math.floor(q.z); let g = 0; if (x >= 0 && z >= 0 && x < 352 && z < 352) for (let y = 47; y > 0; y--) if (I.get(x, y, z)) { g = y + 1; break; } lowest = Math.min(lowest, q.y - g); }
+      { const x = Math.floor(q.x), z = Math.floor(q.z); let g = 0; if (x >= 0 && z >= 0 && x < 496 && z < 496) for (let y = 47; y > 0; y--) if (I.get(x, y, z)) { g = y + 1; break; } lowest = Math.min(lowest, q.y - g); }
       const near = Math.min(...I.docks.map((d) => { const k = I.dockPark(d); return Math.hypot(q.x - k[0], q.z - k[2]); }));
       if (near < 12) continue;
       // landing, rolling and taking off on a runway is meant to be low
       if (I.jetRunways().some((r) => q.x > r.x0 - 60 && q.x < r.x1 + 61 && q.z > r.z0 - 60 && q.z < r.z1 + 61 && q.y < 40)) continue;
-      const x = Math.floor(q.x), z = Math.floor(q.z); let g = 0; if (x >= 0 && z >= 0 && x < 352 && z < 352) for (let y = 47; y > 0; y--) if (I.get(x, y, z)) { g = y + 1; break; }
+      const x = Math.floor(q.x), z = Math.floor(q.z); let g = 0; if (x >= 0 && z >= 0 && x < 496 && z < 496) for (let y = 47; y > 0; y--) if (I.get(x, y, z)) { g = y + 1; break; }
       minClear = Math.min(minClear, q.y - g);
     }
     const st = I.stops().map((s) => [s.dock, Math.round(s.tArrive)]);
@@ -98,7 +98,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         const q = I.callPose(t);
         if (Math.min(...I.docks.map((d) => { const k = I.dockPark(d); return Math.hypot(q.x - k[0], q.z - k[2]); })) < 12) continue;
         if (I.jetRunways().some((r) => q.x > r.x0 - 60 && q.x < r.x1 + 61 && q.z > r.z0 - 60 && q.z < r.z1 + 61 && q.y < 40)) continue;
-        const x = Math.floor(q.x), z = Math.floor(q.z); let g = 0; if (x >= 0 && z >= 0 && x < 352 && z < 352) for (let y = 47; y > 0; y--) if (I.get(x, y, z)) { g = y + 1; break; }
+        const x = Math.floor(q.x), z = Math.floor(q.z); let g = 0; if (x >= 0 && z >= 0 && x < 496 && z < 496) for (let y = 47; y > 0; y--) if (I.get(x, y, z)) { g = y + 1; break; }
         worst = Math.min(worst, q.y - g);
       }
     }

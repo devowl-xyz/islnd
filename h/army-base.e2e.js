@@ -1,4 +1,4 @@
-// The army base: a hidden hangar on a rock far out to sea (308, 308), with camouflage netting, sandbags and watchtowers, for
+// The army base: a hidden hangar on a rock far out to sea (420, 420), with camouflage netting, sandbags and watchtowers, for
 // owl owners, Slinky's owner and Shelly's owner. The Sky Bomber is
 // stored there until it's deployed from the console: its north door slides up, it rolls out and circles the island. Coming
 // home, it parks in the hangar again. Run:
@@ -27,12 +27,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('the army base is built', await I(() => window.__isle.army.built()));
   check('the bomber starts parked in the hangar', (await I(() => window.__isle.skyb.mode())) === 'parked');
   const p0 = await I(() => window.__isle.skyb.pose());
-  check('the parked bomber starts in the hangar, not at the old base', Math.abs(p0.x - 308) < 1 && Math.abs(p0.z - 308) < 1, [p0.x, p0.z]);
-  check('the hangar inside is the owners’ to build in', (await I(() => window.__isle.army.cell(308, 20, 308))) === 'army');
-  check('the hangar roof is camouflage netting', (await I(() => { const L = window.__isle.army; let n = 0; for (let x = 294; x <= 322; x += 2) for (let z = 294; z <= 322; z += 2) if (L.block(x, 26, z) === L.leaves()) n++; return n >= 20; })) === true);
-  check('a watchtower stands at the corner', (await I(() => window.__isle.army.block(285, 27, 289))) === (await I(() => window.__isle.army.stone())));
-  check('the rock around the hangar is fixed', (await I(() => window.__isle.army.cell(280, 20, 308))) === 'base');
-  check('the north door’s wall is fixed', (await I(() => window.__isle.army.cell(308, 20, 288))) === 'base');
+  check('the parked bomber starts in the hangar, not at the old base', Math.abs(p0.x - 420) < 1 && Math.abs(p0.z - 420) < 1, [p0.x, p0.z]);
+  check('the hangar inside is the owners’ to build in', (await I(() => window.__isle.army.cell(420, 20, 420))) === 'army');
+  check('the hangar roof is camouflage netting', (await I(() => { const L = window.__isle.army; let n = 0; for (let x = 406; x <= 434; x += 2) for (let z = 406; z <= 434; z += 2) if (L.block(x, 26, z) === L.leaves()) n++; return n >= 20; })) === true);
+  check('a watchtower stands at the corner', (await I(() => window.__isle.army.block(397, 27, 401))) === (await I(() => window.__isle.army.stone())));
+  check('the rock around the hangar is fixed', (await I(() => window.__isle.army.cell(392, 20, 420))) === 'base');
+  check('the north door’s wall is fixed', (await I(() => window.__isle.army.cell(420, 20, 400))) === 'base');
 
   // who may use it: owl owners, Slinky's owner and Shelly's owner
   const may = (pet) => I((p) => window.__isle.army.mayEdit('army', p), pet);
@@ -47,18 +47,18 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await I(() => window.__isle.setSkin({ pet: 'rat' }));
   await I(() => window.__isle.skyb.deploy());
   check('a rat owner cannot deploy the bomber', (await I(() => window.__isle.skyb.mode())) === 'parked');
-  await I(() => window.__isle.cmd('/tp 308 20 308'));
-  await a.waitForFunction(() => { const p = window.__isle.army.playerPos(); return Math.hypot(p[0] - 308, p[2] - 308) > 38; }, null, { timeout: 30000, polling: 200 }).catch(() => {});
+  await I(() => window.__isle.cmd('/tp 420 20 420'));
+  await a.waitForFunction(() => { const p = window.__isle.army.playerPos(); return Math.hypot(p[0] - 420, p[2] - 420) > 38; }, null, { timeout: 30000, polling: 200 }).catch(() => {});
   const ratPos = await I(() => window.__isle.army.playerPos());
-  check('a rat owner standing on the army base is set down outside it', Math.hypot(ratPos[0] - 308, ratPos[2] - 308) > 38, ratPos);
+  check('a rat owner standing on the army base is set down outside it', Math.hypot(ratPos[0] - 420, ratPos[2] - 420) > 38, ratPos);
 
   // an owl owner goes to the base, then to the console: E opens the control panel
   await I(() => window.__isle.setSkin({ pet: 'hoot' }));
   await I(() => window.__isle.cmd('/tp army base'));
   await wait(900);
   const hangPos = await I(() => window.__isle.army.playerPos());
-  check('an owl owner can go to the army base', Math.hypot(hangPos[0] - 308.5, hangPos[2] - 285.5) < 4, hangPos);
-  await I(() => window.__isle.cmd('/tp 289 16 314'));
+  check('an owl owner can go to the army base', Math.hypot(hangPos[0] - 420.5, hangPos[2] - 397.5) < 4, hangPos);
+  await I(() => window.__isle.cmd('/tp 401 16 426'));
   await wait(700);
   check('the console is in reach', await I(() => window.__isle.army.nearConsole()));
   await a.keyboard.press('KeyE');
@@ -97,7 +97,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await a.waitForFunction(() => window.__isle.skyb.mode() === 'parked', null, { timeout: 240000, polling: 300 }).catch(() => {});
   check('the bomber parks in the hangar again', (await I(() => window.__isle.skyb.mode())) === 'parked');
   const pk = await I(() => window.__isle.skyb.pose());
-  check('the parked bomber is in the hangar', Math.abs(pk.x - 308) < 1 && Math.abs(pk.z - 308) < 1, [pk.x, pk.z]);
+  check('the parked bomber is in the hangar', Math.abs(pk.x - 420) < 1 && Math.abs(pk.z - 420) < 1, [pk.x, pk.z]);
 
   // the bomber can't be boarded while it's parked
   await I(() => window.__isle.skyb.panelClick('close'));

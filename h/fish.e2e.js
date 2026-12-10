@@ -64,7 +64,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('M opens the island map', await a.evaluate(() => window.__isle.map.open() && !document.getElementById('map').hidden));
   const places = await a.evaluate(() => window.__isle.map.places().map((p) => p[0]));
   check('it marks the homes, the campsite and every dock', ['treehouse', 'cottage', 'paddock', 'Campsite', 'den', 'Goldie', 'East Beach', 'North Shore', 'South Shore', 'West Bay'].every((w) => places.some((p) => p.indexOf(w) >= 0)), places);
-  const px = await a.evaluate(() => { const c = document.getElementById('mapCanvas').getContext('2d'), I = window.__isle, k = 704 / 352, d = c.getImageData(Math.round(I.player.x * k), Math.round(I.player.z * k), 1, 1).data; const sea = c.getImageData(4, 4, 1, 1).data; return { me: [d[0], d[1], d[2]], sea: [sea[0], sea[1], sea[2]] }; });
+  const px = await a.evaluate(() => { const c = document.getElementById('mapCanvas').getContext('2d'), I = window.__isle, k = 704 / 496, d = c.getImageData(Math.round(I.player.x * k), Math.round(I.player.z * k), 1, 1).data; const sea = c.getImageData(4, 4, 1, 1).data; return { me: [d[0], d[1], d[2]], sea: [sea[0], sea[1], sea[2]] }; });
   check('with the land drawn, and you on it', px.sea[2] > px.sea[0] && px.me[0] > 200 && px.me[1] > 180, px);
   if (process.env.SHOTS) await a.screenshot({ path: process.env.SHOTS + '/map.png' });
   await a.keyboard.press('KeyM'); await wait(200);

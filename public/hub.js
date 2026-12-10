@@ -18,7 +18,7 @@ function randomBytes(n) {
 function createHub(opts) {
 opts = opts || {};
 /* World rules, kept in step with the client (public/index.html). */
-const W = 352, D = 352, H = 80;
+const W = 496, D = 496, H = 80; // 352 before the ocean was doubled
 const FX = 80, FZ = 92, FIELD_R = 24;
 const SEA_SECTORS = 25, SEA_HOME = 12; // the Uncharted Seas: a 5x5 grid of sectors, the island in the middle
 function cleanSeed(v) { return Number.isInteger(v) && v > 0 && v < 2147483648 ? v : null; }
@@ -138,8 +138,8 @@ const UNH = { x0: 50, x1: 72, z0: 100, z1: 116, y0: 2, y1: 11, sx0: 61, sx1: 62,
 // the sky course's floating platforms over the meadow (same numbers as public/index.html): nobody can change them
 const COURSE = (() => { const a = []; for (let r = 0; r < 4; r++) { const z = 84 + 8 * r, y = 42 + r; for (let k = 0; k < 10; k++) a.push({ x: r % 2 ? 98 - 4 * k : 62 + 4 * k, y, z, s: 1 }); if (r < 3) a.push({ x: r % 2 ? 62 : 98, y, z: z + 4, s: 1 }); } return a; })();
 // the army base's rock and hangar (same numbers as public/index.html)
-const ARMY = { x: 308, z: 308, R: 38 };
-const ARMY_HANGAR = { x0: 286, x1: 330, z0: 290, z1: 326, y0: 15, y1: 25 };
+const ARMY = { x: 420, z: 420, R: 38 };
+const ARMY_HANGAR = { x0: 398, x1: 442, z0: 402, z1: 438, y0: 15, y1: 25 };
 // own: a house's frame counts as its owners' (they may change any block of their own house) instead of 'base'
 function thCell(x, y, z, L, own) {
   L = L || LAYOUTS.spread;
@@ -1399,7 +1399,7 @@ function handle(peer, msg) {
       const n = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v * 100) / 100 : 0);
       const k = (v, a, b) => (Number.isInteger(v) && v >= a && v <= b ? v : 0);
       peer.pos = { wd: typeof msg.wd === 'string' && /^(h|k|g|d|m|s\d{1,3})$/.test(msg.wd) ? msg.wd : undefined, sf: msg.sf ? 1 : 0, x: n(msg.x), y: n(msg.y), z: n(msg.z), yaw: n(msg.yaw), pitch: n(msg.pitch), rd: msg.rd ? 1 : 0, sl: msg.sl ? 1 : 0, lf: msg.lf ? 1 : 0, fr: msg.fr ? 1 : 0, gd: msg.gd ? 1 : 0, fb: msg.fb ? 1 : 0,
-        cl: msg.cl ? 1 : 0, pc: msg.pc ? 1 : 0, js: msg.js ? 1 : 0, sk: msg.sk ? 1 : 0, bk: k(msg.bk, 0, 6), zp: k(msg.zp, 0, 9999), pp: msg.pp ? 1 : 0, bl: msg.bl ? 1 : 0, iv: msg.iv ? 1 : 0, po: msg.po ? 1 : 0, dd: msg.dd ? 1 : 0, hu: k(msg.hu, 0, 1e9), sd: k(msg.sd, 0, 2), dw: msg.dw ? 1 : 0, fi: msg.fi ? 1 : 0, dm: msg.dm ? 1 : 0, cr: msg.cr ? 1 : 0, cy: n(msg.cy), hi: k(msg.hi, 0, 20), ar: k(msg.ar, 0, 6), ap: typeof msg.ap === 'string' && /^[0-6]{4}$/.test(msg.ap) ? msg.ap : undefined, en: msg.en ? 1 : 0, sw: k(msg.sw, 0, 1e9), dg: msg.dg ? 1 : 0, sx: k(msg.sx, 0, 352), sz: k(msg.sz, 0, 352), ty: msg.ty ? 1 : 0, rc: k(msg.rc, 0, 6), rs: k(msg.rs, 0, 1e9), sg: msg.sg ? 1 : 0, gp: msg.gp ? 1 : 0, gx: n(msg.gx), gy: n(msg.gy), gz: n(msg.gz), kd: k(msg.kd, 0, 2), em: k(msg.em, 0, 5), es: k(msg.es, 0, 1e9), pk: k(msg.pk, 0, 1e9), pi: k(msg.pi, 0, 3), fx: n(msg.fx), fy: n(msg.fy), fz: n(msg.fz) };
+        cl: msg.cl ? 1 : 0, pc: msg.pc ? 1 : 0, js: msg.js ? 1 : 0, sk: msg.sk ? 1 : 0, bk: k(msg.bk, 0, 6), zp: k(msg.zp, 0, 9999), pp: msg.pp ? 1 : 0, bl: msg.bl ? 1 : 0, iv: msg.iv ? 1 : 0, po: msg.po ? 1 : 0, dd: msg.dd ? 1 : 0, hu: k(msg.hu, 0, 1e9), sd: k(msg.sd, 0, 2), dw: msg.dw ? 1 : 0, fi: msg.fi ? 1 : 0, dm: msg.dm ? 1 : 0, cr: msg.cr ? 1 : 0, cy: n(msg.cy), hi: k(msg.hi, 0, 20), ar: k(msg.ar, 0, 6), ap: typeof msg.ap === 'string' && /^[0-6]{4}$/.test(msg.ap) ? msg.ap : undefined, en: msg.en ? 1 : 0, sw: k(msg.sw, 0, 1e9), dg: msg.dg ? 1 : 0, sx: k(msg.sx, 0, W), sz: k(msg.sz, 0, D), ty: msg.ty ? 1 : 0, rc: k(msg.rc, 0, 6), rs: k(msg.rs, 0, 1e9), sg: msg.sg ? 1 : 0, gp: msg.gp ? 1 : 0, gx: n(msg.gx), gy: n(msg.gy), gz: n(msg.gz), kd: k(msg.kd, 0, 2), em: k(msg.em, 0, 5), es: k(msg.es, 0, 1e9), pk: k(msg.pk, 0, 1e9), pi: k(msg.pi, 0, 3), fx: n(msg.fx), fy: n(msg.fy), fz: n(msg.fz) };
       broadcast(room, Object.assign({ t: 'pos', id: peer.id }, peer.pos), peer.id);
       return;
     }

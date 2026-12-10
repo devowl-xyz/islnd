@@ -171,7 +171,7 @@ const idx = (x, y, z) => (y * 160 + z) * 160 + x;
   await late.evaluate(() => window.__isle && window.__isle.more(true)); await late.click('#nLeave');
   await wait(1800);
   const saved = await host.evaluate(() => JSON.parse(localStorage.getItem('voxel-isle-edits-v3') || '[]'));
-  check('host island kept room builds', saved.includes((13 * 352 + 92) * 352 + 80));
+  check('host island kept room builds', saved.includes((13 * 496 + 92) * 496 + 80));
   check('bad code shows error', await (async () => {
     await ready(late);
     await late.evaluate(() => window.__isle && window.__isle.more(true)); await late.fill('#nCode', 'ZZZZZ'); await late.evaluate(() => window.__isle && window.__isle.more(true)); await late.click('#nJoin');

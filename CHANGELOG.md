@@ -928,3 +928,42 @@ heart off a 2-heart hit.
   just as it was), Quill's panel and Esc, donating one and all, coins and badges, the halls filling (models, fish,
   the gold block), E at empty and full spots, the Fish Book, shards, no building, saving, the whole museum, a room
   (who sees whom, the news, no building) and the phone.
+
+### The bigger ocean
+
+**What's new**
+
+- **Twice the sea.** The island's world grew from 352 to 496 blocks each way, so it holds twice as much. The new
+  open sea runs down the east side and along the south. Everything that was there stays where it was; the map (M)
+  shows the whole bigger world, and the Uncharted Seas still start past its edge.
+- **The army base moved out into it**, from (308, 308) to **(420, 420)**: a rock on its own far out in the south-east
+  sea, with the same hangar, netting, sandbags, watchtowers, helipad and Sky Bomber. `/tp army` takes owl and
+  turtle owners there.
+- The Uncharted Seas' sectors are the same size as the island's world, so each of them is bigger too.
+
+**Decisions**
+
+- **Old saves are converted once, as they load.** A save stores each block by its place in the world, which depends
+  on the world's width. Before anything else loads, the game converts your builds, signs, Spark settings, the
+  Glimmer, the sky, the Underdeep and the Uncharted Seas to the new size, and marks the save as converted
+  (`voxel-isle-world`), so it's never done twice. The mark is written first: if it can't be, nothing is changed.
+  A save brought down from an account is converted the same way when the game reloads with it.
+- **Builds in the old hangar move with the base**, as do a bed or pet house set up in there: anything inside the old
+  hangar is moved 112 blocks east and 112 south, into the same place in the new one.
+- A room's cached world (kept for 15 minutes so a dropped host can carry on) is forgotten rather than converted.
+  The room server uses the new size too, so old and new versions can't share a room; a deploy updates both.
+- The old base's sea pocket is kept as a bay.
+- **Fix:** Owl Island is built before the army base, in the open sea beside its old site, and the base's rock was
+  being drawn right over it. With the base moved, Owl Island (with the stork, the ruined tower and its airstrip)
+  is out in the open again.
+- Loading takes a little longer (about a quarter), because there is more world to raise. The new sea is plain
+  water, so drawing it costs little.
+
+**Tests**
+
+- New `h/ocean.e2e.js`: a new save is marked; the new sea is open water; an old save's builds, signs, Spark
+  settings, Glimmer and Uncharted Seas builds and bed are converted, with the hangar's moved; it's never converted
+  twice; the base, the parked bomber and Owl Island; building and going out there; and a room where the guest gets
+  builds far out in the new sea.
+- Updated for the new size: `army-base` (the base's new place), `build`, `fish` (the map's scale), `jet`, `rooms`,
+  `spark`, `spread` and `session-hub`.

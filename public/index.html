@@ -1020,7 +1020,8 @@ if(BLOCKY&&typeof THREE!=='undefined')(function(){
 })();
 
 /* ---------- constants ---------- */
-const W=352,D=352,H=80,CH=16,NC=W/CH;
+/* the world: 496 blocks each way (352 before the ocean was doubled; see the conversion after SAVE_KEY) */
+const W=496,D=496,H=80,CH=16,NC=W/CH;
 /* the land tops out at 38; the sky above is for the Sky Palace */
 const LAND_TOP=38,SKY_FREE=50;
 const SEA=10,WATER_Y=SEA+0.875,FIELD_Y=13;
@@ -1267,6 +1268,47 @@ function hardness(b){
   return 0.6;
 }
 const SAVE_KEY='voxel-isle-edits-v3',OLD_SAVES=[['voxel-isle-edits-v2',480],['voxel-isle-edits-v1',160]];
+
+/* The ocean was doubled (the world grew from 352 to 496 blocks each way, the new sea to the east and south), and
+   the army base moved out into it, from (308, 308) to (420, 420). Saves keep each block by its place in the world,
+   which depends on the world's width, so saves made before are converted once, here, before anything loads them:
+   your builds, signs, Spark settings, the Glimmer, the sky, the Underdeep and the Uncharted Seas. Builds, signs and
+   beds inside the old hangar move out with the base. 'voxel-isle-world' says a save is already in the new size. */
+const WORLD_KEY='voxel-isle-world',WORLD_VER='w496';
+const OLD_W=352,OLD_HANGAR={x0:286,x1:330,z0:290,z1:326,y0:15,y1:25},ARMY_MOVE=[112,112];
+function oldCell(i,hangar){
+  if(!Number.isInteger(i)||i<0)return-1;
+  let x=i%OLD_W,z=Math.floor(i/OLD_W)%OLD_W;const y=Math.floor(i/(OLD_W*OLD_W));
+  if(y>=H)return-1;
+  if(hangar&&x>=OLD_HANGAR.x0&&x<=OLD_HANGAR.x1&&z>=OLD_HANGAR.z0&&z<=OLD_HANGAR.z1&&y>=OLD_HANGAR.y0&&y<=OLD_HANGAR.y1){x+=ARMY_MOVE[0];z+=ARMY_MOVE[1];}
+  return(y*D+z)*W+x;
+}
+const worldConv=(function(){
+  const r={done:false,n:0};
+  try{
+    if(localStorage.getItem(WORLD_KEY)===WORLD_VER)return r;
+    const out={};let any=false;
+    const pairs=function(k,hangar){const t=localStorage.getItem(k);if(!t)return;const a=JSON.parse(t);if(!Array.isArray(a))return;const o=[];
+      for(let q=0;q+1<a.length;q+=2){const i=oldCell(a[q],hangar);if(i>=0){o.push(i,a[q+1]);r.n++;}}out[k]=JSON.stringify(o);any=true;};
+    const rows=function(k){const t=localStorage.getItem(k);if(!t)return;const a=JSON.parse(t);if(!Array.isArray(a))return;const o=[];
+      a.forEach(function(q){if(Array.isArray(q)){const i=oldCell(q[0],true);if(i>=0){const c=q.slice();c[0]=i;o.push(c);r.n++;}}});out[k]=JSON.stringify(o);any=true;};
+    pairs('voxel-isle-edits-v3',true);
+    rows('voxel-isle-signs');rows('voxel-isle-spark');
+    pairs('voxel-isle-glimmer',false);pairs('voxel-isle-sky',false);pairs('voxel-isle-deep',false);
+    {const t=localStorage.getItem('voxel-isle-sea');if(t){const st=JSON.parse(t);if(st&&st.s&&typeof st.s==='object'){Object.keys(st.s).forEach(function(sk){const a=st.s[sk],o=[];if(Array.isArray(a))for(let q=0;q+1<a.length;q+=2){const i=oldCell(a[q],false);if(i>=0){o.push(i,a[q+1]);r.n++;}}st.s[sk]=o;});out['voxel-isle-sea']=JSON.stringify(st);any=true;}}}
+    /* a bed (or pet house) in the old hangar goes with it */
+    const inOld=function(q){return q&&q.x>=OLD_HANGAR.x0&&q.x<=OLD_HANGAR.x1+1&&q.z>=OLD_HANGAR.z0&&q.z<=OLD_HANGAR.z1+1&&q.y>=OLD_HANGAR.y0&&q.y<=OLD_HANGAR.y1+1;};
+    {const t=localStorage.getItem('voxel-isle-bed');if(t){const b=JSON.parse(t);if(inOld(b)){b.x+=ARMY_MOVE[0];b.z+=ARMY_MOVE[1];out['voxel-isle-bed']=JSON.stringify(b);any=true;}}}
+    {const t=localStorage.getItem('voxel-isle-pethouses');if(t){const ph=JSON.parse(t);if(ph&&typeof ph==='object'){Object.keys(ph).forEach(function(k){if(inOld(ph[k])){ph[k].x+=ARMY_MOVE[0];ph[k].z+=ARMY_MOVE[1];}});out['voxel-isle-pethouses']=JSON.stringify(ph);any=true;}}}
+    /* the marker first: if it can't be written, nothing is changed (so nothing is ever converted twice) */
+    localStorage.setItem(WORLD_KEY,WORLD_VER);
+    Object.keys(out).forEach(function(k){localStorage.setItem(k,out[k]);});
+    /* a room's cached world (kept for 15 minutes) is simply forgotten */
+    localStorage.removeItem('voxel-isle-room');localStorage.removeItem('voxel-isle-room-world');
+    r.done=any;
+  }catch(e){}
+  return r;
+})();
 const NAME_KEY='voxel-isle-name';
 const FIELD_R=24;
 /* the build field: flat superellipse around (FX,FZ); the server uses the same rule */
@@ -2110,7 +2152,7 @@ function columnHeight(x,z){
   const fd=Math.pow(Math.pow(Math.abs(x-FX),4)+Math.pow(Math.abs(z-FZ),4),0.25);
   const t=1-smooth(24,38,fd);
   h=h*(1-t)+FIELD_Y*t;
-  /* two sea pockets, each cut out of the land with a soft edge: the army base's first site (112,278), and its current site far out at (308,308) (ARMY, kept as a literal here because ARMY is declared later) */
+  /* two sea pockets, each cut out of the land with a soft edge: the army base's first site (112,278), and its second at (308,308); it's now far out in the open sea at (420,420) (ARMY) */
   for(const c of [[112,278],[308,308]]){
     const pr=Math.hypot(x-c[0],z-c[1]);
     if(pr<46&&h>SEA-2){const cap=pr<=40?SEA-2:SEA-2+(pr-40)*1.5;h=Math.min(h,cap);}
@@ -19637,7 +19679,7 @@ const SHUTTLE=LINES[0],OWLH=LINES[1],SIGHT=LINES[2],SEAP=LINES[3],SKYD=LINES[4];
    off to skydive: a parachute opens by itself after a few seconds, or sooner if you press Space again. */
 /* the army base (see buildArmyBase): a hangar on a rock in the sea, on the Sky Bomber's own ring, for owl owners and
    turtle owners. Its shell is fixed; the hangar inside is the owners' to build in. */
-const ARMY={x:308,z:308,ang:122*Math.PI/180,deployAng:140*Math.PI/180,F:SEA+4,top:SEA+16,parkAlt:SEA+8,R:38,grp:null,built:false};
+const ARMY={x:420,z:420,ang:122*Math.PI/180,deployAng:140*Math.PI/180,F:SEA+4,top:SEA+16,parkAlt:SEA+8,R:38,grp:null,built:false};
 ARMY.con={x:ARMY.x-18.5,y:SEA+5.5,z:ARMY.z+6.5};
 const HANGAR={x0:ARMY.x-22,x1:ARMY.x+22,z0:ARMY.z-18,z1:ARMY.z+18,y0:SEA+5,y1:SEA+15};
 const ARMY_SHELL={x0:ARMY.x-24,x1:ARMY.x+24,z0:ARMY.z-20,z1:ARMY.z+20};

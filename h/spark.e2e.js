@@ -78,7 +78,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const ticksTo = (x) => E(ann, ([x, y, z, I]) => { const S = window.__isle; S.setBlock(x, y, z, I.leverOn); for (let k = 1; k <= 12; k++) { S.spark.step(1); if (S.get(x, y, z + 2) === I.lampOn) return k; } return -1; }, [x, Y, Z, I]);
   const t3 = await ticksTo(DX);
   await put(DX, Y, Z, I.lever); await step(12);
-  check('an old delay with no setting still waits 3 ticks', await E(ann, ([x, y, z]) => window.__isle.spark.meta(((y * 352) + z) * 352 + x), [DX, Y, Z + 1]) === '' && t3 === 5, t3); // 3 in the delay, then a tick to the gate's front and one to the lamp: as on main
+  check('an old delay with no setting still waits 3 ticks', await E(ann, ([x, y, z]) => window.__isle.spark.meta(((y * 496) + z) * 496 + x), [DX, Y, Z + 1]) === '' && t3 === 5, t3); // 3 in the delay, then a tick to the gate's front and one to the lamp: as on main
   check('the editor sets a delay of 8', (await E(ann, ([x, y, z]) => window.__isle.spark.edit(x, y, z, '8'), [DX, Y, Z + 1])) === '8');
   const t8 = await ticksTo(DX);
   check('and it waits 8 (5 ticks longer than 3)', t8 === t3 + 5, [t3, t8]);
@@ -129,7 +129,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await put(PX, Y, PZ, I.button); await put(PX, Y, PZ + 1, I.drop + 2);
   await E(ann, ([x, y, z]) => window.__isle.spark.set(x, y, z, '8 5'), [PX, Y, PZ + 1]);
   await put(PX, Y, PZ, I.buttonOn); await step(2);
-  check('a dropper pops out one of its blocks', (await E(ann, () => window.__isle.spark.drops())).length === 1 && await E(ann, ([x, y, z]) => window.__isle.spark.meta(((y * 352) + z) * 352 + x), [PX, Y, PZ + 1]) === '8 4');
+  check('a dropper pops out one of its blocks', (await E(ann, () => window.__isle.spark.drops())).length === 1 && await E(ann, ([x, y, z]) => window.__isle.spark.meta(((y * 496) + z) * 496 + x), [PX, Y, PZ + 1]) === '8 4');
   await E(ann, () => window.__isle.spark.tickShots(1));
   const dp = (await E(ann, () => window.__isle.spark.drops()))[0];
   await E(ann, (d) => { const P = window.__isle.player; P.x = d.x; P.y = d.y - 0.4; P.z = d.z; window.__isle.spark.tickShots(0.2); }, dp);
@@ -137,13 +137,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // settings survive a reload
   await ann.reload();
   await ann.waitForFunction(() => window.__isle && window.__isle.isReady(), null, { timeout: 120000 });
-  check('settings are kept after a reload', (await E(ann, ([x, y, z]) => window.__isle.spark.kind(x, y, z), [X + 30, Y, Z + 18])) === 'xor' && (await E(ann, ([x, y, z]) => window.__isle.spark.meta(((y * 352) + z) * 352 + x), [HX, Y, Z + 5])) === 'S = E and W; N = E xor W');
+  check('settings are kept after a reload', (await E(ann, ([x, y, z]) => window.__isle.spark.kind(x, y, z), [X + 30, Y, Z + 18])) === 'xor' && (await E(ann, ([x, y, z]) => window.__isle.spark.meta(((y * 496) + z) * 496 + x), [HX, Y, Z + 5])) === 'S = E and W; N = E xor W');
   await E(ann, () => window.__isle.spark.step(3));
   await lever(X - 1, 1); await lever(X + 1, 1); await step(3);
   check('and the gates still work', await lamp(X));
   // breaking a part forgets its setting
   await put(X + 30, Y, Z + 18, 0);
-  check('breaking a gate forgets its setting', (await E(ann, ([x, y, z]) => window.__isle.spark.meta(((y * 352) + z) * 352 + x), [X + 30, Y, Z + 18])) === '');
+  check('breaking a gate forgets its setting', (await E(ann, ([x, y, z]) => window.__isle.spark.meta(((y * 496) + z) * 496 + x), [X + 30, Y, Z + 18])) === '');
   // the showroom
   await E(ann, () => { window.__isle.sea.play(true); window.__isle.cmd('/sparktest'); });
   const o = await E(ann, () => window.__isle.spark.at());
@@ -167,7 +167,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await bo.fill('#nCode', code); await bo.click('#nJoin');
   await bo.waitForFunction(() => window.__isle.net.code && window.__isle.isReady(), null, { timeout: 120000 });
   await wait(1500);
-  check('a guest joining gets the host’s gate settings', (await E(bo, ([x, y, z]) => window.__isle.spark.kind(x, y, z), [X + 4, Y, Z + 1])) === 'or' && (await E(bo, ([x, y, z]) => window.__isle.spark.meta(((y * 352) + z) * 352 + x), [HX, Y, Z + 5])) === 'S = E and W; N = E xor W');
+  check('a guest joining gets the host’s gate settings', (await E(bo, ([x, y, z]) => window.__isle.spark.kind(x, y, z), [X + 4, Y, Z + 1])) === 'or' && (await E(bo, ([x, y, z]) => window.__isle.spark.meta(((y * 496) + z) * 496 + x), [HX, Y, Z + 5])) === 'S = E and W; N = E xor W');
   await E(ann, ([x, y, z]) => window.__isle.spark.edit(x, y, z, 'xor'), [X + 4, Y, Z + 1]);
   await bo.waitForFunction(([x, y, z]) => window.__isle.spark.kind(x, y, z) === 'xor', [X + 4, Y, Z + 1], { timeout: 5000 }).catch(() => {});
   check('a change by the host reaches the guest', (await E(bo, ([x, y, z]) => window.__isle.spark.kind(x, y, z), [X + 4, Y, Z + 1])) === 'xor');
@@ -176,7 +176,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await wait(500);
   await E(ann, ([x, y, z]) => window.__isle.spark.edit(x, y, z, 'count 6'), [X + 34, Y, Z + 18]);
   await bo.waitForFunction(([x, y, z]) => window.__isle.spark.kind(x, y, z) === 'count', [X + 34, Y, Z + 18], { timeout: 5000 }).catch(() => {});
-  check('a new gate’s setting reaches the guest too', (await E(bo, ([x, y, z]) => window.__isle.spark.meta(((y * 352) + z) * 352 + x), [X + 34, Y, Z + 18])) === 'count 6');
+  check('a new gate’s setting reaches the guest too', (await E(bo, ([x, y, z]) => window.__isle.spark.meta(((y * 496) + z) * 496 + x), [X + 34, Y, Z + 18])) === 'count 6');
   check('a guest can’t change a part where they can’t build (like a sign)', (await E(bo, ([x, y, z]) => window.__isle.spark.edit(x, y, z, 'and'), [X + 8, Y, Z + 1])) === 'xor');
   await wait(800);
   check('and the host’s stays as it was', (await E(ann, ([x, y, z]) => window.__isle.spark.kind(x, y, z), [X + 8, Y, Z + 1])) === 'xor');

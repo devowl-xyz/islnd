@@ -151,6 +151,6 @@ const CID = (n) => 'client-' + String(n).padStart(4, '0');
   ok(snaps.some((m) => m.d === 'sky' && m.edits.length === 4) && snaps.some((m) => m.d === 'glim'), 'a new player gets both, each labelled');
 }
 
-function hubIdx(x, y, z) { return (y * 352 + z) * 352 + x; }
+function hubIdx(x, y, z) { return (y * 496 + z) * 496 + x; }
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);
