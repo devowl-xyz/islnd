@@ -4578,6 +4578,7 @@ function update(dt){
   if(P.zip){zipRide(dt);return;}
   if(P.ski!==null){skiDrive(dt);return;}
   if(sea.ride){skiffDrive(dt);return;}
+  if(dol.ride){dolDrive(dt);return;}
   /* frozen by the host: stuck fast, wherever you are */
   if(iceMe){P.vx=P.vy=P.vz=0;P.grap=null;mode='Frozen';return;}
   if(P.grap){const jp=keys.has('Space')||touchJump;if(P.grap.phase==='pull'&&jp&&!jumpWas)P.grap=null;else if(grapTick(dt)){jumpWas=jp;thTick();return;}}
@@ -5429,7 +5430,9 @@ document.addEventListener('pointerlockchange',function(){
   locked=document.pointerLockElement===canvas;
   /* the mouse came back just as the chat box opened again: let go of it, and keep typing in the chat box */
   if(locked&&chatOpen){try{document.exitPointerLock();}catch(e){}const ci=$('chatIn');if(ci)ci.focus();return;}
-  if(locked){everLocked=true;setPlaying(true);}
+  if(locked){everLocked=true;qm.freed=false;setPlaying(true);}
+  /* the action menu let go of the mouse: that isn't a pause, even if the menu has shut again before this arrives */
+  else if(qm.freed){qm.freed=false;}
   else if(everLocked&&!pickerOpen&&!chatOpen&&!photo&&!shop.open&&!butler.menu&&!dead&&!gear.open&&!fr.open&&!car.menu&&!skybPanOn()&&!qm.open&&!musFx.open){setPlaying(false);}
 });
 let resetArmed=0;
@@ -6069,6 +6072,7 @@ function updateSelf(dt){
   if(cart.on){animateFigure(selfFig,-Math.atan2(DV[cart.on.d][1],DV[cart.on.d][0])-Math.PI/2,0,0,false,dt);sitPose(selfFig,false);return;}
   if(P.bike!==null){selfFig.g.position.y=P.y+0.4;animateFigure(selfFig,P.yaw,P.pitch,0,false,dt);bikePose(selfFig,bikes[P.bike].spin*0.5);return;}
   if(P.ski!==null){const s=skis[P.ski];selfFig.g.position.y=P.y-0.3;animateFigure(selfFig,figYaw(s.h),0,0,false,dt);ridePose(selfFig,true);return;}
+  if(dol.ride){selfFig.g.position.y=P.y-0.3;animateFigure(selfFig,figYaw(dol.ride.h),0,0,false,dt);ridePose(selfFig,true);return;}
   if(!selfFig.bubble){const m=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,12),new THREE.MeshBasicMaterial({color:0xcfeeff,transparent:true,opacity:0.22,depthWrite:false}));m.position.y=0.9;selfFig.g.add(m);selfFig.bubble=m;}
   selfFig.bubble.visible=!!P.dash;
   if(P.lift){animateFigure(selfFig,P.yaw,P.pitch,0,true,dt);if(P.lift.kind==='dragon')ridePose(selfFig,true);else liftPose(selfFig);return;}
@@ -6130,7 +6134,7 @@ function updateAvatars(dt){
     if(p.tgt.iv)p.av.g.visible=false;
     /* someone in the other world (the island or the Glimmer) isn't here */
     if(peerAway(p.tgt))p.av.g.visible=false;else if(dim.on)dimLayer(p.av.g);
-    peerCar(p);peerSkiff(p);
+    peerCar(p);peerSkiff(p);peerDol(p);
     if(p.tgt.rs&&p.tgt.rs!==p.reactSeen){if(p.reactSeen!==undefined)spawnReact(p.av,p.tgt.rc-1);p.reactSeen=p.tgt.rs;}
     if(p.tgt.bk){p.av.g.position.y=p.cur.y+0.4;animateFigure(p.av,p.cur.yaw,p.cur.pitch,0,false,dt);bikePose(p.av,(bikes[p.tgt.bk-1]||{spin:0}).spin*0.5);}
     if(p.tgt.cl&&!p.cloudFx){p.cloudFx=makeCloud(1.1);scene.add(p.cloudFx);}
@@ -6149,7 +6153,7 @@ function netTick(dt){
   if(posT<0.1)return;
   posT=0;
   const r=function(v){return Math.round(v*100)/100;};
-  const m={t:'pos',wd:myWorld(),sf:sea.ride?1:0,x:r(P.x),y:r(P.y),z:r(P.z),yaw:r(P.yaw),pitch:r(P.pitch),rd:P.ride?1:0,pc:P.chute?1:0,js:P.ski!==null?1:0,sk:P.skis?1:0,bk:P.bike!==null?P.bike+1:0,zp:P.zip?P.zip.k+1:0,pp:P.splat?1:0,bl:balloonOn()?1:0,iv:performance.now()<labState.cloak?1:0,po:potatoPet()?1:0,hi:inHand()?ITEM_IDS.indexOf(inHand())+1:0,dd:dead?1:0,hu:gear.hurtN||0,sd:hasShield()?(blocking()?2:1):0,dw:gear.drawing?1:0,fi:gear.burnUntil?1:0,dm:dim.on?1:0,cr:car.ride?1:0,cy:car.ride?r(car.yaw):0,ar:wornArmor()?TIERS.indexOf(wornArmor())+1:0,ap:armourCode(),en:inHand()&&enchanted(inHand())?1:0,sw:gear.swing,dg:disguise.mode==='pemb'?1:0,sx:sec.decoy?Math.round(sec.decoy.x):0,sz:sec.decoy?Math.round(sec.decoy.z):0,ty:myTyping?1:0,rc:myReact?myReact.i+1:0,rs:myReact?myReact.seq:0,sg:spyK>0.5?1:0,gp:P.grap?1:0,gx:P.grap?r(grapEnd().x):0,gy:P.grap?r(grapEnd().y):0,gz:P.grap?r(grapEnd().z):0,sl:P.sleep?1:0,lf:P.lift?1:0,fr:frost?1:0,gd:P.dash?1:0,fb:fire2?1:0,em:P.emote?P.emote.i+1:0,es:P.emote?P.emote.seq:0,pk:myTrick?myTrick.seq:0,pi:myTrick?myTrick.i:0,fx:fishing?r(fishing.bob.x):0,fy:fishing?r(fishing.bob.y):0,fz:fishing?r(fishing.bob.z):0,cl:P.cloud?1:0,kd:heliCaptive()?(heliHanging()?1:2):0};
+  const m={t:'pos',wd:myWorld(),sf:sea.ride?1:0,x:r(P.x),y:r(P.y),z:r(P.z),yaw:r(P.yaw),pitch:r(P.pitch),rd:P.ride?1:0,pc:P.chute?1:0,js:P.ski!==null?1:0,sk:P.skis?1:0,bk:P.bike!==null?P.bike+1:0,zp:P.zip?P.zip.k+1:0,pp:P.splat?1:0,bl:balloonOn()?1:0,iv:performance.now()<labState.cloak?1:0,po:potatoPet()?1:0,hi:inHand()?ITEM_IDS.indexOf(inHand())+1:0,dd:dead?1:0,hu:gear.hurtN||0,sd:hasShield()?(blocking()?2:1):0,dw:gear.drawing?1:0,fi:gear.burnUntil?1:0,dm:dim.on?1:0,cr:car.ride?1:0,cy:car.ride?r(car.yaw):0,ar:wornArmor()?TIERS.indexOf(wornArmor())+1:0,ap:armourCode(),en:inHand()&&enchanted(inHand())?1:0,sw:gear.swing,dg:disguise.mode==='pemb'?1:0,sx:sec.decoy?Math.round(sec.decoy.x):0,sz:sec.decoy?Math.round(sec.decoy.z):0,ty:myTyping?1:0,rc:myReact?myReact.i+1:0,rs:myReact?myReact.seq:0,sg:spyK>0.5?1:0,gp:P.grap?1:0,gx:P.grap?r(grapEnd().x):0,gy:P.grap?r(grapEnd().y):0,gz:P.grap?r(grapEnd().z):0,sl:P.sleep?1:0,dl:dol.ride?1:0,lf:P.lift?1:0,fr:frost?1:0,gd:P.dash?1:0,fb:fire2?1:0,em:P.emote?P.emote.i+1:0,es:P.emote?P.emote.seq:0,pk:myTrick?myTrick.seq:0,pi:myTrick?myTrick.i:0,fx:fishing?r(fishing.bob.x):0,fy:fishing?r(fishing.bob.y):0,fz:fishing?r(fishing.bob.z):0,cl:P.cloud?1:0,kd:heliCaptive()?(heliHanging()?1:2):0};
   const key=m.x+','+m.y+','+m.z+','+m.yaw+','+m.pitch+','+m.rd+','+m.sl+','+m.lf+','+m.fr+','+m.gd+','+m.fb+','+m.em+','+m.es+','+m.pk+','+m.fx+','+m.fz+','+m.cl+','+m.pc+','+m.js+','+m.sk+','+m.bk+','+m.zp+','+m.pp+','+m.bl+','+m.iv+','+m.dg+','+m.sx+','+m.sz+','+m.ty+','+m.rs+','+m.sg+','+m.gp+','+m.gx+','+m.gy+','+m.gz+','+m.po+','+m.hi+','+m.ar+','+m.sw+','+m.dd+','+m.hu+','+m.sd+','+m.dw+','+m.fi+','+m.dm+','+m.cr+','+m.cy;
   if(key===lastSent)return;
   lastSent=key;netSend(m);
@@ -6667,7 +6671,7 @@ function onNet(m){
     case 'jetCall':if(m.dock>=0&&m.dock<DOCKS.length)onJetCall(m);break;
     case 'callNo':toast(m.why==='pilot'?'Someone is flying the jet right now.':m.why==='atc'?'Only the host and admins can be air traffic control.':m.why==='held'?'The host is holding the jet. Only the host or an admin can send it on.':'The jet was only just called. Try again in a moment.');break;
     case 'boardNo':toast(m.why==='full'?'The jet is full.':'Only the host or an admin can fly the jet.');break;
-    case 'pos':{const p=net.peers.get(m.id);if(p)p.seenT=performance.now();if(p)p.tgt={wd:typeof m.wd==='string'?m.wd.slice(0,4):'',sf:!!m.sf,x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,rd:!!m.rd,sl:!!m.sl,lf:!!m.lf,fr:!!m.fr,gd:!!m.gd,fb:!!m.fb,em:m.em|0,es:m.es|0,pk:m.pk|0,pi:m.pi|0,fx:+m.fx||0,fy:+m.fy||0,fz:+m.fz||0,cl:!!m.cl,kd:m.kd|0,pc:!!m.pc,js:!!m.js,sk:!!m.sk,bk:m.bk|0,zp:m.zp|0,pp:!!m.pp,bl:!!m.bl,iv:!!m.iv,po:!!m.po,dd:!!m.dd,hu:m.hu|0,sd:m.sd|0,dw:!!m.dw,fi:!!m.fi,dm:m.dm|0,cr:!!m.cr,cy:+m.cy||0,hi:m.hi|0,ar:m.ar|0,ap:typeof m.ap==='string'?m.ap.slice(0,4):'',en:!!m.en,sw:m.sw|0,dg:!!m.dg,sx:m.sx|0,sz:m.sz|0,ty:!!m.ty,rc:m.rc|0,rs:m.rs|0,sg:!!m.sg,gp:!!m.gp,gx:+m.gx||0,gy:+m.gy||0,gz:+m.gz||0};break;}
+    case 'pos':{const p=net.peers.get(m.id);if(p)p.seenT=performance.now();if(p)p.tgt={wd:typeof m.wd==='string'?m.wd.slice(0,4):'',sf:!!m.sf,dl:!!m.dl,x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,rd:!!m.rd,sl:!!m.sl,lf:!!m.lf,fr:!!m.fr,gd:!!m.gd,fb:!!m.fb,em:m.em|0,es:m.es|0,pk:m.pk|0,pi:m.pi|0,fx:+m.fx||0,fy:+m.fy||0,fz:+m.fz||0,cl:!!m.cl,kd:m.kd|0,pc:!!m.pc,js:!!m.js,sk:!!m.sk,bk:m.bk|0,zp:m.zp|0,pp:!!m.pp,bl:!!m.bl,iv:!!m.iv,po:!!m.po,dd:!!m.dd,hu:m.hu|0,sd:m.sd|0,dw:!!m.dw,fi:!!m.fi,dm:m.dm|0,cr:!!m.cr,cy:+m.cy||0,hi:m.hi|0,ar:m.ar|0,ap:typeof m.ap==='string'?m.ap.slice(0,4):'',en:!!m.en,sw:m.sw|0,dg:!!m.dg,sx:m.sx|0,sz:m.sz|0,ty:!!m.ty,rc:m.rc|0,rs:m.rs|0,sg:!!m.sg,gp:!!m.gp,gx:+m.gx||0,gy:+m.gy||0,gz:+m.gz||0};break;}
     case 'game':gameMsg(m);break;
     case 'letter':if(m.text)letterArrive(String(m.name||'Someone').slice(0,16),String(m.text).slice(0,200));break;
     case 'gift':giftArrive(m);break;
@@ -9737,6 +9741,7 @@ const COMMANDS=[
   ['inventory','','open or close your inventory (I)'],
   ['keys','[simple | classic]','the keys: simple (E use, C hook, Q the action menu, I inventory, M map) or classic (every old one-letter key, Tab for the menu)'],
   ['actions','','open the action menu (Q): everything that isn’t E, C, I or M'],
+  ['dolphin','[call | race | times | leave]','ride a dolphin: E by one at Dolphin Cove (/tp cove), then call one in any open sea; race the Dolphin Dash'],
   ['museum','[go | leave | donate | book]','the Island Museum: where it is and how full each hall is; go in (creative), come out, give Quill everything you can, or read the Fish Book'],
   ['deep','[go | up | cavern]','the Underdeep: where the way down is and the caverns you’ve found; go down (creative), come back up, or go to a cavern you’ve found (creative)'],
   ['update','','check GitHub for an update to the game now (it checks by itself every 3 minutes, and a toast tells you when one is out)']
@@ -9796,7 +9801,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /keys, /actions, /fireworkblock, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /keys, /actions, /fireworkblock, /dolphin, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -10034,7 +10039,7 @@ const TP_PLACES={
   wreck:'wreck',shipwreck:'wreck',ship:'wreck',pirate:'wreck',pirates:'wreck',
   express:'express','red jet':'express','bird air express':'express',
   hopper:'hopper','owl hopper':'hopper','bird air hopper':'hopper',shuttle:'shuttle','island shuttle':'shuttle',biplane:'shuttle',mini:'mini','mini isle':'mini','mini island':'mini',
-  'owl island':'owlisle',owlisle:'owlisle',stork:'owlisle','army base':'army',army:'army',hangar:'army','high palace':'skyp','high sky palace':'skyp',palace:'skyp','sky palace':'skyp'
+  'owl island':'owlisle',owlisle:'owlisle',stork:'owlisle','army base':'army',army:'army',dolphin:'cove',dolphins:'cove',cove:'cove','dolphin cove':'cove',hangar:'army','high palace':'skyp','high sky palace':'skyp',palace:'skyp','sky palace':'skyp'
 };
 /* the first of these spots with ground just under it and room to stand */
 function standAt(spots,maxDrop){
@@ -10048,6 +10053,7 @@ function tpTo(x,y,z,what){P.x=x;P.y=y;P.z=z;P.vx=P.vy=P.vz=0;P.fly=false;sysChat
 function tpPlace(w){
   const id=TP_PLACES[w.replace(/[’']/g,'').replace(/\s+/g,' ').trim()];
   if(!id)return null;
+  if(id==='cove'){if(dim.on)return null;P.fly=false;return tpTo(DOL.cx+0.5,WATER_Y-0.2,DOL.cz+15.5,'Dolphin Cove');}
   if(id==='jet'){
     const q=jet.pose,c=Math.cos(q.h),sn=Math.sin(q.h),y=q.y-1.55;
     const at=standAt([[q.x-sn*3.4,y,q.z+c*3.4],[q.x+sn*3.4,y,q.z-c*3.4],[q.x-c*7,y,q.z-sn*7],[q.x+c*6,y,q.z+sn*6]]);
@@ -10581,6 +10587,7 @@ function mapPlaces(){
   if(OWLI.on)a.push(['🦉 Owl Island',OWLI.cx,OWLI.cz,'#5a5560']);
   if(NSA.strip)a.push(['🛩️ North Shore Airstrip',(NSA.strip.x0+NSA.strip.x1)/2,NSA.strip.z0-4,'#e8eef6']);
   a.push(['☠️ Shipwreck',SHIP.x,SHIP.z,'#c9b37a']);
+  a.push(['🐬 Dolphin Cove',DOL.cx,DOL.cz,'#6fc3ff']);
   DOCKS.forEach(function(d){a.push(['\u2693 '+d.name,d.cx,d.cz,'#7fd0ff']);});
   a.push(['🛍️ Island Shop',SHOP.x,SHOP.z,'#ffd45e']);
   if(GOAT_LOOK.ok)a.push(['🐐 Gruff’s lookout',GOAT_LOOK.cx,GOAT_LOOK.cz,'#eeeae0']);
@@ -18649,7 +18656,7 @@ function hbTick(){
 const boat={on:null,buoys:null,objs:null,best:(function(){try{return+localStorage.getItem('voxel-isle-boatbest')||0;}catch(e){return 0;}})()};
 function boatBuoys(){
   if(boat.buoys)return boat.buoys;
-  const cx=W/2,cz=D/2,list=[];
+  const cx=176,cz=176,list=[];/* the island's middle (the world grew east and south round it in 2.0) */
   for(let k=0;k<8;k++){
     const a=k/8*Math.PI*2-Math.PI/2;let pt=null;
     for(let tr=0;tr<225&&!pt;tr++){const r=110+(tr%45)*2,a2=a+[0,0.07,-0.07,0.14,-0.14][Math.floor(tr/45)];const x=Math.round(cx+Math.cos(a2)*r),z=Math.round(cz+Math.sin(a2)*r);if(x<6||z<6||x>W-7||z>D-7)continue;let ok=true;for(let dz=-3;dz<=3&&ok;dz++)for(let dx=-3;dx<=3&&ok;dx++)if(get(x+dx,Math.floor(WATER_Y),z+dz)!==B.WATER||get(x+dx,Math.floor(WATER_Y)+1,z+dz)!==0)ok=false;if(ok)pt={x:x+0.5,z:z+0.5};}
@@ -27559,6 +27566,7 @@ const WN_LOG=[
   ['Island Museum',['A marble museum near the meadow, with Quill the curator, a barn owl in spectacles.','Four halls: the Aquarium (12 fish swimming in tanks), Fossil Hall, the Hall of Shards and Rare Blocks.','Eight shards to find, now and then, mining special blocks all over the world.','The Fish Book on its lectern in the Aquarium. Badges for each full hall.']],
   ['A bigger ocean',['The sea is twice the size, out to the east and south.','The army base has moved out into it, at (420, 420). Old saves move with it.']],
   ['The fireworks block',['A Spark part that sends up a rocket when it’s powered: burst, ring, willow, heart or star, in your colours.','Wire them through delays and counters to program your own show (/fireworkblock).']],
+  ['Dolphins',['A pod plays at Dolphin Cove in the new sea (/tp cove): E to ride one, Space to leap, Shift to dive.','Then call one in any open sea, and race the Dolphin Dash: ten rings, leap through the gold ones.']],
   ['Simpler keys',['E use, C hook, Q the action menu, I inventory, M map. Everything else is in the Q menu, under its old letter (Q then T is your pet’s power).','Settings has “Classic keys” to bring back every old key (/keys classic). Phones have a ☰ button for the menu.']],
   ['Polish',['This page, and the What’s new card.','Particles setting (high, medium or low), and the render distance.','Badges for Spark 2.0, and The Deep & Beyond for a badge in every part of 2.0.']]
 ];
@@ -28998,7 +29006,7 @@ const QM_ITEMS=[
   ['KeyR','🏠','Back to the start',null,null],
   ['F3','🐞','Debug screen',null,function(){dbgToggle();}]
 ];
-const qm={open:false,pass:false,relock:false};
+const qm={open:false,pass:false,relock:false,freed:false};
 function qmLabel(it){
   if(it[0]==='KeyB'&&butlerNear()&&isOwlOwner())return'Pemberton’s service';
   if(it[0]==='KeyJ'&&apPlane()&&!heli.seat)return'Autopilot';
@@ -29008,18 +29016,18 @@ function qmLabel(it){
   return it[2];
 }
 function qmShown(){return QM_ITEMS.filter(function(it){try{return!it[3]||it[3]();}catch(e){return false;}});}
-function qmKeyName(c){return c==='F3'?'F3':c.slice(3);}
+function qmKeyName(c){return c==='F3'?'F3':c.indexOf('Key')===0?c.slice(3):'';}
 function qmDraw(){
   const el=$('qmenu');if(!el)return;
   el.innerHTML='<div class="qmhead"><b>Actions</b><span>'+(classicKeys()?'Tab':'Q')+' or Esc to close</span></div><div class="qmgrid">'+
-    qmShown().map(function(it){return'<button type="button" class="qmi" data-qm="'+it[0]+'"><span class="qic">'+it[1]+'</span><span class="qnm">'+qmLabel(it)+'</span><kbd>'+qmKeyName(it[0])+'</kbd></button>';}).join('')+'</div>';
+    qmShown().map(function(it){return'<button type="button" class="qmi" data-qm="'+it[0]+'"><span class="qic">'+it[1]+'</span><span class="qnm">'+qmLabel(it)+'</span>'+(qmKeyName(it[0])?'<kbd>'+qmKeyName(it[0])+'</kbd>':'')+'</button>';}).join('')+'</div>';
 }
 function qmOpen(){
   let el=$('qmenu');
   if(!el){el=document.createElement('div');el.id='qmenu';el.setAttribute('role','dialog');el.setAttribute('aria-label','Actions');$('app').appendChild(el);
     el.addEventListener('click',function(ev){const b=ev.target.closest('[data-qm]');if(b)qmDo(b.dataset.qm);});}
   qm.open=true;qm.relock=locked;keys.clear();stopHold();
-  if(locked)try{document.exitPointerLock();}catch(e){}
+  if(locked)try{qm.freed=true;document.exitPointerLock();}catch(e){qm.freed=false;}
   qmDraw();el.hidden=false;return true;
 }
 function qmClose(relock){
@@ -29204,6 +29212,265 @@ if(window.__isle)window.__isle.fwk={parse:function(t){return fwkParse(t);},launc
   describe:function(x,y,z){return fwkDescribe((y*D+z)*W+x);},id:function(){return B.FIREWORK;},
   clear:function(){fwRockets.length=0;fwk.t.clear();}};
 /* ============ end of the fireworks block ============ */
+/* ============ (2.0) dolphins: fast sea travel, and the Dolphin Dash ============
+   A pod of dolphins plays at Dolphin Cove, out in the new eastern sea. Swim up to one and press E (or the board
+   button) to ride it. W goes, A and D steer, Space leaps, Shift dives; E again lets go. Once a dolphin has carried
+   you, it's your friend: anywhere in open sea (here or in the Uncharted Seas) the action menu's "Call a dolphin",
+   or /dolphin, brings one leaping up to you.
+   The Dolphin Dash is a race round ten rings off the cove: on a dolphin, /dolphin race (or the action menu). The
+   high rings (gold) need a leap. Your best time is kept. In a room everyone sees you riding, and hears when you
+   start and finish a race, and /dolphin times shows the room's best.
+   Each player rides their own dolphin, so there's nothing for a room to share out: the pod is the same for
+   everyone because it swims by the clock. */
+const DOL={cx:420,cz:240,N:5,MAX:22,KEY:'voxel-isle-dolphin'};
+const dol={ride:null,pod:[],obj:null,podObjs:null,rings:null,ringObjs:null,cove:null,race:null,board:{},
+  save:(function(){try{const s=JSON.parse(localStorage.getItem('voxel-isle-dolphin')||'{}');return s&&typeof s==='object'?s:{};}catch(e){return{};}})()};
+function dolSave(){try{localStorage.setItem(DOL.KEY,JSON.stringify(dol.save));}catch(e){}}
+/* open sea for a dolphin: water at sea level with nothing on it (inside the world) */
+function dolWater(x,z){const xi=Math.floor(x),zi=Math.floor(z);if(xi<1||zi<1||xi>=W-1||zi>=D-1)return false;return get(xi,SEA,zi)===B.WATER&&get(xi,SEA+1,zi)===0;}
+function dolHere(){return!dim.on||dim.kind==='sea';}
+/* how deep it can dive here: down to 2.6 under the surface, or to just above the sea bed */
+function dolFloor(x,z){const xi=Math.floor(x),zi=Math.floor(z);let y=SEA;while(y>SEA-3&&get(xi,y-1,zi)===B.WATER)y--;return Math.max(WATER_Y-2.6,y+0.55);}
+/* ----- the model: a blocky blue-grey dolphin with a pale belly, a smile and a red riding pad ----- */
+function dolModel(saddle){
+  const g=new THREE.Group(),L=function(c){return new THREE.MeshLambertMaterial({color:c});};
+  const blue=L(0x5b8fd6),dark=L(0x3f6fb4),belly=L(0xe4edf7),blk=new THREE.MeshBasicMaterial({color:0x111111});
+  const box=function(w,h,d,m,x,y,z,par){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(par||g).add(o);return o;};
+  box(1.9,0.62,0.66,blue,0,0,0);box(1.5,0.22,0.56,belly,0.05,-0.24,0);
+  box(0.5,0.52,0.58,blue,1.1,0.02,0);box(0.42,0.16,0.26,belly,1.5,-0.12,0);box(0.42,0.08,0.24,dark,1.5,-0.02,0);
+  box(0.08,0.08,0.04,blk,1.18,0.1,0.3);box(0.08,0.08,0.04,blk,1.18,0.1,-0.3);
+  const fin=box(0.42,0.46,0.08,dark,-0.05,0.48,0);fin.rotation.z=0.5;
+  const fl1=box(0.4,0.06,0.3,dark,0.35,-0.28,0.4);fl1.rotation.x=0.5;const fl2=box(0.4,0.06,0.3,dark,0.35,-0.28,-0.4);fl2.rotation.x=-0.5;
+  const tail=new THREE.Group();tail.position.set(-0.95,0.02,0);g.add(tail);
+  box(0.7,0.4,0.4,blue,-0.3,0,0,tail);box(0.32,0.07,1.05,dark,-0.72,0,0,tail);
+  g.userData.tail=tail;
+  if(saddle){const red=L(0xe0443a),gold=L(0xf2c14e);box(0.7,0.08,0.7,red,-0.1,0.34,0);box(0.72,0.06,0.06,gold,-0.1,0.38,0.34);box(0.72,0.06,0.06,gold,-0.1,0.38,-0.34);}
+  return g;
+}
+/* ----- the pod: five dolphins circling the cove, each leaping now and then (by the clock, the same for all) ----- */
+function dolPodAt(k,T){
+  const a=T*0.22+k*1.257,r=11+4*Math.sin(T*0.31+k*2.1);
+  const x=DOL.cx+Math.cos(a)*r,z=DOL.cz+Math.sin(a)*r,h=a+Math.PI/2;
+  const ph=(T*0.16+k*0.37)%1;let y=WATER_Y-0.42+0.06*Math.sin(T*2+k),pitch=0;
+  if(ph<0.09){const u=ph/0.09;y=WATER_Y-0.4+Math.sin(u*Math.PI)*2.3;pitch=Math.cos(u*Math.PI)*0.7;}
+  return{x:x,y:y,z:z,h:h,pitch:pitch,leap:ph<0.09};
+}
+function dolCove(){
+  if(dol.cove)return dol.cove;
+  /* a raft by the cove: a wooden float with a sign and the race's start flag */
+  const g=new THREE.Group(),wood=new THREE.MeshLambertMaterial({color:0xb07a46}),dk=new THREE.MeshLambertMaterial({color:0x7a5230});
+  const raft=new THREE.Mesh(new THREE.BoxGeometry(4,0.4,3),wood);raft.position.y=0.1;g.add(raft);
+  for(const sx of[-1.6,1.6])for(const sz of[-1.1,1.1]){const b=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.7,10),dk);b.position.set(sx,-0.15,sz);g.add(b);}
+  const post=new THREE.Mesh(new THREE.BoxGeometry(0.15,2.4,0.15),dk);post.position.set(-1.6,1.4,0);g.add(post);
+  const flag=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.6,0.05),new THREE.MeshLambertMaterial({color:0x2fb8e8}));flag.position.set(-1.1,2.3,0);g.add(flag);
+  const lb=makeLabel('🐬 Dolphin Cove');lb.position.set(0,3.2,0);lb.scale.set(3.2,0.55,1);g.add(lb);
+  g.position.set(DOL.cx+0.5,WATER_Y,DOL.cz+18.5);scene.add(g);
+  dol.cove=g;return g;
+}
+/* ----- the race course: ten rings round the cove; every third one is high (leap through it) ----- */
+function dolRings(){
+  if(dol.rings)return dol.rings;
+  const list=[];
+  for(let k=0;k<10;k++){
+    const a=k/10*Math.PI*2+Math.PI/2;let pt=null;
+    for(let r=62;r>=26&&!pt;r-=4){const rr=r+8*Math.sin(a*3),x=Math.round(DOL.cx+Math.cos(a)*rr),z=Math.round(DOL.cz+Math.sin(a)*rr);
+      let ok=true;for(let dx=-3;dx<=3&&ok;dx+=3)for(let dz=-3;dz<=3&&ok;dz+=3)if(!dolWater(x+dx,z+dz))ok=false;
+      if(ok)pt={x:x+0.5,z:z+0.5};}
+    if(!pt)pt={x:DOL.cx+0.5+Math.cos(a)*24,z:DOL.cz+0.5+Math.sin(a)*24};
+    pt.high=k%3===2;pt.y=pt.high?WATER_Y+2.3:WATER_Y+0.5;list.push(pt);
+  }
+  /* each ring faces along the course */
+  list.forEach(function(p,k){const n=list[(k+1)%10],q=list[(k+9)%10];p.face=Math.atan2(n.z-q.z,n.x-q.x);});
+  dol.rings=list;return list;
+}
+function dolRingObjs(){
+  if(dol.ringObjs)return dol.ringObjs;
+  dol.ringObjs=dolRings().map(function(p,k){
+    const g=new THREE.Group();
+    const m=new THREE.MeshLambertMaterial({color:p.high?0xf2c14e:(k===0?0xffffff:0x2fd0c0),emissive:p.high?0x3a2a00:0x063030});
+    const t=new THREE.Mesh(new THREE.TorusGeometry(2.5,0.22,8,24),m);t.rotation.y=Math.PI/2;g.add(t);
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,26,8),new THREE.MeshBasicMaterial({color:0x40ffd0,transparent:true,opacity:0.5}));beam.position.y=15;beam.visible=false;g.add(beam);
+    const lb=makeLabel(k===0?'🏁':String(k));lb.position.y=3.4;lb.scale.set(0.8,0.4,1);g.add(lb);
+    g.position.set(p.x,p.y,p.z);g.rotation.y=-p.face;g.visible=false;g.userData={beam:beam,m:m};scene.add(g);return g;
+  });
+  return dol.ringObjs;
+}
+/* ----- riding ----- */
+function dolNearPod(){
+  if(dim.on||!dol.pod.length)return-1;
+  if(Math.abs(P.y-WATER_Y)>2.6)return-1;
+  let best=-1,bd=4.2;
+  dol.pod.forEach(function(q,k){const d=Math.hypot(P.x-q.x,P.z-q.z);if(d<bd){bd=d;best=k;}});
+  return best;
+}
+function dolMount(x,z,h,how){
+  if(!dolHere())return false;
+  moveEnter('dolphin');
+  dol.ride={x:x,z:z,h:h,v:0,y:WATER_Y-0.35,vy:0,air:false,under:false,t:0};
+  P.fly=false;P.vx=P.vy=P.vz=0;
+  if(!dol.obj){dol.obj=dolModel(true);dimLayer(dol.obj);scene.add(dol.obj);}
+  dol.obj.visible=true;
+  const first=!dol.save.friend;dol.save.friend=1;dol.save.rides=(dol.save.rides||0)+1;dolSave();
+  if(first)achieve('dolphinfriend');
+  toast(how||(first?'🐬 The dolphin lets you climb on! W to swim, A and D to steer, Space to leap, Shift to dive, E to let go. Now it’s your friend: call one in any open sea from the action menu.':'🐬 Off you go! E to let go.'));
+  splash(x,WATER_Y,z,14,0.7);
+  return true;
+}
+function dolLeave(quiet){
+  const r=dol.ride;if(!r)return;
+  dol.ride=null;if(dol.obj)dol.obj.visible=false;
+  P.x=r.x+Math.sin(r.h)*1.2;P.z=r.z-Math.cos(r.h)*1.2;P.y=Math.max(WATER_Y-0.5,r.y);P.vx=P.vy=P.vz=0;
+  if(dol.race){dol.race=null;dolMark();if(!quiet)toast('🐬 You let go: race over.');}
+  else if(!quiet)toast('🐬 The dolphin swims off with a click and a whistle.');
+}
+/* the action menu and /dolphin: one comes leaping up to you, if you're in open sea and have made friends */
+function dolCanCall(){return!!dol.save.friend&&!dol.ride&&dolHere()&&dolWater(P.x,P.z)&&P.y<WATER_Y+1.6&&P.y>WATER_Y-2.5&&moveNow()==='walk';}
+function dolCall(){
+  if(dol.ride){toast('🐬 You’re already riding one.');return false;}
+  if(!dolHere()){toast('🐬 No dolphins here: they live in the sea.');return false;}
+  if(!dol.save.friend){toast('🐬 Make friends first: ride one at Dolphin Cove, out in the eastern sea (/tp cove).');return false;}
+  if(!dolCanCall()){toast('🐬 Get into open sea first: swim out from the shore.');return false;}
+  return dolMount(P.x,P.z,-P.yaw-Math.PI/2,'🐬 You whistle, and a dolphin comes leaping up from the deep. Hop on!');
+}
+function dolDrive(dt){
+  const r=dol.ride;
+  if(!dolHere()){dolLeave(true);return;}
+  const thr=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)+mv.z;
+  const turn=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+mv.x;
+  const leap=keys.has('Space')||touchJump,dive=keys.has('ShiftLeft')||keys.has('ShiftRight')||touchDown;
+  const top=DOL.MAX*(r.under?0.85:1);
+  const want=thr>0.1?top*Math.min(1,thr):(thr<-0.1?-3*Math.min(1,-thr):0);
+  r.v+=(want-r.v)*(1-Math.exp(-(thr>0.1?1.6:(thr<-0.1?2.4:0.8))*dt));
+  r.h+=Math.max(-1,Math.min(1,turn))*dt*(1.1+Math.min(1.3,Math.abs(r.v)/9))*(r.v<0?-1:1);
+  const c=Math.cos(r.h),sn=Math.sin(r.h),nx=r.x+c*r.v*dt,nz=r.z+sn*r.v*dt,f=r.v>=0?1.4:-1.4;
+  if(dolWater(nx+c*f,nz+sn*f)&&dolWater(nx,nz)){r.x=nx;r.z=nz;}
+  else{if(Math.abs(r.v)>6)splash(r.x+c*f,WATER_Y,r.z+sn*f,10,0.6);r.v=-r.v*0.2;}
+  /* up and down: float at the surface, leap out, or dive */
+  const surf=WATER_Y-0.35;
+  if(r.air){r.vy-=24*dt;r.y+=r.vy*dt;if(r.y<=surf&&r.vy<0){r.y=surf;r.vy=0;r.air=false;splash(r.x,WATER_Y,r.z,16,0.8);}}
+  else if(leap&&Math.abs(r.y-surf)<0.3&&Math.abs(r.v)>4){r.air=true;r.vy=10.5;splash(r.x,WATER_Y,r.z,10,0.6);dol.leaps=(dol.leaps||0)+1;}
+  else{const goal=dive?dolFloor(r.x,r.z):surf;r.y+=(goal-r.y)*(1-Math.exp(-3*dt));}
+  r.under=r.y<WATER_Y-1;
+  if(Math.abs(r.v)>8&&!r.air&&!r.under&&Math.random()<dt*Math.abs(r.v)*0.9)splash(r.x-c*1.4,WATER_Y,r.z-sn*1.4,2,0.4);
+  P.yaw+=angDiff(P.yaw,figYaw(r.h))*Math.min(1,dt*2.4);
+  P.x=r.x-c*0.1;P.z=r.z-sn*0.1;P.y=r.y+0.42;P.vx=P.vy=P.vz=0;P.onGround=true;
+  mode=r.air?'Leaping on a dolphin':r.under?'Diving on a dolphin':'Riding a dolphin';
+  if(dol.race)dolRaceTick();
+}
+/* ----- the race ----- */
+function dolMark(){if(!dol.ringObjs)return;dol.ringObjs.forEach(function(o,k){o.visible=!!dol.race&&!dim.on;o.userData.beam.visible=!!dol.race&&k===dol.race.next;});}
+function dolRaceStart(){
+  if(!dol.ride){toast('🐬 Get on a dolphin first: at Dolphin Cove (/tp cove), or call one in open sea.');return false;}
+  if(dim.on){toast('🐬 The Dolphin Dash is at Dolphin Cove, at home.');return false;}
+  dolRingObjs();
+  const p0=dolRings()[0];
+  dol.ride.x=p0.x-Math.cos(p0.face)*6;dol.ride.z=p0.z-Math.sin(p0.face)*6;dol.ride.h=p0.face;dol.ride.v=0;dol.ride.y=WATER_Y-0.35;dol.ride.air=false;
+  P.yaw=figYaw(p0.face);
+  dol.race={next:1,t0:performance.now()+3000,laps:0};dolMark();
+  showAnnounce('🐬 DOLPHIN DASH','Ten rings round the cove, in order. Leap through the gold ones. 3… 2… 1… Go!');
+  lifeSend('dolphin',{a:'go'});
+  return true;
+}
+function dolRaceTick(){
+  const R=dol.race,r=dol.ride;if(!R||!r)return;
+  const now=performance.now();
+  if(now<R.t0){r.v=0;return;}
+  const p=dolRings()[R.next];
+  if(Math.hypot(r.x-p.x,r.z-p.z)<3.4&&(!p.high||r.y>WATER_Y+0.9)){
+    rsTone(760+R.next*50,0.12,'triangle',0.05);
+    if(R.next===0){
+      const t=(now-R.t0)/1000;dol.race=null;dolMark();
+      const best=!dol.save.best||t<dol.save.best;if(best){dol.save.best=Math.round(t*100)/100;dolSave();}
+      showAnnounce('🏁 '+fmtTime(t),best?'A new best Dolphin Dash!':'Best: '+fmtTime(dol.save.best));
+      addCoins(10,'finishing the Dolphin Dash');achieve('dolphindash');if(t<30)achieve('dolphinfast');
+      dol.lastTime=t;dol.finishes=(dol.finishes||0)+1;
+      lifeSend('dolphin',{a:'done',t:Math.round(t*100)/100});
+      if(!inRoom())dol.board.you=Math.min(dol.board.you||1e9,t);
+      return;
+    }
+    R.next=(R.next+1)%10;dolMark();
+  }
+}
+X2.game.dolphin=function(by,d){
+  const who=heliName(by);
+  if(d.a==='go'&&by!==net.you)sysChat('🐬 '+who+' is racing the Dolphin Dash!');
+  if(d.a==='done'&&isFinite(d.t)&&d.t>5&&d.t<3600){
+    const name=by===net.you?(myName()||'you'):who;dol.board[name]=Math.min(dol.board[name]||1e9,+d.t);
+    if(by!==net.you)sysChat('🏁 '+who+' finished the Dolphin Dash in '+fmtTime(+d.t)+'.');
+  }
+};
+function myName(){try{const n=$('nName');return n&&n.value?n.value.trim():'';}catch(e){return'';}}
+/* ----- every frame: the pod, your dolphin, the rings ----- */
+X2.tick.push(function(dt){
+  if(dol.ride&&dead)dolLeave(true);
+  const home=!dim.on,T=Date.now()/1000;
+  const near=home&&Math.hypot(cam.x-DOL.cx,cam.z-DOL.cz)<VIEW_R+40;
+  if(near&&!dol.podObjs){dol.podObjs=[];for(let k=0;k<DOL.N;k++){const o=dolModel(false);scene.add(o);dol.podObjs.push(o);}dolCove();}
+  if(dol.podObjs){
+    dol.pod=[];
+    for(let k=0;k<DOL.N;k++){
+      const q=dolPodAt(k,T),o=dol.podObjs[k];dol.pod.push(q);
+      o.visible=near;if(!near)continue;
+      o.position.set(q.x,q.y,q.z);o.rotation.set(0,-q.h,q.pitch);
+      o.userData.tail.rotation.y=Math.sin(T*6+k)*0.35;
+      if(q.leap!==!!o.userData.leap){o.userData.leap=q.leap;splash(q.x,WATER_Y,q.z,10,0.6);}
+    }
+    if(dol.cove)dol.cove.visible=near;
+  }
+  const r=dol.ride;
+  if(r&&dol.obj){
+    const pitch=r.air?Math.max(-0.8,Math.min(0.8,Math.atan2(r.vy,Math.max(4,Math.abs(r.v))))):(r.under?-0.15:0);
+    dol.obj.position.set(r.x,r.y,r.z);dol.obj.rotation.set(0,-r.h,pitch);
+    dol.obj.userData.tail.rotation.y=Math.sin(T*(4+Math.abs(r.v)*0.5))*0.4;
+  }
+  if(dol.ringObjs&&dol.race){const k=dol.race.next;dol.ringObjs[k].rotation.z=Math.sin(T*3)*0.05;}
+});
+/* someone else on a dolphin: a dolphin under them */
+function peerDol(p){
+  const on=!!(p.tgt&&p.tgt.dl)&&!peerAway(p.tgt);
+  if(on&&!p.dolFx){p.dolFx=dolModel(true);dimLayer(p.dolFx);scene.add(p.dolFx);}
+  if(p.dolFx){p.dolFx.visible=on;if(on){p.dolFx.position.set(p.cur.x,p.cur.y-0.42,p.cur.z);p.dolFx.rotation.set(0,p.cur.yaw+Math.PI/2,0);p.dolFx.userData.tail.rotation.y=Math.sin(Date.now()/150)*0.35;ridePose(p.av,true);}}
+}
+MOVES.push({k:'dolphin',on:function(){return!!dol.ride;},drop:function(){dolLeave(true);}});
+/* E: let go (first, so nothing nearby at sea takes the key from a rider), or get on by the pod */
+X2.e.unshift(function(){if(!dol.ride)return false;dolLeave();return true;});
+X2.e.push(function(){
+  const k=dolNearPod();if(k<0)return false;
+  const q=dol.pod[k];return dolMount(q.x,q.z,q.h);
+});
+X2.hint.push(function(){
+  const r=dol.ride;
+  if(r&&dol.race){const t=Math.max(0,(performance.now()-dol.race.t0)/1000),p=dolRings()[dol.race.next];
+    return{t:performance.now()<dol.race.t0?'🐬 Get ready…':'🐬 Ring '+(dol.race.next===0?'🏁':dol.race.next)+'/10 · '+fmtTime(t)+(p.high?' · <b>Space</b> to leap through it':''),pri:true};}
+  if(r)return{t:'🐬 <b>W</b> swim · <b>A</b>/<b>D</b> steer · <b>Space</b> leap · <b>Shift</b> dive · <b>E</b> let go',pri:true};
+  if(dolNearPod()>=0)return{t:'<b>E</b> 🐬 Ride the dolphin'};
+  return null;
+});
+/* the action menu: call one, or race */
+QM_ITEMS.splice(QM_ITEMS.length-1,0,['Dolphin','🐬','Call a dolphin',function(){return dolCanCall();},function(){dolCall();}],
+  ['DolRace','🏁','Dolphin Dash',function(){return!!dol.ride&&!dol.race&&!dim.on;},function(){dolRaceStart();}]);
+X2.cmd.dolphin=function(arg){
+  const a=String(arg||'').trim().toLowerCase();
+  if(a==='race'||a==='dash')return dolRaceStart();
+  if(a==='leave'||a==='off'){if(dol.ride)dolLeave();return true;}
+  if(a==='times'||a==='best'){
+    const rows=Object.keys(dol.board).map(function(n){return[n,dol.board[n]];}).sort(function(x,y){return x[1]-y[1];}).slice(0,8);
+    sysChat('🐬 Dolphin Dash: your best '+(dol.save.best?fmtTime(dol.save.best):'(none yet)')+(rows.length?'. In this room: '+rows.map(function(q,k){return(k+1)+'. '+q[0]+' '+fmtTime(q[1]);}).join(', '):'')+'.');
+    return true;
+  }
+  if(a==='call'||a==='')return dol.ride?(sysChat('🐬 You’re riding a dolphin. /dolphin race for the Dolphin Dash, /dolphin leave to let go.'),true):(dol.save.friend?dolCall():(sysChat('🐬 Dolphins play at Dolphin Cove, out in the eastern sea (/tp cove). Swim up to one and press E to ride it; after that you can call one in any open sea.'),true));
+  sysChat('🐬 /dolphin (call one), /dolphin race, /dolphin times, /dolphin leave.');return true;
+};
+ACH.push(['dolphinfriend','Dolphin friend','Ride a dolphin at Dolphin Cove.','Dolphins'],
+  ['dolphindash','Dolphin Dash','Finish the Dolphin Dash.','Dolphins'],
+  ['dolphinfast','Flipper fast','Finish the Dolphin Dash in under 30 seconds.','Dolphins']);
+if(window.__isle)window.__isle.dol={state:function(){const r=dol.ride;return{ride:r?{x:r.x,y:r.y,z:r.z,h:r.h,v:r.v,air:r.air,under:r.under}:null,friend:!!dol.save.friend,best:dol.save.best||0,race:dol.race?{next:dol.race.next}:null,leaps:dol.leaps||0,finishes:dol.finishes||0,last:dol.lastTime||0,board:Object.assign({},dol.board)};},
+  pod:function(){return dol.pod.slice();},cove:function(){return[DOL.cx,DOL.cz];},rings:function(){return dolRings().map(function(p){return{x:p.x,y:p.y,z:p.z,high:p.high};});},
+  near:function(){return dolNearPod();},call:function(){return dolCall();},canCall:function(){return dolCanCall();},race:function(){return dolRaceStart();},leave:function(){dolLeave();return!dol.ride;},
+  go:function(){if(dol.race)dol.race.t0=performance.now();return!!dol.race;},
+  put:function(x,y,z,h){const r=dol.ride;if(!r)return false;r.x=x;r.z=z;if(y!==undefined&&y!==null){r.y=y;r.air=y>WATER_Y;r.vy=0;}if(h!==undefined)r.h=h;return true;},
+  water:function(x,z){return dolWater(x,z);},forget:function(){dol.save={};dolSave();return true;}};
+/* ============ end of dolphins ============ */
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */

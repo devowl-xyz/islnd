@@ -158,6 +158,12 @@ A deep cave layer under the island. Ride the mine lift by the north-west woods d
 - A marble museum near the meadow. E at its doors goes in. **Quill the curator** in the rotunda takes fish, fossils, shards and rare blocks, and each one fills its spot in one of four halls: **the Aquarium** (with the Fish Book on its lectern), **Fossil Hall**, **the Hall of Shards** and **Rare Blocks**. 40 exhibits, coins for each and badges for each full hall.
 - A fish needs to be in your fish book, plus one raw fish for its tank. **Shards** turn up now and then when you mine moonstone ore, magma, glimcrystal, spark ore, ice, floatstone, sunstone, sand, turquoise or Kraken ink.
 
+## Dolphins
+
+- **Dolphin Cove** is out in the eastern sea (`/tp cove`). Swim up to one of the pod and press E (the board button on a phone) to ride it. W swims fast, A and D steer, Space leaps, Shift dives and E lets go.
+- After your first ride, the action menu's **Call a dolphin** (or `/dolphin`) brings one to you anywhere in open sea, at home or in the Uncharted Seas.
+- **The Dolphin Dash:** on a dolphin, `/dolphin race` (or the action menu) races you round ten rings off the cove. Leap through the gold ones. Your best time is kept, and in a room everyone hears your time. `/dolphin times` shows the board.
+
 ## Settings
 
 In the pause menu (Esc, then Everything else):
@@ -213,4 +219,4 @@ Open the pause menu, go to **Account**, and pick a username and password. Your s
 npm test
 ```
 
-`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep`, `h/inventory`, `h/museum`, `h/ocean`, `h/keys` and `h/fireworks`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.
+`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep`, `h/inventory`, `h/museum`, `h/ocean`, `h/keys`, `h/fireworks` and `h/dolphins`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.

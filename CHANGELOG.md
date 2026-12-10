@@ -1052,3 +1052,50 @@ heart off a 2-heart hit.
   the guest gets the setting and sees the host's rockets; on a phone, Place opens the setting.
 - `seas` and `heli` were still using the old world size in a few places (sailing off the east edge at x 350, a
   saved block's index): updated to 496.
+
+### Phase 12: dolphins
+
+**What's new**
+
+- **Dolphin Cove**, out in the new eastern sea (`/tp cove`, and on the map). A pod of five dolphins circles the
+  cove, leaping now and then, round a little raft with a flag and a sign.
+- **Riding:** swim up to a dolphin and press E (the board button on a phone). W swims, faster than a jet ski;
+  A and D steer; Space (the jump button) leaps out of the water; Shift (the down button) dives; E lets go.
+- **Making friends:** after your first ride, a dolphin is your friend. Then, anywhere in open sea, at home or in
+  the Uncharted Seas, the action menu's 🐬 **Call a dolphin** (or `/dolphin`) brings one leaping up to you. Not on
+  land, and not until you've made friends.
+- **The Dolphin Dash:** on a dolphin, the action menu's 🏁 tile (or `/dolphin race`) starts a race round ten rings
+  off the cove, in order. Every third ring is gold and high up, so you have to leap through it. The hint shows
+  the next ring and your time. Finishing gives 10 coins and keeps your best time.
+- **Badges:** Dolphin friend, Dolphin Dash, and Flipper fast (under 30 seconds).
+- **In a room** everyone sees you riding a dolphin, the room hears when you start and finish a race, and
+  `/dolphin times` shows your best and the room's times.
+- `/dolphin` (call, race, times, leave) explains it, and `/help` lists it.
+
+**Decisions**
+
+- **Each player rides their own dolphin.** There's nothing for a room to share out, so the room server keeps no
+  dolphin state. The pod swims by the clock, so everyone sees it in the same place without sending messages.
+- **Riding shows up for others through one new field in the position message** (`dl`). The room server passes
+  it on. An older game in the same room just doesn't show the dolphin under you.
+- **Race times go round the room as a game event**, like the other room events. Each player's board only lasts
+  for the session; your own best is saved in the browser (`voxel-isle-dolphin`, with being friends). Nothing
+  in the island save changes, so old saves load as before.
+- **While you're riding, E always lets go.** It's checked before anything else that E does, so a chest, nest or
+  sea creature nearby doesn't take the key.
+- **Fix: the jet ski's buoys** were placed round the middle of the world, which has moved since the world grew to
+  496. They're placed round the island's middle again (176, 176).
+- **Fix: the action menu could pause the game.** Opening it lets go of the mouse. If the menu shut again before
+  the browser said so, which happens on a slow machine, the game took that as you pressing Escape and paused.
+  Now it pauses only when you let go of the mouse yourself.
+
+**Tests**
+
+- New `h/dolphins.e2e.js` (31 checks):
+  - the cove: in open sea, on the map, reached by `/tp cove`; the pod of five; the rings
+  - riding: the hint, E gets on, becoming friends and the badge, speed, leaping, diving, letting go
+  - calling a dolphin from the action menu, but not on land and not before making friends
+  - the Dolphin Dash: a gold ring doesn't count at the surface; all ten rings; the badge; the save
+  - in a room: the guest sees the host riding and gets the host's time
+  - on a phone: the board and jump buttons
+- The test waits for the game's state instead of fixed times, so it passes on a busy machine.
