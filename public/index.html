@@ -27176,9 +27176,12 @@ X2.cmd.story=function(arg){
 };
 /* ----- how the story looks ----- */
 (function(){const st=document.createElement('style');st.textContent=
-  '#stHud{position:absolute;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 92px);z-index:5;display:flex;align-items:center;gap:6px;max-width:min(380px,calc(100vw - 32px));padding:5px 11px;border:0;border-radius:12px;background:rgba(10,22,32,.62);color:#fff;font:600 13px var(--body);text-align:left;cursor:pointer;pointer-events:auto;box-shadow:none}'+
-  '#stHud b{color:#ffd45e;white-space:nowrap}#stHud .sht{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#stHud .sha{font-style:normal;color:#ffd45e;display:inline-block;transition:transform .2s}#stHud em{font-style:normal;color:#9fe3ff;white-space:nowrap}'+
-  'body.stOn #effects{top:calc(env(safe-area-inset-top) + 130px)}'+
+  /* the quest pill: a box like the coin counter's above it (solid black, square, white words), the same left edge,
+     and the same 15px gap below the coins as between the coords and the coins */
+  '#stHud{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 95px);z-index:5;display:flex;align-items:center;gap:8px;max-width:min(380px,calc(100vw - 32px));min-height:0;margin:0;padding:5px 11px;border:0;border-radius:0;background:#000;color:#fff;font:600 14px var(--body);line-height:18px;letter-spacing:-.01em;text-transform:none;text-align:left;cursor:pointer;pointer-events:auto;box-shadow:none}'+
+  '#stHud:hover{background:#1a1a1a}#stHud:focus-visible{outline:2px solid #fff;outline-offset:2px}'+
+  '#stHud b{color:#fff;font-weight:600;white-space:nowrap}#stHud .sht{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#stHud .sha{font-style:normal;color:#fff;display:inline-block;transition:transform .2s}#stHud em{font-style:normal;color:#a3a3a3;white-space:nowrap}'+
+  'body.stOn #effects{top:calc(env(safe-area-inset-top) + 138px)}'+
   '#stCut{position:fixed;inset:0;z-index:40;cursor:pointer;-webkit-user-select:none;user-select:none}#stCut .cbar{position:absolute;left:0;right:0;background:#000}#stCut .top{top:0;height:11vh}'+
   '#stCut .bot{bottom:0;min-height:17vh;display:flex;align-items:center;justify-content:center;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}'+
   '#stCut .csay{max-width:760px;color:#fff;font:600 17px/1.45 var(--body);text-align:center;animation:stIn .35s ease-out}#stCut .csay b{display:block;color:#ffd45e;font:700 14px var(--display,system-ui);margin-bottom:2px}'+
@@ -27190,9 +27193,9 @@ X2.cmd.story=function(arg){
   '#shop .stObj{font:600 15px/1.45 var(--body);padding:8px 10px;border-left:4px solid #ffd45e;background:rgba(255,212,94,.12)}'+
   '#shop .stCh{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.25)}#shop .stCh>span{font-size:22px;width:28px;text-align:center}#shop .stCh>div{flex:1;min-width:0}#shop .stCh small{display:block;opacity:.75;font-weight:500}#shop .stCh.cur b{color:#d89a12}#shop .stCh:not(.done):not(.cur){opacity:.55}'+
   'body.stBossOn #toast{top:calc(env(safe-area-inset-top) + 112px)}'+
-  '@media (max-width:640px){#stHud{top:calc(env(safe-area-inset-top) + 88px);font-size:12px}#stCut .csay{font-size:15px}#stBoss{top:calc(env(safe-area-inset-top) + 126px);width:calc(100vw - 32px)}'+
+  '@media (max-width:640px){#stCut .csay{font-size:15px}#stBoss{top:calc(env(safe-area-inset-top) + 138px);width:calc(100vw - 32px)}'+
   /* on a phone the boss bars go under the quest pill, and toasts under the bars */
-  'body.stBossOn #toast{top:calc(env(safe-area-inset-top) + 178px)}body.stOn #krBar{top:calc(env(safe-area-inset-top) + 126px)}body.stOn.krOn #toast{top:calc(env(safe-area-inset-top) + 178px)}}';
+  'body.stBossOn #toast{top:calc(env(safe-area-inset-top) + 190px)}body.stOn #krBar{top:calc(env(safe-area-inset-top) + 138px)}body.stOn.krOn #toast{top:calc(env(safe-area-inset-top) + 190px)}}';
 if(document.head)document.head.appendChild(st);})();
 /* ----- the Keeper's Lantern: held at night, it lights the way ----- */
 let klLight=null;

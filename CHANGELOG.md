@@ -656,3 +656,12 @@ the bottle before the Lantern.
 - **Boss bars on phones:** the Baron's and the Titan's health bar sat on top of the quest pill on a phone, and a toast
   covered the bar's name. That was already true in chapter 6. Now the bar sits under the pill, and toasts move below
   the bar while a story boss is up. The same goes for the Kraken's bar when the pill is showing.
+
+### The quest pill matches the coin counter
+
+- The Shattered Lantern's pill (top left) used to be a see-through navy pill with rounded ends, gold and blue text, and
+  a 12px left edge. Now it's a box like the coin counter above it: solid black, square corners, white text in the
+  same font and size, and the distance in grey like the coords. It shares the counter's 16px left edge, is the same
+  28px tall, and sits 15px below the coins, the same gap as between the coords and the coins. The same goes on phones.
+- Things placed under the pill moved down to match: the effect icons, and on phones the boss and Kraken bars (and the
+  toasts below them).
