@@ -192,6 +192,14 @@ body:not(.touch) #chatChips{display:none!important}
 #shop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 60px);overflow:auto;box-sizing:border-box;padding:18px;border-radius:20px;background:rgba(20,26,34,.95);color:#fff;font:14px var(--body);box-shadow:0 18px 50px rgba(0,0,0,.5);pointer-events:auto}
 #musp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 60px);overflow:auto;box-sizing:border-box;padding:18px;border-radius:20px;background:rgba(20,26,34,.95);color:#fff;font:14px var(--body);box-shadow:0 18px 50px rgba(0,0,0,.5);pointer-events:auto}
 #shop[hidden]{display:none}
+#qmenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 60px);overflow:auto;box-sizing:border-box;padding:16px;background:#fff;color:#000;border:3px solid #000;font-family:var(--body)}
+#qmenu[hidden]{display:none}
+#qmenu .qmhead{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}#qmenu .qmhead b{flex:1;font:900 19px var(--display);text-transform:uppercase}#qmenu .qmhead span{font-size:13px;color:#555}
+#qmenu .qmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+#qmenu .qmi{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;border:2px solid #000;border-radius:0;background:#fff;color:#000;font:600 13px/1.2 var(--body);cursor:pointer;min-height:76px}
+#qmenu .qmi:hover,#qmenu .qmi:focus-visible{background:#ffd45e}#qmenu .qic{font-size:24px}#qmenu .qnm{text-align:center}
+#qmenu .qmi kbd{position:absolute;top:4px;right:5px;font:700 11px var(--body);border:1.5px solid #000;padding:0 4px;background:#fff}
+.ctl[hidden]{display:none!important}
 #musp .mtabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}#musp .mtabs button{padding:6px 10px;font-size:13px}#musp .mtabs button.on{background:#000;color:#fff}
 #musp h4{margin:14px 0 8px;font:900 15px var(--display);text-transform:uppercase}#musp>.go{width:100%;margin-bottom:4px}
 #musp[hidden]{display:none}
@@ -675,6 +683,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
       <button class="tb" id="bRope" type="button" title="Rope" aria-label="Rope (H)">H</button>
       <button class="tb" id="bLetGo" type="button" title="Let go" aria-label="Let go (J)">J</button>
       <button class="tb" id="bBridge" type="button" title="Bridge" aria-label="Bridge (B)">B</button>
+      <button class="tb" id="bAct" type="button" title="Actions" aria-label="Actions (Q)">☰</button>
     </div>
   </div>
   <div id="overlay">
@@ -689,7 +698,24 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
       </dl>
       <div class="bar"><i id="barfill"></i></div>
       <button class="go ribbon" id="play" type="button" disabled>Raising the island</button>
-      <dl class="hero ctl rest desk">
+      <dl class="hero ctl rest desk" id="ctlSimple">
+        <dt>Space</dt><dd>Jump. Tap twice to fly.</dd>
+        <dt>Shift</dt><dd>Sprint, or fly down.</dd>
+        <dt>Mouse</dt><dd>Look around.</dd>
+        <dt>Left click</dt><dd>Break a block.</dd>
+        <dt>Right click</dt><dd>Place a block, or use a door, bed, lever or button.</dd>
+        <dt>Middle click</dt><dd>Copy the block you look at.</dd>
+        <dt>1–0, Wheel</dt><dd>Choose a block.</dd>
+        <dt>E</dt><dd>Use: board, ride, adopt, talk, open, and reel in a bite.</dd>
+        <dt>C</dt><dd>Grappling hook.</dd>
+        <dt>Q</dt><dd>The action menu: everything else. Pet powers, emotes, photo mode, the spyglass, the view, all the blocks, the quest log, fishing… Each keeps its old letter, so Q then T is your pet’s power.</dd>
+        <dt>I</dt><dd>Inventory.</dd>
+        <dt>M</dt><dd>Island map.</dd>
+        <dt>Enter</dt><dd>Chat.</dd>
+        <dt>/</dt><dd>Type a command.</dd>
+        <dt>Esc</dt><dd>Pause. Settings has “Classic keys” to bring back the old one-letter keys.</dd>
+      </dl>
+      <dl class="hero ctl rest desk" id="ctlClassic" hidden>
         <dt>Space</dt><dd>Jump. Tap twice to fly.</dd>
         <dt>Shift</dt><dd>Sprint, or fly down.</dd>
         <dt>Mouse</dt><dd>Look around.</dd>
@@ -706,6 +732,9 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>M</dt><dd>Island map.</dd>
         <dt>P</dt><dd>Float up to the Sky Palace.</dd>
         <dt>Q</dt><dd>Fish from a dock.</dd>
+        <dt>Tab</dt><dd>Action menu.</dd>
+        <dt>I</dt><dd>Inventory.</dd>
+        <dt>L</dt><dd>Quest log.</dd>
         <dt>Z</dt><dd>Spyglass.</dd>
         <dt>C</dt><dd>Grappling hook.</dd>
         <dt>X</dt><dd>Emotes and reactions.</dd>
@@ -723,6 +752,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
       <dl class="hero ctl rest tch">
         <dt>Right thumb</dt><dd>Look around.</dd>
         <dt>Buttons</dt><dd>Jump, break, place, fly, view and board.</dd>
+        <dt>☰</dt><dd>The action menu: pet powers, emotes, photos, the spyglass and the rest.</dd>
         <dt>Hotbar</dt><dd>Pick a block, or + for every block.</dd>
       </dl>
       <button class="morelink" id="openMore" type="button"><span>Everything else</span><span>→</span></button>
@@ -5381,7 +5411,7 @@ document.addEventListener('pointerlockchange',function(){
   /* the mouse came back just as the chat box opened again: let go of it, and keep typing in the chat box */
   if(locked&&chatOpen){try{document.exitPointerLock();}catch(e){}const ci=$('chatIn');if(ci)ci.focus();return;}
   if(locked){everLocked=true;setPlaying(true);}
-  else if(everLocked&&!pickerOpen&&!chatOpen&&!photo&&!shop.open&&!butler.menu&&!dead&&!gear.open&&!fr.open&&!car.menu&&!skybPanOn()){setPlaying(false);}
+  else if(everLocked&&!pickerOpen&&!chatOpen&&!photo&&!shop.open&&!butler.menu&&!dead&&!gear.open&&!fr.open&&!car.menu&&!skybPanOn()&&!qm.open&&!musFx.open){setPlaying(false);}
 });
 let resetArmed=0;
 const resetBtn=$('reset');
@@ -5551,7 +5581,10 @@ if(touch){
   hold('bBoard',toggleBoard,null);
   /* Chat on a click, not a press: phones and tablets only bring up the keyboard for a box focused during a tap */
   $('bChat').addEventListener('click',function(e){e.preventDefault();if(!playing)return;if(chatOpen)closeChat(false);else openChat();});
-  hold('bFish',fishKey,null);hold('bMap',function(){toggleMap();},null);hold('bSpy',function(){setSpy(!spy);},null);hold('bHook',fireGrapple,null);hold('bRope',heliRopeKey,null);hold('bLetGo',heliRelease,null);hold('bBridge',function(){if(heli.seat)setHeliBridge(!heli.bridge);},null);hold('bEmote',function(){toggleEmotes();},null);hold('bTrick',petTrick,null);
+  hold('bFish',fishKey,null);
+  /* the action menu on a click, not a press: the menu opens under your thumb, and the press's click mustn't land on a tile */
+  $('bAct').addEventListener('click',function(e){e.preventDefault();if(playing)qmToggle();});
+  hold('bMap',function(){toggleMap();},null);hold('bSpy',function(){setSpy(!spy);},null);hold('bHook',fireGrapple,null);hold('bRope',heliRopeKey,null);hold('bLetGo',heliRelease,null);hold('bBridge',function(){if(heli.seat)setHeliBridge(!heli.bridge);},null);hold('bEmote',function(){toggleEmotes();},null);hold('bTrick',petTrick,null);
   hold('bBreak',function(){startHold(0);},stopHold);
   hold('bPlace',function(){act(2);},null);
   hold('bFly',toggleFly,null);
@@ -5588,7 +5621,7 @@ const toastEl=$('toast'),badge=$('roombadge');
 let toastTimer=0;
 var toastMute=0;
 function toast(t,ms){if(toastMute)return;
-  toastEl.textContent=t;toastEl.classList.add('on');
+  toastEl.textContent=keyText(t);toastEl.classList.add('on');
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove('on');},ms||2600);
 }
 function netMsg(t,bad){nMsg.textContent=t||'';nMsg.classList.toggle('bad',!!bad);}
@@ -8045,7 +8078,7 @@ function updateJetHint(){
   else if(playing&&!P.sleep&&shopNear())h='<b>E</b> to shop with Polly · you have 🪙 '+shopSave.coins;
   else if(playing&&onTramp(P.x,P.z)&&P.y>=TRAMP.top-0.05&&!P.fly)h='🤸 Trampoline · hold <b>Space</b> as you land to bounce higher · <b>Shift</b> to stop';
   else if(playing&&!P.sleep&&bazNear())h=bazOwner()?(sewageOn()&&!potty.clean?'<b>E</b> to get Bazza to mop up the sewage':'<b>E</b> to give Bazza a job'):'Bazza the ostrich works for Biscuit’s and Mochi’s owners';
-  else if(playing&&!P.sleep&&butlerNear())h=isOwlOwner()?'<b>B</b> for Pemberton’s service':'Pemberton the butler serves Hoot’s and Snowy’s owners';
+  else if(playing&&!P.sleep&&butlerNear())h=isOwlOwner()?(classicKeys()?'<b>B</b> for Pemberton’s service':'<b>Q</b> › <b>B</b> 🤵 Pemberton’s service'):'Pemberton the butler serves Hoot’s and Snowy’s owners';
   else if(playing&&!P.sleep&&pottyNear())h=performance.now()<potty.sitting?'🚽 Busy…':'<b>E</b> to use the porta-potty';
   else if(playing&&inSewage(P.x,P.y,P.z))h='💩 Wading through sewage · it drains away in '+Math.ceil(sewageLeft())+' s';
   else if(playing&&iceMe)h='You’re frozen! The host or an admin can unfreeze you.';
@@ -8078,7 +8111,7 @@ function updateJetHint(){
   /* the helicopter's own buttons, while you fly it */
   const hk=touch?(heli.seat?1:0)+':'+(heli.down?1:0)+':'+(heli.bridge?1:0)+':'+mySkin.pet:'';
   if(hk!==heliBtnKey)heliBtnKey=hk;
-  if(h!==hintLast){hintLast=h;const el=$('jethint');el.innerHTML=h;el.classList.toggle('on',!!h);}
+  if(h!==hintLast){hintLast=h;const el=$('jethint');el.innerHTML=keyText(h);el.classList.toggle('on',!!h);}
 }
 /* ---------- the helicopter at North Shore ----------
    It's parked on a helipad built out from the North Shore jet dock. Only Hoot's and Snowy's owners can fly it (E).
@@ -9636,7 +9669,7 @@ function onChat(m){
 /* ---------- chat commands ----------
    Type them in the chat box (Enter): /help lists them. The ones that change the world for everyone in a room
    (spawning and clearing test dummies) are for the host and admins; on your own you can use them all. */
-function sysChat(text){addChat('⚙',text,'#9fd0ff');}
+function sysChat(text){addChat('⚙',keyText(text),'#9fd0ff');}
 const COMMANDS=[
   ['help','','list the commands'],
   ['spawn','[name] | jet | heli','spawn a test dummy in front of you, or bring the jet or helicopter to you'],
@@ -9682,6 +9715,8 @@ const COMMANDS=[
   ['answer','<word>','answer the ghost’s riddle at the shipwreck (at night)'],
   ['enchant','[enchantment] [level]','enchanting: open the table you’re at, or (creative) enchant what’s in your hand or what you wear, e.g. /enchant sharpness 3'],
   ['inventory','','open or close your inventory (I)'],
+  ['keys','[simple | classic]','the keys: simple (E use, C hook, Q the action menu, I inventory, M map) or classic (every old one-letter key, Tab for the menu)'],
+  ['actions','','open the action menu (Q): everything that isn’t E, C, I or M'],
   ['museum','[go | leave | donate | book]','the Island Museum: where it is and how full each hall is; go in (creative), come out, give Quill everything you can, or read the Fish Book'],
   ['deep','[go | up | cavern]','the Underdeep: where the way down is and the caverns you’ve found; go down (creative), come back up, or go to a cavern you’ve found (creative)'],
   ['update','','check GitHub for an update to the game now (it checks by itself every 3 minutes, and a toast tells you when one is out)']
@@ -9741,7 +9776,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /keys, /actions, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -11392,7 +11427,7 @@ function frameBody(now){
     playBtn.textContent='Raising the island '+Math.round(done*100)+'%';
     if(left===0){ready=true;$('barfill').style.width='100%';refreshPlayLabel();}
   }else{
-    jetTick(dt);heliTick(dt);foxDoorTick();beaconTick(dt);crackTick();skybTick(dt);ghostHouseTick(dt);dummyTick(dt);cableTick();skisTick(dt);bikesTick(dt);zipTick();wildTick(rawDt);lhTick(rawDt);lhFuseTick(rawDt);boomTick(rawDt);pottyTick(rawDt);gullTick(rawDt);seedsTick();butlerTick(rawDt);bazTick(rawDt);trampTick(rawDt);shopTick(rawDt);mailTick();labTick(rawDt);bmTick(rawDt);unTick(rawDt);volTick(rawDt);shipTick(rawDt);dronesTick(rawDt);secTick(rawDt);hollowTick(rawDt);vaultTick(rawDt);raidTick();newsTick();pembLabTick(rawDt);krakenTick(rawDt);subTick(rawDt);holBackTick(rawDt);tunnelTick();spyTick(rawDt);forgeTick();taxiTick(rawDt);ctfTick(rawDt);disguiseTick();libTick(rawDt);hotelTick(rawDt);radioTick(rawDt);mafiaTick(rawDt);courseTick();realmTick(rawDt);atlTick(rawDt);torpTick(rawDt);expressTick(rawDt);sparkTick(rawDt);trolleyTick();licenceTick(rawDt);petXPTick(rawDt);petRaceTick(rawDt);lookoutTick();seasonTick(rawDt);boltsTick(rawDt);marketTick();gamesTick();elevTick();beltTick(rawDt);hbTick();rainbowTick(rawDt);auroraTick(rawDt);tideTick(rawDt);festTick(rawDt);mcaveTick();hopTick(rawDt);miniDecorTick();bmsTick(rawDt);tubeTick();storkTick(rawDt);bottleTick(rawDt);questTick();pigeonTick(rawDt);discoTick(rawDt);teamsTick();sndTick(rawDt);duncanTick(rawDt);rsTick(rawDt);fireworksTick(rawDt);grapFxTick();signsTick(rawDt);healTick(rawDt);fishTick(rawDt);socialTick(rawDt);owlTick(rawDt);fireTick(rawDt);palFxTick(rawDt);airFxTick(rawDt);if(mapOpen&&(mapDrawT+=rawDt)>0.25){mapDrawT=0;drawMap();}
+    jetTick(dt);heliTick(dt);foxDoorTick();beaconTick(dt);crackTick();skybTick(dt);ghostHouseTick(dt);dummyTick(dt);cableTick();skisTick(dt);bikesTick(dt);zipTick();wildTick(rawDt);lhTick(rawDt);lhFuseTick(rawDt);boomTick(rawDt);pottyTick(rawDt);gullTick(rawDt);seedsTick();butlerTick(rawDt);bazTick(rawDt);trampTick(rawDt);shopTick(rawDt);mailTick();labTick(rawDt);bmTick(rawDt);unTick(rawDt);volTick(rawDt);shipTick(rawDt);dronesTick(rawDt);secTick(rawDt);hollowTick(rawDt);vaultTick(rawDt);raidTick();newsTick();pembLabTick(rawDt);krakenTick(rawDt);subTick(rawDt);holBackTick(rawDt);tunnelTick();spyCamTick(rawDt);forgeTick();taxiTick(rawDt);ctfTick(rawDt);disguiseTick();libTick(rawDt);hotelTick(rawDt);radioTick(rawDt);mafiaTick(rawDt);courseTick();realmTick(rawDt);atlTick(rawDt);torpTick(rawDt);expressTick(rawDt);sparkTick(rawDt);trolleyTick();licenceTick(rawDt);petXPTick(rawDt);petRaceTick(rawDt);lookoutTick();seasonTick(rawDt);boltsTick(rawDt);marketTick();gamesTick();elevTick();beltTick(rawDt);hbTick();rainbowTick(rawDt);auroraTick(rawDt);tideTick(rawDt);festTick(rawDt);mcaveTick();hopTick(rawDt);miniDecorTick();bmsTick(rawDt);tubeTick();storkTick(rawDt);bottleTick(rawDt);questTick();pigeonTick(rawDt);discoTick(rawDt);teamsTick();sndTick(rawDt);duncanTick(rawDt);rsTick(rawDt);fireworksTick(rawDt);grapFxTick();signsTick(rawDt);healTick(rawDt);fishTick(rawDt);socialTick(rawDt);owlTick(rawDt);fireTick(rawDt);palFxTick(rawDt);airFxTick(rawDt);if(mapOpen&&(mapDrawT+=rawDt)>0.25){mapDrawT=0;drawMap();}
     if(playing){const py=P.y,pv=P.vy;update(dt);trampStep(py,pv);balloonStep();labStep(pv,dt);bmStep(pv);hollowStep(pv);libStep(pv);expSeat();hopSeat();}
     /* water and sand run on real time, so they keep pace on slow devices too */
     simAcc+=rawDt;
@@ -16369,7 +16404,8 @@ function spyDrop(){
   toast('📷 Spy camera set down. Watch it on the monitor in the lab.');
   return true;
 }
-function spyTick(dt){
+/* the lab's spy camera (its own name: it once shared the spyglass's, and hid it) */
+function spyCamTick(dt){
   if(!ready||!labFx.screen)return;
   if(!spyc.screen){
     spyc.rt=new THREE.WebGLRenderTarget(320,180);
@@ -19340,7 +19376,7 @@ function renderLeague(){
    On the Paused page: sound volume, view distance, mouse sensitivity, and colour-blind map markers (letters
    on the map's markers as well as colours). Kept in this browser */
 const SET_KEY='voxel-isle-settings';
-const settings=(function(){const d={vol:0.7,view:196,sens:1,cb:false};try{const q=JSON.parse(localStorage.getItem(SET_KEY)||'null');if(q&&typeof q==='object'){if(isFinite(q.vol))d.vol=Math.max(0,Math.min(1,+q.vol));if(isFinite(q.view))d.view=Math.max(96,Math.min(260,+q.view));if(isFinite(q.sens))d.sens=Math.max(0.3,Math.min(3,+q.sens));d.cb=!!q.cb;if(q.krakenAuto===false)d.krakenAuto=false;if(q.bossMusic===false)d.bossMusic=false;if(['high','medium','low'].indexOf(q.particles)>=0)d.particles=q.particles;}}catch(e){}return d;})();
+const settings=(function(){const d={vol:0.7,view:196,sens:1,cb:false};try{const q=JSON.parse(localStorage.getItem(SET_KEY)||'null');if(q&&typeof q==='object'){if(isFinite(q.vol))d.vol=Math.max(0,Math.min(1,+q.vol));if(isFinite(q.view))d.view=Math.max(96,Math.min(260,+q.view));if(isFinite(q.sens))d.sens=Math.max(0.3,Math.min(3,+q.sens));d.cb=!!q.cb;if(q.krakenAuto===false)d.krakenAuto=false;if(q.bossMusic===false)d.bossMusic=false;if(q.classicKeys===true)d.classicKeys=true;if(['high','medium','low'].indexOf(q.particles)>=0)d.particles=q.particles;}}catch(e){}return d;})();
 function settingsSave(){try{localStorage.setItem(SET_KEY,JSON.stringify(settings));}catch(e){}}
 function soundOn(){return settings.vol>0.001;}
 function sfxVol(){return settings.vol;}
@@ -19352,6 +19388,7 @@ function setSetting(k,v){
   else if(k==='cb')settings.cb=!!v;
   else if(k==='krakenAuto')settings.krakenAuto=!!v;
   else if(k==='bossMusic')settings.bossMusic=!!v;
+  else if(k==='classicKeys'){settings.classicKeys=!!v;settingsSave();renderSettings();qmHelpApply();return true;}
   else return false;
   settingsSave();applySettings();renderSettings();if(mapOpen)drawMap();return true;
 }
@@ -19367,6 +19404,7 @@ function renderSettings(){
       '<label class="setrow chk"><input type="checkbox" id="setBlocky"><span>Blocky shapes (reloads the game)</span></label>'+
       '<label class="setrow chk"><input type="checkbox" id="setKrAuto"><span>The Kraken can rise in storms</span></label>'+
       '<label class="setrow chk"><input type="checkbox" id="setBossMus"><span>Boss music</span></label>'+
+      '<label class="setrow chk"><input type="checkbox" id="setKeys"><span>Classic keys (all the old one-letter shortcuts; Tab opens the action menu)</span></label>'+
       '<label class="setrow"><span>Game mode</span><select id="setMode"><option value="creative">Creative</option><option value="survival">Survival</option></select></label>'+
       '<label class="setrow chk"><input type="checkbox" id="setDbg"><span>Debug screen (F3)</span></label>';
     $('setVol').addEventListener('input',function(e){setSetting('vol',e.target.value);});
@@ -19378,6 +19416,7 @@ function renderSettings(){
     $('setKrAuto').addEventListener('change',function(e){setSetting('krakenAuto',e.target.checked);});
     $('setBossMus').addEventListener('change',function(e){setSetting('bossMusic',e.target.checked);});
     $('setMode').addEventListener('change',function(e){setGameMode(e.target.value);});
+    $('setKeys').addEventListener('change',function(e){setSetting('classicKeys',e.target.checked);});
     $('setDbg').addEventListener('change',function(e){if(e.target.checked!==DBG.on)dbgToggle();});
   }
   $('setDbg').checked=DBG.on;
@@ -19389,6 +19428,7 @@ function renderSettings(){
   $('setBlocky').checked=BLOCKY;
   $('setKrAuto').checked=settings.krakenAuto!==false;$('setBossMus').checked=settings.bossMusic!==false;
   $('setMode').value=gameMode;
+  $('setKeys').checked=classicKeys();
 }
 /* blocky shapes are picked when the game starts, so switching reloads it (your island is saved first) */
 function setBlocky(on){
@@ -27489,6 +27529,8 @@ const WN_LOG=[
   ['The Underdeep',['A deep cave layer under the island, down the mine lift by the north-west woods (or dig to the bedrock and press E).','Ores in tiers by depth, with moonstone (the new enchanting ore) and fossil stone at the bottom.','Six glowing caverns, six minecart lines from Deep Station, rockmites, gemcrabs and glowmoths, and Old Pip.']],
   ['Inventory & enchanting',['The inventory (I) is laid out in slots: armour, the 2×2 grid, your bag in stacks of 64 and the hotbar row.','Armour is four pieces: helmet, chestplate, leggings and boots. Old suits became all four.','Enchanting tables run on moonstone: Sharpness, Efficiency, Power, Flame, Protection, Feather Falling and Respiration.']],
   ['Island Museum',['A marble museum near the meadow, with Quill the curator, a barn owl in spectacles.','Four halls: the Aquarium (12 fish swimming in tanks), Fossil Hall, the Hall of Shards and Rare Blocks.','Eight shards to find, now and then, mining special blocks all over the world.','The Fish Book on its lectern in the Aquarium. Badges for each full hall.']],
+  ['A bigger ocean',['The sea is twice the size, out to the east and south.','The army base has moved out into it, at (420, 420). Old saves move with it.']],
+  ['Simpler keys',['E use, C hook, Q the action menu, I inventory, M map. Everything else is in the Q menu, under its old letter (Q then T is your pet’s power).','Settings has “Classic keys” to bring back every old key (/keys classic). Phones have a ☰ button for the menu.']],
   ['Polish',['This page, and the What’s new card.','Particles setting (high, medium or low), and the render distance.','Badges for Spark 2.0, and The Deep & Beyond for a badge in every part of 2.0.']]
 ];
 function wnSeen(){try{return localStorage.getItem(WN_KEY)===WN_VER;}catch(e){return true;}}
@@ -28892,6 +28934,145 @@ window.__isle.mus={
   close:function(){musClose(false);}
 };
 /* ============ end of the Island Museum ============ */
+/* ============ Simpler keys: E, C, Q, I and M ============
+   Five keys do everything (besides moving, jumping, the number keys, Enter, / and Esc):
+     E  use: board, ride, talk, open, and reel in a bite
+     C  the grappling hook
+     Q  the action menu, with everything else in it: each thing keeps its old letter, so Q then T is your pet's
+        power, Q then O photo mode, and so on (Q twice fishes, on a dock)
+     I  your inventory (and the blocks)
+     M  the map
+   The old one-letter keys are off unless Settings has "Classic keys" on; then they all work again, Q fishes as it
+   used to and Tab opens this menu. A vehicle's own keys (the helicopter's rope, the bomber's bombs, torpedoes,
+   autopilot) still work while you're in it. ?keys=classic in the address turns classic keys on for that visit. */
+const URL_KEYS=(function(){try{return new URLSearchParams(location.search).get('keys');}catch(e){return null;}})();
+function classicKeys(){return URL_KEYS==='classic'||(URL_KEYS!=='simple'&&settings.classicKeys===true);}
+/* the menu: [hotkey (the old key), icon, name, shown when, what it does] */
+const QM_ITEMS=[
+  ['KeyQ','🎣','Fish',function(){return fishing||dockHere()!==null;},function(){fishKey();}],
+  ['KeyT','🐾','Pet power',function(){return!!mySkin.pet;},null],
+  ['KeyG','✨','Second power',function(){return!!mySkin.pet;},null],
+  ['KeyY','🎪','Pet trick',function(){return!!mySkin.pet;},null],
+  ['KeyX','😀','Emotes',null,null],
+  ['KeyB','🧱','All blocks',null,null],
+  ['KeyV','👁️','First or third person',null,null],
+  ['KeyZ','🔭','Spyglass',null,function(){setSpy(!spy);}],
+  ['KeyO','📷','Photo mode',null,null],
+  ['KeyN','🕊️','Pigeon seed',null,null],
+  ['KeyP','🏰','Sky Palace',null,null],
+  ['KeyF','🪽','Fly',null,null],
+  ['KeyU','🔱','Trident wave',function(){return!!atl.trident;},null],
+  ['KeyL','🏮','Quest log',null,null],
+  ['KeyK','🚗','Call the car',null,function(){if(heli.seat)qmPress('KeyK');else carCall();}],
+  ['KeyH','🪝','Helicopter rope',function(){return!!heli.seat;},null],
+  ['KeyJ','🤲','Let go',function(){return!!heli.seat||apPlane();},null],
+  ['KeyR','🏠','Back to the start',null,null],
+  ['F3','🐞','Debug screen',null,function(){dbgToggle();}]
+];
+const qm={open:false,pass:false,relock:false};
+function qmLabel(it){
+  if(it[0]==='KeyB'&&butlerNear()&&isOwlOwner())return'Pemberton’s service';
+  if(it[0]==='KeyJ'&&apPlane()&&!heli.seat)return'Autopilot';
+  if(it[0]==='KeyK'&&heli.seat)return'Bridge';
+  if(it[0]==='KeyZ'&&spy)return'Put the spyglass away';
+  if(it[0]==='KeyQ'&&fishing)return'Reel in';
+  return it[2];
+}
+function qmShown(){return QM_ITEMS.filter(function(it){try{return!it[3]||it[3]();}catch(e){return false;}});}
+function qmKeyName(c){return c==='F3'?'F3':c.slice(3);}
+function qmDraw(){
+  const el=$('qmenu');if(!el)return;
+  el.innerHTML='<div class="qmhead"><b>Actions</b><span>'+(classicKeys()?'Tab':'Q')+' or Esc to close</span></div><div class="qmgrid">'+
+    qmShown().map(function(it){return'<button type="button" class="qmi" data-qm="'+it[0]+'"><span class="qic">'+it[1]+'</span><span class="qnm">'+qmLabel(it)+'</span><kbd>'+qmKeyName(it[0])+'</kbd></button>';}).join('')+'</div>';
+}
+function qmOpen(){
+  let el=$('qmenu');
+  if(!el){el=document.createElement('div');el.id='qmenu';el.setAttribute('role','dialog');el.setAttribute('aria-label','Actions');$('app').appendChild(el);
+    el.addEventListener('click',function(ev){const b=ev.target.closest('[data-qm]');if(b)qmDo(b.dataset.qm);});}
+  qm.open=true;qm.relock=locked;keys.clear();stopHold();
+  if(locked)try{document.exitPointerLock();}catch(e){}
+  qmDraw();el.hidden=false;return true;
+}
+function qmClose(relock){
+  const el=$('qmenu');if(el)el.hidden=true;
+  if(!qm.open)return;qm.open=false;
+  if(relock&&qm.relock&&everLocked&&!touch&&!noLock)try{canvas.requestPointerLock();}catch(e){}
+}
+function qmToggle(){if(qm.open)qmClose(true);else qmOpen();return true;}
+/* does what the old key did: by its own code if it has some, or by handing the old key to the game */
+function qmDo(code){
+  const it=QM_ITEMS.filter(function(q){return q[0]===code;})[0];if(!it)return false;
+  qmClose(true);
+  if(it[0]==='KeyB'&&!(butlerNear()&&isOwlOwner())){openPicker();return true;}
+  if(it[4]){it[4]();return true;}
+  qmPress(code);return true;
+}
+function qmPress(code){
+  qm.pass=true;
+  try{
+    window.dispatchEvent(new KeyboardEvent('keydown',{code:code,key:code.slice(3).toLowerCase(),bubbles:true,cancelable:true}));
+    window.dispatchEvent(new KeyboardEvent('keyup',{code:code,key:code.slice(3).toLowerCase(),bubbles:true,cancelable:true}));
+  }finally{qm.pass=false;}
+}
+/* the old keys, and when they still work without classic keys: a vehicle's own controls while you're in it */
+const QM_OLD={KeyB:1,KeyT:1,KeyG:1,KeyY:1,KeyV:1,KeyP:1,KeyZ:1,KeyX:1,KeyN:1,KeyO:1,KeyH:1,KeyJ:1,KeyK:1,KeyF:1,KeyU:1,KeyR:1,KeyL:1};
+function qmVehicleKey(c){
+  if(SKYB.ride&&(c==='KeyN'||c==='KeyV'||c==='KeyH'))return true;
+  if(heli.seat&&(c==='KeyH'||c==='KeyJ'||c==='KeyK'))return true;
+  if(c==='KeyJ'&&apPlane())return true;
+  if(c==='KeyF'&&(sub.on||hop.ride))return true;
+  return false;
+}
+/* a panel or game of its own is open: it uses its own keys (photo mode's O, the French quiz's R, and so on) */
+function qmBusy(){return!!(chatOpen||pickerOpen||mapOpen||shop.open||gear.open||fr.open||car.menu||butler.menu||photo||cut.on||wnOn||musFx.open||atcOn||skinOpen||skybPanOn()||emoteBar);}
+window.addEventListener('keydown',function(e){
+  if(qm.pass)return;
+  const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;
+  const menuKey=classicKeys()?'Tab':'KeyQ';
+  if(qm.open){
+    e.stopImmediatePropagation();
+    if(e.code==='Escape'||(e.code===menuKey&&!(e.code==='KeyQ'&&qmShown().some(function(q){return q[0]==='KeyQ';})))){e.preventDefault();qmClose(true);return;}
+    const it=qmShown().filter(function(q){return q[0]===e.code;})[0];
+    if(it){e.preventDefault();if(!e.repeat)qmDo(it[0]);}
+    return;
+  }
+  if(!playing||dead)return;
+  /* reeling in a bite: E or Q */
+  if(fishing&&(e.code==='KeyE'||(e.code==='KeyQ'&&!classicKeys()))&&!qmBusy()){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)fishKey();return;}
+  if(e.code===menuKey&&!qmBusy()&&!(e.code==='Tab'&&(SKYB.ride||skybNearConsole()))){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)qmOpen();return;}
+  if(classicKeys()||!QM_OLD[e.code]||qmBusy()||qmVehicleKey(e.code))return;
+  /* an old key, with classic keys off: it does nothing (a nudge the first few times) */
+  e.stopImmediatePropagation();
+  if(!e.repeat&&(qm.nudge=(qm.nudge||0)+1)<=3){const it=QM_ITEMS.filter(function(q){return q[0]===e.code;})[0];
+    toast('⌨️ That’s in the action menu now: Q, then '+qmKeyName(e.code)+(it?' ('+it[2].toLowerCase()+')':'')+'. Settings has “Classic keys” to bring the old ones back.',4500);}
+},true);
+/* words that name an old key (hints, toasts, help) say the new way when classic keys are off */
+const QM_TEXT={B:'All blocks',T:'Pet power',G:'Second power',Y:'Pet trick',V:'View',P:'Sky Palace',Z:'Spyglass',X:'Emotes',N:'Pigeon seed',O:'Photo mode',U:'Trident wave',R:'Back to the start',L:'Quest log',Q:'Fish'};
+function keyText(s){
+  if(typeof s!=='string'||classicKeys()||s.indexOf('Q ›')>=0)return s;
+  return s.replace(/<b>([BTGYVPZXNOURLQ])<\/b>/g,function(m,k){return'<b>Q</b> › '+QM_TEXT[k];})
+    .replace(/\b([Pp]ress|[Tt]ap) ([BTGYVPZXNOURLQ])\b(?![’'\w])/g,function(m,w,k){return w+' Q › '+QM_TEXT[k];})
+    .replace(/\(([BTGYVPZXNOURLQ])\)/g,function(m,k){return'(Q › '+QM_TEXT[k]+')';});
+}
+/* the help: rewritten in place, and back again if classic keys go on */
+const qmHelp=[];
+function qmHelpApply(){
+  if(!qmHelp.length&&document.querySelectorAll)Array.from(document.querySelectorAll('#moreCard dd, #moreCard .hintp, #mapHint')).forEach(function(el){qmHelp.push([el,el.innerHTML]);});
+  qmHelp.forEach(function(q){q[0].innerHTML=keyText(q[1]);});
+  const cl=$('ctlClassic'),sm=$('ctlSimple');if(cl)cl.hidden=!classicKeys();if(sm)sm.hidden=classicKeys();
+}
+qmHelpApply();
+X2.cmd.keys=function(arg){
+  const a=String(arg||'').trim().toLowerCase();
+  if(a==='classic'||a==='old'||a==='on'){setSetting('classicKeys',true);sysChat('⌨️ Classic keys are on: every old one-letter key works again, and Tab opens the action menu.');return true;}
+  if(a==='simple'||a==='new'||a==='off'){setSetting('classicKeys',false);sysChat('⌨️ Simple keys: E use, C hook, Q the action menu, I inventory, M map.');return true;}
+  sysChat('⌨️ '+(classicKeys()?'Classic keys are on (Tab opens the action menu). /keys simple for just E, C, Q, I and M.':'Simple keys: E use, C hook, Q the action menu (everything else), I inventory, M map. /keys classic brings back the old one-letter keys.'));
+  return true;
+};
+X2.cmd.actions=function(){if(!playing){sysChat('Start playing first.');return false;}return qmOpen();};
+window.__isle.keys={classic:function(){return classicKeys();},setClassic:function(v){setSetting('classicKeys',!!v);return classicKeys();},open:function(){return qm.open;},menu:function(){return qm.open?qmShown().map(function(q){return q[0];}):null;},
+  openMenu:function(){return qmOpen();},close:function(){qmClose(false);},pick:function(c){return qmDo(c);},text:function(s){return keyText(s);}};
+/* ============ end of simpler keys ============ */
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */

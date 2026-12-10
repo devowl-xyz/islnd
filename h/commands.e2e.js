@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const { server } = require('../server.js');
 
-const PORT = 18300, URL = 'http://localhost:' + PORT + '/?layout=classic';
+const PORT = 18300, URL = 'http://localhost:' + PORT + '/?layout=classic&keys=classic';
 let fails = 0;
 function check(name, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok || extra === undefined ? '' : '  got ' + JSON.stringify(extra))); if (!ok) fails++; }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const { server } = require('../server.js');
 
-const PORT = 18350, URL = 'http://localhost:' + PORT + '/?layout=classic';
+const PORT = 18350, URL = 'http://localhost:' + PORT + '/?layout=classic&keys=classic';
 let fails = 0;
 function check(name, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok || extra === undefined ? '' : '  got ' + JSON.stringify(extra))); if (!ok) fails++; }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -117,7 +117,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await a.evaluate(() => window.__isle.setSkin({ pet: 'none' }));
   await put(a, 80.5, 13, 94.5, 0, 0.25); await wait(300);
   await a.keyboard.press('KeyC'); await wait(300);
-  check('only owl owners have a grappling hook', !(await a.evaluate(() => window.__isle.grap())) && /Only Hoot’s and Snowy’s owners have a grappling hook/.test(await a.textContent('#toast')));
+  check('only owl owners have a grappling hook', !(await a.evaluate(() => window.__isle.grap())) && /Only Hoot’s, Snowy’s and Shelly’s owners have a grappling hook/.test(await a.textContent('#toast')));
   await a.evaluate(() => window.__isle.setSkin({ pet: 'hoot' }));
   await put(a, 80.5, 13, 94.5, 0, 0.25); await wait(300);
   await a.keyboard.press('KeyC');
@@ -143,7 +143,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('the hook reaches a long way: it catches on a wall 130 blocks off', gf && gf.phase === 'pull' && Math.abs(gf.z - 21) < 0.6, gf);
   await a.waitForFunction(() => !window.__isle.grap(), null, { timeout: 60000 }).catch(() => {});
   check('and reels you all the way there', (await me(a)).z < 25, await me(a));
-  await put(a, 80.5, 13, 94.5, 0, 1.2); await wait(300);
+  await put(a, 80.5, 13, 94.5, 0, 0.9); await wait(300); // not straight up: that carries you into the sky
   await a.keyboard.press('KeyC');
   await a.waitForFunction(() => !window.__isle.grap(), null, { timeout: 10000 }).catch(() => {});
   check('aimed at the empty sky it comes back', /Nothing to hook on to/.test(await a.textContent('#toast')));

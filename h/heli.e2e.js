@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const { server } = require('../server.js');
 
-const PORT = 18290, URL = 'http://localhost:' + PORT + '/?layout=classic';
+const PORT = 18290, URL = 'http://localhost:' + PORT + '/?layout=classic&keys=classic';
 const GREY = 43, SNOW = 44, YELLOW = 35, LAMP = 11, PLANKS = 7, BRICK = 8;
 let fails = 0;
 function check(name, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok || extra === undefined ? '' : '  got ' + JSON.stringify(extra))); if (!ok) fails++; }

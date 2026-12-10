@@ -967,3 +967,50 @@ heart off a 2-heart hit.
   builds far out in the new sea.
 - Updated for the new size: `army-base` (the base's new place), `build`, `fish` (the map's scale), `jet`, `rooms`,
   `spark`, `spread` and `session-hub`.
+
+### Simpler keys
+
+**What's new**
+
+- Five keys do everything besides moving, building and chat: **E** use, **C** grappling hook, **Q** the action
+  menu, **I** inventory, **M** map.
+- **The action menu** (Q) holds everything else as big tiles, each under its old letter: Q then T is your pet's
+  power, Q then O photo mode, Q then B all the blocks, and so on. A tile shows only when it can be used (the pet's
+  powers when you have a pet, the trident's wave when you hold it, the helicopter's rope when you fly one). Click,
+  tap or press its letter; Q or Esc closes it. The game doesn't pause behind it.
+- **Phones** have a ☰ button for the menu.
+- **Classic keys** (Settings, `/keys classic`, or `?keys=classic` in the address) bring back every old one-letter
+  key, with Tab for the action menu. `/keys simple` goes back.
+- Hints, toasts, the help and the pause page's controls say "Q › Pet power" in place of an old letter when classic
+  keys are off, and the old ones when they're on.
+
+**Decisions**
+
+- **E, C, I and M keep their jobs;** Q (fishing) became the menu, and fishing is in it: on a dock, Q twice casts.
+  E or Q reels in a bite.
+- **Old keys are off, not removed.** Pressing one says where it went (the first three times), and the Classic keys
+  setting brings them all back. The setting is saved with the others; it starts off, so an old save gets the new
+  keys.
+- **A vehicle's own keys still work while you're in it** (the helicopter's H, J and K, the Sky Bomber's N, V and H,
+  the sub's torpedo F, autopilot's J): they're the controls of that thing, not shortcuts, and a menu mid-flight
+  would be dangerous. Panels with keys of their own (photo mode, the French quiz, the map, the picker, the emote
+  bar) keep them too.
+- The ☰ button opens on a click rather than a press, so the tap's click doesn't land on a tile that's just appeared
+  under your thumb.
+- **Fix:** opening the museum's panel paused the game (the pause check didn't know about it); it and the action
+  menu no longer do.
+- **Fix:** the spyglass (Z) didn't zoom. The lab's spy camera had a function with the same name as the spyglass's,
+  and replaced it. The camera's now has its own name, and both work.
+
+**Tests**
+
+- New `h/keys.e2e.js`: simple keys by default; an old key alone does nothing but say where it went; Q opens the
+  menu, which shows the pet's powers when you have a pet and not the helicopter's rope; Q then X, Q then T (Goldie's
+  Bubble Dash), clicking a tile; Esc or Q closes it and the game isn't paused; hints and help say "Q › …"; I and M
+  still work; `/keys classic` brings the old keys back (X, Tab for the menu), is saved and ticks the setting;
+  `/keys simple`; and on a phone, the ☰ button opens the menu, which fits the screen, and a tap on a tile works.
+- The tests that press old keys (`autopilot`, `bomber-fishing`, `build`, `commands`, `cottage`, `extras`, `fish`,
+  `food`, `heli`, `inventory`, `jet`, `owl`, `powers`, `rides`, `sleep`, `social`, `story`) load with
+  `?keys=classic`.
+- `build`: the grappling hook's "only owners" message names Shelly too (since Shelly was added), and "aimed at the
+  empty sky" aims at 52°: straight up, the hook carries you into the sky.

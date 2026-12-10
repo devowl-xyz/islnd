@@ -54,7 +54,7 @@ process.on('uncaughtException', (e) => { console.log('UNCAUGHT', e.stack); proce
 vm.createContext(sandbox);
 const t0 = Date.now();
 vm.runInContext(code, sandbox);
-const fire = (key, ev) => (listeners[key] || []).forEach((fn) => fn(Object.assign({ preventDefault() {}, stopPropagation() {} }, ev)));
+const fire = (key, ev) => { let stop = false; const e = Object.assign({ preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() { stop = true; } }, ev); for (const fn of listeners[key] || []) { if (stop) break; fn(e); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   console.log('init ms', Date.now() - t0);
@@ -100,6 +100,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await sleep(2200);
   const ed = JSON.parse(store.get('voxel-isle-edits-v3') || '[]');
   console.log('saved edits (pairs):', ed.length / 2, JSON.stringify(ed.slice(0, 8)), 'before', edBefore);
+  window.__isle.keys.setClassic(true); // F (fly) is one of the old keys
   fire('win:keydown', { code: 'KeyF', repeat: false }); await sleep(300);
   fire('win:keydown', { code: 'Space', repeat: false }); await sleep(600);
   console.log('fly', stubs.coords.innerHTML);

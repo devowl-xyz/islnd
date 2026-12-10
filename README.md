@@ -15,25 +15,26 @@ Without the server (for example on GitHub Pages) the game still runs, and rooms 
 
 ## Controls
 
+Five keys do everything besides moving and building:
+
 | Key | Does |
 |---|---|
 | W A S D | Move (the mouse turns the camera) |
 | Space / Shift | Jump, or swim up / hurry, or dive |
 | Left click | Break a block, or attack |
 | Right click (or Ctrl + click) | Place a block, or use what you're looking at |
-| B | Block picker and crafting |
 | 1–9, 0 | Hotbar (slot 0 holds your items: swords, bows, and so on) |
-| E | Use things: get on or off, open doors, talk, sit, board |
-| V | First person / third person |
-| M | Island map |
-| I | Inventory, and eating food |
-| Q | Fish |
-| C | Grappling hook (for owners of Hoot, Snowy and Shelly) |
-| T / G | Pet powers |
-| J | Autopilot, in a plane you're flying |
-| L | The Shattered Lantern's quest log (or calls the lilac car, if you've earned it) |
+| **E** | Use things: get on or off, open doors, talk, sit, board, reel in a bite |
+| **C** | Grappling hook (for owners of Hoot, Snowy and Shelly) |
+| **Q** | The action menu: everything else (see below) |
+| **I** | Inventory (and eating food) |
+| **M** | Island map |
 | Enter | Chat (type `/` for commands) |
 | Esc | Pause menu: settings, pets, fish book, badges, account, and what's new in 2.0 |
+
+The action menu (Q, or the ☰ button on a phone) holds the rest, each under its old letter, so Q then T is your pet's power and Q then O is photo mode: fish (on a dock; Q twice), pet powers (T, G) and tricks (Y), emotes (X), all the blocks (B), first or third person (V), the spyglass (Z), photo mode (O), pigeon seed (N), the Sky Palace (P), fly (F), the trident (U), the quest log (L), call the car (K), back to the start (R) and the debug screen (F3). A vehicle's own keys (the helicopter's H, J and K, the bomber's N, V and H, torpedoes and autopilot) still work while you're in it.
+
+**Classic keys.** Settings has "Classic keys", which brings back every old one-letter key (B blocks, V view, T and G pet powers, Q fish, L quest log, and the rest); Tab then opens the action menu. `/keys classic` and `/keys simple` switch too, and `?keys=classic` in the address turns them on for one visit.
 
 ## Commands
 
@@ -48,8 +49,9 @@ Type `/help` in chat for the full list. The useful ones:
 - `/kraken` calls up the Kraken. See [The Kraken raid](#the-kraken-raid).
 - `/sparktest` builds and visits the spark showroom. See [Spark 2.0](#spark-20).
 - `/farm`, `/seed`, `/cook`, `/stall`, `/jobs`, `/house` and `/visit` explain island life. See [Island life](#island-life).
+- `/keys classic` brings back the old one-letter keys; `/keys simple` goes back to E, C, Q, I and M. `/actions` opens the action menu.
 - `/whatsnew` shows what's new in ISLND 2.0.
-- `/story` opens the quest log for The Shattered Lantern (or press L), and `/answer <word>` answers the ghost's riddles. See [The Shattered Lantern](#the-shattered-lantern).
+- `/story` opens the quest log for The Shattered Lantern (or Q then L), and `/answer <word>` answers the ghost's riddles. See [The Shattered Lantern](#the-shattered-lantern).
 - `/museum` says where the Island Museum is and how full its halls are. See [The Island Museum](#the-island-museum).
 - `/inventory` (or I) opens your inventory, and `/enchant` opens the enchanting table you're at. In creative, `/enchant sharpness 3` enchants what's in your hand. See [Inventory and enchanting](#inventory-and-enchanting).
 - `/deep` says where the way down to the Underdeep is and lists the caverns you've found (`/deep go`, `/deep up`, `/deep <cavern>`). See [The Underdeep](#the-underdeep).
@@ -210,4 +212,4 @@ Open the pause menu, go to **Account**, and pick a username and password. Your s
 npm test
 ```
 
-`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep`, `h/inventory`, `h/museum` and `h/ocean`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.
+`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep`, `h/inventory`, `h/museum`, `h/ocean` and `h/keys`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.
