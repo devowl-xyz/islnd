@@ -854,6 +854,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Houses</dt><dd>Your bed is your house. Furniture, a guestbook, /visit.</dd>
         <dt>Spark 2.0</dt><dd>Spark gates (AND, OR, XOR, counter, comparator, randomiser), speakers, TNT launchers, droppers and chips. Right click a part to change it. /sparktest shows them all.</dd>
         <dt>The Shattered Lantern</dt><dd>The island’s story: eight chapters. Light the Great Lantern across the water from the shipwreck again, then stop Baron Vex’s Vex-Titan. L (or tap 🏮 at the top left) for the quest log, M shows the way. /story</dd>
+        <dt>Updates</dt><dd>Every 3 minutes the game checks GitHub for a newer version, and a toast tells you when one is out: reload the page to get it. /update checks now.</dd>
         <dt>The Kraken</dt><dd>/kraken calls it up by Atlantis, off the north coast. Hit its tentacles, then the gem on its head. Tridents, torpedoes, spears, bows, TNT and pet powers all work.</dd>
         <dt>Uncharted Seas</dt><dd>Swim or sail past the edge of the map. E in the water whistles up your skiff. M or /chart shows the sea chart.</dd>
         <dt>One ride at a time</dt><dd>Getting on something gets you off whatever you were on. A teleport, a knock-out or a trip to another world gets you off everything.</dd>
@@ -5453,9 +5454,9 @@ const netEl=$('net'),nMsg=$('nMsg'),nName=$('nName'),nCode=$('nCode'),nHost=$('n
 const toastEl=$('toast'),badge=$('roombadge');
 let toastTimer=0;
 var toastMute=0;
-function toast(t){if(toastMute)return;
+function toast(t,ms){if(toastMute)return;
   toastEl.textContent=t;toastEl.classList.add('on');
-  clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove('on');},2600);
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove('on');},ms||2600);
 }
 function netMsg(t,bad){nMsg.textContent=t||'';nMsg.classList.toggle('bad',!!bad);}
 function netSend(m){if(net.ws&&net.ws.readyState===1){const s=JSON.stringify(m);net.ws.send(s);net.stats.outN++;net.stats.outB+=s.length;}}
@@ -9541,7 +9542,8 @@ const COMMANDS=[
   ['visit','[name]','visit someone’s house in a room (/visit me for your own)'],
   ['whatsnew','','what’s new in ISLND 2.0 (the full list is in Everything else, under What’s new)'],
   ['story','[replay n|track|tick|title|restart yes]','The Shattered Lantern: the quest log (or press L, or tap 🏮). Replay a chapter’s cutscenes, show or hide the way, call Tick, wear the Keeper title'],
-  ['answer','<word>','answer the ghost’s riddle at the shipwreck (at night)']
+  ['answer','<word>','answer the ghost’s riddle at the shipwreck (at night)'],
+  ['update','','check GitHub for an update to the game now (it checks by itself every 3 minutes, and a toast tells you when one is out)']
 ];
 function cmdAdmin(){return!inRoom()||net.host||net.admin;}
 function runCommand(t){
@@ -9598,7 +9600,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /whatsnew. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -27331,6 +27333,71 @@ function pfxSet(v){if(['high','medium','low'].indexOf(v)<0)v='high';settings.par
 pfxSet(settings.particles||'high');
 if(window.__isle)window.__isle.polish={whatsnew:function(){return wnShow();},close:function(){wnClose();return wnSeen();},on:function(){return wnOn;},seen:function(){return wnSeen();},log:function(){return wnLog();},pfx:function(v){if(v)pfxSet(v);return{level:settings.particles,f:PFX};},checkAll:function(){wnCheckAll();return!!achs.deepbeyond;}};
 /* ============ end of Phase 7 ============ */
+/* ============ Updates: every 3 minutes the game asks GitHub whether there's a newer version ============
+   It asks for the newest commit on the main branch of the game's public repository that changed public/ (the game
+   itself: a change to the tests or the notes doesn't count). The first answer is the version you're playing. If a
+   later answer is newer, a toast and a chat line say an update is out and that reloading the page gets it. It's
+   said once per update; /update checks straight away.
+   - Only while the tab is showing (a hidden tab catches up when you come back to it).
+   - The browser asks again with the ETag it was given, and GitHub doesn't count an unchanged (304) answer against
+     its limit. If GitHub says slow down (403 or 429), it waits 15 minutes.
+   - Offline, or inside a page that blocks GitHub, it says nothing.
+   - Browser tests (navigator.webdriver) don't call GitHub; they drive it through window.__isle.upd. */
+const UPD={url:'https://api.github.com/repos/devowl-xyz/islnd/commits?sha=main&path=public&per_page=1',every:180000,
+  base:null,told:null,pend:null,last:-1e9,wait:0,busy:false,n:0,err:'',off:!!(navigator&&navigator.webdriver),src:null};
+function updFetch(){
+  if(UPD.src)return Promise.resolve(UPD.src());
+  return fetch(UPD.url,{cache:'no-cache'}).then(function(r){
+    if(r.status===403||r.status===429){UPD.wait=15*60000;throw new Error('GitHub says slow down ('+r.status+')');}
+    if(!r.ok)throw new Error('GitHub answered '+r.status);
+    return r.json();
+  }).then(function(a){const c=Array.isArray(a)?a[0]:null;return c&&c.sha?{sha:String(c.sha),msg:String((c.commit&&c.commit.message)||'').split('\n')[0]}:null;});
+}
+function updCheck(){
+  if(UPD.busy)return Promise.resolve(null);
+  UPD.busy=true;UPD.last=performance.now();UPD.n++;
+  return updFetch().then(function(q){UPD.busy=false;UPD.err='';UPD.wait=0;if(q&&q.sha)updSeen(q);return q;},
+    function(e){UPD.busy=false;UPD.err=String(e&&e.message||e);return null;});
+}
+function updSeen(q){
+  if(!UPD.base){UPD.base=q.sha;return;}
+  if(q.sha===UPD.base||q.sha===UPD.told)return;
+  UPD.told=q.sha;UPD.pend=q;updTell();
+}
+/* the alert: straight away if you're playing, or as soon as you start */
+function updTell(){
+  const q=UPD.pend;if(!q||!playing)return;UPD.pend=null;
+  toast('🆕 An update to ISLND is out! Reload the page to get it.',9000);
+  sysChat('🆕 An update is out'+(q.msg?' ('+q.msg.slice(0,80)+')':'')+'. Reload the page to play it. /update checks again.');
+  try{sndBurst(880,0.15,0.08,'triangle');setTimeout(function(){sndBurst(1320,0.2,0.08,'triangle');},120);}catch(e){}
+}
+setInterval(function(){
+  updTell();
+  if(UPD.off||document.hidden)return;
+  if(performance.now()-UPD.last>=UPD.every+UPD.wait)updCheck();
+},15000);
+if(!UPD.off)setTimeout(updCheck,4000);
+X2.cmd.update=function(){
+  if(UPD.busy){sysChat('🆕 Already checking GitHub for an update…');return true;}
+  sysChat('🆕 Checking GitHub for an update…');
+  const had=UPD.base;
+  updCheck().then(function(q){
+    if(!q){sysChat('🆕 Couldn’t reach GitHub just now'+(UPD.err?' ('+UPD.err+')':'')+'. It tries again by itself every 3 minutes.');return;}
+    if(UPD.pend)updTell();
+    else if(UPD.told&&q.sha===UPD.told)sysChat('🆕 An update is out. Reload the page to play it.');
+    else sysChat('🆕 You have the newest version'+(had?'':' (it checks again every 3 minutes)')+'.');
+  });
+  return true;
+};
+if(window.__isle)window.__isle.upd={
+  state:function(){return{base:UPD.base,told:UPD.told,pend:!!UPD.pend,n:UPD.n,err:UPD.err,off:UPD.off,every:UPD.every,url:UPD.url};},
+  fake:function(sha,msg){UPD.src=sha===null?null:function(){return{sha:sha,msg:msg||''};};},
+  check:function(){return updCheck().then(function(){return window.__isle.upd.state();});},
+  real:function(){const s=UPD.src;UPD.src=null;return updFetch().then(function(q){UPD.src=s;return q;},function(e){UPD.src=s;return{err:String(e&&e.message||e)};});},
+  reset:function(){UPD.base=UPD.told=UPD.pend=null;UPD.n=0;UPD.err='';},
+  base:function(v){UPD.base=v;return UPD.base;}
+};
+/* ============ end of the update check ============ */
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */

@@ -50,6 +50,7 @@ Type `/help` in chat for the full list. The useful ones:
 - `/farm`, `/seed`, `/cook`, `/stall`, `/jobs`, `/house` and `/visit` explain island life. See [Island life](#island-life).
 - `/whatsnew` shows what's new in ISLND 2.0.
 - `/story` opens the quest log for The Shattered Lantern (or press L), and `/answer <word>` answers the ghost's riddles. See [The Shattered Lantern](#the-shattered-lantern).
+- `/update` checks GitHub for a newer version of the game now. The game also checks by itself every 3 minutes, and a toast tells you when an update is out (reload the page to get it).
 - In a room, the host and admins can also use `/time`, `/weather`, `/announce`, `/freeze`, `/give` and `/kill`.
 
 ## What's in the game

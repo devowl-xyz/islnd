@@ -665,3 +665,29 @@ the bottle before the Lantern.
   28px tall, and sits 15px below the coins, the same gap as between the coords and the coins. The same goes on phones.
 - Things placed under the pill moved down to match: the effect icons, and on phones the boss and Kraken bars (and the
   toasts below them).
+
+### Updates: the game checks GitHub every 3 minutes
+
+- **Every 3 minutes** the game asks GitHub for the newest commit on `main` in the game's repository (devowl-xyz/islnd)
+  that changed `public/`, the game itself. The first answer is the version you're playing. If a later one is newer, a
+  **toast** says "An update to ISLND is out! Reload the page to get it." It stays up for 9 seconds, not the usual 2.6,
+  with a little chime. A **chat line** also gives the update's commit title.
+- Each update is told about once. If it turns up before you start playing, you're told as soon as you start.
+- **`/update`** checks now and says what it found. It's in `/help`, the help panel and the README.
+
+**Decisions**
+
+- **It watches `main`, the default branch.** That's what gets released. Work on `islnd-2.0` won't set it off until it
+  is merged.
+- **Only changes to `public/` count**, so a change to the tests, the README or this file doesn't tell everyone to
+  reload.
+- **What counts as "your version":** the game doesn't know which commit it was built from, because the Docker image
+  copies only `server.js` and `public/`, with no git history. So the commit GitHub reports when you start the game is
+  taken as yours. An update pushed while you play is caught. One that was already on GitHub before you loaded the page,
+  but not yet deployed, isn't.
+- **GitHub's limits:** it only checks while the tab is showing, and the browser asks again with the ETag GitHub gave
+  it. GitHub doesn't count an unchanged (304) answer against its hourly limit. If GitHub says slow down (403 or 429),
+  it waits 15 minutes. If GitHub can't be reached (offline, or a page that blocks it), it says nothing.
+- **Tests don't call GitHub.** Browser tests run with `navigator.webdriver`, so the automatic check stays off there.
+  `h/update.e2e.js` (15 checks) drives it with fake commits through `window.__isle.upd`, and makes one real request
+  to GitHub to confirm the browser can reach it.
