@@ -50,6 +50,7 @@ Type `/help` in chat for the full list. The useful ones:
 - `/farm`, `/seed`, `/cook`, `/stall`, `/jobs`, `/house` and `/visit` explain island life. See [Island life](#island-life).
 - `/whatsnew` shows what's new in ISLND 2.0.
 - `/story` opens the quest log for The Shattered Lantern (or press L), and `/answer <word>` answers the ghost's riddles. See [The Shattered Lantern](#the-shattered-lantern).
+- `/museum` says where the Island Museum is and how full its halls are. See [The Island Museum](#the-island-museum).
 - `/inventory` (or I) opens your inventory, and `/enchant` opens the enchanting table you're at. In creative, `/enchant sharpness 3` enchants what's in your hand. See [Inventory and enchanting](#inventory-and-enchanting).
 - `/deep` says where the way down to the Underdeep is and lists the caverns you've found (`/deep go`, `/deep up`, `/deep <cavern>`). See [The Underdeep](#the-underdeep).
 - `/update` checks GitHub for a newer version of the game now. The game also checks by itself every 3 minutes, and a toast tells you when an update is out (reload the page to get it).
@@ -149,6 +150,11 @@ A deep cave layer under the island. Ride the mine lift by the north-west woods d
 - **Armour is four pieces**: helmet, chestplate, leggings and boots, for every tier from wood to spark. A full set protects you as much as the old suits did, and old suits became all four pieces.
 - **Enchanting tables** (moonstone over two diamonds and four obsidian, or the one by the Moonwell) spend moonstone: Sharpness, Efficiency, Power, Flame, Protection, Feather Falling and Respiration. Enchanted things shimmer.
 
+## The Island Museum
+
+- A marble museum near the meadow. E at its doors goes in. **Quill the curator** in the rotunda takes fish, fossils, shards and rare blocks, and each one fills its spot in one of four halls: **the Aquarium** (with the Fish Book on its lectern), **Fossil Hall**, **the Hall of Shards** and **Rare Blocks**. 40 exhibits, coins for each and badges for each full hall.
+- A fish needs to be in your fish book, plus one raw fish for its tank. **Shards** turn up now and then when you mine moonstone ore, magma, glimcrystal, spark ore, ice, floatstone, sunstone, sand, turquoise or Kraken ink.
+
 ## Settings
 
 In the pause menu (Esc, then Everything else):
@@ -204,4 +210,4 @@ Open the pause menu, go to **Account**, and pick a username and password. Your s
 npm test
 ```
 
-`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep` and `h/inventory`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.
+`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep`, `h/inventory` and `h/museum`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.

@@ -190,17 +190,31 @@ body:not(.touch) #chatChips{display:none!important}
 #pemb .pitem span{color:var(--muted);font-size:12px}
 #pemb .pitem .pic{font-size:20px;color:#fff}
 #shop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 60px);overflow:auto;box-sizing:border-box;padding:18px;border-radius:20px;background:rgba(20,26,34,.95);color:#fff;font:14px var(--body);box-shadow:0 18px 50px rgba(0,0,0,.5);pointer-events:auto}
+#musp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 60px);overflow:auto;box-sizing:border-box;padding:18px;border-radius:20px;background:rgba(20,26,34,.95);color:#fff;font:14px var(--body);box-shadow:0 18px 50px rgba(0,0,0,.5);pointer-events:auto}
 #shop[hidden]{display:none}
+#musp .mtabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}#musp .mtabs button{padding:6px 10px;font-size:13px}#musp .mtabs button.on{background:#000;color:#fff}
+#musp h4{margin:14px 0 8px;font:900 15px var(--display);text-transform:uppercase}#musp>.go{width:100%;margin-bottom:4px}
+#musp[hidden]{display:none}
 #shop .shead{display:flex;align-items:center;gap:10px;font:700 20px var(--display)}
+#musp .shead{display:flex;align-items:center;gap:10px;font:700 20px var(--display)}
 #shop .shead b{flex:1}
+#musp .shead b{flex:1}
 #shop .purse{color:#ffd45e;font-size:18px}
+#musp .purse{color:#ffd45e;font-size:18px}
 #shop .sub{margin:6px 0 12px;color:var(--muted);font-size:13px}
+#musp .sub{margin:6px 0 12px;color:var(--muted);font-size:13px}
 #shop .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+#musp .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 #shop .sitem{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:14px;background:rgba(255,255,255,.07);text-align:center}
+#musp .sitem{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:14px;background:rgba(255,255,255,.07);text-align:center}
 #shop .sitem.own{outline:2px solid #7ef58a}
+#musp .sitem.own{outline:2px solid #7ef58a}
 #shop .sic{font-size:30px}
+#musp .sic{font-size:30px}
 #shop .snm{font-weight:700}
+#musp .snm{font-weight:700}
 #shop .sds{font-size:12px;color:var(--muted);flex:1}
+#musp .sds{font-size:12px;color:var(--muted);flex:1}
 #craft{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 60px);overflow:auto;box-sizing:border-box;padding:18px;border-radius:20px;background:rgba(20,26,34,.95);color:#fff;font:14px var(--body);box-shadow:0 18px 50px rgba(0,0,0,.5);pointer-events:auto}
 #craft[hidden]{display:none}
 #craft .shead{display:flex;align-items:center;gap:10px;font:700 20px var(--display)}
@@ -219,6 +233,7 @@ body:not(.touch) #chatChips{display:none!important}
 #craft .sitem.own{outline:3px solid #000;outline-offset:2px}
 #craft .mats{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 12px;font-weight:700}
 #shop button[disabled]{opacity:.45;cursor:not-allowed}
+#musp button[disabled]{opacity:.45;cursor:not-allowed}
 .seg .ghost.locked{opacity:.6}
 #splat{position:absolute;inset:0;pointer-events:none;z-index:3}
 #splat[hidden]{display:none}
@@ -468,15 +483,21 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
 #announce span{color:#fff;font-family:var(--body)}
 #coins{background:#000;color:#fff;border-radius:0;font:600 14px var(--body)}
 #pemb,#shop{background:#fff;color:#000;border:3px solid #000;border-radius:0;box-shadow:none;font-family:var(--body)}
+#musp{background:#fff;color:#000;border:3px solid #000;border-radius:0;box-shadow:none;font-family:var(--body)}
 #pemb .phead,#shop .shead{font:900 19px var(--display);color:#000;text-transform:uppercase}
+#musp .shead{font:900 19px var(--display);color:#000;text-transform:uppercase}
 #pemb .psub{color:#000;font-family:var(--display);text-transform:uppercase;font-size:13px}
 #pemb .pitem,#shop .sitem{border:2px solid #000;border-radius:0;background:#fff;color:#000}
+#musp .sitem{border:2px solid #000;border-radius:0;background:#fff;color:#000}
 #pemb .pitem:hover{background:#000;color:#fff}
 #pemb .pitem:hover span,#pemb .pitem:hover .pic{color:#fff}
 #pemb .pitem span,#shop .sds,#shop .sub{color:#555}
+#musp .sds,#musp .sub{color:#555}
 #pemb .pitem .pic{color:#000}
 #shop .purse{color:#000}
+#musp .purse{color:#000}
 #shop .sitem.own{outline:3px solid #000;outline-offset:2px}
+#musp .sitem.own{outline:3px solid #000;outline-offset:2px}
 #raid{border-radius:0;font:600 14px var(--body);box-shadow:none}
 #tunnelFade{color:#fff;text-transform:uppercase}
 #courseHud,#ctfHud,#gamehud,#results{background:#000;color:#fff;border-radius:0;font-family:var(--body)}
@@ -885,6 +906,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>The Shattered Lantern</dt><dd>The island’s story: eight chapters. Light the Great Lantern across the water from the shipwreck again, then stop Baron Vex’s Vex-Titan. L (or tap 🏮 at the top left) for the quest log, M shows the way. /story</dd>
         <dt>Inventory</dt><dd>I opens it (on a phone: + then 🎒 Inventory). Armour slots, a 2×2 crafting grid, your bag in stacks of 64 and the hotbar. Click a slot to pick it up, then click where it goes: blocks on the hotbar, items in slot 0, armour on you. /inventory too.</dd>
         <dt>Enchanting</dt><dd>Build an enchanting table (moonstone over two diamonds and four obsidian), or use the one by the Moonwell. Press E at it and spend moonstone: Sharpness and Efficiency for swords and spears, Power and Flame for the bow, Protection for armour, Feather Falling for boots, Respiration for helmets. /enchant.</dd>
+        <dt>The Island Museum</dt><dd>The marble museum near the meadow: E at its doors goes in. Quill the curator (E) takes fish, fossils, shards and rare blocks, and each one fills its spot in the Aquarium, Fossil Hall, the Hall of Shards or Rare Blocks, for a few coins. A fish needs to be in your fish book, plus one raw fish for its tank. Shards turn up now and then when you mine moonstone ore, magma, glimcrystal, spark ore, ice, floatstone, sunstone, sand, turquoise or Kraken ink. The Fish Book lives on its lectern at the end of the Aquarium. /museum</dd>
         <dt>The Underdeep</dt><dd>A deep cave layer under the island. Ride the mine lift by the north-west woods down (E), or dig to the bedrock and press E on it. Ores lie in tiers: coal and copper near the top, iron and gold in the middle, diamonds and glowing moonstone at the bottom. Six minecart lines run from Deep Station to six glowing caverns. Watch out for rockmites. /deep</dd>
         <dt>Updates</dt><dd>Every 3 minutes the game checks GitHub for a newer version, and a toast tells you when one is out: reload the page to get it. /update checks now.</dd>
         <dt>The Kraken</dt><dd>/kraken calls it up by Atlantis, off the north coast. Hit its tentacles, then the gem on its head. Tridents, torpedoes, spears, bows, TNT and pet powers all work.</dd>
@@ -3436,7 +3458,7 @@ function setBlock(x,y,z,b){
   const i=(y*D+z)*W+x;
   if(vox[i]===b&&!((b===B.WATER||b===B.LAVA)&&wl[i]!==WMAX))return false;
   /* the Glimmer has none of the island's rules; in a room its edits go to everyone there */
-  if(dim.on){if(y<1)return false;writeCell(i,b);if(dim.kind==='sea'){seaEdit(i,b);return true;}dim.edits.set(i,b);if(inRoom())netSend({t:'glimedit',x:x,y:y,z:z,b:b,d:dimKind()});glimSave();return true;}
+  if(dim.on){if(dim.kind==='mus'){toast('🏛️ This is a museum: look, don’t build.');return false;}if(y<1)return false;writeCell(i,b);if(dim.kind==='sea'){seaEdit(i,b);return true;}dim.edits.set(i,b);if(inRoom())netSend({t:'glimedit',x:x,y:y,z:z,b:b,d:dimKind()});glimSave();return true;}
   if(isFloor(x,y,z)){toast('The meadow floor can\u2019t be dug. Dig down beside the meadow and tunnel under it.');return false;}
   const th=thCell(x,y,z,false,true);
   if(th==='base'){toast(fixedMsg(x,y,z));return false;}
@@ -5107,7 +5129,7 @@ function breakBlock(){
   if(!survival()&&target.b!==B.BEDROCK)blockBurst(target.x,target.y,target.z,b,14,1.6);
   if(setBlock(target.x,target.y,target.z,0)&&pt){const o=get(pt[0],pt[1],pt[2]);if((isDoor(b)&&isDoor(o))||(isBed(b)&&isBed(o)))setBlock(pt[0],pt[1],pt[2],0);}
   if(b===B.BLOSSOM&&get(target.x,target.y,target.z)!==B.BLOSSOM)blossomUnlock();
-  {const dr=dropFor(b),gone=get(target.x,target.y,target.z)!==b;if(dr&&gone)gainItem(dr[0],dr[1]);if(gone){exhaust(0.05);foodFind(b);if(arenaIs('bedwars')&&b===B.CRYSTAL&&bwInArena(target.x,target.y,target.z)){BW.crystals+=bwPower('fire')?2:1;bwSpotBroken(target.x,target.y,target.z);}}}
+  {const dr=dropFor(b),gone=get(target.x,target.y,target.z)!==b;if(dr&&gone)gainItem(dr[0],dr[1]);if(gone){exhaust(0.05);foodFind(b);shardFind(b);if(arenaIs('bedwars')&&b===B.CRYSTAL&&bwInArena(target.x,target.y,target.z)){BW.crystals+=bwPower('fire')?2:1;bwSpotBroken(target.x,target.y,target.z);}}}
   if(x2g&&get(target.x,target.y,target.z)!==b)x2g();
 }
 function freeCell(x,y,z){const c=get(x,y,z);return(c===0||c===B.WATER||c===B.LAVA)&&!(P.x+PR>x&&P.x-PR<x+1&&P.z+PR>z&&P.z-PR<z+1&&P.y+bodyH()>y&&P.y<y+1);}
@@ -9618,6 +9640,7 @@ const COMMANDS=[
   ['answer','<word>','answer the ghost’s riddle at the shipwreck (at night)'],
   ['enchant','[enchantment] [level]','enchanting: open the table you’re at, or (creative) enchant what’s in your hand or what you wear, e.g. /enchant sharpness 3'],
   ['inventory','','open or close your inventory (I)'],
+  ['museum','[go | leave | donate | book]','the Island Museum: where it is and how full each hall is; go in (creative), come out, give Quill everything you can, or read the Fish Book'],
   ['deep','[go | up | cavern]','the Underdeep: where the way down is and the caverns you’ve found; go down (creative), come back up, or go to a cavern you’ve found (creative)'],
   ['update','','check GitHub for an update to the game now (it checks by itself every 3 minutes, and a toast tells you when one is out)']
 ];
@@ -9676,7 +9699,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -10438,7 +10461,7 @@ function atcClick(e){
 function toggleMap(v){
   /* the Glimmer has no map: you find your own way there (the seas have their chart) */
   if(dim.on&&dim.kind==='sea'&&v!==false&&!mapOpen)sea.chart=true;
-  if(dim.on&&dim.kind!=='sea'&&v!==false){if(mapOpen){mapOpen=false;const e0=$('map');if(e0)e0.hidden=true;}toast('🗺️ '+(dim.kind==='deep'?'The Underdeep has no map (follow the minecart lines)':dim.kind==='sky'?'The sky has no map':'The Glimmer has no map')+'. You’ll have to find your own way.');return;}
+  if(dim.on&&dim.kind!=='sea'&&v!==false){if(mapOpen){mapOpen=false;const e0=$('map');if(e0)e0.hidden=true;}toast('🗺️ '+(dim.kind==='mus'?'You’re in the Island Museum (the door out is in the south hall)':dim.kind==='deep'?'The Underdeep has no map (follow the minecart lines)':dim.kind==='sky'?'The sky has no map':'The Glimmer has no map')+'. You’ll have to find your own way.');return;}
   mapOpen=v===undefined?!mapOpen:v;
   if(!mapOpen&&atcOn){atcOn=false;atcRoute=[];atcPanel();}
   const el=$('map');if(!el)return;
@@ -11864,6 +11887,7 @@ function rotateCmd(){
 }
 /* can this one cell be changed by me right now? (the same checks as building by hand) */
 function mayEditCell(x,y,z){
+  if(dim.on&&dim.kind==='mus')return false;
   if(x<0||z<0||x>=W||z>=D||y<1||y>=H)return false;
   if(isFloor(x,y,z))return false;
   const th=thCell(x,y,z,false,true);
@@ -22825,9 +22849,9 @@ function inPortal(f){
   return me[0]>lo[0]&&me[0]<lo[0]+2&&me[1]>lo[1]-0.1&&me[1]<lo[1]+1.1&&P.y>=f.y-0.2&&P.y<f.y+2.5;
 }
 /* ----- the sky: a second dimension of floating cloud islands, reached by a portal of cloud blocks ----- */
-function dimName(){return dim.kind==='deep'?'the Underdeep':dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas':'the Glimmer';}
+function dimName(){return dim.kind==='mus'?'the Island Museum':dim.kind==='deep'?'the Underdeep':dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas':'the Glimmer';}
 const SKY={cx:200,cz:200,spawn:null,portal:null};
-function dimSpawn(){return dim.kind==='deep'?DEEP.spawn:dim.kind==='sky'?SKY.spawn:dim.kind==='sea'?{x:P.x,y:SEA+2,z:P.z}:GLIM.spawn;}
+function dimSpawn(){return dim.kind==='mus'?MUS.spawn:dim.kind==='deep'?DEEP.spawn:dim.kind==='sky'?SKY.spawn:dim.kind==='sea'?{x:P.x,y:SEA+2,z:P.z}:GLIM.spawn;}
 function skyGen(){
   vox.fill(0);wl.fill(0);
   const r=mulberry32(7741),S=function(x,y,z,b){if(x<0||z<0||x>=W||z>=D||y<1||y>=H)return;vox[(y*D+z)*W+x]=b;};
@@ -23018,15 +23042,15 @@ function glimGen(){
 }
 /* each other world's builds are saved under its own key */
 const SKY_KEY='voxel-isle-sky';
-function dimKind(){return dim.kind==='sky'?'sky':dim.kind==='sea'?'sea':dim.kind==='deep'?'deep':'glim';}
+function dimKind(){return dim.kind==='mus'?'mus':dim.kind==='sky'?'sky':dim.kind==='sea'?'sea':dim.kind==='deep'?'deep':'glim';}
 function dimKey(d){return d==='sky'?SKY_KEY:d==='deep'?DEEP_KEY:GLIM_KEY;}
 function dimLoad(d){const m=new Map();try{const a=JSON.parse(localStorage.getItem(dimKey(d))||'[]');for(let k=0;k+1<a.length;k+=2)m.set(a[k]|0,a[k+1]|0);}catch(e){}return m;}
 function dimWrite(d,map){const a=[];map.forEach(function(b,i){a.push(i,b);});try{localStorage.setItem(dimKey(d),JSON.stringify(a));}catch(e){}}
 const dimSaveT={glim:0,sky:0,deep:0};
 /* saves the world you're in (a moment later, so a burst of building is one save). In a room it's the room's,
    which is saved only when the room is your own island */
-function glimSave(){if(!dim.on)return;if(dim.kind==='sea'){seaSave();return;}const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=setTimeout(function(){dimSaveT[d]=0;dimWrite(d,map);},800);}
-function glimSaveNow(){if(dim.kind==='sea'){seaSaveNow();return;}const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=0;dimWrite(d,map);}
+function glimSave(){if(!dim.on||dim.kind==='mus')return;if(dim.kind==='sea'){seaSave();return;}const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=setTimeout(function(){dimSaveT[d]=0;dimWrite(d,map);},800);}
+function glimSaveNow(){if(dim.kind==='mus')return;if(dim.kind==='sea'){seaSaveNow();return;}const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=0;dimWrite(d,map);}
 /* someone else built in your room's sky or Glimmer: it's your world, so it saves too */
 function dimRoomSave(d){if(!inRoom()||!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=setTimeout(function(){dimSaveT[d]=0;dimWrite(d,dim.room[d]);},1500);}
 /* ----- going there and back ----- */
@@ -23081,6 +23105,7 @@ function glimLeave(){
 function glimSky(){
   if(dim.kind==='sea')return;
   if(dim.kind==='deep'){deepSky();return;}
+  if(dim.kind==='mus'){musSky();return;}
   if(dim.kind==='sky'){envL.value=0.95;envTint.value.set(1,1,1.05);dome.material.color.setRGB(0.55,0.8,1);scene.fog.color.setRGB(0.7,0.88,1);scene.fog.near=60;scene.fog.far=220;if(renderer)renderer.setClearColor(0x9fd8ff);return;}
   envL.value=0.72;envTint.value.set(0.92,0.8,1.08);
   dome.material.color.setRGB(0.42,0.2,0.7);scene.fog.color.setRGB(0.24,0.1,0.4);scene.fog.near=40;scene.fog.far=170;
@@ -23709,7 +23734,7 @@ function wispTick(dt){
   const now=performance.now(),night=envDark();
   /* spawning: now and then on the island, far more often in the Glimmer */
   wisps.spawnT-=dt;
-  if(wisps.auto&&wisps.spawnT<=0&&!(dim.on&&dim.kind==='deep')){
+  if(wisps.auto&&wisps.spawnT<=0&&!(dim.on&&(dim.kind==='deep'||dim.kind==='mus'))){
     const wildDim=dim.on&&dim.kind!=='sea'&&dim.kind!=='deep';
     wisps.spawnT=wildDim?0.8:4;
     const near=wisps.list.filter(function(w){return!w.tame&&!w.nest;}).length,cap=wildDim?10:3;
@@ -23784,7 +23809,7 @@ function x2Hint(h){
 }
 function x2Tick(dt){for(let i=0;i<X2.tick.length;i++){try{X2.tick[i](dt);}catch(e){if(!X2.tick[i].bad){X2.tick[i].bad=1;console.error(e);}}}}
 /* which world you're in, as the other players see it: h the island, g the Glimmer, k the sky, d the Underdeep, s0-s24 a sea sector */
-function myWorld(){return!dim.on?'h':dim.kind==='sky'?'k':dim.kind==='sea'?'s'+sea.s:dim.kind==='deep'?'d':'g';}
+function myWorld(){return!dim.on?'h':dim.kind==='mus'?'m':dim.kind==='sky'?'k':dim.kind==='sea'?'s'+sea.s:dim.kind==='deep'?'d':'g';}
 /* is someone (their last position message) in another world from you? Older players only say island or not */
 function peerAway(t){if(!t)return false;if(typeof t.wd==='string'&&t.wd)return t.wd!==myWorld();return((t.dm|0)===1)!==dim.on;}
 
@@ -27408,6 +27433,7 @@ const WN=[
   ['🌱','Island life','Farming, cooking, a night market, dock jobs, and houses with furniture and a guestbook. /farm'],
   ['🏮','The Shattered Lantern','The island’s own story, in eight chapters, with Tick, Rook and Baron Vex. Press L or /story'],
   ['⛏️','The Underdeep','A deep cave layer under the island: ore tiers, glowing caverns, cave creatures and a minecart network. /deep'],
+  ['🏛️','Island Museum','Donate fish, fossils, shards and rare blocks to fill its four halls. The fish book has a home at last. /museum'],
   ['🎒','Inventory & enchanting','A Minecraft-style inventory (I), armour in four pieces, and enchanting tables that run on moonstone. /enchant'],
   ['🚀','Smoother','The island draws faster, and Settings has render distance and particles.']
 ];
@@ -27420,6 +27446,7 @@ const WN_LOG=[
   ['The Shattered Lantern',['Eight chapters: the ghost’s riddles, Mapa, Skipper Kelp, Tick, Rook, the Kraken, Baron Vex and his Vex-Titan.','The quest log (L), a way-finding arrow, the map marker and cutscenes (/story replay).','Rewards: the Keeper’s Lantern, coat and title, and a fully upgraded Tick.']],
   ['The Underdeep',['A deep cave layer under the island, down the mine lift by the north-west woods (or dig to the bedrock and press E).','Ores in tiers by depth, with moonstone (the new enchanting ore) and fossil stone at the bottom.','Six glowing caverns, six minecart lines from Deep Station, rockmites, gemcrabs and glowmoths, and Old Pip.']],
   ['Inventory & enchanting',['The inventory (I) is laid out in slots: armour, the 2×2 grid, your bag in stacks of 64 and the hotbar row.','Armour is four pieces: helmet, chestplate, leggings and boots. Old suits became all four.','Enchanting tables run on moonstone: Sharpness, Efficiency, Power, Flame, Protection, Feather Falling and Respiration.']],
+  ['Island Museum',['A marble museum near the meadow, with Quill the curator, a barn owl in spectacles.','Four halls: the Aquarium (12 fish swimming in tanks), Fossil Hall, the Hall of Shards and Rare Blocks.','Eight shards to find, now and then, mining special blocks all over the world.','The Fish Book on its lectern in the Aquarium. Badges for each full hall.']],
   ['Polish',['This page, and the What’s new card.','Particles setting (high, medium or low), and the render distance.','Badges for Spark 2.0, and The Deep & Beyond for a badge in every part of 2.0.']]
 ];
 function wnSeen(){try{return localStorage.getItem(WN_KEY)===WN_VER;}catch(e){return true;}}
@@ -28037,6 +28064,7 @@ const PIP_TIPS=[
   'Mind the rockmites! In survival they bite. A good sword sorts them out.',
   'Gemcrabs are shy. Catch one and it might drop a gem.',
   'Fossil stone gives up a fossil when you mine it. The Fossil Gallery is full of the stuff.',
+  'Quill at the Island Museum would love your fossils. And keep an eye out for moon shards when you mine moonstone ore.',
   'Lava lies in the very lowest caves. Watch your step down there.'
 ];
 X2.e.push(function(){
@@ -28392,6 +28420,436 @@ window.__isle.inv9={
   near:function(){return enchTableNear();}
 };
 /* ============ end of Phase 9 ============ */
+/* ============ Phase 10: the Island Museum ============
+   A grand marble museum near the meadow. E at its doors takes you inside: a world of its own, like the
+   Underdeep, high in the open air so the daylight fills its halls. A round rotunda with the curator, Quill (a
+   barn owl in spectacles), and four halls off it:
+     - the Aquarium (west): twelve tanks, one for each fish in the fish book, and the Fish Book itself on a lectern
+     - Fossil Hall (north): the eight fossils from the Underdeep's fossil stone, the sea-dragon skull on a dais
+     - the Hall of Shards (east): eight glowing shards, found now and then mining special blocks all over the world
+     - Rare Blocks (south, the way in): twelve rare blocks on plinths
+   Give an exhibit to Quill (E, then Donate) or press E at its empty spot with it in your bag. Each one fills its
+   place in the hall, pays a few coins and counts towards the badges. Each player's museum is their own (it's
+   kept in their browser); in a room you see the others who are inside, and everyone hears what you donate */
+const MUS_KEY='voxel-isle-museum';
+const MUS={cx:176,cz:176,FY:52,isl:null,islLay:null};
+const SHARDS=[['moon','Moon shard','🌙','mining moonstone ore, deep in the Underdeep'],['ember','Ember shard','🌋','mining magma'],['glim','Glimmer shard','🔮','mining glimcrystal in the Glimmer'],
+  ['spark','Spark shard','⚡','mining spark ore in the Glimmer'],['frost','Frost shard','❄️','mining ice and packed ice'],['sky','Sky shard','🌤️','mining floatstone and sunstone on the sky islands'],
+  ['sea','Sea glass','🫧','digging sand, and turquoise on the desert islands'],['ink','Ink shard','🦑','breaking the Kraken’s ink blocks']];
+SHARDS.forEach(function(s){ITEM_INFO['shard_'+s[0]]={n:s[1],i:s[2]};});
+const SHARD_COL={moon:0xc8d6ff,ember:0xff7a2a,glim:0xb36bff,spark:0x2ee6d2,frost:0xbfe8ff,sky:0xffe08a,sea:0x7fe0c0,ink:0x6a3aa0};
+/* where shards come from: a block and the chance per block mined */
+function shardFind(b){
+  let k=null,p=0;
+  if(b===B.MOONORE){k='moon';p=0.1;}else if(b===B.MAGMA){k='ember';p=0.08;}else if(b===B.GLIMCRYSTAL){k='glim';p=0.12;}else if(b===B.SPARKORE){k='spark';p=0.08;}
+  else if(b===B.PICE||b===B.ICE||b===B.FROST){k='frost';p=0.06;}else if(b===B.FLOAT||b===B.SUNSTONE){k='sky';p=0.08;}
+  else if(b===B.SAND){k='sea';p=0.015;}else if(b===B.TURQ){k='sea';p=0.1;}else if(b===B.INK){k='ink';p=0.15;}
+  if(!k||Math.random()>=p)return false;
+  gainItem('shard_'+k,1);toast(ITEM_INFO['shard_'+k].i+' A '+ITEM_INFO['shard_'+k].n.toLowerCase()+'! The museum would love it.');
+  return true;
+}
+const MUS_HALLS=[
+  {id:'fish',name:'The Aquarium',icon:'🐟',how:'Catch it (Q on a jet dock), then bring a raw fish.'},
+  {id:'fossil',name:'Fossil Hall',icon:'🦴',how:'Mine fossil stone in the Underdeep.'},
+  {id:'shard',name:'Hall of Shards',icon:'💎',how:'Found now and then when you mine special blocks.'},
+  {id:'block',name:'Rare Blocks',icon:'🧱',how:'Mine one and bring it.'}
+];
+const MUS_RARE=[['GOLD','Gold is soft enough to dent with a fingernail.'],['OBSIDIAN','Obsidian is lava that cooled too fast to make crystals.'],['GLIMSTONE','Glimstone glows because of the moss that once grew on it.'],
+  ['GLIMCRYSTAL','Glimcrystal hums very quietly if you hold it to your ear.'],['SUNSTONE','Sunstone soaks up sunlight all day and gives it back at night.'],['FLOAT','Floatstone is lighter than air. Nobody knows why.'],
+  ['CLOUDWOOD','Cloudwood trees grow on the sky islands, roots in the mist.'],['TURQ','Turquoise turns greener the longer it sits in the sun.'],['PICE','Packed ice is so hard and old it never melts.'],
+  ['GLOWCAP','A glowcap’s light helps it spread its spores in the dark.'],['INK','Kraken ink sets as hard as stone in a day.'],['KTROPHY','The Kraken’s gem, won by the bravest sailors on the island.']];
+const FISH_FACT={sprat:'Sprats swim in shoals of thousands.',perch:'Perch love the warm, still water by the docks.',cod:'A cod’s speckles help it hide on the sea floor.',mackerel:'Mackerel never stop swimming, even asleep.',
+  puffer:'Puffers blow up like balloons when they’re scared.',crab:'Little crabs walk sideways, and so do their babies.',eel:'Glow eels light up the east dock at night.',ice:'Icefins have a kind of antifreeze in their blood.',
+  angel:'Angelfish are as flat as a pancake, the better to slip between rocks.',clown:'Clownfish live safely among stinging anemones.',koi:'A golden koi can live for a hundred years.',whale:'The tiny whale is the smallest whale there is. Still big for a fish!'};
+const FOSSIL_FACT={ammonite:'Ammonites were squid-like animals in curly shells.',trilobite:'Trilobites had eyes made of crystal.',fern:'This fern grew before there were any flowers.',tooth:'A raptor lost this tooth and grew a new one.',
+  amber:'Amber is old tree sap. Look closely: there’s a tiny bug inside.',claw:'This claw belonged to something you wouldn’t want to meet.',egg:'This egg never hatched. What was inside is a mystery.',skull:'The sea-dragon ruled the old seas. Its cousins may still be out there.'};
+const FISH_ICON={puffer:'🐡',crab:'🦀',angel:'🐠',clown:'🐠',whale:'🐋',koi:'🐟'};
+/* every exhibit, with where it stands in the museum (dx, dz from the middle) */
+const MUS_EX=(function(){
+  const a=[];
+  FISH.forEach(function(f,k){const side=k<6?-1:1,j=k%6;a.push({id:'fish_'+f.id,hall:'fish',name:f.name,icon:FISH_ICON[f.id]||'🐟',col:f.col,fish:f,fact:FISH_FACT[f.id]||'',coins:[5,10,20,40][f.r]||5,dx:-12-3*j,dz:side*4,need:'fish'});});
+  FOSSILS.forEach(function(f,k){const big=f[0]==='skull';a.push({id:'fossil_'+f[0],hall:'fossil',name:f[1],icon:f[2],fact:FOSSIL_FACT[f[0]]||'',coins:big?50:15,dx:big?0:(k%2?3:-3),dz:big?-27:-12-4*Math.floor(k/2),need:'fossil_'+f[0],big:big});});
+  SHARDS.forEach(function(s,k){a.push({id:'shard_'+s[0],hall:'shard',name:s[1],icon:s[2],fact:'Found '+s[3]+'.',coins:20,dx:12+4*Math.floor(k/2),dz:k%2?3:-3,need:'shard_'+s[0],shard:s[0]});});
+  MUS_RARE.forEach(function(r,k){const b=B[r[0]];a.push({id:'block_'+r[0].toLowerCase(),hall:'block',name:NAMES[b]||r[0],icon:'🧱',fact:r[1],coins:r[0]==='KTROPHY'?30:10,dx:k%2?4:-4,dz:12+3*Math.floor(k/2),need:String(b),block:b});});
+  return a;
+})();
+const musLog=(function(){let o=null;try{o=JSON.parse(localStorage.getItem(MUS_KEY)||'null');}catch(e){o=null;}o=o&&typeof o==='object'?o:{};
+  const d={};if(o.d&&typeof o.d==='object')MUS_EX.forEach(function(e){if(o.d[e.id])d[e.id]=+o.d[e.id]||1;});return{d:d,visits:o.visits|0,talk:o.talk|0};})();
+function musSave(){try{localStorage.setItem(MUS_KEY,JSON.stringify(musLog));}catch(e){}}
+function musGot(id){return!!musLog.d[id];}
+function musCount(hall){return MUS_EX.filter(function(e){return(!hall||e.hall===hall)&&musGot(e.id);}).length;}
+function musTotal(hall){return MUS_EX.filter(function(e){return!hall||e.hall===hall;}).length;}
+/* can you give this one now? */
+function musCan(e){
+  if(musGot(e.id))return false;
+  if(e.hall==='fish')return(fishBook[e.fish.id]|0)>0&&invGet('fish')>0;
+  return invGet(e.need)>0;
+}
+function musWhy(e){
+  if(e.hall==='fish'){if(!(fishBook[e.fish.id]|0))return'Not in your fish book yet. '+(e.fish.dock?'It bites at the '+e.fish.dock+' dock.':'Fish from any jet dock (Q).');return'You need a raw fish to hand over.';}
+  const h=MUS_HALLS.filter(function(q){return q.id===e.hall;})[0];return h?h.how:'';
+}
+function musDonate(id,quiet){
+  const e=MUS_EX.filter(function(q){return q.id===id;})[0];if(!e)return false;
+  if(musGot(id)){if(!quiet)toast('🏛️ The museum already has the '+e.name.toLowerCase()+'.');return false;}
+  if(!musCan(e)){if(!quiet)toast('🏛️ '+e.name+': '+musWhy(e));return false;}
+  invTake(e.hall==='fish'?'fish':e.need,1);
+  musLog.d[id]=Date.now();musSave();
+  try{addCoins(e.coins,'the museum’s thanks for the '+e.name.toLowerCase());}catch(err){}
+  if(!quiet)toast('🏛️ Quill: “A '+e.name.toLowerCase()+'! It goes in '+MUS_HALLS.filter(function(q){return q.id===e.hall;})[0].name.replace(/^The /,'the ')+'.” (+'+e.coins+' 🪙)');
+  lifeSend('mus',{e:id});
+  if(dim.on&&dim.kind==='mus')musShow(e);
+  achieve('patron');
+  if(musCount('fish')>=musTotal('fish'))achieve('aquarist');
+  if(musCount('fossil')>=musTotal('fossil'))achieve('fossilhall');
+  if(musCount('shard')>=musTotal('shard'))achieve('shardhall');
+  if(musCount('block')>=musTotal('block'))achieve('rarehall');
+  if(musCount()>=musTotal()){achieve('curator');setTimeout(function(){showAnnounce('🏛️ The museum is complete!','Every hall is full. Quill can hardly believe it. Thank you!');},1500);}
+  if($('musp')&&!$('musp').hidden)musDraw();
+  return true;
+}
+function musDonateAll(){let n=0;MUS_EX.forEach(function(e){if(musCan(e)&&musDonate(e.id,true))n++;});
+  toast(n?'🏛️ Quill: “'+n+' new exhibit'+(n===1?'':'s')+'! Splendid!” ('+musCount()+' of '+musTotal()+')':'🏛️ Quill: “Nothing new for the halls today. Do come back!”');
+  if($('musp')&&!$('musp').hidden)musDraw();return n;}
+/* ----- the museum world ----- */
+function musGen(){
+  vox.fill(0);wl.fill(0);
+  const cx=MUS.cx,cz=MUS.cz,F=MUS.FY;
+  const S=function(x,y,z,b){if(x<1||z<1||x>=W-1||z>=D-1||y<1||y>=H-1)return;const i=(y*D+z)*W+x;vox[i]=b;wl[i]=b===B.WATER?WMAX:0;};
+  const G=function(x,y,z){return vox[(y*D+z)*W+x];};
+  /* the lawn round it, and a hedge */
+  for(let z=cz-56;z<=cz+56;z++)for(let x=cx-56;x<=cx+56;x++){S(x,F-1,z,B.DIRT);S(x,F,z,B.GRASS);const r=Math.max(Math.abs(x-cx),Math.abs(z-cz));if(r>=55){S(x,F+1,z,B.LEAVES);S(x,F+2,z,B.LEAVES);}}
+  const RED=B.RED;
+  /* the four halls: a box each, walls of marble, a white roof with a glass strip down the middle */
+  const hall=function(x0,x1,z0,z1,alongX){
+    for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
+      const edge=x===x0||x===x1||z===z0||z===z1;
+      S(x,F,z,edge?B.MARBLE:(((x+z)&1)?B.MARBLE:B.WHITE));
+      if(!edge){const mid=alongX?z===Math.round((z0+z1)/2):x===Math.round((x0+x1)/2);if(mid)S(x,F,z,RED);}
+      for(let y=F+1;y<=F+8;y++)if(edge)S(x,y,z,(y===F+4||y===F+5)&&((alongX?x:z)%4===0)?B.GLASS:B.MARBLE);
+      const glassRoof=alongX?Math.abs(z-(z0+z1)/2)<=1:Math.abs(x-(x0+x1)/2)<=1;
+      S(x,F+9,z,edge?B.MARBLE:(glassRoof?B.GLASS:B.WHITE));
+    }
+    /* lamps along the walls */
+    for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const edge=x===x0||x===x1||z===z0||z===z1;if(edge&&((alongX?x:z)%6===0))S(x,F+7,z,B.LAMP);}
+  };
+  hall(cx-31,cx-9,cz-6,cz+6,true);   /* west: the Aquarium */
+  hall(cx+9,cx+31,cz-6,cz+6,true);   /* east: the Hall of Shards */
+  hall(cx-6,cx+6,cz-31,cz-9,false);  /* north: Fossil Hall */
+  hall(cx-6,cx+6,cz+9,cz+31,false);  /* south: Rare Blocks, and the way in */
+  /* the rotunda: a round marble hall with a stepped dome and a glass eye at the top */
+  for(let dz=-11;dz<=11;dz++)for(let dx=-11;dx<=11;dx++){
+    const r=Math.hypot(dx,dz),x=cx+dx,z=cz+dz;
+    if(r<10.5){S(x,F,z,r<3?B.GOLD:((Math.floor(r)%2)?B.MARBLE:B.WHITE));for(let y=F+1;y<=F+14;y++)S(x,y,z,0);}
+    if(r>=9.5&&r<10.5)for(let y=F+1;y<=F+9;y++)S(x,y,z,y===F+8?B.LAMP:B.MARBLE);
+    for(let k=0;k<5;k++){const rr=10-k*2;if(r>=rr-2&&r<rr+0.5)S(x,F+10+k,z,k===4&&r<1.5?B.GLASS:B.MARBLE);}
+  }
+  /* the arches through to each hall */
+  for(let k=-2;k<=2;k++)for(let y=F+1;y<=F+6;y++){for(const d of[9,10,11]){S(cx-d,y,cz+k,0);S(cx+d,y,cz+k,0);S(cx+k,y,cz-d,0);S(cx+k,y,cz+d,0);}}
+  for(let k=-2;k<=2;k++)for(const d of[9,10,11]){S(cx-d,F,cz+k,RED);S(cx+d,F,cz+k,RED);S(cx+k,F,cz-d,RED);S(cx+k,F,cz+d,RED);}
+  /* the way in: a doorway in the south wall, steps and columns outside */
+  for(let k=-1;k<=1;k++)for(let y=F+1;y<=F+3;y++)S(cx+k,y,cz+31,0);
+  for(let k=-1;k<=1;k++)S(cx+k,F,cz+31,RED);
+  for(const k of[-5,-3,3,5])for(let y=F+1;y<=F+8;y++)S(cx+k,y,cz+33,B.MARBLE);
+  for(let k=-6;k<=6;k++){S(cx+k,F+9,cz+32,B.MARBLE);S(cx+k,F+9,cz+33,B.MARBLE);S(cx+k,F+10,cz+33,k>=-4&&k<=4?B.MARBLE:0);S(cx+k,F+11,cz+33,k>=-2&&k<=2?B.MARBLE:0);}
+  for(let k=-6;k<=6;k++)for(let z=cz+32;z<=cz+35;z++)S(cx+k,F,z,B.MARBLE);
+  /* the curator's desk in the rotunda, and benches */
+  for(let k=-2;k<=2;k++){S(cx+k,F+1,cz-3,B.PLANKS);}
+  S(cx-2,F+1,cz-4,B.PLANKS);S(cx+2,F+1,cz-4,B.PLANKS);
+  for(const o of[[-6,4],[6,4],[-6,-4],[6,-4]])for(let k=-1;k<=1;k++)S(cx+o[0],F+1,cz+o[1]+k,B.SLAB_WOOD);
+  /* the Aquarium: two long tanks, six bays each, sand, water and glass; the Fish Book on its lectern at the end */
+  for(const side of[-1,1]){
+    const zw=side<0?[cz-5,cz-4]:[cz+4,cz+5],zg=side<0?cz-3:cz+3;
+    for(let x=cx-29;x<=cx-10;x++){
+      const bay=(x-(cx-10))%3===0;
+      for(const z of zw.concat([zg])){S(x,F+1,z,B.SAND);for(let y=F+2;y<=F+5;y++)S(x,y,z,(z===zg||bay)?B.GLASS:B.WATER);S(x,F+6,z,B.GLASS);}
+    }
+  }
+  S(cx-29,F+1,cz,B.PLANKS);S(cx-29,F+2,cz,B.SLAB_WOOD);
+  /* Fossil Hall: pedestals, and a dais for the skull */
+  for(let dz=-1;dz<=1;dz++)for(let dx=-2;dx<=2;dx++)S(cx+dx,F+1,cz-27+dz,B.MARBLE);
+  /* plinths for the rest */
+  MUS_EX.forEach(function(e){if(e.big)return;const x=cx+e.dx,z=cz+e.dz;if(e.hall==='fish')return;S(x,F+1,z,e.hall==='shard'?B.BASALT:B.MARBLE);if(e.hall==='shard')S(x,F+2,z,B.GLASS);});
+  /* the rare blocks you've given stand on their plinths */
+  MUS_EX.forEach(function(e){if(e.hall==='block'&&musGot(e.id))S(cx+e.dx,F+2,cz+e.dz,e.block);});
+  /* plants in the corners of the halls */
+  for(const o of[[-30,-5],[-30,5],[30,-5],[30,5],[-5,-30],[5,-30],[-5,30],[5,30]]){const x=cx+o[0],z=cz+o[1];if(G(x,F+1,z))continue;S(x,F+1,z,B.GRASS);S(x,F+2,z,B.LEAVES);S(x,F+3,z,B.LEAVES);}
+  MUS.spawn={x:cx+0.5,y:F+1,z:cz+29.5};
+  MUS.door={x:cx+0.5,y:F+1,z:cz+31.5};
+  MUS.quill={x:cx+0.5,y:F+1,z:cz-4.5};
+  MUS.book={x:cx-28.5,y:F+1,z:cz+0.5};
+}
+/* ----- models ----- */
+/* the museum's front on the island: steps, four columns, a pediment and a sign */
+function musFacadeModel(){
+  const g=new THREE.Group(),marble=lam(0xf2efe6),shade=lam(0xd8d2c2),dark=lam(0x3a2a1a),gold=lam(0xf2c14e,{emissive:0x3a2a00});
+  boxM(g,7.2,0.3,5.2,0,0.15,0,shade);boxM(g,6.8,0.3,4.8,0,0.45,0,marble);boxM(g,6.4,0.3,4.4,0,0.75,0,shade);
+  boxM(g,6,3.6,3,0,2.7,0.6,marble);
+  [-2.4,-0.8,0.8,2.4].forEach(function(x){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.3,3.6,14),marble);c.position.set(x,2.7,-1.6);g.add(c);boxM(g,0.7,0.2,0.7,x,4.55,-1.6,shade);boxM(g,0.7,0.2,0.7,x,0.95,-1.6,shade);});
+  boxM(g,6.6,0.4,4.6,0,4.85,0,marble);
+  /* the pediment: a low triangle the width of the porch, with a gold owl roundel in it */
+  const tri=new THREE.Shape();tri.moveTo(-3.3,0);tri.lineTo(3.3,0);tri.lineTo(0,1.3);tri.lineTo(-3.3,0);
+  const ped=new THREE.Mesh(new THREE.ExtrudeGeometry(tri,{depth:4.4,bevelEnabled:false}),marble);ped.position.set(0,5.05,-2.2);g.add(ped);
+  const rd=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,0.08,16),gold);rd.rotation.x=Math.PI/2;rd.position.set(0,5.5,-2.24);g.add(rd);
+  boxM(g,1.4,2.2,0.1,0,2.05,-0.92,dark);boxM(g,0.1,0.1,0.12,0.25,2.0,-0.98,gold);
+  const lb=makeLabel('🏛️ Island Museum');lb.position.set(0,6.6,-1.2);g.add(lb);
+  g.userData.lb=lb;return g;
+}
+/* Quill, the curator: a barn owl in round spectacles and a bow tie */
+function quillModel(){
+  const g=new THREE.Group(),b=new THREE.Group();g.add(b);
+  const gold=lam(0xd9a85a),face=lam(0xfaf2e2),eye=lam(0x14202a),beak=lam(0xc89060),rim=lam(0x2a2a2a),tie=lam(0x9a2a3a),wing=lam(0xb8884a);
+  boxM(b,0.58,0.66,0.5,0,0.52,0,gold);boxM(b,0.44,0.5,0.06,0,0.5,-0.25,face);
+  boxM(b,0.56,0.46,0.48,0,1.06,0,gold);boxM(b,0.46,0.38,0.06,0,1.06,-0.24,face);
+  [-0.11,0.11].forEach(function(x){boxM(b,0.08,0.08,0.03,x,1.1,-0.28,eye);const r=new THREE.Mesh(new THREE.TorusGeometry(0.08,0.012,6,16),rim);r.position.set(x,1.1,-0.29);b.add(r);});
+  boxM(b,0.06,0.012,0.02,0,1.1,-0.29,rim);
+  boxM(b,0.08,0.1,0.08,0,0.98,-0.29,beak);
+  boxM(b,0.2,0.08,0.04,0,0.78,-0.27,tie);boxM(b,0.06,0.06,0.05,0,0.78,-0.28,tie);
+  [-1,1].forEach(function(s){boxM(b,0.08,0.5,0.36,s*0.32,0.6,0.02,wing);});
+  [-0.12,0.12].forEach(function(x){boxM(b,0.1,0.18,0.12,x,0.1,-0.04,beak);});
+  g.userData.body=b;return g;
+}
+function musFishModel(f){
+  const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:f.col}),dk=lam(0x14202a);
+  if(f.id==='crab'){const b=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,6),m);b.scale.set(1.2,0.5,0.9);g.add(b);[-1,1].forEach(function(s){const c=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,6),m);c.position.set(s*0.26,0.02,-0.16);g.add(c);for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.03,0.03),m);l.position.set(s*0.24,-0.05,0.02+k*0.08);g.add(l);}});return g;}
+  if(f.id==='eel'){for(let k=0;k<6;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,6),new THREE.MeshLambertMaterial({color:f.col,emissive:0x1a5a40}));s.position.x=-0.3+k*0.12;s.userData.k=k;g.add(s);}g.userData.eel=true;return g;}
+  const sc=f.id==='whale'?1.9:f.id==='puffer'?1.1:f.id==='angel'?1:0.9;
+  const b=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,8),m);b.scale.set(f.id==='puffer'?1.1:1.5,f.id==='angel'?1.4:0.8,f.id==='angel'?0.35:0.6);g.add(b);
+  const t=new THREE.Mesh(new THREE.ConeGeometry(0.14,0.22,8),m);t.rotation.z=Math.PI/2;t.position.x=-0.36;g.add(t);
+  [-1,1].forEach(function(s){const e=new THREE.Mesh(new THREE.SphereGeometry(0.03,6,4),dk);e.position.set(0.2,0.05,s*0.1);g.add(e);});
+  if(f.id==='clown')[0,-0.12].forEach(function(x){const st=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.3,0.26),lam(0xffffff));st.position.x=x;g.add(st);});
+  if(f.id==='mackerel')for(let k=0;k<3;k++){const st=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.1,0.25),lam(0x1a3a5a));st.position.set(-0.1+k*0.1,0.1,0);g.add(st);}
+  g.scale.setScalar(sc);return g;
+}
+function musFossilModel(id){
+  const g=new THREE.Group(),bone=lam(0xe6dcc0),stone=lam(0x8a8478),amber=new THREE.MeshPhongMaterial({color:0xffa030,transparent:true,opacity:0.8,shininess:90});
+  if(id==='ammonite'){const t=new THREE.Mesh(new THREE.TorusGeometry(0.22,0.09,8,20),bone);g.add(t);const c=new THREE.Mesh(new THREE.TorusGeometry(0.1,0.05,6,14),bone);c.position.x=0.05;g.add(c);g.position.y=0.3;}
+  else if(id==='trilobite'){for(let k=0;k<6;k++){const s=new THREE.Mesh(new THREE.BoxGeometry(0.34-k*0.03,0.06,0.08),bone);s.position.set(0,0.06,-0.2+k*0.08);g.add(s);}const h=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,6,0,Math.PI*2,0,Math.PI/2),bone);h.position.z=-0.26;g.add(h);}
+  else if(id==='fern'){boxM(g,0.5,0.06,0.5,0,0.03,0,stone);for(let k=0;k<7;k++){const l=new THREE.Mesh(new THREE.BoxGeometry(0.16-k*0.015,0.02,0.04),lam(0x6a7a4a));l.position.set(0.06,0.07,-0.18+k*0.06);l.rotation.y=0.5;g.add(l);const r=l.clone();r.position.x=-0.06;r.rotation.y=-0.5;g.add(r);}}
+  else if(id==='tooth'){const t=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.45,8),bone);t.position.y=0.3;t.rotation.z=0.25;g.add(t);}
+  else if(id==='amber'){const a=new THREE.Mesh(new THREE.DodecahedronGeometry(0.2),amber);a.position.y=0.25;g.add(a);const bug=new THREE.Mesh(new THREE.SphereGeometry(0.04,6,4),lam(0x2a1a0a));bug.position.y=0.25;g.add(bug);}
+  else if(id==='claw'){for(let k=0;k<5;k++){const s=new THREE.Mesh(new THREE.ConeGeometry(0.07-k*0.008,0.14,6),bone);const a=k*0.35;s.position.set(Math.sin(a)*0.25,0.12+(1-Math.cos(a))*0.25,0);s.rotation.z=-a;g.add(s);}}
+  else if(id==='egg'){const e=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,10),stone);e.scale.y=1.3;e.position.y=0.27;g.add(e);}
+  else{/* the sea-dragon skull: big, on the dais */
+    const sk=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.8,1.6),bone);sk.position.y=0.6;g.add(sk);
+    const jaw=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.25,1.6),bone);jaw.position.set(0,0.15,-0.4);g.add(jaw);
+    const snout=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.5,1.2),bone);snout.position.set(0,0.5,-1.2);g.add(snout);
+    [-0.32,0.32].forEach(function(x){boxM(g,0.3,0.25,0.06,x,0.75,-0.81,lam(0x2a2418));const h=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.7,6),bone);h.position.set(x,1.2,0.5);h.rotation.x=0.6;g.add(h);});
+    for(let k=0;k<6;k++)[-0.3,0.3].forEach(function(x){const t=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.18,5),bone);t.position.set(x,0.28,-1.6+k*0.2);t.rotation.x=Math.PI;g.add(t);});
+  }
+  return g;
+}
+function musShardModel(k){
+  const c=SHARD_COL[k]||0xffffff,g=new THREE.Group();
+  const m=new THREE.Mesh(new THREE.OctahedronGeometry(0.2,0),new THREE.MeshPhongMaterial({color:c,emissive:c,emissiveIntensity:0.6,shininess:120,transparent:true,opacity:0.92}));m.scale.y=1.6;g.add(m);
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,8),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.18,depthWrite:false,blending:THREE.AdditiveBlending}));g.add(halo);
+  g.userData.spin=m;return g;
+}
+function musBookModel(){
+  const g=new THREE.Group(),wd=lam(0x6a4422),pg=lam(0xf6f0dc),cov=lam(0x2a6aa0);
+  boxM(g,0.7,0.05,0.5,0,0.02,0,cov);boxM(g,0.32,0.04,0.46,-0.17,0.06,0,pg);boxM(g,0.32,0.04,0.46,0.17,0.06,0,pg);
+  const glow=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.01,0.3),new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:0.5}));glow.position.set(-0.17,0.09,0);g.add(glow);
+  g.rotation.x=-0.35;void wd;return g;
+}
+/* ----- in the museum: the halls' models and labels ----- */
+const musFx={g:null,ex:{},isl:null,t:0,fish:[]};
+function musExPos(e){return{x:MUS.cx+e.dx+0.5,y:MUS.FY+1,z:MUS.cz+e.dz+0.5};}
+/* (re)draws one exhibit: its model if it's been given, a "?" sign if not */
+function musShow(e){
+  if(!musFx.g)return;
+  const old=musFx.ex[e.id];if(old){musFx.g.remove(old);}
+  const o=new THREE.Group(),p=musExPos(e),got=musGot(e.id);
+  if(e.hall==='fish'){
+    const fx=MUS.cx+e.dx+1,fz=MUS.cz+e.dz+(e.dz<0?0.5:0.5),fy=MUS.FY+3.4;
+    if(got){const f=musFishModel(e.fish);f.position.set(fx,fy,fz);o.add(f);musFx.fish.push({m:f,x:fx,y:fy,z:fz,ph:Math.random()*6,eel:!!f.userData.eel});}
+    const lb=makeLabel(got?e.name:'? ? ?');lb.position.set(fx,MUS.FY+7,MUS.cz+(e.dz<0?-2.5:3.5));lb.scale.multiplyScalar(0.7);o.add(lb);
+  }else{
+    const top=e.big?MUS.FY+2:MUS.FY+2;
+    if(got&&e.hall==='fossil'){const m=musFossilModel(e.id.slice(7));m.position.set(p.x,top,p.z);if(e.big)m.rotation.y=Math.PI;o.add(m);}
+    if(got&&e.hall==='shard'){const m=musShardModel(e.shard);m.position.set(p.x,top+0.5,p.z);o.add(m);o.userData.spin=m.userData.spin;}
+    if(e.hall==='block'){const i=((MUS.FY+2)*D+(MUS.cz+e.dz))*W+(MUS.cx+e.dx);if(got&&vox[i]!==e.block)writeCell(i,e.block);}
+    const lb=makeLabel(got?e.icon+' '+e.name:'? ? ?');lb.position.set(p.x,top+(e.big?2.6:1.6),p.z);lb.scale.multiplyScalar(0.7);o.add(lb);
+  }
+  musFx.ex[e.id]=o;musFx.g.add(o);dimLayer(o);
+}
+function musBuild(){
+  if(musFx.g){scene.remove(musFx.g);}
+  const g=new THREE.Group();musFx.g=g;musFx.ex={};musFx.fish=[];
+  const q=quillModel();q.position.set(MUS.quill.x,MUS.quill.y,MUS.quill.z);q.rotation.y=Math.PI;g.add(q);g.userData.quill=q;
+  const ql=makeLabel('🦉 Quill, the curator');ql.position.set(MUS.quill.x,MUS.quill.y+2.2,MUS.quill.z);ql.scale.multiplyScalar(0.8);g.add(ql);
+  const bk=musBookModel();bk.position.set(MUS.book.x,MUS.book.y+0.6,MUS.book.z);bk.rotation.y=-Math.PI/2;g.add(bk);
+  const bl=makeLabel('📖 The Fish Book');bl.position.set(MUS.book.x,MUS.book.y+2,MUS.book.z);bl.scale.multiplyScalar(0.8);g.add(bl);
+  const signs=[['🐟 The Aquarium',-12,0],['💎 Hall of Shards',12,0],['🦴 Fossil Hall',0,-12],['🧱 Rare Blocks',0,12]];
+  signs.forEach(function(s){const lb=makeLabel(s[0]);lb.position.set(MUS.cx+s[1]+0.5,MUS.FY+7.4,MUS.cz+s[2]+0.5);g.add(lb);});
+  const door=makeLabel('🚪 Back to the island');door.position.set(MUS.door.x,MUS.FY+4.6,MUS.door.z-1);door.scale.multiplyScalar(0.7);g.add(door);
+  dimLayer(g);scene.add(g);
+  MUS_EX.forEach(musShow);
+}
+function musSky(){
+  envL.value=1;envTint.value.set(1,1,1.02);
+  dome.material.color.setRGB(0.6,0.82,1);scene.fog.color.setRGB(0.78,0.9,1);scene.fog.near=50;scene.fog.far=170;
+  if(renderer)renderer.setClearColor(0xbfe4ff);
+}
+/* ----- getting in and out ----- */
+function musIslSpot(){
+  if(MUS.isl&&MUS.islLay===LAYOUT)return MUS.isl;
+  if(!ready||dim.on||!origHt)return MUS.isl;
+  MUS.isl=stSpot(118,100,20);MUS.islLay=LAYOUT;
+  if(musFx.isl){scene.remove(musFx.isl);musFx.isl=null;}
+  return MUS.isl;
+}
+/* the door's spot on the island: in front of the facade, which faces the meadow */
+function musIslDoor(){const s=musIslSpot();if(!s)return null;const a=musIslYaw();return{x:s.x+Math.sin(a)*-2.6,y:s.y,z:s.z+Math.cos(a)*-2.6};}
+function musIslYaw(){const s=MUS.isl;if(!s)return 0;return Math.atan2(-(FX-s.x),-(FZ-s.z));}
+function musIslNear(){if(dim.on||!playing||dead)return false;const d=musIslDoor();return!!d&&Math.hypot(P.x-d.x,P.z-d.z)<3.2&&Math.abs(P.y-d.y)<3;}
+function musEnter(){
+  if(dim.on)return false;
+  moveLeaveAll();if(P.fly&&survival())P.fly=false;
+  const d=musIslDoor();
+  dim.from=d?{x:d.x+Math.sin(musIslYaw())*-1.2,y:d.y+0.1,z:d.z+Math.cos(musIslYaw())*-1.2}:{x:FX+0.5,y:FIELD_Y,z:FZ+0.5};
+  dim.ov=vox.slice();dim.ovWl=wl.slice();dim.ovEdits=new Map(edits);
+  saveNow();
+  dim.kind='mus';dim.edits=new Map();
+  musGen();
+  dim.on=true;dim.inT=0;
+  P.x=MUS.spawn.x;P.y=MUS.spawn.y;P.z=MUS.spawn.z;P.vx=P.vy=P.vz=0;P.yaw=0;P.pitch=0;
+  camera.layers.set(1);
+  worldSwapped();musBuild();travelShow('🏛️ Into the Island Museum…');
+  musLog.visits++;musSave();
+  toast('🏛️ The Island Museum! Quill the curator is in the rotunda ahead. Four halls: the Aquarium, Fossil Hall, the Hall of Shards and Rare Blocks.',6500);
+  achieve('museumgoer');
+  return true;
+}
+function musLeave(quiet){
+  if(!dim.on||dim.kind!=='mus')return false;
+  musClose(false);
+  glimLeave();
+  if(musFx.g){scene.remove(musFx.g);musFx.g=null;musFx.ex={};musFx.fish=[];}
+  travelShow('🏛️ Back out into the sunshine…');
+  return true;
+}
+function musQuillNear(){return dim.on&&dim.kind==='mus'&&Math.hypot(P.x-MUS.quill.x,P.z-MUS.quill.z)<3.2;}
+function musBookNear(){return dim.on&&dim.kind==='mus'&&Math.hypot(P.x-MUS.book.x,P.z-MUS.book.z)<2.6;}
+function musDoorNear(){return dim.on&&dim.kind==='mus'&&Math.abs(P.x-MUS.door.x)<2&&P.z>MUS.door.z-3&&P.z<MUS.door.z+5;}
+/* the exhibit spot you're standing by */
+function musExNear(){
+  if(!dim.on||dim.kind!=='mus')return null;let best=null,bd=2.2;
+  MUS_EX.forEach(function(e){const p=e.hall==='fish'?{x:MUS.cx+e.dx+1,z:MUS.cz+(e.dz<0?-2:3)}:musExPos(e);const d=Math.hypot(P.x-p.x,P.z-p.z);if(d<(e.big?3.4:bd)){bd=d;best=e;}});
+  return best;
+}
+/* ----- the curator's panel and the Fish Book ----- */
+function musOpen(view){
+  let el=$('musp');
+  if(!el){el=document.createElement('div');el.id='musp';el.setAttribute('role','dialog');$('app').appendChild(el);
+    el.addEventListener('click',function(ev){const b=ev.target.closest('button');if(!b)return;
+      if(b.id==='muspClose'){musClose(true);return;}
+      if(b.dataset.don){musDonate(b.dataset.don);return;}
+      if(b.dataset.all){musDonateAll();return;}
+      if(b.dataset.view){el.dataset.view=b.dataset.view;musDraw();}});}
+  el.dataset.view=view||'all';el.hidden=false;musFx.open=true;keys.clear();stopHold();
+  if(locked)try{document.exitPointerLock();}catch(e){}
+  musDraw();return true;
+}
+function musClose(relock){const el=$('musp');if(el)el.hidden=true;if(!musFx.open)return;musFx.open=false;if(relock&&everLocked&&!touch&&!noLock)try{canvas.requestPointerLock();}catch(e){}}
+function musTile(e){
+  const got=musGot(e.id),can=!got&&musCan(e),seen=got||can||(e.hall==='fish'&&(fishBook[e.fish.id]|0)>0);
+  return'<div class="sitem'+(got?' own':'')+'"><div class="sic">'+(seen?e.icon:'❔')+'</div><div class="snm">'+(seen?e.name:'? ? ?')+'</div><div class="sds">'+(got?e.fact:musWhy(e))+'</div>'+
+    (got?'<button type="button" class="ghost" disabled>In the museum</button>':can?'<button type="button" class="go" data-don="'+e.id+'">Donate (+'+e.coins+' 🪙)</button>':'')+'</div>';
+}
+function musDraw(){
+  const el=$('musp');if(!el)return;const view=el.dataset.view||'all';
+  let h='';
+  if(view==='book'){
+    const got=FISH.filter(function(f){return(fishBook[f.id]|0)>0;}).length;
+    h+='<div class="shead"><b>📖 The Fish Book</b><span class="purse">'+got+' of '+FISH.length+' caught · '+musCount('fish')+' in the tanks</span><button type="button" class="ghost" id="muspClose" aria-label="Close">✕</button></div>';
+    h+='<p class="sub">Every fish you’ve ever caught, kept here in the Aquarium. Stand on a jet dock and press Q to fish. Some only bite at one dock.</p><div class="sgrid">';
+    FISH.forEach(function(f){const n=fishBook[f.id]|0,inT=musGot('fish_'+f.id);
+      h+='<div class="sitem'+(inT?' own':'')+'"><div class="sic">'+(n?(FISH_ICON[f.id]||'🐟'):'❔')+'</div><div class="snm">'+(n?f.name:'? ? ?')+'</div><div class="sds">'+RARITY[f.r]+(f.dock?' · '+f.dock+' dock':'')+(n?' · caught '+n:'')+(inT?' · in its tank':'')+'</div></div>';});
+    el.innerHTML=h+'</div>';return;
+  }
+  h+='<div class="shead"><b>🏛️ Island Museum</b><span class="purse">'+musCount()+' of '+musTotal()+'</span><button type="button" class="ghost" id="muspClose" aria-label="Close">✕</button></div>';
+  const can=MUS_EX.filter(musCan).length;
+  h+='<p class="sub">🦉 Quill: “'+(can?'Oh my! You have '+can+' thing'+(can===1?'':'s')+' the museum hasn’t got.':'Welcome! Bring me fish, fossils, shards and rare blocks, and I’ll give them a home.')+'”</p>';
+  if(can)h+='<button type="button" class="go" data-all="1">Donate all '+can+'</button>';
+  h+='<div class="mtabs">'+[['all','All']].concat(MUS_HALLS.map(function(q){return[q.id,q.icon+' '+q.name.replace(/^The /,'')+' '+musCount(q.id)+'/'+musTotal(q.id)];})).map(function(t){return'<button type="button" class="ghost'+(view===t[0]?' on':'')+'" data-view="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
+  MUS_HALLS.forEach(function(q){if(view!=='all'&&view!==q.id)return;
+    h+='<h4>'+q.icon+' '+q.name+' · '+musCount(q.id)+' of '+musTotal(q.id)+'</h4><div class="sgrid">'+MUS_EX.filter(function(e){return e.hall===q.id;}).map(musTile).join('')+'</div>';});
+  el.innerHTML=h;
+}
+/* ----- every frame ----- */
+function musTick(dt){
+  const inM=dim.on&&dim.kind==='mus';
+  if(!dim.on){const s=musIslSpot();if(s&&!musFx.isl){musFx.isl=musFacadeModel();musFx.isl.position.set(s.x,s.y,s.z);musFx.isl.rotation.y=musIslYaw();scene.add(musFx.isl);}}
+  if(musFx.isl)musFx.isl.visible=!dim.on;
+  if(!inM)return;
+  if(!musFx.g)musBuild();
+  const t=performance.now()/1000;
+  musFx.fish.forEach(function(f){const u=t*0.7+f.ph;f.m.position.set(f.x+Math.sin(u)*0.45,f.y+Math.sin(u*1.7)*0.25,f.z+Math.cos(u*0.9)*0.25);f.m.rotation.y=Math.cos(u)>0?0:Math.PI;
+    if(f.eel)f.m.children.forEach(function(s){s.position.z=Math.sin(u*3+s.userData.k*0.8)*0.08;});});
+  Object.keys(musFx.ex).forEach(function(id){const o=musFx.ex[id];if(o.userData.spin){o.userData.spin.rotation.y+=dt*1.2;o.userData.spin.parent.position.y+=Math.sin(t*2+id.length)*0.002;}});
+  const q=musFx.g&&musFx.g.userData.quill;if(q)q.userData.body.rotation.y=Math.sin(t*0.9)*0.25;
+}
+X2.tick.push(musTick);
+/* while Quill's panel is open, keys don't walk you about; Esc or E shuts it */
+window.addEventListener('keydown',function(e){if(!musFx.open)return;e.stopImmediatePropagation();if(e.code==='Escape'||e.code==='KeyE'){e.preventDefault();musClose(true);}},true);
+respawn=(function(old){return function(){if(dim.on&&dim.kind==='mus')musLeave(true);return old.apply(this,arguments);};})(respawn);
+X2.e.push(function(){
+  if(musFx.open){musClose(true);return true;}
+  if(musIslNear()){musEnter();return true;}
+  if(!dim.on||dim.kind!=='mus')return false;
+  if(musDoorNear()){musLeave();return true;}
+  if(musQuillNear()){musLog.talk++;musSave();musOpen('all');return true;}
+  if(musBookNear()){musOpen('book');return true;}
+  const e=musExNear();
+  if(e){if(musGot(e.id)){toast(e.icon+' '+e.name+': '+e.fact,5000);return true;}if(musCan(e)){musDonate(e.id);return true;}toast('🏛️ An empty spot for the '+(musCan(e)||e.hall==='block'?e.name.toLowerCase():'? ? ?')+'. '+musWhy(e),5000);return true;}
+  return false;
+});
+X2.hint.push(function(){
+  if(musIslNear())return{t:'<b>E</b> 🏛️ Go into the Island Museum ('+musCount()+' of '+musTotal()+')'};
+  if(!dim.on||dim.kind!=='mus'||!playing)return null;
+  if(musDoorNear())return{t:'<b>E</b> 🚪 Back out to the island'};
+  if(musQuillNear())return{t:'<b>E</b> 🦉 Talk to Quill, the curator'+(MUS_EX.some(musCan)?' (you have things to donate!)':'')};
+  if(musBookNear())return{t:'<b>E</b> 📖 Read the Fish Book'};
+  const e=musExNear();if(e)return{t:musGot(e.id)?'<b>E</b> '+e.icon+' '+e.name:musCan(e)?'<b>E</b> 🏛️ Donate your '+e.name.toLowerCase():'🏛️ An empty spot. '+musWhy(e)};
+  return null;
+});
+X2.game=X2.game||{};
+X2.game.mus=function(by,d){const e=MUS_EX.filter(function(q){return q.id===d.e;})[0];if(!e)return;toast('🏛️ '+gName(by)+' gave the museum '+(e.hall==='fish'?'a ':'the ')+e.name.toLowerCase()+'!');};
+ACH.push(['museumgoer','Museum-goer','Visit the Island Museum.','The Museum'],
+  ['patron','Patron','Donate something to the museum.','The Museum'],
+  ['aquarist','Aquarist','Fill every tank in the Aquarium.','The Museum'],
+  ['fossilhall','Bone collector','Fill Fossil Hall.','The Museum'],
+  ['shardhall','Shard seeker','Fill the Hall of Shards.','The Museum'],
+  ['rarehall','Rare finds','Fill the Rare Blocks hall.','The Museum'],
+  ['curator','Curator','Complete the whole museum.','The Museum']);
+/* /museum: where it is and how full; go (creative), leave, donate (at Quill) */
+X2.cmd.museum=function(arg){
+  const a=String(arg||'').trim().toLowerCase();
+  if(a==='leave'||a==='out'||a==='home'){if(dim.on&&dim.kind==='mus'){musLeave();return true;}sysChat('You’re not in the museum.');return false;}
+  if(a==='go'||a==='in'){if(survival()){sysChat('🏛️ Walk to the museum (it’s near the meadow) and press E at its doors. /museum go is for creative.');return false;}if(dim.on&&dim.kind!=='mus'){sysChat('Go back to the island first.');return false;}if(dim.on)return true;return musEnter();}
+  if(a==='donate'){if(!musQuillNear()&&!(dim.on&&dim.kind==='mus')){sysChat('🏛️ Donating happens in the museum: talk to Quill in the rotunda.');return false;}return musDonateAll()>=0;}
+  if(a==='book'){musOpen('book');return true;}
+  const s=musIslSpot(),dx=s?Math.round(s.x-P.x):0,dz=s?Math.round(s.z-P.z):0;
+  sysChat('🏛️ Island Museum: '+musCount()+' of '+musTotal()+' exhibits. '+MUS_HALLS.map(function(q){return q.icon+' '+q.name+' '+musCount(q.id)+'/'+musTotal(q.id);}).join(', ')+'.'+(s&&!dim.on?' It’s '+Math.round(Math.hypot(dx,dz))+' blocks away ('+(Math.abs(dz)>Math.abs(dx)?(dz<0?'north':'south'):(dx<0?'west':'east'))+'), at '+Math.floor(s.x)+', '+Math.floor(s.z)+'.':'')+(survival()?'':' /museum go takes you in.'));
+  musOpen('all');
+  return true;
+};
+window.__isle.mus={
+  state:function(){return{on:dim.on&&dim.kind==='mus',n:musCount(),total:musTotal(),d:Object.assign({},musLog.d),visits:musLog.visits,open:!!musFx.open};},
+  enter:function(){return musEnter();},leave:function(){return musLeave();},
+  isl:function(){const s=musIslSpot();return s?{x:s.x,y:s.y,z:s.z,door:musIslDoor()}:null;},near:function(){return musIslNear();},
+  ex:function(){return MUS_EX.map(function(e){return{id:e.id,hall:e.hall,name:e.name,need:e.need,x:MUS.cx+e.dx,z:MUS.cz+e.dz,got:musGot(e.id),can:musCan(e)};});},
+  donate:function(id){return musDonate(id);},all:function(){return musDonateAll();},
+  at:function(x,y,z){return get(x,y,z);},spots:function(){return{spawn:MUS.spawn,door:MUS.door,quill:MUS.quill,book:MUS.book,FY:MUS.FY,cx:MUS.cx,cz:MUS.cz};},
+  tp:function(x,z,yaw){P.x=x;P.z=z;P.y=MUS.FY+1;P.vx=P.vy=P.vz=0;if(yaw!==undefined)P.yaw=yaw;},
+  hint:function(){return x2Hint(null);},use:function(){return x2Use();},
+  models:function(){return musFx.g?Object.keys(musFx.ex).filter(function(id){const o=musFx.ex[id];return o.children.length>1;}):[];},
+  fishSwim:function(){return musFx.fish.length;},
+  shard:function(b){return shardFind(b);},
+  facade:function(){return!!(musFx.isl&&musFx.isl.parent&&musFx.isl.visible);},
+  close:function(){musClose(false);}
+};
+/* ============ end of the Island Museum ============ */
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */
@@ -28764,7 +29222,7 @@ function dbgLines(){
   let open=true;for(let y=by+2;y<H;y++){const b=get(bx,y,bz);if(b&&b!==B.WATER&&b!==B.GLASS&&b!==B.LEAVES){open=false;break;}}
   L.push('Sky above: '+(open?'open':'covered'));
   L.push('');
-  L.push('World: '+(dim.on?(dim.kind==='deep'?'the Underdeep':dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas, '+seaSectorName(sea.s)+' (seed '+sea.seed+')':'the Glimmer'):'the island')+'  ·  layout '+LAYOUT+'  ·  '+gameMode+(survival()?' ('+hp+' hearts)':''));
+  L.push('World: '+(dim.on?(dim.kind==='mus'?'the Island Museum':dim.kind==='deep'?'the Underdeep':dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas, '+seaSectorName(sea.s)+' (seed '+sea.seed+')':'the Glimmer'):'the island')+'  ·  layout '+LAYOUT+'  ·  '+gameMode+(survival()?' ('+hp+' hearts)':''));
   let mv='walk';try{mv=moveNow();}catch(e){}
   L.push('Moving by: '+mv+'  ·  Arena: '+ARENA.k+'  ·  '+(playing?'playing':'menu open')+(document.hidden?' (tab hidden)':''));
   L.push('Time: '+dbgTime(envHour())+(env.cycle?' (day runs on)':'')+'  ·  weather '+env.weather);

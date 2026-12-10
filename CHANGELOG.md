@@ -866,3 +866,65 @@ the bottle before the Lantern.
 
 `h/extras.e2e.js` now crafts the helmet, leggings and boots too before it checks that stone armour takes half a
 heart off a 2-heart hit.
+
+### Phase 10 — The Island Museum
+
+**What's new**
+
+- **The Island Museum**, a marble building with columns and a pediment near the meadow (east of it on the classic
+  layout). E at its doors takes you inside. Like the Underdeep it's a world of its own, high in the open air so the
+  daylight comes in through its glass roofs. `/museum` says where it is and how full each hall is.
+- **Quill the curator**, a barn owl in round spectacles and a bow tie, stands behind a desk in the rotunda. E opens
+  Quill's panel: every exhibit, hall by hall, with what it is (once you've given it) or how to find it. Donate one at a
+  time, or **Donate all**.
+- **Four halls off the rotunda**, 40 exhibits:
+  - **The Aquarium** (west): twelve tanks, one for each fish. A fish has to be in your fish book, and you hand over
+    one raw fish for its tank. Once it's in, it swims about there. **The Fish Book** lives on a lectern at the end
+    of the hall (E reads it): every fish, its rarity, the dock it bites at, how many you've caught and whether it's
+    in its tank. That's the fish book's proper home.
+  - **Fossil Hall** (north): the eight fossils from the Underdeep's fossil stone on pedestals, and the sea-dragon
+    skull on a dais at the end.
+  - **The Hall of Shards** (east): eight glowing shards in glass cases. Shards are new items, found now and then when
+    you mine special blocks:
+
+    | Shard | From | Chance |
+    |---|---|---|
+    | 🌙 Moon shard | moonstone ore | 10% |
+    | 🌋 Ember shard | magma | 8% |
+    | 🔮 Glimmer shard | glimcrystal | 12% |
+    | ⚡ Spark shard | spark ore | 8% |
+    | ❄️ Frost shard | ice, packed ice, frost | 6% |
+    | 🌤️ Sky shard | floatstone, sunstone | 8% |
+    | 🫧 Sea glass | sand (1.5%), turquoise (10%) | |
+    | 🦑 Ink shard | Kraken ink | 15% |
+  - **Rare Blocks** (south, the way in): gold, obsidian, glimstone, glimcrystal, sunstone, floatstone, cloudwood,
+    turquoise, packed ice, glowcap, Kraken ink and the Kraken's gem, each on a marble plinth.
+- Each exhibit pays coins: fish 5, 10, 20 or 40 by rarity, fossils 15 (the skull 50), shards 20, blocks 10 (the
+  Kraken's gem 30). E at an empty spot says what goes there and how to find it; with it in your bag, E donates it
+  there and then. E at a full one tells you a fact about it.
+- **Badges** (The Museum): Museum-goer, Patron, Aquarist, Bone collector, Shard seeker, Rare finds and Curator.
+- **Rooms**: when anyone donates, everyone in the room hears about it. Players inside the museum see each other;
+  those outside don't see them.
+- **Phones**: the E button does everything (doors, Quill, the Fish Book, exhibits), and Quill's panel fits the
+  screen, with a ✕ to close it.
+
+**Decisions**
+
+- Each player's museum is their own and is kept in their browser (`voxel-isle-museum`), like the fish book. In a
+  room, a shared museum would let one player fill everyone's halls, so the room shares the news instead.
+- Donating uses the thing up (one fish, one fossil, one shard, one block), as in other games with museums; a fish
+  also needs its fish-book entry so you can't skip the catching.
+- The museum is built fresh from your collection each time you go in, so nothing in it is saved and nothing can be
+  built or broken there ("This is a museum: look, don't build."). Old saves aren't touched.
+- It's always day in the museum (it's lit), and there are no wisps or mobs in it.
+- **Fix:** the room server never passed on which world a player was in (`wd`) or whether they were sailing a
+  skiff (`sf`), although the game has sent both since Phase 2. So a player in the sky could be seen by one in the
+  Glimmer, and players in different sea sectors saw each other at the wrong place. The server now passes both on,
+  checked.
+
+**Tests**
+
+- New `h/museum.e2e.js` (59 checks): the help, the building and its doors, getting in and out (and the island being
+  just as it was), Quill's panel and Esc, donating one and all, coins and badges, the halls filling (models, fish,
+  the gold block), E at empty and full spots, the Fish Book, shards, no building, saving, the whole museum, a room
+  (who sees whom, the news, no building) and the phone.
