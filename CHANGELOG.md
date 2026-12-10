@@ -1109,3 +1109,7 @@ heart off a 2-heart hit.
   toasts for nothing, and the second hid whatever toast came next (the `powers` test's Cinder fire check).
 - Run alone, `owl`, `social` and `powers` pass in full. `fish`, `spread`, `cottage`, `sleep` and `autopilot`
   fail the same checks as before 2.0 (the `autopilot` test script has had a broken step since before 2.0).
+- `extras` is still flaky here: the set of failures changes from run to run, and on this machine (about 3 GB a tab)
+  its browser tab can run out of memory before the end. In the last full run the Ferris wheel and the lab drones
+  passed. What failed (lava, the Gazette, the radio's E, the seat) had all failed before 2.0 too, apart from two
+  timing checks (the trampoline bounce, and Ember's line being replaced by the next one).
