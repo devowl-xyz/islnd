@@ -668,7 +668,7 @@ the bottle before the Lantern.
 
 ### Updates: the game checks GitHub every 3 minutes
 
-- **Every 3 minutes** the game asks GitHub for the newest commit on `main` in the game's repository (devowl-xyz/islnd)
+- **Every 3 minutes** the game asks GitHub for the newest commit on `islnd-2.0` in the game's repository (devowl-xyz/islnd)
   that changed `public/`, the game itself. The first answer is the version you're playing. If a later one is newer, a
   **toast** says "An update to ISLND is out! Reload the page to get it." It stays up for 9 seconds, not the usual 2.6,
   with a little chime. A **chat line** also gives the update's commit title.
@@ -677,8 +677,9 @@ the bottle before the Lantern.
 
 **Decisions**
 
-- **It watches `main`, the default branch.** That's what gets released. Work on `islnd-2.0` won't set it off until it
-  is merged.
+- **It watches `islnd-2.0`**, the branch 2.0 is built on, so every change made there sets it off. It first watched
+  `main`, but that would have stayed quiet until 2.0 was merged. The branch is one setting, `UPD_BRANCH`. Set it back
+  to `main` once 2.0 is merged.
 - **Only changes to `public/` count**, so a change to the tests, the README or this file doesn't tell everyone to
   reload.
 - **What counts as "your version":** the game doesn't know which commit it was built from, because the Docker image

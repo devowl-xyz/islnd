@@ -27334,16 +27334,18 @@ pfxSet(settings.particles||'high');
 if(window.__isle)window.__isle.polish={whatsnew:function(){return wnShow();},close:function(){wnClose();return wnSeen();},on:function(){return wnOn;},seen:function(){return wnSeen();},log:function(){return wnLog();},pfx:function(v){if(v)pfxSet(v);return{level:settings.particles,f:PFX};},checkAll:function(){wnCheckAll();return!!achs.deepbeyond;}};
 /* ============ end of Phase 7 ============ */
 /* ============ Updates: every 3 minutes the game asks GitHub whether there's a newer version ============
-   It asks for the newest commit on the main branch of the game's public repository that changed public/ (the game
-   itself: a change to the tests or the notes doesn't count). The first answer is the version you're playing. If a
-   later answer is newer, a toast and a chat line say an update is out and that reloading the page gets it. It's
-   said once per update; /update checks straight away.
+   It asks for the newest commit on the islnd-2.0 branch (UPD_BRANCH) of the game's public repository that changed
+   public/ (the game itself: a change to the tests or the notes doesn't count). The first answer is the version
+   you're playing. If a later answer is newer, a toast and a chat line say an update is out and that reloading the
+   page gets it. It's said once per update; /update checks straight away.
    - Only while the tab is showing (a hidden tab catches up when you come back to it).
    - The browser asks again with the ETag it was given, and GitHub doesn't count an unchanged (304) answer against
      its limit. If GitHub says slow down (403 or 429), it waits 15 minutes.
    - Offline, or inside a page that blocks GitHub, it says nothing.
    - Browser tests (navigator.webdriver) don't call GitHub; they drive it through window.__isle.upd. */
-const UPD={url:'https://api.github.com/repos/devowl-xyz/islnd/commits?sha=main&path=public&per_page=1',every:180000,
+/* the branch it watches: islnd-2.0, where 2.0 is being built (set this back to main once 2.0 is merged) */
+const UPD_BRANCH='islnd-2.0';
+const UPD={url:'https://api.github.com/repos/devowl-xyz/islnd/commits?sha='+UPD_BRANCH+'&path=public&per_page=1',every:180000,
   base:null,told:null,pend:null,last:-1e9,wait:0,busy:false,n:0,err:'',off:typeof fetch!=='function'||typeof navigator==='undefined'||!!navigator.webdriver,src:null};
 function updFetch(){
   if(UPD.src)return Promise.resolve(UPD.src());

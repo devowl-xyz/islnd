@@ -31,7 +31,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await wait(6000);
   let s = await A(() => window.__isle.upd.state());
   check('tests don’t call GitHub by themselves', s.off === true && s.n === 0, s);
-  check('it asks for the newest commit that changed the game on main', /api\.github\.com\/repos\/devowl-xyz\/islnd\/commits\?sha=main&path=public/.test(s.url) && s.every === 180000, s);
+  check('it asks for the newest commit that changed the game on islnd-2.0', /api\.github\.com\/repos\/devowl-xyz\/islnd\/commits\?sha=islnd-2\.0&path=public/.test(s.url) && s.every === 180000, s);
   check('/help lists /update', await A(() => { window.__isle.cmd('/help'); return /\/update/.test(window.__isle.chatLines().join('\n')); }));
 
   // the first answer: the version you're playing
