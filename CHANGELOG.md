@@ -694,3 +694,85 @@ the bottle before the Lantern.
   to GitHub to confirm the browser can reach it.
 - **Fixed while testing:** `h/run.js` runs the game script in plain Node, where there's no `navigator` or `fetch`, and
   the check stopped the script there. Now it switches itself off when they're missing.
+
+### Phase 8 — The Underdeep
+
+**What's new**
+
+- **A deep cave layer under the island**, a world of its own like the Glimmer and the sky. Two ways down:
+  - a **mine lift** (a timber headframe with a wheel and a cage) by the north-west woods. E rides it down.
+  - **dig to the bedrock** anywhere on the island, stand on it and press E to break through.
+- **Ores in tiers by depth.** Coal and copper near the top, iron and gold in the middle, diamonds and **moonstone**
+  right at the bottom. Moonstone is the new enchanting ore (it takes lapis's place) and it glows faintly in the dark.
+  **Fossil stone** turns up in the middle layers and gives one of eight fossils when mined (ammonite, trilobite,
+  fern, raptor tooth, amber, great claw, fossil egg and, rarely, a sea-dragon skull). The rock itself is stone
+  above, deepslate below, with granite and basalt in patches. Winding caves run through it all, and lava lies in
+  the very lowest of them.
+- **Six glowing caverns**, each with its own look:
+  - the **Glowcap Grotto** (giant mushrooms, many of them glowing)
+  - the **Crystal Hollow** (crystal walls, ice lamps and crystal spikes)
+  - the **Sunless Sea** (a lake lit from below, and the line ends on a pier)
+  - the **Fossil Gallery** (fossil stone in the walls and a great sea-dragon skeleton)
+  - the **Ember Deep** (a lava lake, basalt, magma and gold)
+  - the **Moonwell** (moonstone walls round a still, glowing pool)
+
+  Each announces itself the first time you get there. Finding all six earns *Spelunker*.
+- **A minecart network.** Deep Station, where the lift comes down, has six lines, one to each cavern. They're the
+  game's own rails and carts: E on the rails, W for a push. Powered rails, fed by spark blocks under them, carry you
+  down the slopes and back up again. Tunnels have plank floors, timber props and lamps. Signs name each line, and
+  "⬅️ Deep Station" marks the way back.
+- **Cave creatures:**
+  - **rockmites** chase you and bite in survival (they leave you alone in creative)
+  - **gemcrabs** are shy and scuttle away
+  - **glowmoths** drift about the caverns and can't be hit
+
+  Swords, spears, arrows and knives beat mites and crabs. A beaten mite drops coal, copper or iron, and a crab
+  drops moonstone, a diamond or copper. Each creature has a card the first time you meet it.
+- **Old Pip**, a burrowing owl in a miner's helmet, keeps the station. E for tips, and how many caverns you've found.
+- **Five badges** in a new *The Underdeep* set: *Into the deep*, *Spelunker*, *Moonstruck* (mine moonstone),
+  *Fossil hunter* (dig out a fossil) and *Mite-bane* (beat ten rockmites).
+- **`/deep`** says where the way down is and lists the caverns you've found. `/deep go` goes down (creative),
+  `/deep up` comes back up, and `/deep <cavern>` goes to a cavern you've found (creative). It's in `/help`, the
+  help panel, the README and What's new.
+- **Together:** in a room the Underdeep is shared like the Glimmer. Builds and digs are sent to everyone (and kept
+  when the host reopens the room), and you see the players who are down there with you.
+
+**Decisions**
+
+- **Six block ids were left, so it uses two.** Blocks are stored one byte each (0 to 255), and 2.0 had already
+  used up to 249. The Underdeep adds just **moonstone ore (250)** and **fossil stone (251)**. Everything else is
+  built from blocks the game already has (deepslate, granite, basalt, glowcaps, mushroom blocks, crystal, ice
+  lamps, marble, magma, rails). That leaves 252 to 255 for the fireworks block and the enchanting table. The room
+  server's top block id went up to 251 to match.
+- **A world of its own, not a layer under the island's ground.** The island's map is 80 blocks tall, and the island
+  itself takes most of it, so there's no room underneath for caverns. The Underdeep swaps in the way the Glimmer
+  and the sky do: the same 352×352 map, 48 blocks of rock, with bedrock as its floor and roof. It's built from a
+  fixed seed in about a tenth of a second, so it's the same for everyone and only your changes are saved
+  (`voxel-isle-deep`).
+- **Its roof is at height 48.** Light from the sky reaches everything above 50, so a lower roof keeps the caves
+  dark. They're lit by their glowing blocks, lamps and lava, and a little of Owl Eyes' lift is on while you're down
+  there, so you can still see your way on a dim phone screen.
+- **The mine lift is placed by the game, not built into the island.** It's a model on the nearest flat, dry spot
+  to (58, 52) that keeps clear of the houses, the meadow and the lighthouse. It uses the same rule as the story's
+  places, so it's found in both layouts. Nothing was added to the island's own blocks, so old saves are untouched.
+- **The creatures are each player's own**, like the wisps: they turn up around you and aren't sent to the room. The
+  builds and digs are shared.
+- **Rooms:** the room server sends the Underdeep's builds as their own messages (`deepsnap`, `deepedit`), not as
+  the Glimmer's, so a game still open from before this update can't mistake them for Glimmer builds.
+- **Spark blocks mined down there give back the block**, not spark dust as they do in the Glimmer. Otherwise the
+  ones under the powered rails would be a free spark-dust mine.
+- **No wisps in the Underdeep**: it has its own creatures, and the Glimmer's wisp swarm would crowd the tunnels.
+- **Dying, or `/home`, in the Underdeep** brings you back up to the island first (to your bed or the meadow). The
+  island's spawn point would otherwise land you inside the rock.
+
+**Tests:** `h/underdeep.e2e.js` (61 checks), added to `npm test`. It covers:
+
+- going down by the lift and through the bedrock
+- the ore tiers by depth
+- Old Pip
+- every line out and back up
+- all six caverns, `/deep`, and the badges
+- mining moonstone and fossils
+- a rockmite biting and being beaten, arrows, and moths that can't be hit
+- builds saved, `/deep up`, `/home`
+- a room where host and guest see each other's builds and each other down there

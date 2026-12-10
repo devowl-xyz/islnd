@@ -50,6 +50,7 @@ Type `/help` in chat for the full list. The useful ones:
 - `/farm`, `/seed`, `/cook`, `/stall`, `/jobs`, `/house` and `/visit` explain island life. See [Island life](#island-life).
 - `/whatsnew` shows what's new in ISLND 2.0.
 - `/story` opens the quest log for The Shattered Lantern (or press L), and `/answer <word>` answers the ghost's riddles. See [The Shattered Lantern](#the-shattered-lantern).
+- `/deep` says where the way down to the Underdeep is and lists the caverns you've found (`/deep go`, `/deep up`, `/deep <cavern>`). See [The Underdeep](#the-underdeep).
 - `/update` checks GitHub for a newer version of the game now. The game also checks by itself every 3 minutes, and a toast tells you when an update is out (reload the page to get it).
 - In a room, the host and admins can also use `/time`, `/weather`, `/announce`, `/freeze`, `/give` and `/kill`.
 
@@ -131,6 +132,16 @@ The island's story, in eight chapters. Baron Vex has broken the Great Lantern in
 - **Rewards**: the Keeper's Lantern (a hand item that lights the night), the Keeper's coat (skin menu), the 🏮 Keeper title (`/story title`), Tick with every upgrade (and, after chapter 8, a lens that doubles his light), coins, and a badge for each chapter.
 - **Together**: in a room, friends on the same step move on together, Vexbots a friend beats go down for everyone, and you see each other's Tick. Each player's story is their own and kept in their browser.
 
+## The Underdeep
+
+A deep cave layer under the island. Ride the mine lift by the north-west woods down (E), or dig to the bedrock anywhere and press E on it.
+
+- **Ores in tiers**: coal and copper near the top, iron and gold in the middle, diamonds and glowing **moonstone** (the enchanting ore) at the bottom. **Fossil stone** gives fossils.
+- **Six glowing caverns**: the Glowcap Grotto, the Crystal Hollow, the Sunless Sea, the Fossil Gallery, the Ember Deep and the Moonwell.
+- **Minecarts**: six lines run from Deep Station to the caverns and back. E on the rails, W for a push.
+- **Creatures**: rockmites (they bite in survival), shy gemcrabs and glowmoths. Old Pip the miner owl has tips.
+- In a room the Underdeep is shared.
+
 ## Settings
 
 In the pause menu (Esc, then Everything else):
@@ -186,4 +197,4 @@ Open the pause menu, go to **Account**, and pick a username and password. Your s
 npm test
 ```
 
-`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story` and `h/polish`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.
+`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update` and `h/underdeep`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.

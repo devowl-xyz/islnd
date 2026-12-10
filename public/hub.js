@@ -22,7 +22,7 @@ const W = 352, D = 352, H = 80;
 const FX = 80, FZ = 92, FIELD_R = 24;
 const SEA_SECTORS = 25, SEA_HOME = 12; // the Uncharted Seas: a 5x5 grid of sectors, the island in the middle
 function cleanSeed(v) { return Number.isInteger(v) && v > 0 && v < 2147483648 ? v : null; }
-const MAX_BLOCK = 249; // 244-249 Island life's soil, crop, scarecrow, stove, guestbook and furniture (2.0); 230-243 Spark 2.0's gates, launchers, droppers, speaker and chip (2.0); 228-229 the Kraken trophy and ink block (2.0); 208-227 the Uncharted Seas' island blocks (2.0); 200-207 inner corner stairs (wood, stone); 198-199 ghost block, beacon; 185-197 top slabs, corner stairs, sky blocks; 183-184 runway, sponge; 177-182 the Glimmer's blocks (glimmoss, glimstone, spark ore, glimcrystal, glimwood, starleaf); 176 crafting table; 175 cherry blossom; 166-174 display, elevator, belts, paint bucket (tool), beat block, pet house; 156-165 slime, rails, spark doors, daylight sensor, glow blocks; 114-155 pistons, sticky pistons, their heads and observers, 93-113 redstone (wire, lever, button, plate, redstone block, lamp, NOT gates, delays, TNT, note block), 92 cracked stone (hides the tunnels), 91 lava, 90 magma, 89 obsidian, 88 Bazza's ostrich egg, 12 is water, 13 to 23 underground blocks, 24 marble, 25 gold, 26 snow, 27-28 bed, 29-32 door, 33-44 colours, 45 ice, 46 sign, 47 fence, 48-49 slabs, 50-57 stairs, 58-61 slides, 62-73 wool, 74-85 carpets, 86 glass pane, 87 zip line post
+const MAX_BLOCK = 251; // 250-251 the Underdeep's moonstone ore and fossil stone (2.0); 244-249 Island life's soil, crop, scarecrow, stove, guestbook and furniture (2.0); 230-243 Spark 2.0's gates, launchers, droppers, speaker and chip (2.0); 228-229 the Kraken trophy and ink block (2.0); 208-227 the Uncharted Seas' island blocks (2.0); 200-207 inner corner stairs (wood, stone); 198-199 ghost block, beacon; 185-197 top slabs, corner stairs, sky blocks; 183-184 runway, sponge; 177-182 the Glimmer's blocks (glimmoss, glimstone, spark ore, glimcrystal, glimwood, starleaf); 176 crafting table; 175 cherry blossom; 166-174 display, elevator, belts, paint bucket (tool), beat block, pet house; 156-165 slime, rails, spark doors, daylight sensor, glow blocks; 114-155 pistons, sticky pistons, their heads and observers, 93-113 redstone (wire, lever, button, plate, redstone block, lamp, NOT gates, delays, TNT, note block), 92 cracked stone (hides the tunnels), 91 lava, 90 magma, 89 obsidian, 88 Bazza's ostrich egg, 12 is water, 13 to 23 underground blocks, 24 marble, 25 gold, 26 snow, 27-28 bed, 29-32 door, 33-44 colours, 45 ice, 46 sign, 47 fence, 48-49 slabs, 50-57 stairs, 58-61 slides, 62-73 wool, 74-85 carpets, 86 glass pane, 87 zip line post
 const SIGN = 46, SIGN_MAX = 60, EGG = 88;
 // Doors: bottom and top, shut or open. Anyone may open or shut one, even in a building that can't be changed.
 const DOOR = 29, DOOR_TOP = 30, DOOR_OPEN = 31, DOOR_TOP_OPEN = 32;
@@ -332,6 +332,12 @@ function sendSnapshot(room, peer) {
     map.forEach((b, i) => { g.push(i, b); });
     for (let k = 0; k < g.length; k += SNAP_CHUNK * 2) send(peer.ws, { t: 'glimsnap', d, edits: g.slice(k, k + SNAP_CHUNK * 2) });
   });
+  // the Underdeep (2.0) goes as its own message, so a game from before it can't take it for the Glimmer
+  if (room.deep && room.deep.size) {
+    const g = [];
+    room.deep.forEach((b, i) => { g.push(i, b); });
+    for (let k = 0; k < g.length; k += SNAP_CHUNK * 2) send(peer.ws, { t: 'deepsnap', edits: g.slice(k, k + SNAP_CHUNK * 2) });
+  }
   // the Uncharted Seas (2.0): the seed everyone sails by, and the builds out there (keyed by sector * VOX + cell)
   if (room.sea && room.sea.size) {
     const g = [];
@@ -476,7 +482,7 @@ function handle(peer, msg) {
       peer.admin = false;
       peer.cid = cleanKey(msg.cid);
       usedCodes.add(code);
-      const r = { code, uid: (wantOk && cleanKey(msg.uid)) || newUid(), ownerKey: cleanKey(msg.ownerKey), roles: new Map(), emptyAt: null, created: clock(), hostId: peer.id, peers: new Map(), edits: new Map(), glim: new Map(), sky: new Map(), sea: new Map(), seaSeed: cleanSeed(msg.sea), portals: [], seeding: true, jet: { pilot: null, pass: [], last: null, release: null, call: null, park: null } };
+      const r = { code, uid: (wantOk && cleanKey(msg.uid)) || newUid(), ownerKey: cleanKey(msg.ownerKey), roles: new Map(), emptyAt: null, created: clock(), hostId: peer.id, peers: new Map(), edits: new Map(), glim: new Map(), sky: new Map(), deep: new Map(), sea: new Map(), seaSeed: cleanSeed(msg.sea), portals: [], seeding: true, jet: { pilot: null, pass: [], last: null, release: null, call: null, park: null } };
       const hp = cleanPose(msg.heli, HELI_HOME);
       r.dummies = []; r.dummySeq = 1;
       r.heli = Object.assign(hp, { pilot: null, rope: 0, down: false, captives: [], dummies: [], bridge: msg.heli && msg.heli.bridge ? cleanPose(msg.heli.bridge, hp) : null,
@@ -549,7 +555,8 @@ function handle(peer, msg) {
         }
         return;
       }
-      const map = msg.d === 'sky' ? room.sky : room.glim;
+      if (msg.d === 'deep' && !room.deep) room.deep = new Map();
+      const map = msg.d === 'sky' ? room.sky : msg.d === 'deep' ? room.deep : room.glim;
       for (let k = 0; k + 1 < msg.edits.length && map.size < VOX; k += 2) {
         const i = msg.edits[k], b = msg.edits[k + 1];
         if (Number.isInteger(i) && i >= 0 && i < VOX && Number.isInteger(b) && b >= 0 && b <= MAX_BLOCK) map.set(i, b);
@@ -603,10 +610,11 @@ function handle(peer, msg) {
       peer.tokT = now;
       if (peer.tokens < 1) return;
       peer.tokens -= 1;
-      const d = msg.d === 'sky' ? 'sky' : 'glim';
+      const d = msg.d === 'sky' ? 'sky' : msg.d === 'deep' ? 'deep' : 'glim';
       if (!room[d]) room[d] = new Map();
       room[d].set(idxOf(x, y, z), b);
-      broadcast(room, { t: 'glimedit', x, y, z, b, d, by: peer.id }, peer.id);
+      if (d === 'deep') broadcast(room, { t: 'deepedit', x, y, z, b, by: peer.id }, peer.id);
+      else broadcast(room, { t: 'glimedit', x, y, z, b, d, by: peer.id }, peer.id);
       return;
     }
     // building out in the Uncharted Seas (2.0): s is the sector (0-24, 12 is the island itself)

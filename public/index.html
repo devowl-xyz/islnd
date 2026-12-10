@@ -854,6 +854,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Houses</dt><dd>Your bed is your house. Furniture, a guestbook, /visit.</dd>
         <dt>Spark 2.0</dt><dd>Spark gates (AND, OR, XOR, counter, comparator, randomiser), speakers, TNT launchers, droppers and chips. Right click a part to change it. /sparktest shows them all.</dd>
         <dt>The Shattered Lantern</dt><dd>The island’s story: eight chapters. Light the Great Lantern across the water from the shipwreck again, then stop Baron Vex’s Vex-Titan. L (or tap 🏮 at the top left) for the quest log, M shows the way. /story</dd>
+        <dt>The Underdeep</dt><dd>A deep cave layer under the island. Ride the mine lift by the north-west woods down (E), or dig to the bedrock and press E on it. Ores lie in tiers: coal and copper near the top, iron and gold in the middle, diamonds and glowing moonstone at the bottom. Six minecart lines run from Deep Station to six glowing caverns. Watch out for rockmites. /deep</dd>
         <dt>Updates</dt><dd>Every 3 minutes the game checks GitHub for a newer version, and a toast tells you when one is out: reload the page to get it. /update checks now.</dd>
         <dt>The Kraken</dt><dd>/kraken calls it up by Atlantis, off the north coast. Hit its tentacles, then the gem on its head. Tridents, torpedoes, spears, bows, TNT and pet powers all work.</dd>
         <dt>Uncharted Seas</dt><dd>Swim or sail past the edge of the map. E in the water whistles up your skiff. M or /chart shows the sea chart.</dd>
@@ -1042,8 +1043,10 @@ const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,LOG:5,LEAVES:6,PLANKS:7,BRICK:8,GLA
   /* 2.0: Spark 2.0 (gates, launchers and droppers each face four ways) */
   SPGATE:230,LAUNCH:234,DROP:238,SPEAKER:242,CHIP:243,
   /* 2.0: Island life (tilled soil, crops, a scarecrow, the stove, a guestbook, furniture) */
-  SOIL:244,CROP:245,SCARECROW:246,STOVE:247,GUESTBOOK:248,FURN:249};
-const MAXB=88,LASTB=249;
+  SOIL:244,CROP:245,SCARECROW:246,STOVE:247,GUESTBOOK:248,FURN:249,
+  /* 2.0: the Underdeep (moonstone ore, the enchanting ore; fossil stone) */
+  MOONORE:250,FOSSIL:251};
+const MAXB=88,LASTB=251;
 /* redstone's state: its parts, gate outputs, what's powered, lit TNT. Up here so the world can be built before it */
 const rs={chipOut:new Map(),spState:new Map(),cells:new Set(),scanned:false,t:0,out:new Map(),hist:new Map(),pow:new Map(),devOn:new Set(),doorBy:new Set(),tnt:new Map(),btn:new Map(),obs:new Map(),cool:new Map(),zap:new Map(),disp:new Map(),elevOn:new Set(),beltOn:new Set(),railOn:new Set(),tick:0,flights:0,notes:0,booms:0,pushes:0,ac:null};
 function isWireB(b){return b===B.WIRE||b===B.WIRE_ON;}
@@ -1098,7 +1101,7 @@ for(let k=0;k<4;k++){NAMES[B.INNER_WOOD+k]='Wood inner corner';NAMES[B.INNER_STO
   ['MYCEL','Mycelium'],['MSTEM','Mushroom stem'],['MCAP','Mushroom cap'],['GLOWCAP','Glowcap'],['REDSAND','Red sand'],['CACTUS','Cactus'],['SANDBRICK','Sand brick'],['TURQ','Turquoise'],
   ['SKYGRASS','Skygrass'],['FLOAT','Floatstone'],['CLOUDWOOD','Cloudwood'],['SUNSTONE','Sunstone'],['KTROPHY','Kraken trophy'],['INK','Ink block'],['SPEAKER','Spark speaker'],['CHIP','Spark chip']].forEach(function(q){NAMES[B[q[0]]]=q[1];});
 for(let k=0;k<4;k++){NAMES[B.SPGATE+k]='Spark gate';NAMES[B.LAUNCH+k]='TNT launcher';NAMES[B.DROP+k]='Item dropper';}
-NAMES[B.SOIL]='Tilled soil';NAMES[B.CROP]='Crop';NAMES[B.SCARECROW]='Scarecrow';NAMES[B.STOVE]='Stove';NAMES[B.GUESTBOOK]='Guestbook';NAMES[B.FURN]='Furniture';
+NAMES[B.MOONORE]='Moonstone ore';NAMES[B.FOSSIL]='Fossil stone';NAMES[B.SOIL]='Tilled soil';NAMES[B.CROP]='Crop';NAMES[B.SCARECROW]='Scarecrow';NAMES[B.STOVE]='Stove';NAMES[B.GUESTBOOK]='Guestbook';NAMES[B.FURN]='Furniture';
 /* the island blocks, by kind (the picker lists them after the sky's) */
 const SEA_BLOCKS=[B.JLOG,B.JLEAVES,B.BAMBOO,B.MOSSY,B.PICE,B.FROST,B.SNOWBRICK,B.ICELAMP,B.MYCEL,B.MSTEM,B.MCAP,B.GLOWCAP,B.REDSAND,B.CACTUS,B.SANDBRICK,B.TURQ,B.SKYGRASS,B.FLOAT,B.CLOUDWOOD,B.SUNSTONE];
 /* the last slot (0) is the item slot: it holds an item, not a block */
@@ -1108,6 +1111,7 @@ const PICKS=[B.GRASS,B.DIRT,B.STONE,B.SAND,B.SANDSTONE,B.SNOW,B.LOG,B.PLANKS,B.L
   B.CLAY,B.GRAVEL,B.GRANITE,B.MARBLE,B.BASALT,B.DEEP,B.COAL,B.COPPER,B.IRON,B.GOLD,B.CRYSTAL,B.ICE,B.OBSIDIAN,B.MAGMA,B.WIRE,B.LEVER,B.BUTTON,B.PLATE,B.RSBLOCK,B.RLAMP,B.NOTG,B.DELAY,B.TNT,B.NOTE,B.PISTON,B.STICKY,B.OBSERVER,B.SLIME,B.RAIL,B.PRAIL,B.SDOOR,B.DSENSOR,B.DISPLAY,B.ELEV,B.BELT,B.BEAT,B.PETBED,B.PAINT,B.RUNWAY,B.SPONGE,B.BEDROCK,B.SLAB_WOOD_TOP,B.SLAB_STONE_TOP,B.CORNER_WOOD,B.CORNER_STONE,B.CLOUD,B.SKYSTONE,B.STARLAMP].concat(SEA_BLOCKS,PAINTS.map(function(p){return p[0];}),PAINTS.map(function(p,i){return B.WOOL+i;}),PAINTS.map(function(p,i){return B.CARPET+i;}));
 [B.SPGATE,B.SPEAKER,B.CHIP,B.LAUNCH,B.DROP].forEach(function(b){PICKS.push(b);});
 [B.SOIL,B.SCARECROW,B.STOVE,B.GUESTBOOK,B.FURN].forEach(function(b){PICKS.push(b);});
+[B.MOONORE,B.FOSSIL].forEach(function(b){PICKS.push(b);});
 /* ---------- game modes and your inventory ----------
    Creative (the default) is the island as it's always been: every block, as many as you like, flying, and
    blocks break at a touch. Survival is the Minecraft way: you only have the blocks you've mined (placing
@@ -1152,7 +1156,8 @@ function dropFor(b){
   if(b===B.SOIL)return[String(B.DIRT),1];if(b===B.CROP)return null;
   if(b===B.GRASS)return[String(B.DIRT),1];
   if(b===B.COAL)return['coal',1];if(b===B.COPPER)return['copper',1];if(b===B.IRON)return['iron',1];
-  if(b===B.RSBLOCK&&dim.on)return['spark',2];if(b===B.CRYSTAL)return['diamond',1];
+  if(b===B.RSBLOCK&&dim.on&&dim.kind!=='deep')return['spark',2];if(b===B.CRYSTAL)return['diamond',1];
+  if(b===B.MOONORE)return['moonstone',1];if(b===B.FOSSIL)return[fossilRoll(),1];
   if(b===B.GLIMMOSS)return[String(B.GLIMSTONE),1];if(b===B.SPARKORE)return['spark',2];
   if(b===B.STARLEAF)return Math.random()<0.3?['stick',1]:null;
   if(b===B.LEAVES||b===B.BLOSSOM){const r=Math.random();return r<0.1?['apple',1]:r<0.4?['stick',1]:(b===B.BLOSSOM?[String(B.BLOSSOM),1]:null);}
@@ -1197,6 +1202,7 @@ function potOn(n){return performance.now()<(pot[n]||0);}
 function hardness(b){
   if(b===B.CROP)return 0.05;if(b===B.SOIL)return 0.5;if(b===B.SCARECROW||b===B.GUESTBOOK)return 0.6;if(b===B.FURN)return 1;if(b===B.STOVE)return 1.5;
   if(b===B.BEDROCK)return 38;
+  if(b===B.MOONORE)return 2.6;if(b===B.FOSSIL)return 1.8;
   if(isInner(b))return b<B.INNER_STONE?1:1.5;
   if(b===B.SLAB_WOOD_TOP||b===B.CORNER_WOOD||(b>=B.CORNER_WOOD&&b<B.CORNER_WOOD+4))return 1;if(b===B.SLAB_STONE_TOP||(b>=B.CORNER_STONE&&b<B.CORNER_STONE+4))return 1.5;
   if(b===B.LEAVES||b===B.BLOSSOM||b===B.STARLEAF)return 0.25;if(b===B.GLIMCRYSTAL)return 0.5;if(b===B.GLIMMOSS)return 0.7;if(b===B.GLIMWOOD)return 1;if(b===B.GLIMSTONE)return 1.5;if(b===B.SPARKORE)return 2;if(b===B.GLASS||b===B.PANE)return 0.3;
@@ -1904,6 +1910,19 @@ paint(218,function(u,v){const col=[[180,50,50],[50,90,170],[60,140,70],[200,160,
       Math.hypot(x-0.13,y-0.13)<0.06||Math.hypot(x+0.13,y+0.13)<0.06||Math.hypot(x,y)<0.06;
     if(mark)c=[30,30,40];return mulc(c,bev(u,v,0.7));});
 });
+/* 2.0, the Underdeep: moonstone ore (pale glowing moonstones in deepslate), fossil stone (a bone-white ammonite in stone) */
+paint(219,oreTile(deepBase,[[214,226,255],[178,160,246]],2191,true));
+paint(220,function(u,v){
+  const x=u-0.5,y=v-0.5,r=Math.hypot(x,y),a=Math.atan2(y,x);
+  let c=stoneBase(u,v);
+  /* the ammonite: a spiral of ribs */
+  const t=(a+Math.PI)/(2*Math.PI),turn=(r/0.06-t);const f=turn-Math.floor(turn);
+  if(r<0.36&&r>0.04){const shell=mixc([226,214,184],[246,238,214],pf(u,v,2201));c=mulc(shell,f<0.18?0.72:(0.92+0.1*Math.sin(a*14)));}
+  else if(r<=0.04)c=[200,186,156];
+  /* a little bone in the corner */
+  const bx=u-0.8,by=v-0.2;if(Math.abs(bx+by)<0.05&&Math.abs(bx-by)<0.16||Math.hypot(bx-0.1,by+0.1)<0.045||Math.hypot(bx+0.1,by-0.1)<0.045)c=[238,230,206];
+  return mulc(c,bev(u,v,0.9));
+});
 /* ink block: glossy black with purple swirls */
 paint(169,function(u,v){const sw=0.5+0.5*Math.sin((u*3+v*2+pf(u,v,1691)*2.2)*Math.PI*2);return mulc(mixc([18,12,30],[70,36,96],Math.pow(sw,4)*0.8),bev(u,v,0.6));});
 paint(204,function(u,v){
@@ -1946,6 +1965,7 @@ BT[B.REDSAND]=[155,155,155];BT[B.CACTUS]=[156,156,157];BT[B.SANDBRICK]=[158,158,
 BT[B.SKYGRASS]=[160,162,161];BT[B.FLOAT]=[162,162,162];BT[B.CLOUDWOOD]=[163,163,164];BT[B.SUNSTONE]=[165,165,165];
 BT[B.KTROPHY]=[166,167,168];BT[B.INK]=[169,169,169];
 for(let k=0;k<4;k++){BT[B.SPGATE+k]=[3,3,3];BT[B.LAUNCH+k]=[170+k,175,174];BT[B.DROP+k]=[176+k,175,180];}BT[B.SPEAKER]=[181,175,182];BT[B.CHIP]=[183,184,184];
+BT[B.MOONORE]=[219,219,219];BT[B.FOSSIL]=[220,220,220];
 BT[B.SOIL]=[191,BT[B.DIRT][1],BT[B.DIRT][2]];BT[B.CROP]=[198,198,198];BT[B.SCARECROW]=[195,195,195];BT[B.STOVE]=[194,193,193];BT[B.GUESTBOOK]=[196,196,196];BT[B.FURN]=[213,214,214];
 BT[B.GHOST]=[204,204,204];BT[B.BEACON]=[205,205,205];for(let k=0;k<4;k++){BT[B.INNER_WOOD+k]=[8,8,8];BT[B.INNER_STONE+k]=[3,3,3];}BT[B.SLIME]=[81,81,81];BT[B.RAIL]=[82,82,82];BT[B.PRAIL]=[88,88,88];BT[B.SDOOR]=BT[B.SDOOR_OPEN]=[92,92,92];BT[B.DSENSOR]=[93,8,8];BT[B.GLOW]=[94,94,94];BT[B.GLOW+1]=[95,95,95];BT[B.GLOW+2]=[96,96,96];BT[B.DISPLAY]=[113,113,97];BT[B.ELEV]=[114,3,3];for(let k=0;k<4;k++)BT[B.BELT+k]=[115+k,119,119];BT[B.PAINT]=[120,120,120];BT[B.BEAT]=[121,121,121];BT[B.PETBED]=[9,8,122];BT[B.BLOSSOM]=[123,123,123];BT[B.CRAFT]=[124,8,125];BT[B.GLIMMOSS]=[126,128,127];BT[B.GLIMSTONE]=[128,128,128];BT[B.SPARKORE]=[129,129,129];BT[B.GLIMCRYSTAL]=[130,130,130];BT[B.GLIMWOOD]=[131,131,132];BT[B.STARLEAF]=[133,133,133];BT[B.RUNWAY]=BT[B.WHITE];BT[B.SPONGE]=[200,200,200];BT[B.CLOUD]=[201,201,201];BT[B.SKYSTONE]=[202,202,202];BT[B.STARLAMP]=[203,203,203];BT[B.SLAB_WOOD_TOP]=[8,8,8];BT[B.SLAB_STONE_TOP]=[3,3,3];for(let k=0;k<4;k++){BT[B.CORNER_WOOD+k]=[8,8,8];BT[B.CORNER_STONE+k]=[3,3,3];}
 
@@ -3313,7 +3333,7 @@ function simWake(i){
 }
 /* the one place a cell changes: keeps water levels, meshes and the simulation in step */
 function passLight(b){return b===0||b===B.GLASS||b===B.GHOST||b===B.WATER||b===B.LEAVES||b===B.BLOSSOM||b===B.STARLEAF||b===B.JLEAVES||isShape(b);}
-function emitOf(b){if(b===B.ICELAMP||b===B.SUNSTONE)return 14;if(b===B.GLOWCAP)return 12;if(b>=B.GLOW&&b<=B.GLOW+2)return 15;if(b===B.STARLAMP||b===B.BEACON)return 15;if(b===B.GHOST)return 6;if(b===B.GLIMCRYSTAL)return 13;if(b===B.SPARKORE)return 6;return b===B.LAMP||b===B.RLAMP_ON?15:(b===B.CRYSTAL?11:(b===B.MAGMA?13:(b===B.LAVA?15:(b===B.RSBLOCK?7:0))));}
+function emitOf(b){if(b===B.MOONORE)return 7;if(b===B.ICELAMP||b===B.SUNSTONE)return 14;if(b===B.GLOWCAP)return 12;if(b>=B.GLOW&&b<=B.GLOW+2)return 15;if(b===B.STARLAMP||b===B.BEACON)return 15;if(b===B.GHOST)return 6;if(b===B.GLIMCRYSTAL)return 13;if(b===B.SPARKORE)return 6;return b===B.LAMP||b===B.RLAMP_ON?15:(b===B.CRYSTAL?11:(b===B.MAGMA?13:(b===B.LAVA?15:(b===B.RSBLOCK?7:0))));}
 const LM=8; /* how far light reaches, in blocks */
 function markArea(x,z,r){
   const a=Math.max(0,Math.floor((x-r)/CH)),b=Math.min(NC-1,Math.floor((x+r)/CH));
@@ -6087,10 +6107,10 @@ function rcStop(){if(inRoom()){netSend({t:'leave'});leftRoom(null);}else{if(net.
 function rcHosted(m){
   const rc=net.rc,was=inRoom();
   enteredRoom(m,true,'rehost');
-  if(!was&&rc&&rc.mine)['glim','sky'].forEach(function(d){dimLoad(d).forEach(function(b,i){dim.room[d].set(i,b);});});
+  if(!was&&rc&&rc.mine)DIM_SHARED.forEach(function(d){dimLoad(d).forEach(function(b,i){dim.room[d].set(i,b);});});
   if(rc&&rc.mine&&!net.seaSeed)net.seaSeed=seaOwnSeed();
   {const f=[];dim.room.sea.forEach(function(b,k){f.push(k,b);});for(let k=0;k<f.length;k+=6000)netSend({t:'seeddim',d:'sea',edits:f.slice(k,k+6000)});}
-  ['glim','sky'].forEach(function(d){const f=[];dim.room[d].forEach(function(b,i){f.push(i,b);});for(let k=0;k<f.length;k+=6000)netSend({t:'seeddim',d:d,edits:f.slice(k,k+6000)});});
+  DIM_SHARED.forEach(function(d){const f=[];dim.room[d].forEach(function(b,i){f.push(i,b);});for(let k=0;k<f.length;k+=6000)netSend({t:'seeddim',d:d,edits:f.slice(k,k+6000)});});
   const lit=was?dim.portals.filter(function(q){return!q.glim;}):(rc&&rc.mine?portalsLoad().filter(function(q){return portalArrive(q,true);}):[]);
   lit.forEach(function(q){netSend({t:'portal',x:q.x,y:q.y,z:q.z,ax:q.ax});});
   const flat=flatEdits(),N=6000;
@@ -6131,8 +6151,8 @@ function roomCacheSave(full){
   try{localStorage.setItem(ROOM_KEY,JSON.stringify(c));}catch(e){}
   if(full&&!net.mine){
     const w=flatEdits();
-    if(w.length<400000){const g={glim:[],sky:[]};['glim','sky'].forEach(function(d){dim.room[d].forEach(function(b,i){g[d].push(i,b);});});
-      try{localStorage.setItem(ROOM_WORLD_KEY,JSON.stringify({code:net.code,layout:LAYOUT,world:w,glim:g.glim,sky:g.sky}));}catch(e){}}
+    if(w.length<400000){const g={glim:[],sky:[],deep:[]};DIM_SHARED.forEach(function(d){dim.room[d].forEach(function(b,i){g[d].push(i,b);});});
+      try{localStorage.setItem(ROOM_WORLD_KEY,JSON.stringify({code:net.code,layout:LAYOUT,world:w,glim:g.glim,sky:g.sky,deep:g.deep}));}catch(e){}}
   }
 }
 function roomCacheLoad(){try{const c=JSON.parse(localStorage.getItem(ROOM_KEY)||'null');if(c&&typeof c.code==='string'&&/^[A-Z0-9]{5}$/.test(c.code)&&Date.now()-(+c.at||0)<RC_GRACE)return c;}catch(e){}return null;}
@@ -6142,7 +6162,7 @@ function rcWorld(w){
   if(w.layout&&w.layout!==LAYOUT)applyLayout(w.layout);
   generate();edits.clear();
   for(let k=0;k+1<w.world.length;k+=2){const i=w.world[k],b=w.world[k+1];if(i>=0&&i<vox.length&&b>=0&&b<=LASTB&&!isFloorIdx(i)&&keepEdit(i,b)){vox[i]=b;wl[i]=b===B.WATER||b===B.LAVA?WMAX:0;edits.set(i,b);}}
-  ['glim','sky'].forEach(function(d){dim.room[d]=new Map();const a=Array.isArray(w[d])?w[d]:[];for(let k=0;k+1<a.length;k+=2)dim.room[d].set(a[k]|0,a[k+1]|0);});
+  DIM_SHARED.forEach(function(d){dim.room[d]=new Map();const a=Array.isArray(w[d])?w[d]:[];for(let k=0;k+1<a.length;k+=2)dim.room[d].set(a[k]|0,a[k+1]|0);});
   wakeEdits();respawn();rebuildWorld();
 }
 /* a ping every 4 s keeps us counted as here and times the round trip. It runs on a timer, not the frame loop,
@@ -6368,7 +6388,7 @@ function onNet(m){
       if(net.ownerKey)ownedSet(m.code,net.ownerKey);
       /* your sky and Glimmer builds come too, so they're the same in your room as on your own */
       seaHostSeed();
-      ['glim','sky'].forEach(function(d){const a=dimLoad(d);a.forEach(function(b,i){dim.room[d].set(i,b);});const f=[];a.forEach(function(b,i){f.push(i,b);});for(let k=0;k<f.length;k+=6000)netSend({t:'seeddim',d:d,edits:f.slice(k,k+6000)});});
+      DIM_SHARED.forEach(function(d){const a=dimLoad(d);a.forEach(function(b,i){dim.room[d].set(i,b);});const f=[];a.forEach(function(b,i){f.push(i,b);});for(let k=0;k<f.length;k+=6000)netSend({t:'seeddim',d:d,edits:f.slice(k,k+6000)});});
       /* the room starts as a copy of the host's island, lit portals and all */
       portalsLoad().forEach(function(q){if(portalArrive(q,true))netSend({t:'portal',x:q.x,y:q.y,z:q.z,ax:q.ax});});
       const flat=flatEdits(),N=6000;
@@ -6458,8 +6478,10 @@ function onNet(m){
     case 'pasted':onPasted(m);break;
     case 'portal':portalArrive(m,false);break;
     case 'portals':(Array.isArray(m.list)?m.list:[]).forEach(function(q){portalArrive(q,true);});break;
-    case 'glimsnap':{const d=m.d==='sky'?'sky':'glim',a=Array.isArray(m.edits)?m.edits:[];for(let k=0;k+1<a.length;k+=2){const i=a[k],b=a[k+1];if(i>=0&&i<vox.length&&b>=0&&b<=LASTB){dim.room[d].set(i,b);if(dim.on&&dimKind()===d)writeCell(i,b);}}dimRoomSave(d);break;}
-    case 'glimedit':{const d=m.d==='sky'?'sky':'glim',i=(m.y*D+m.z)*W+m.x;if(!(i>=0&&i<vox.length)||!(m.b>=0&&m.b<=LASTB))break;dim.room[d].set(i,m.b);if(dim.on&&dimKind()===d)writeCell(i,m.b);dimRoomSave(d);break;}
+    case 'deepsnap':m.d='deep';/* falls through: the Underdeep's builds, sent apart so older games can't take them for the Glimmer's */
+    case 'glimsnap':{const d=m.d==='sky'?'sky':m.d==='deep'?'deep':'glim',a=Array.isArray(m.edits)?m.edits:[];for(let k=0;k+1<a.length;k+=2){const i=a[k],b=a[k+1];if(i>=0&&i<vox.length&&b>=0&&b<=LASTB){dim.room[d].set(i,b);if(dim.on&&dimKind()===d)writeCell(i,b);}}dimRoomSave(d);break;}
+    case 'deepedit':m.d='deep';
+    case 'glimedit':{const d=m.d==='sky'?'sky':m.d==='deep'?'deep':'glim',i=(m.y*D+m.z)*W+m.x;if(!(i>=0&&i<vox.length)||!(m.b>=0&&m.b<=LASTB))break;dim.room[d].set(i,m.b);if(dim.on&&dimKind()===d)writeCell(i,m.b);dimRoomSave(d);break;}
     case 'seaedit':seaArrive(m);break;
     case 'seasnap':seaSnap(m);break;
     case 'pong':if(typeof m.t0==='number'&&m.t0>0)net.rtt=Math.max(0,performance.now()-m.t0);break;
@@ -9543,6 +9565,7 @@ const COMMANDS=[
   ['whatsnew','','what’s new in ISLND 2.0 (the full list is in Everything else, under What’s new)'],
   ['story','[replay n|track|tick|title|restart yes]','The Shattered Lantern: the quest log (or press L, or tap 🏮). Replay a chapter’s cutscenes, show or hide the way, call Tick, wear the Keeper title'],
   ['answer','<word>','answer the ghost’s riddle at the shipwreck (at night)'],
+  ['deep','[go | up | cavern]','the Underdeep: where the way down is and the caverns you’ve found; go down (creative), come back up, or go to a cavern you’ve found (creative)'],
   ['update','','check GitHub for an update to the game now (it checks by itself every 3 minutes, and a toast tells you when one is out)']
 ];
 function cmdAdmin(){return!inRoom()||net.host||net.admin;}
@@ -9600,7 +9623,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -10362,7 +10385,7 @@ function atcClick(e){
 function toggleMap(v){
   /* the Glimmer has no map: you find your own way there (the seas have their chart) */
   if(dim.on&&dim.kind==='sea'&&v!==false&&!mapOpen)sea.chart=true;
-  if(dim.on&&dim.kind!=='sea'&&v!==false){if(mapOpen){mapOpen=false;const e0=$('map');if(e0)e0.hidden=true;}toast('🗺️ '+(dim.kind==='sky'?'The sky has no map':'The Glimmer has no map')+'. You’ll have to find your own way.');return;}
+  if(dim.on&&dim.kind!=='sea'&&v!==false){if(mapOpen){mapOpen=false;const e0=$('map');if(e0)e0.hidden=true;}toast('🗺️ '+(dim.kind==='deep'?'The Underdeep has no map (follow the minecart lines)':dim.kind==='sky'?'The sky has no map':'The Glimmer has no map')+'. You’ll have to find your own way.');return;}
   mapOpen=v===undefined?!mapOpen:v;
   if(!mapOpen&&atcOn){atcOn=false;atcRoute=[];atcPanel();}
   const el=$('map');if(!el)return;
@@ -10667,7 +10690,7 @@ function owlTick(dt){
   const now=performance.now();
   if((owlEyes||frost)&&(now-(owlEyes||frost).t0)/1000>OWL_T)owlEnd();
   if((owlEyes||frost)&&!isOwlOwner())owlEnd();
-  nightLift.value+=((owlEyes||potOn('night')?0.75:0)-nightLift.value)*Math.min(1,dt*3);
+  nightLift.value+=((owlEyes||potOn('night')?0.75:(dim.on&&dim.kind==='deep'?0.16:0))-nightLift.value)*Math.min(1,dt*3);
   if(frost){
     /* already in the water? come up onto the ice */
     const fx=Math.floor(P.x),fz=Math.floor(P.z);
@@ -22096,6 +22119,7 @@ function arrowsTick(dt){
         dummies.forEach(function(d){if(!hit&&!d.down&&Math.hypot(d.x-a.x,d.z-a.z)<0.45&&a.y>d.y&&a.y<d.y+1.9)hit={dummy:d};});
         net.peers.forEach(function(p){if(!hit&&p.cur&&p.av&&p.av.g.visible&&Math.hypot(p.cur.x-a.x,p.cur.z-a.z)<0.45&&a.y>p.cur.y&&a.y<p.cur.y+1.9)hit={peer:p};});
         wisps.list.forEach(function(w){if(!hit&&!w.tame&&Math.hypot(w.x-a.x,w.y-a.y,w.z-a.z)<WISP_SIZE*0.55)hit={wisp:w};});
+        if(!hit&&X2.deepArrow&&X2.deepArrow(a)){if(a.knife||a.spear){a.spent=true;a.vx*=0.1;a.vz*=0.1;a.vy=Math.min(a.vy,0);continue;}gear.arrowHits=(gear.arrowHits||0)+1;scene.remove(a.m);return false;}
         if(!hit&&X2.krArrow&&X2.krArrow(a)){if(a.knife||a.spear){a.spent=true;a.vx*=0.1;a.vz*=0.1;a.vy=Math.min(a.vy,0);continue;}gear.arrowHits=(gear.arrowHits||0)+1;scene.remove(a.m);return false;}
         if(hit&&hit.wisp){wispHit(hit.wisp,a.dmg||1.5,{x:a.x-a.vx,z:a.z-a.vz});if(a.knife||a.spear){a.spent=true;a.vx*=0.1;a.vz*=0.1;a.vy=Math.min(a.vy,0);continue;}gear.arrowHits=(gear.arrowHits||0)+1;scene.remove(a.m);return false;}
         if(hit){
@@ -22218,7 +22242,7 @@ function swordAttack(){
   const now=performance.now(),sp=isSpear(id);if(now-gear.lastHit<(sp?600:420))return true;
   gear.lastHit=now;gear.swing++;gear.swingT=now;
   /* a spear reaches further than a sword */
-  const t=attackTarget(sp?SPEAR_REACH:3.4);if(!t)return!!((X2.storyMelee&&X2.storyMelee(id,dmg,sp))||(X2.krMelee&&X2.krMelee(id,dmg,sp)));
+  const t=attackTarget(sp?SPEAR_REACH:3.4);if(!t)return!!((X2.storyMelee&&X2.storyMelee(id,dmg,sp))||(X2.krMelee&&X2.krMelee(id,dmg,sp))||(X2.deepMelee&&X2.deepMelee(id,dmg,sp)));
   if(t.dummy)dummyHit(t.dummy,dmg);
   else if(t.wisp)wispHit(t.wisp,dmg,P);
   else{netSend({t:'hit',to:t.peer.id,w:ITEM_IDS.indexOf(id)});pvpHit();}
@@ -22609,7 +22633,9 @@ const GLIM_KEY='voxel-isle-glimmer',PORTAL_KEY='voxel-isle-portals',GLIM_LOOT_KE
 const GLIM={cx:176,cz:176,y:40,spawn:null,portal:null,temple:null,islands:[]};
 const dim={on:false,ov:null,ovWl:null,ovEdits:null,edits:new Map(),from:null,inT:0,travel:0,fx:null,group:null,portals:[],t:0};
 dim.portals=portalsLoad();
-dim.room={glim:new Map(),sky:new Map(),sea:new Map()};/* in a room: the room's Glimmer, sky and sea builds */
+dim.room={glim:new Map(),sky:new Map(),deep:new Map(),sea:new Map()};/* in a room: the room's Glimmer, sky, Underdeep and sea builds */
+/* the worlds whose builds a room shares cell by cell (the seas go by sector, apart) */
+const DIM_SHARED=['glim','sky','deep'];
 /* the frame of spark blocks round a 2×3 gap whose bottom-left inside cell is (x,y,z); axis 'x' runs along x */
 /* the frame is spark blocks (the teal ones) */
 const PORTAL_B=B.RSBLOCK;
@@ -22674,9 +22700,9 @@ function inPortal(f){
   return me[0]>lo[0]&&me[0]<lo[0]+2&&me[1]>lo[1]-0.1&&me[1]<lo[1]+1.1&&P.y>=f.y-0.2&&P.y<f.y+2.5;
 }
 /* ----- the sky: a second dimension of floating cloud islands, reached by a portal of cloud blocks ----- */
-function dimName(){return dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas':'the Glimmer';}
+function dimName(){return dim.kind==='deep'?'the Underdeep':dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas':'the Glimmer';}
 const SKY={cx:200,cz:200,spawn:null,portal:null};
-function dimSpawn(){return dim.kind==='sky'?SKY.spawn:dim.kind==='sea'?{x:P.x,y:SEA+2,z:P.z}:GLIM.spawn;}
+function dimSpawn(){return dim.kind==='deep'?DEEP.spawn:dim.kind==='sky'?SKY.spawn:dim.kind==='sea'?{x:P.x,y:SEA+2,z:P.z}:GLIM.spawn;}
 function skyGen(){
   vox.fill(0);wl.fill(0);
   const r=mulberry32(7741),S=function(x,y,z,b){if(x<0||z<0||x>=W||z>=D||y<1||y>=H)return;vox[(y*D+z)*W+x]=b;};
@@ -22867,11 +22893,11 @@ function glimGen(){
 }
 /* each other world's builds are saved under its own key */
 const SKY_KEY='voxel-isle-sky';
-function dimKind(){return dim.kind==='sky'?'sky':dim.kind==='sea'?'sea':'glim';}
-function dimKey(d){return d==='sky'?SKY_KEY:GLIM_KEY;}
+function dimKind(){return dim.kind==='sky'?'sky':dim.kind==='sea'?'sea':dim.kind==='deep'?'deep':'glim';}
+function dimKey(d){return d==='sky'?SKY_KEY:d==='deep'?DEEP_KEY:GLIM_KEY;}
 function dimLoad(d){const m=new Map();try{const a=JSON.parse(localStorage.getItem(dimKey(d))||'[]');for(let k=0;k+1<a.length;k+=2)m.set(a[k]|0,a[k+1]|0);}catch(e){}return m;}
 function dimWrite(d,map){const a=[];map.forEach(function(b,i){a.push(i,b);});try{localStorage.setItem(dimKey(d),JSON.stringify(a));}catch(e){}}
-const dimSaveT={glim:0,sky:0};
+const dimSaveT={glim:0,sky:0,deep:0};
 /* saves the world you're in (a moment later, so a burst of building is one save). In a room it's the room's,
    which is saved only when the room is your own island */
 function glimSave(){if(!dim.on)return;if(dim.kind==='sea'){seaSave();return;}const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=setTimeout(function(){dimSaveT[d]=0;dimWrite(d,map);},800);}
@@ -22929,6 +22955,7 @@ function glimLeave(){
 /* the Glimmer's own sky and light, put on just before each frame is drawn (after the island's day and night) */
 function glimSky(){
   if(dim.kind==='sea')return;
+  if(dim.kind==='deep'){deepSky();return;}
   if(dim.kind==='sky'){envL.value=0.95;envTint.value.set(1,1,1.05);dome.material.color.setRGB(0.55,0.8,1);scene.fog.color.setRGB(0.7,0.88,1);scene.fog.near=60;scene.fog.far=220;if(renderer)renderer.setClearColor(0x9fd8ff);return;}
   envL.value=0.72;envTint.value.set(0.92,0.8,1.08);
   dome.material.color.setRGB(0.42,0.2,0.7);scene.fog.color.setRGB(0.24,0.1,0.4);scene.fog.near=40;scene.fog.far=170;
@@ -22958,8 +22985,8 @@ function dimTick(dt){
   dimLayer(dome);dimLayer(hemiLight);dimLayer(sunLight);if(selfFig)dimLayer(selfFig.g);if(fwPts)dimLayer(fwPts);dimLayer(hl);
   arrows.list.forEach(function(a){dimLayer(a.m);});
   for(const ch of chunks){['mo','mt','mg','mw','ml'].forEach(function(k){if(ch[k])ch[k].layers.enable(1);});}
-  /* the void throws you back */
-  if(P.y<4&&playing){
+  /* the void throws you back (the Underdeep has a floor of bedrock instead) */
+  if(P.y<4&&playing&&dim.kind!=='deep'){
     const sp=dimSpawn();P.x=sp.x;P.y=sp.y+1;P.z=sp.z;P.vx=P.vy=P.vz=0;
     if(survival()){hp=Math.max(0.5,hp-1);renderHearts();try{hurtMe();}catch(e){}}
     dim.voided=(dim.voided||0)+1;toast('🌀 The void spits you back out'+(survival()?' (−1 heart).':'.'));
@@ -22970,7 +22997,7 @@ function glimRoomSwap(joining){
   if(dim.on)glimLeave();
   dim.portals.forEach(function(q){if(q.mesh){scene.remove(q.mesh);q.mesh=null;}});
   dim.portals=joining?[]:portalsLoad();
-  if(!joining){dim.room={glim:new Map(),sky:new Map(),sea:new Map()};net.seaSeed=null;}
+  if(!joining){dim.room={glim:new Map(),sky:new Map(),deep:new Map(),sea:new Map()};net.seaSeed=null;}
 }
 /* ---------- the French island (in the Glimmer) ----------
    A little school on a pink island next to the Glimmer's main one. E at the lectern starts a quiz on the
@@ -23557,8 +23584,8 @@ function wispTick(dt){
   const now=performance.now(),night=envDark();
   /* spawning: now and then on the island, far more often in the Glimmer */
   wisps.spawnT-=dt;
-  if(wisps.auto&&wisps.spawnT<=0){
-    const wildDim=dim.on&&dim.kind!=='sea';
+  if(wisps.auto&&wisps.spawnT<=0&&!(dim.on&&dim.kind==='deep')){
+    const wildDim=dim.on&&dim.kind!=='sea'&&dim.kind!=='deep';
     wisps.spawnT=wildDim?0.8:4;
     const near=wisps.list.filter(function(w){return!w.tame&&!w.nest;}).length,cap=wildDim?10:3;
     if(near<cap&&Math.random()<(wildDim?0.85:0.25)){
@@ -23631,8 +23658,8 @@ function x2Hint(h){
   return null;
 }
 function x2Tick(dt){for(let i=0;i<X2.tick.length;i++){try{X2.tick[i](dt);}catch(e){if(!X2.tick[i].bad){X2.tick[i].bad=1;console.error(e);}}}}
-/* which world you're in, as the other players see it: h the island, g the Glimmer, k the sky, s0-s24 a sea sector */
-function myWorld(){return!dim.on?'h':dim.kind==='sky'?'k':dim.kind==='sea'?'s'+sea.s:'g';}
+/* which world you're in, as the other players see it: h the island, g the Glimmer, k the sky, d the Underdeep, s0-s24 a sea sector */
+function myWorld(){return!dim.on?'h':dim.kind==='sky'?'k':dim.kind==='sea'?'s'+sea.s:dim.kind==='deep'?'d':'g';}
 /* is someone (their last position message) in another world from you? Older players only say island or not */
 function peerAway(t){if(!t)return false;if(typeof t.wd==='string'&&t.wd)return t.wd!==myWorld();return((t.dm|0)===1)!==dim.on;}
 
@@ -27255,6 +27282,7 @@ const WN=[
   ['⚡','Spark 2.0','Gates, counters, comparators, randomisers, speakers, TNT launchers, droppers and chips. /sparktest'],
   ['🌱','Island life','Farming, cooking, a night market, dock jobs, and houses with furniture and a guestbook. /farm'],
   ['🏮','The Shattered Lantern','The island’s own story, in eight chapters, with Tick, Rook and Baron Vex. Press L or /story'],
+  ['⛏️','The Underdeep','A deep cave layer under the island: ore tiers, glowing caverns, cave creatures and a minecart network. /deep'],
   ['🚀','Smoother','The island draws faster, and Settings has render distance and particles.']
 ];
 const WN_LOG=[
@@ -27264,6 +27292,7 @@ const WN_LOG=[
   ['Spark 2.0',['Spark gates: AND, OR, XOR, counter, comparator and randomiser.','Speakers, TNT launchers, droppers and chips. Right click a part to change it.','/sparktest builds a showroom of every part.']],
   ['Island life',['Farming with a hoe and a watering can: six crops, seasons, pigeons and scarecrows.','The stove cooks eight dishes, each with a boost.','The night market, the dock noticeboard’s daily jobs, and your bed as your house (/visit).']],
   ['The Shattered Lantern',['Eight chapters: the ghost’s riddles, Mapa, Skipper Kelp, Tick, Rook, the Kraken, Baron Vex and his Vex-Titan.','The quest log (L), a way-finding arrow, the map marker and cutscenes (/story replay).','Rewards: the Keeper’s Lantern, coat and title, and a fully upgraded Tick.']],
+  ['The Underdeep',['A deep cave layer under the island, down the mine lift by the north-west woods (or dig to the bedrock and press E).','Ores in tiers by depth, with moonstone (the new enchanting ore) and fossil stone at the bottom.','Six glowing caverns, six minecart lines from Deep Station, rockmites, gemcrabs and glowmoths, and Old Pip.']],
   ['Polish',['This page, and the What’s new card.','Particles setting (high, medium or low), and the render distance.','Badges for Spark 2.0, and The Deep & Beyond for a badge in every part of 2.0.']]
 ];
 function wnSeen(){try{return localStorage.getItem(WN_KEY)===WN_VER;}catch(e){return true;}}
@@ -27401,6 +27430,561 @@ if(window.__isle)window.__isle.upd={
   base:function(v){UPD.base=v;return UPD.base;}
 };
 /* ============ end of the update check ============ */
+/* ====================== the Underdeep (2.0) ======================
+   A deep cave layer under the island: its own world, like the Glimmer and the sky. The way down is the mine
+   lift by the north-west woods (E rides it down), or dig to the bedrock anywhere on the island and press E on it.
+   - The rock: stone near the top, deepslate lower down, granite and basalt in patches, and ores in tiers by depth:
+     coal and copper near the top, iron and gold in the middle, diamonds and moonstone (the new enchanting ore,
+     which glows) right at the bottom. Fossil stone turns up in the middle layers and gives a fossil when mined.
+     Winding natural caves run through it all, and lava lies in the very lowest of them.
+   - Six great glowing caverns: the Glowcap Grotto (giant glowing mushrooms), the Crystal Hollow (crystals and ice
+     lamps), the Sunless Sea (a glowing underground lake), the Fossil Gallery (a great skeleton, and fossils in the
+     walls), the Ember Deep (a lava lake) and the Moonwell (walls of moonstone round a still pool). Finding them all
+     earns the Spelunker badge.
+   - The mine-cart network: Deep Station, where the lift comes down, has six lines, one to each cavern. E on the
+     rails gets you in a cart and W gives it a push; the powered rails do the rest, there and back.
+   - Cave creatures: rockmites (in survival they chase you and bite), gemcrabs (shy; catch one and it may drop a
+     gem) and glowmoths (harmless lights that drift about the caverns). Swords, spears, arrows and knives hit them.
+   - Old Pip, a burrowing owl in a miner's helmet, keeps the station and has tips.
+   - What you build or dig down there is saved, like the Glimmer's; in a room the Underdeep is shared.
+   /deep says where the way down is and lists the caverns you've found; /deep go goes down in creative,
+   /deep up comes back up; /deep <cavern> takes you to a cavern you've found (creative) */
+const DEEP_KEY='voxel-isle-deep',DEEP_LOG_KEY='voxel-isle-deep-log';
+const DEEP={cx:176,cz:176,R:112,HY:30,top:48,seed:90917,spawn:null,lift:null,pip:null,isl:null,islLay:null,lines:[]};
+const DEEP_CAVES=[
+  {id:'grotto',name:'Glowcap Grotto',icon:'🍄',x:176,z:104,y:30,rx:17,rz:15,ry:9,start:[174,170],legs:[['z',114]],
+    fact:'Glowcaps light the whole cavern. The biggest are taller than a house.'},
+  {id:'crystal',name:'Crystal Hollow',icon:'💎',x:232,z:118,y:12,rx:15,rz:14,ry:10,start:[179,170],legs:[['z',118],['x',223]],
+    fact:'Crystals grow out of every wall here, and diamonds hide among them.'},
+  {id:'sea',name:'Sunless Sea',icon:'🌊',x:250,z:176,y:22,rx:18,rz:16,ry:9,start:[182,176],legs:[['x',238]],
+    fact:'A lake that has never seen the sun, lit from below by glowcaps.'},
+  {id:'fossil',name:'Fossil Gallery',icon:'🦴',x:176,z:248,y:20,rx:16,rz:15,ry:10,start:[178,182],legs:[['z',238]],
+    fact:'A great sea-dragon lies here in stone. Its smaller cousins are in the walls.'},
+  {id:'ember',name:'Ember Deep',icon:'🔥',x:116,z:236,y:6,rx:16,rz:15,ry:9,start:[173,182],legs:[['z',236],['x',130]],
+    fact:'The deepest cavern: a lake of lava, walls of basalt and veins of gold.'},
+  {id:'moon',name:'Moonwell',icon:'🌙',x:104,z:176,y:8,rx:15,rz:15,ry:9,start:[170,176],legs:[['x',113]],
+    fact:'Moonstone glows in every wall round the still pool of the Moonwell.'}
+];
+DEEP_CAVES.forEach(function(c,k){c.seed=9200+k*17;});
+/* fossils: what fossil stone gives (the rarer, the bigger the find) */
+const FOSSILS=[['ammonite','Ammonite','🐚',30],['trilobite','Trilobite','🪲',24],['fern','Fossil fern','🌿',22],['tooth','Raptor tooth','🦷',12],
+  ['amber','Amber drop','🟠',9],['claw','Great claw','🦴',8],['egg','Fossil egg','🥚',5],['skull','Sea-dragon skull','💀',3]];
+FOSSILS.forEach(function(f){ITEM_INFO['fossil_'+f[0]]={n:f[1],i:f[2]};});
+ITEM_INFO.moonstone={n:'Moonstone',i:'💠'};
+function fossilRoll(){let tot=0;FOSSILS.forEach(function(f){tot+=f[3];});let r=Math.random()*tot;for(let i=0;i<FOSSILS.length;i++){r-=FOSSILS[i][3];if(r<0)return'fossil_'+FOSSILS[i][0];}return'fossil_ammonite';}
+const DEEP_MOBS={
+  mite:{name:'Rockmite',hp:4,sp:2.4,fact:'Rockmites chew through stone. In survival they’ll have a go at you too.'},
+  crab:{name:'Gemcrab',hp:3,sp:2.6,fact:'Gemcrabs grow gems in their shells. They’re very shy.'},
+  moth:{name:'Glowmoth',hp:99,sp:1.6,fly:true,fact:'Glowmoths drift towards the brightest light they can find.'}
+};
+const deepLog=(function(){let o=null;try{o=JSON.parse(localStorage.getItem(DEEP_LOG_KEY)||'null');}catch(e){o=null;}o=o&&typeof o==='object'?o:{};
+  return{caves:o.caves&&typeof o.caves==='object'?o.caves:{},met:o.met&&typeof o.met==='object'?o.met:{},trips:o.trips|0,kills:o.kills|0,pip:o.pip|0};})();
+function deepLogSave(){try{localStorage.setItem(DEEP_LOG_KEY,JSON.stringify(deepLog));}catch(e){}}
+const ud={mobs:[],spawnT:2,seq:0,isl:null,hub:null,chkT:0,rides:0};
+ACH.push(['underdeep','Into the deep','Ride the lift down into the Underdeep.','The Underdeep'],
+  ['spelunker','Spelunker','Find all six great caverns of the Underdeep.','The Underdeep'],
+  ['moonstruck','Moonstruck','Mine some moonstone.','The Underdeep'],
+  ['fossilfind','Fossil hunter','Dig a fossil out of fossil stone.','The Underdeep'],
+  ['mitebane','Mite-bane','Beat ten rockmites.','The Underdeep']);
+function deepFoundN(){return DEEP_CAVES.filter(function(c){return deepLog.caves[c.id];}).length;}
+
+/* ----- making it ----- */
+function deepGen(){
+  vox.fill(0);wl.fill(0);
+  const r=mulberry32(DEEP.seed),cx=DEEP.cx,cz=DEEP.cz,R=DEEP.R,TOP=DEEP.top,HY=DEEP.HY;
+  const S=function(x,y,z,b){if(x<1||z<1||x>=W-1||z>=D-1||y<1||y>=TOP)return;const i=(y*D+z)*W+x;vox[i]=b;wl[i]=b===B.WATER||b===B.LAVA?WMAX:0;};
+  const G=function(x,y,z){if(x<0||z<0||x>=W||z>=D||y<0||y>=H)return B.BEDROCK;return vox[(y*D+z)*W+x];};
+  const rock=function(b){return b===B.STONE||b===B.DEEP||b===B.GRANITE||b===B.BASALT;};
+  const inR=function(x,z){return Math.hypot(x-cx,z-cz)<R;};
+  /* the rock: stone above, deepslate below (the line between wanders), granite and basalt in patches */
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){
+    const u=x/W,v=z/D,line=15+Math.floor(pf(u,v,9101)*9),gra=pf(u,v,9111)>0.6,bas=pf(u,v,9121)>0.62;
+    for(let y=0;y<=TOP;y++){const band=((y+(x>>2)+(z>>2))%6)<3;vox[(y*D+z)*W+x]=y===0||y===TOP?B.BEDROCK:(y<line?(bas&&band?B.BASALT:B.DEEP):(gra&&band?B.GRANITE:B.STONE));}
+  }
+  /* ores in tiers by depth, and fossil stone in the middle layers */
+  const vein=function(b,n,y0,y1,s0,s1){
+    for(let k=0;k<n;k++){
+      let x=Math.floor(cx+(r()*2-1)*R),z=Math.floor(cz+(r()*2-1)*R),y=y0+Math.floor(r()*(y1-y0+1));
+      if(!inR(x,z))continue;
+      const m=s0+Math.floor(r()*(s1-s0+1));
+      for(let q=0;q<m;q++){if(rock(G(x,y,z)))S(x,y,z,b);const d=Math.floor(r()*6);if(d===0)x++;else if(d===1)x--;else if(d===2)z++;else if(d===3)z--;else if(d===4)y=Math.min(y1,y+1);else y=Math.max(y0,y-1);}
+    }
+  };
+  vein(B.COAL,900,28,46,4,9);vein(B.COPPER,700,22,44,3,7);vein(B.IRON,620,8,34,3,6);vein(B.GOLD,260,3,22,2,5);
+  vein(B.CRYSTAL,170,2,13,1,4);vein(B.MOONORE,240,2,16,2,5);vein(B.FOSSIL,280,6,30,1,3);
+  const carve=function(x,y,z,rr){
+    const k=Math.ceil(rr);
+    for(let dy=-k;dy<=k;dy++)for(let dz=-k;dz<=k;dz++)for(let dx=-k;dx<=k;dx++){
+      if(dx*dx+dy*dy*1.6+dz*dz>rr*rr)continue;
+      const X=Math.floor(x+dx),Y=Math.floor(y+dy),Z=Math.floor(z+dz);
+      if(Y<1||Y>=TOP-1)continue;S(X,Y,Z,0);
+    }
+  };
+  /* the winding natural caves (none through the station) */
+  for(let k=0;k<72;k++){
+    let x=cx+(r()*2-1)*R*0.85,z=cz+(r()*2-1)*R*0.85,y=5+r()*36,a=r()*6.283,p=(r()-0.5)*0.4;
+    const len=50+r()*110,rad=1.3+r()*1.3;
+    for(let t=0;t<len;t++){
+      a+=(r()-0.5)*0.5;p=p*0.9+(r()-0.5)*0.16;
+      x+=Math.cos(a);z+=Math.sin(a);y=Math.max(3,Math.min(42,y+p*1.2));
+      if(!inR(x,z)||Math.hypot(x-cx,z-cz)>R-5)break;
+      if(Math.abs(x-cx)<16&&Math.abs(z-cz)<16)continue;
+      carve(x,y,z,rad*(0.8+0.4*Math.sin(t*0.2)));
+    }
+  }
+  /* lava in the very lowest of them */
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){if(!inR(x,z))continue;for(let y=1;y<=3;y++){const i=(y*D+z)*W+x;if(vox[i]===0){vox[i]=B.LAVA;wl[i]=WMAX;}}}
+  /* the great caverns: a flat floor and a dome of a roof */
+  DEEP_CAVES.forEach(function(c){
+    const rc=mulberry32(c.seed);
+    for(let z=c.z-c.rz-2;z<=c.z+c.rz+2;z++)for(let x=c.x-c.rx-2;x<=c.x+c.rx+2;x++){
+      const dx=(x-c.x)/c.rx,dz=(z-c.z)/c.rz,h=dx*dx+dz*dz,n=ihash(x>>1,z>>1,c.seed)*0.16;
+      if(h>=1-n)continue;
+      const top=c.y+Math.round(c.ry*1.7*Math.sqrt(Math.max(0,1-h)))+1;
+      if(top-c.y<2)continue;
+      for(let y=c.y;y<=top;y++)S(x,y,z,0);
+      S(x,c.y-1,z,G(x,c.y-1,z)===0||G(x,c.y-1,z)===B.LAVA?B.DEEP:G(x,c.y-1,z));/* a floor, even over the caves below */
+    }
+    deepDecor(c,rc,S,G);
+  });
+  /* the lines: a tunnel from the station to each cavern, with rails, powered rails, props and lamps */
+  DEEP.lines=[];
+  DEEP_CAVES.forEach(function(c){
+    const path=[];let x=c.start[0],z=c.start[1];
+    c.legs.forEach(function(lg,li){
+      const ax=lg[0],to=lg[1];
+      let guard=0;
+      const step=function(){const cur=ax==='x'?x:z,d=Math.sign(to-cur);if(ax==='x')x+=d;else z+=d;};
+      if(li===0)path.push({x:x,z:z,ax:ax,leg:0});
+      while((ax==='x'?x:z)!==to&&guard++<400){step();path.push({x:x,z:z,ax:ax,leg:li});}
+    });
+    /* heights: flat out of the station, then down (or up) a block per step to the cavern's floor */
+    let y=HY;
+    path.forEach(function(q,k){if(k>=6&&q.leg===0&&y!==c.y)y+=Math.sign(c.y-y);if(q.leg>0)y=c.y;q.y=y;});
+    path.forEach(function(q,k){
+      const pxz=q.ax==='x'?[0,1]:[1,0];
+      for(let w=-1;w<=1;w++){
+        const X=q.x+pxz[0]*w,Z=q.z+pxz[1]*w;
+        for(let h=0;h<=3;h++)S(X,q.y+h,Z,0);
+        /* on a slope the cells beside need room above the step down too */
+        if(k>0&&path[k-1].y>q.y)S(X,q.y+4,Z,0);
+        S(X,q.y-1,Z,B.PLANKS);
+      }
+      const powered=k%3===1;
+      S(q.x,q.y,q.z,powered?B.PRAIL:B.RAIL);if(powered)S(q.x,q.y-1,q.z,B.RSBLOCK);
+      /* props every 8 on the flat, with a lamp between */
+      const flat=(k===0||path[k-1].y===q.y)&&(k===path.length-1||path[k+1].y===q.y);
+      if(flat&&k%8===4&&k>2){
+        for(const w of[-2,2]){const X=q.x+pxz[0]*w,Z=q.z+pxz[1]*w;for(let h=0;h<=2;h++)S(X,q.y+h,Z,B.LOG);}
+        for(let w=-2;w<=2;w++)S(q.x+pxz[0]*w,q.y+3,q.z+pxz[1]*w,B.PLANKS);
+      }
+      if(k%8===0&&k>0){const X=q.x+pxz[0]*2,Z=q.z+pxz[1]*2;S(X,q.y+2,Z,B.LAMP);}
+    });
+    const e=path[path.length-1];
+    /* the buffer at the end of the line, and a lamp post */
+    const last=path[path.length-2]||e,dx=Math.sign(e.x-last.x),dz=Math.sign(e.z-last.z);
+    S(e.x+dx,e.y,e.z+dz,B.LOG);S(e.x+dx,e.y+1,e.z+dz,B.LAMP);
+    DEEP.lines.push({id:c.id,start:{x:path[0].x,y:path[0].y,z:path[0].z},end:{x:e.x,y:e.y,z:e.z},n:path.length});
+  });
+  /* Deep Station: a timbered hall where the lift comes down, the six lines leaving from its sides */
+  for(let z=cz-8;z<=cz+8;z++)for(let x=cx-8;x<=cx+8;x++){
+    for(let y=HY;y<=HY+5;y++){const i=(y*D+z)*W+x;if(!isRail(vox[i]))S(x,y,z,0);}
+    const fi=((HY-1)*D+z)*W+x;if(vox[fi]!==B.RSBLOCK)S(x,HY-1,z,B.PLANKS);
+    if((x-cx)%4===0&&Math.abs(z-cz)<=8)S(x,HY+5,z,B.PLANKS);
+  }
+  for(const sx of[-9,9])for(const sz of[-9,9])for(let y=HY;y<=HY+5;y++)S(cx+sx,y,cz+sz,B.LOG);
+  for(const o of[[-9,-6],[-9,6],[9,-6],[9,6],[-6,-9],[6,-9],[-6,9],[6,9]])S(cx+o[0],HY+3,cz+o[1],B.LAMP);
+  for(const o of[[-6,-6],[6,-6],[-6,6],[6,6]])S(cx+o[0],HY+5,cz+o[1],B.LAMP);
+  DEEP.spawn={x:cx+0.5,y:HY,z:cz+3.5};
+  DEEP.lift={x:cx+0.5,y:HY,z:cz+0.5};
+  DEEP.pip={x:cx-4.5,y:HY,z:cz+4.5};
+  /* the roof of the world, so nothing above it is lit by the sky */
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){vox[(TOP*D+z)*W+x]=B.BEDROCK;vox[z*W+x]=B.BEDROCK;}
+}
+/* each cavern's own look */
+function deepDecor(c,r,S,G){
+  const air=function(x,y,z){return G(x,y,z)===0;};
+  const inC=function(x,z,k){const dx=(x-c.x)/c.rx,dz=(z-c.z)/c.rz;return dx*dx+dz*dz<(k||1);};
+  /* the walls and roof: rock cells beside the cavern's air */
+  const walls=[];
+  for(let z=c.z-c.rz-3;z<=c.z+c.rz+3;z++)for(let x=c.x-c.rx-3;x<=c.x+c.rx+3;x++)for(let y=c.y;y<=c.y+c.ry*2+3;y++){
+    const b=G(x,y,z);if(!b||b===B.WATER||b===B.LAVA)continue;
+    if(air(x+1,y,z)||air(x-1,y,z)||air(x,y,z+1)||air(x,y,z-1)||air(x,y-1,z))walls.push([x,y,z]);
+  }
+  const floor=[];
+  for(let z=c.z-c.rz;z<=c.z+c.rz;z++)for(let x=c.x-c.rx;x<=c.x+c.rx;x++)if(inC(x,z,0.9)&&air(x,c.y,z)&&air(x,c.y+1,z))floor.push([x,z]);
+  const W2=function(p,b){S(p[0],p[1],p[2],b);};
+  if(c.id==='grotto'){
+    floor.forEach(function(f){S(f[0],c.y-1,f[1],B.MYCEL);});
+    walls.forEach(function(p){const q=r();if(q<0.05)W2(p,B.GLOWCAP);});
+    floor.forEach(function(f){if(r()<0.05)S(f[0],c.y,f[1],B.GLOWCAP);});
+    /* giant mushrooms */
+    for(let k=0;k<9;k++){const f=floor[Math.floor(r()*floor.length)];if(!f||!inC(f[0],f[1],0.55))continue;
+      const h=4+Math.floor(r()*4),cr=2+Math.floor(r()*2),glow=r()<0.6;
+      for(let y=0;y<h;y++)S(f[0],c.y+y,f[1],B.MSTEM);
+      for(let dx=-cr;dx<=cr;dx++)for(let dz=-cr;dz<=cr;dz++){const d=Math.hypot(dx,dz);if(d>cr+0.3)continue;S(f[0]+dx,c.y+h,f[1]+dz,glow?B.GLOWCAP:B.MCAP);if(d>cr-0.8)S(f[0]+dx,c.y+h-1,f[1]+dz,glow?B.GLOWCAP:B.MCAP);}
+    }
+  }else if(c.id==='crystal'){
+    walls.forEach(function(p){const q=r();if(q<0.08)W2(p,B.CRYSTAL);else if(q<0.11)W2(p,B.ICELAMP);else if(q<0.25)W2(p,B.MARBLE);});
+    floor.forEach(function(f){if(r()<0.035){const h=1+Math.floor(r()*4);for(let y=0;y<h;y++)S(f[0],c.y+y,f[1],B.CRYSTAL);}});
+  }else if(c.id==='sea'){
+    /* a basin three deep in the middle, filled to the brim; glowcaps light it from below */
+    for(let z=c.z-c.rz;z<=c.z+c.rz;z++)for(let x=c.x-c.rx;x<=c.x+c.rx;x++){
+      if(inC(x,z,0.5)){S(x,c.y-5,z,r()<0.3?B.GLOWCAP:B.SAND);for(let y=c.y-4;y<=c.y-1;y++)S(x,y,z,B.WATER);}
+      else if(inC(x,z,0.9)&&air(x,c.y,z))S(x,c.y-1,z,B.SAND);
+    }
+    for(let k=0;k<4;k++){const a=r()*6.28,d=r()*0.4,x=Math.round(c.x+Math.cos(a)*c.rx*d),z=Math.round(c.z+Math.sin(a)*c.rz*d);
+      for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){for(let y=c.y-4;y<=c.y-1;y++)S(x+dx,y,z+dz,B.MYCEL);if(r()<0.5)S(x+dx,c.y,z+dz,B.GLOWCAP);}}
+    walls.forEach(function(p){if(r()<0.035)W2(p,B.GLOWCAP);});
+  }else if(c.id==='fossil'){
+    walls.forEach(function(p){const q=r();if(q<0.1)W2(p,B.FOSSIL);else if(q<0.13)W2(p,B.GRAVEL);});
+    floor.forEach(function(f){if(r()<0.25)S(f[0],c.y-1,f[1],B.GRAVEL);});
+    /* the great sea-dragon: spine, ribs, skull and tail, in bone-white marble */
+    const sx=c.x,sz=c.z+4,y0=c.y,bone=B.MARBLE;
+    for(let x=sx-6;x<=sx+6;x++)S(x,y0+4,sz,bone);
+    for(let x=sx-5;x<=sx+5;x+=2)for(const s of[-1,1]){S(x,y0+4,sz+s,bone);S(x,y0+3,sz+2*s,bone);S(x,y0+2,sz+3*s,bone);S(x,y0+1,sz+3*s,bone);S(x,y0,sz+3*s,bone);}
+    for(let dx=0;dx<3;dx++)for(let dy=0;dy<3;dy++)for(let dz=-1;dz<=1;dz++)S(sx+7+dx,y0+2+dy,sz+dz,bone);
+    S(sx+8,y0+3,sz-1,0);S(sx+8,y0+3,sz+1,0);for(let dx=0;dx<3;dx++)S(sx+10+dx,y0+2,sz,bone);
+    for(let k=1;k<=6;k++)S(sx-6-k,Math.max(y0,y0+4-Math.ceil(k/2)),sz,bone);
+    for(const o of[[-9,-5],[9,-5],[-9,9],[9,9]]){for(let y=0;y<3;y++)S(c.x+o[0],c.y+y,c.z+o[1],B.LOG);S(c.x+o[0],c.y+3,c.z+o[1],B.LAMP);}
+  }else if(c.id==='ember'){
+    for(let z=c.z-c.rz;z<=c.z+c.rz;z++)for(let x=c.x-c.rx;x<=c.x+c.rx;x++){
+      if(inC(x,z,0.42)){S(x,c.y-3,z,B.MAGMA);S(x,c.y-2,z,B.LAVA);S(x,c.y-1,z,B.LAVA);}
+      else if(inC(x,z,0.58)&&air(x,c.y,z))S(x,c.y-1,z,B.MAGMA);
+      else if(inC(x,z,0.9)&&air(x,c.y,z))S(x,c.y-1,z,r()<0.5?B.BASALT:B.OBSIDIAN);
+    }
+    walls.forEach(function(p){const q=r();if(q<0.05)W2(p,B.GOLD);else if(q<0.1)W2(p,B.OBSIDIAN);else if(q<0.16)W2(p,B.MAGMA);else if(q<0.7)W2(p,B.BASALT);});
+  }else if(c.id==='moon'){
+    walls.forEach(function(p){const q=r();if(q<0.12)W2(p,B.MOONORE);else if(q<0.14)W2(p,B.ICELAMP);});
+    /* the well: a still pool in a ring of marble, four lamp pillars round it */
+    for(let dz=-4;dz<=4;dz++)for(let dx=-4;dx<=4;dx++){const d=Math.hypot(dx,dz);
+      if(d<=2.6){S(c.x+dx,c.y-3,c.z+dz,B.ICELAMP);S(c.x+dx,c.y-2,c.z+dz,B.WATER);S(c.x+dx,c.y-1,c.z+dz,B.WATER);}
+      else if(d<=4.2)S(c.x+dx,c.y-1,c.z+dz,B.MARBLE);}
+    for(const o of[[-6,-6],[6,-6],[-6,6],[6,6]]){for(let y=0;y<3;y++)S(c.x+o[0],c.y+y,c.z+o[1],B.MARBLE);S(c.x+o[0],c.y+3,c.z+o[1],B.ICELAMP);}
+  }
+}
+function deepSky(){
+  envL.value=0.5;envTint.value.set(0.85,0.9,1.1);
+  dome.material.color.setRGB(0.03,0.035,0.05);scene.fog.color.setRGB(0.03,0.04,0.065);scene.fog.near=16;scene.fog.far=100;
+  if(renderer)renderer.setClearColor(0x080a10);
+}
+
+/* ----- the way down and back up ----- */
+function deepIslSpot(){
+  if(DEEP.isl&&DEEP.islLay===LAYOUT)return DEEP.isl;
+  if(!ready||dim.on||!origHt)return DEEP.isl;
+  DEEP.isl=stSpot(58,52,22);DEEP.islLay=LAYOUT;
+  if(ud.isl){scene.remove(ud.isl);ud.isl=null;}
+  return DEEP.isl;
+}
+function deepEnter(from){
+  if(dim.on)return false;
+  moveLeaveAll();if(P.fly&&survival())P.fly=false;
+  const s=deepIslSpot();
+  dim.from=from||(s?{x:s.x+2.2,y:s.y+0.1,z:s.z+0.5}:{x:FX+0.5,y:FIELD_Y,z:FZ+0.5});
+  dim.ov=vox.slice();dim.ovWl=wl.slice();dim.ovEdits=new Map(edits);
+  saveNow();
+  dim.kind='deep';dim.edits=inRoom()?dim.room.deep:dimLoad('deep');
+  deepGen();
+  dim.edits.forEach(function(b,i){if(i>=0&&i<vox.length){vox[i]=b;wl[i]=b===B.WATER||b===B.LAVA?WMAX:0;}});
+  dim.on=true;dim.inT=0;dim.trips=(dim.trips||0)+1;
+  P.x=DEEP.spawn.x;P.y=DEEP.spawn.y;P.z=DEEP.spawn.z;P.vx=P.vy=P.vz=0;P.yaw=0;P.pitch=0;
+  camera.layers.set(1);
+  ud.spawnT=3;
+  worldSwapped();travelShow('⛏️ Down the shaft into the Underdeep…');
+  toast('⛏️ The Underdeep! Six minecart lines leave Deep Station, one to each great cavern. The lift goes back up.',6000);
+  deepLog.trips++;deepLogSave();achieve('underdeep');
+  return true;
+}
+function deepLeave(quiet){
+  if(!dim.on||dim.kind!=='deep')return false;
+  if(cart.on)cartLeave();
+  glimLeave();
+  if(!quiet)toast('⛏️ Up the lift and back on the island.');
+  return true;
+}
+/* dug down to the bedrock on the island: standing on it */
+function deepOnBedrock(){
+  if(dim.on||!playing||dead)return false;
+  return P.y<4&&get(Math.floor(P.x),Math.floor(P.y-0.5),Math.floor(P.z))===B.BEDROCK;
+}
+
+/* ----- the models: the headframe over the shaft on the island, the lift and Old Pip at the station ----- */
+function deepHeadModel(){
+  const g=new THREE.Group(),wood=lam(0x8a5a32),dark=lam(0x4e3420),iron=lam(0x6c737c),hole=new THREE.MeshBasicMaterial({color:0x07080c});
+  boxM(g,2.2,0.05,2.2,0,0.03,0,hole);
+  [[0,-1.25,2.7,0.3],[0,1.25,2.7,0.3],[-1.25,0,0.3,2.2],[1.25,0,0.3,2.2]].forEach(function(q){boxM(g,q[2],0.3,q[3],q[0],0.15,q[1],dark);});
+  [[-1.2,-1.2],[1.2,-1.2],[-1.2,1.2],[1.2,1.2]].forEach(function(q){const p=boxM(g,0.24,4.8,0.24,q[0]*0.8,2.4,q[1]*0.8,wood);p.rotation.z=q[0]*0.05;p.rotation.x=-q[1]*0.05;});
+  boxM(g,2.4,0.24,0.24,0,4.75,-1,wood);boxM(g,2.4,0.24,0.24,0,4.75,1,wood);boxM(g,0.24,0.24,2.2,0,4.85,0,wood);
+  boxM(g,2.2,0.16,0.16,0,2.4,-1,dark);boxM(g,2.2,0.16,0.16,0,2.4,1,dark);
+  const wh=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.75,0.14,16).rotateZ(Math.PI/2),iron);wh.position.set(0,5.25,0);g.add(wh);
+  boxM(g,0.04,4.4,0.04,0.7,3.0,0,lam(0xd8c8a0));
+  const cage=new THREE.Group();g.add(cage);boxM(cage,1.4,0.1,1.4,0,0.8,0,dark);[[-0.65,-0.65],[0.65,-0.65],[-0.65,0.65],[0.65,0.65]].forEach(function(q){boxM(cage,0.08,1.6,0.08,q[0],1.6,q[1],iron);});boxM(cage,1.4,0.08,1.4,0,2.4,0,iron);
+  const lamp=boxM(g,0.3,0.36,0.3,1.45,3.2,0,lam(0xffd45e,{emissive:0xffb020,emissiveIntensity:0.9}));lamp.userData.glow=true;
+  const lb=makeLabel('⛏️ The Underdeep');lb.position.set(0,6.4,0);lb.scale.set(3,0.75,1);g.add(lb);
+  g.userData.wheel=wh;g.userData.cage=cage;
+  return g;
+}
+function deepLiftModel(){
+  const g=new THREE.Group(),wood=lam(0x8a5a32),iron=lam(0x6c737c),dark=lam(0x4e3420);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){boxM(g,0.22,5,0.22,q[0],2.5,q[1],wood);});
+  boxM(g,2.4,0.2,0.2,0,4.9,-1,wood);boxM(g,2.4,0.2,0.2,0,4.9,1,wood);
+  boxM(g,1.6,0.1,1.6,0,0.05,0,dark);
+  [[-0.75,-0.75],[0.75,-0.75],[-0.75,0.75],[0.75,0.75]].forEach(function(q){boxM(g,0.07,2.2,0.07,q[0],1.15,q[1],iron);});boxM(g,1.6,0.08,1.6,0,2.25,0,iron);
+  boxM(g,0.05,2.7,0.05,0,3.6,0,lam(0xd8c8a0));
+  const lever=boxM(g,0.08,0.6,0.08,0.95,0.9,0.95,iron);lever.rotation.z=0.4;
+  const lb=makeLabel('⬆️ Lift to the island');lb.position.set(0,3.6,0);lb.scale.set(2.8,0.7,1);g.add(lb);
+  return g;
+}
+function pipModel(){
+  const g=new THREE.Group(),b=new THREE.Group();g.add(b);
+  const brown=lam(0x9a6a3e),cream=lam(0xf2e2bc),eye=lam(0x14202a),ring=lam(0xffd45e),beak=lam(0xe0a030),hat=lam(0xf2c230),lamp=lam(0xfff4c0,{emissive:0xffe080,emissiveIntensity:1});
+  boxM(b,0.56,0.62,0.5,0,0.5,0,brown);boxM(b,0.42,0.46,0.06,0,0.48,-0.25,cream);boxM(b,0.52,0.42,0.46,0,1.0,0,brown);
+  [-0.12,0.12].forEach(function(x){boxM(b,0.16,0.16,0.04,x,1.04,-0.24,ring);boxM(b,0.08,0.08,0.04,x,1.04,-0.26,eye);});
+  boxM(b,0.08,0.1,0.08,0,0.92,-0.27,beak);
+  boxM(b,0.6,0.14,0.56,0,1.28,0,hat);boxM(b,0.4,0.16,0.4,0,1.4,0,hat);boxM(b,0.14,0.12,0.06,0,1.3,-0.3,lamp);
+  [-0.12,0.12].forEach(function(x){boxM(b,0.08,0.3,0.08,x,0.12,-0.02,lam(0xb08040));});
+  g.userData.body=b;
+  const pk=boxM(g,0.06,0.7,0.06,0.36,0.7,-0.05,lam(0x8a5a32));pk.rotation.z=-0.3;boxM(g,0.36,0.08,0.08,0.44,1.06,-0.05,lam(0x6c737c));
+  return g;
+}
+function deepMobModel(kind){
+  const g=new THREE.Group(),b=new THREE.Group();g.add(b);const parts={mats:[]};
+  const M=function(c,o){const m=lam(c,o);m.userData.e0=m.emissive?m.emissive.clone():null;parts.mats.push(m);return m;};
+  if(kind==='mite'){
+    const st=M(0x6e6a66),dk=M(0x48444a),eye=M(0xff8a2a,{emissive:0xff6a00,emissiveIntensity:1});
+    boxM(b,0.62,0.34,0.72,0,0.3,0,st);boxM(b,0.5,0.22,0.5,0,0.5,0.06,dk);boxM(b,0.4,0.26,0.24,0,0.3,-0.44,st);
+    [-0.1,0.1].forEach(function(x){boxM(b,0.08,0.08,0.03,x,0.34,-0.57,eye);});
+    parts.legs=[];[-0.24,0,0.24].forEach(function(z){[-1,1].forEach(function(s){parts.legs.push(boxM(b,0.24,0.08,0.08,s*0.4,0.14,z,dk));});});
+  }else if(kind==='crab'){
+    const sh=M(0x2ab8b0),gem=M(0xb8f0ff,{emissive:0x60c8ff,emissiveIntensity:0.6}),leg=M(0xd06a4a),eye=M(0x14202a);
+    boxM(b,0.7,0.26,0.56,0,0.3,0,sh);[[-0.15,0.05],[0.15,-0.08],[0,0.12]].forEach(function(q){const s=boxM(b,0.12,0.26,0.12,q[0],0.52,q[1],gem);s.rotation.y=0.7;});
+    parts.cl=boxM(b,0.22,0.14,0.22,-0.48,0.3,-0.28,leg);parts.cr=boxM(b,0.22,0.14,0.22,0.48,0.3,-0.28,leg);
+    [-0.12,0.12].forEach(function(x){boxM(b,0.05,0.14,0.05,x,0.48,-0.24,eye);});
+    parts.legs=[];[-0.15,0.1].forEach(function(z){[-1,1].forEach(function(s){parts.legs.push(boxM(b,0.26,0.06,0.06,s*0.44,0.16,z,leg));});});
+  }else{
+    const body=M(0x3a3448),wing=new THREE.MeshBasicMaterial({color:0xbff6ff,transparent:true,opacity:0.85}),glow=new THREE.MeshBasicMaterial({color:0x9ff0ff,transparent:true,opacity:0.28,depthWrite:false});
+    boxM(b,0.12,0.12,0.36,0,0,0,body);parts.wl=boxM(b,0.42,0.03,0.3,-0.24,0,0,wing);parts.wr=boxM(b,0.42,0.03,0.3,0.24,0,0,wing);boxM(b,0.9,0.9,0.9,0,0,0,glow);
+  }
+  g.userData=parts;g.userData.body=b;
+  return g;
+}
+
+/* ----- the creatures ----- */
+function deepFloor(x,y,z,down){
+  const xi=Math.floor(x),zi=Math.floor(z);
+  for(let yy=Math.floor(y);yy>=Math.floor(y)-(down||8)&&yy>1;yy--){if(solidB(get(xi,yy-1,zi))&&!solidB(get(xi,yy,zi))&&!solidB(get(xi,yy+1,zi))&&get(xi,yy,zi)!==B.LAVA&&get(xi,yy-1,zi)!==B.LAVA)return yy;}
+  return null;
+}
+function deepCaveAt(x,y,z){for(let i=0;i<DEEP_CAVES.length;i++){const c=DEEP_CAVES[i],dx=(x-c.x)/c.rx,dz=(z-c.z)/c.rz;if(dx*dx+dz*dz<1.1&&y>c.y-6&&y<c.y+c.ry*2+2)return c;}return null;}
+function deepMobAdd(kind,x,y,z){
+  const g=deepMobModel(kind);dimLayer(g);scene.add(g);
+  const m={kind:kind,id:++ud.seq,g:g,x:x,y:y,z:z,hx:x,hy:y,hz:z,h:Math.random()*6.28,t:Math.random()*10,vy:0,tx:x,tz:z,wait:Math.random()*2,hp:DEEP_MOBS[kind].hp,bite:0,flash:0};
+  g.position.set(x,y,z);ud.mobs.push(m);return m;
+}
+function deepMobRemove(m){scene.remove(m.g);const i=ud.mobs.indexOf(m);if(i>=0)ud.mobs.splice(i,1);}
+function deepMobsClear(){ud.mobs.slice().forEach(deepMobRemove);}
+function deepSpawn(){
+  if(ud.mobs.length>=9)return;
+  for(let t=0;t<6;t++){
+    const a=Math.random()*6.283,d=10+Math.random()*16,x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;
+    const fl=deepFloor(x,P.y+5,z,12);if(fl===null||Math.abs(fl-P.y)>8)continue;
+    const cv=deepCaveAt(x,fl,z),q=Math.random();
+    const kind=cv?(q<0.45?'moth':q<0.72?'crab':'mite'):(q<0.62?'mite':q<0.9?'crab':'moth');
+    deepMobAdd(kind,Math.floor(x)+0.5,kind==='moth'?fl+1.5:fl,Math.floor(z)+0.5);return;
+  }
+}
+function deepMobTick(dt){
+  const now=performance.now();
+  ud.mobs.slice().forEach(function(m){
+    m.t+=dt;const u=m.g.userData,Md=DEEP_MOBS[m.kind];
+    const dP=Math.hypot(P.x-m.x,P.z-m.z),dy=Math.abs(P.y-m.y);
+    if(dP>52){deepMobRemove(m);return;}
+    if(dP<7&&!deepLog.met[m.kind]){deepLog.met[m.kind]=Date.now();deepLogSave();showAnnounce('🐾 '+Md.name,Md.fact);}
+    if(m.kind==='moth'){
+      if(dP<2.5){m.hx+=(m.x-P.x)/(dP||1)*2;m.hz+=(m.z-P.z)/(dP||1)*2;}
+      const a=m.t*0.9+m.id;let nx=m.hx+Math.cos(a)*2.2,nz=m.hz+Math.sin(a*1.3)*2.2,ny=m.hy+Math.sin(m.t*1.4)*0.6;
+      if(solidB(get(Math.floor(nx),Math.floor(ny),Math.floor(nz)))){m.hx=m.x;m.hz=m.z;nx=m.x;nz=m.z;ny=m.y;}
+      m.h=Math.atan2(nx-m.x,nz-m.z)+Math.PI;m.x=nx;m.y=ny;m.z=nz;
+      u.wl.rotation.z=Math.sin(m.t*16)*0.7;u.wr.rotation.z=-Math.sin(m.t*16)*0.7;
+    }else{
+      let tx=m.tx,tz=m.tz,sp=Md.sp,chase=false;
+      if(m.kind==='mite'&&survival()&&!dead&&playing&&dP<12&&dy<3){tx=P.x;tz=P.z;chase=true;}
+      else if(m.kind==='crab'&&dP<5){tx=m.x+(m.x-P.x)/(dP||1)*4;tz=m.z+(m.z-P.z)/(dP||1)*4;sp*=1.3;}
+      else{m.wait-=dt;if(m.wait<=0&&Math.hypot(tx-m.x,tz-m.z)<0.3){const a=Math.random()*6.283,d=1+Math.random()*5;m.tx=tx=m.x+Math.cos(a)*d;m.tz=tz=m.z+Math.sin(a)*d;m.wait=1.5+Math.random()*3;}}
+      const dx=tx-m.x,dz=tz-m.z,l=Math.hypot(dx,dz);
+      if(l>(chase?0.9:0.3)&&(chase||m.wait<=0||m.kind==='crab')){
+        const st=Math.min(l,sp*dt),nx=m.x+dx/l*st,nz=m.z+dz/l*st,fy=Math.floor(m.y+0.01),fx=Math.floor(nx),fz=Math.floor(nz);
+        if(!solidB(get(fx,fy,fz))&&get(fx,fy,fz)!==B.LAVA){m.x=nx;m.z=nz;}
+        else if(!solidB(get(fx,fy+1,fz))&&!solidB(get(fx,fy+2,fz))&&!solidB(get(Math.floor(m.x),fy+1,Math.floor(m.z)))){m.x=nx;m.z=nz;m.y=fy+1;m.vy=0;}
+        else{m.tx=m.x;m.tz=m.z;m.wait=0.5;}
+        m.h=Math.atan2(dx,dz)+Math.PI;
+        if(u.legs)u.legs.forEach(function(lg,i){lg.rotation.y=Math.sin(m.t*18+i)*0.4;});
+      }
+      m.vy-=18*dt;m.y+=m.vy*dt;
+      const c=Math.floor(m.y),bx=Math.floor(m.x),bz=Math.floor(m.z);
+      if(solidB(get(bx,c,bz))){m.y=c+1;m.vy=0;}
+      if(m.y<2||get(bx,Math.floor(m.y),bz)===B.LAVA){deepMobRemove(m);return;}
+      if(m.kind==='crab'&&u.cl){u.cl.rotation.y=Math.sin(m.t*6)*0.3;u.cr.rotation.y=-Math.sin(m.t*6)*0.3;}
+      if(chase&&dP<1.3&&dy<1.6&&now-m.bite>1100){m.bite=now;try{sndBurst(220,0.08,0.2,'square');}catch(e){}takeHit(1,'A rockmite',{x:m.x,z:m.z});}
+    }
+    if(m.flash&&now>m.flash){m.flash=0;u.mats.forEach(function(q){if(q.emissive&&q.userData.e0)q.emissive.copy(q.userData.e0);});}
+    m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.h;
+  });
+}
+function deepMobHit(m,dmg,from){
+  if(m.kind==='moth'){toast('✨ The glowmoth flutters out of reach.');m.hx+=(Math.random()-0.5)*6;m.hz+=(Math.random()-0.5)*6;return false;}
+  m.hp-=dmg;m.flash=performance.now()+180;
+  m.g.userData.mats.forEach(function(q){if(q.emissive)q.emissive.setRGB(0.8,0.05,0.05);});
+  try{hurtSparks(m.x,m.y+0.4,m.z);sndBurst(330,0.06,0.18,'square');}catch(e){}
+  const fx=from?m.x-from.x:m.x-P.x,fz=from?m.z-from.z:m.z-P.z,l=Math.hypot(fx,fz)||1,nx=m.x+fx/l*0.8,nz=m.z+fz/l*0.8;
+  if(!solidB(get(Math.floor(nx),Math.floor(m.y+0.01),Math.floor(nz)))){m.x=nx;m.z=nz;}m.vy=4;
+  if(m.hp<=0){
+    deepMobRemove(m);try{pembPuff(m.x,m.y,m.z);}catch(e){}
+    let drop=null;const q=Math.random();
+    if(m.kind==='mite'){drop=q<0.6?'coal':q<0.9?'copper':'iron';deepLog.kills++;deepLogSave();if(deepLog.kills>=10)achieve('mitebane');}
+    else drop=q<0.35?'moonstone':q<0.5?'diamond':'copper';
+    gainItem(drop,1);
+    toast('⚔️ The '+DEEP_MOBS[m.kind].name.toLowerCase()+' is beaten. It drops '+keyName(drop).toLowerCase()+'.');
+  }
+  return true;
+}
+X2.deepMelee=function(id,dmg,sp){
+  if(!dim.on||dim.kind!=='deep')return false;
+  const reach=sp?5:3.6,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let best=null,bd=reach;
+  ud.mobs.forEach(function(m){if(m.kind==='moth')return;const dx=m.x-P.x,dz=m.z-P.z,d=Math.hypot(dx,dz);if(d>bd||Math.abs(m.y-P.y)>2.2)return;if(d>0.6&&(dx*fx+dz*fz)/d<0.4)return;bd=d;best=m;});
+  if(!best)return false;deepMobHit(best,dmg,P);return true;
+};
+X2.deepArrow=function(a){
+  if(!dim.on||dim.kind!=='deep')return false;
+  let hit=null;ud.mobs.forEach(function(m){if(!hit&&m.kind!=='moth'&&Math.hypot(m.x-a.x,m.z-a.z)<0.6&&a.y>m.y-0.1&&a.y<m.y+0.8)hit=m;});
+  if(!hit)return false;deepMobHit(hit,a.spear?(a.dmg||2)*1.5:a.knife?2:(a.dmg||2),{x:a.x-a.vx,z:a.z-a.vz});return true;
+};
+
+/* ----- every frame ----- */
+function deepTick(dt){
+  const inDeep=dim.on&&dim.kind==='deep';
+  /* the headframe on the island */
+  if(!dim.on){const s=deepIslSpot();if(s&&!ud.isl){ud.isl=deepHeadModel();ud.isl.position.set(s.x,s.y,s.z);ud.isl.rotation.y=Math.PI/2;scene.add(ud.isl);}}
+  if(ud.isl){ud.isl.visible=!dim.on;if(!dim.on){const w=ud.isl.userData.wheel;w.rotation.x+=dt*0.6;ud.isl.userData.cage.position.y=Math.sin(performance.now()/2600)*0.5;}}
+  /* the station's lift, Old Pip and the line signs */
+  if(inDeep&&!ud.hub){
+    const g=new THREE.Group();
+    const lift=deepLiftModel();lift.position.set(DEEP.lift.x,DEEP.lift.y,DEEP.lift.z);g.add(lift);
+    const pip=pipModel();pip.position.set(DEEP.pip.x,DEEP.pip.y,DEEP.pip.z);pip.rotation.y=Math.PI*0.75;g.add(pip);g.userData.pip=pip;
+    DEEP.lines.forEach(function(L){const c=DEEP_CAVES.filter(function(q){return q.id===L.id;})[0];const lb=makeLabel(c.icon+' '+c.name);lb.position.set(L.start.x+0.5,L.start.y+3.3,L.start.z+0.5);lb.scale.set(2.8,0.7,1);g.add(lb);});
+    DEEP_CAVES.forEach(function(c){const L=DEEP.lines.filter(function(q){return q.id===c.id;})[0];if(!L)return;const lb=makeLabel('⬅️ Deep Station');lb.position.set(L.end.x+0.5,L.end.y+3,L.end.z+0.5);lb.scale.set(2.4,0.6,1);g.add(lb);});
+    dimLayer(g);scene.add(g);ud.hub=g;
+  }
+  if(ud.hub){ud.hub.visible=inDeep;if(inDeep){const p=ud.hub.userData.pip;p.userData.body.rotation.y=Math.sin(performance.now()/900)*0.25;}}
+  if(!inDeep){if(ud.mobs.length)deepMobsClear();return;}
+  if(cart.on&&cart.on.obj)dimLayer(cart.on.obj);
+  /* the caverns you find */
+  ud.chkT-=dt;
+  if(ud.chkT<=0){
+    ud.chkT=0.5;
+    const c=deepCaveAt(P.x,P.y,P.z);
+    if(c&&!deepLog.caves[c.id]){deepLog.caves[c.id]=Date.now();deepLogSave();const n=deepFoundN();showAnnounce(c.icon+' '+c.name,c.fact+' ('+n+' of '+DEEP_CAVES.length+' caverns found)');if(n>=DEEP_CAVES.length)achieve('spelunker');}
+    if(invGet('moonstone')>0)achieve('moonstruck');
+    if(FOSSILS.some(function(f){return invGet('fossil_'+f[0])>0;}))achieve('fossilfind');
+  }
+  /* the creatures */
+  if(wisps.auto&&playing){ud.spawnT-=dt;if(ud.spawnT<=0){ud.spawnT=2.5;deepSpawn();}}
+  deepMobTick(dt);
+}
+X2.tick.push(deepTick);
+/* dying (or /home) down there brings you back up first */
+respawn=(function(old){return function(){if(dim.on&&dim.kind==='deep')deepLeave(true);return old.apply(this,arguments);};})(respawn);
+
+/* ----- E, hints and the owl ----- */
+function deepIslNear(){const s=DEEP.isl;return!!(s&&!dim.on&&ud.isl&&Math.hypot(P.x-s.x,P.z-s.z)<3.2&&Math.abs(P.y-s.y)<3);}
+function deepLiftNear(){return dim.on&&dim.kind==='deep'&&DEEP.lift&&Math.hypot(P.x-DEEP.lift.x,P.z-DEEP.lift.z)<2.6&&Math.abs(P.y-DEEP.lift.y)<3;}
+function deepPipNear(){return dim.on&&dim.kind==='deep'&&DEEP.pip&&Math.hypot(P.x-DEEP.pip.x,P.z-DEEP.pip.z)<2.6&&Math.abs(P.y-DEEP.pip.y)<3;}
+const PIP_TIPS=[
+  'Welcome to the Underdeep! Six lines leave this station, one to each great cavern. E on the rails, then W for a push.',
+  'Coal and copper near the top, iron and gold in the middle, and right at the bottom: diamonds and moonstone.',
+  'Moonstone glows in the dark. The old owls say it holds a bit of the moon’s magic.',
+  'Mind the rockmites! In survival they bite. A good sword sorts them out.',
+  'Gemcrabs are shy. Catch one and it might drop a gem.',
+  'Fossil stone gives up a fossil when you mine it. The Fossil Gallery is full of the stuff.',
+  'Lava lies in the very lowest caves. Watch your step down there.'
+];
+X2.e.push(function(){
+  if(deepIslNear()){deepEnter();return true;}
+  if(deepOnBedrock()){deepEnter({x:P.x,y:P.y+0.2,z:P.z});return true;}
+  if(deepLiftNear()){deepLeave();return true;}
+  if(deepPipNear()){
+    const tip=PIP_TIPS[deepLog.pip%PIP_TIPS.length];deepLog.pip++;deepLogSave();
+    sysChat('🦉 Old Pip: “'+tip+'” (You’ve found '+deepFoundN()+' of '+DEEP_CAVES.length+' caverns.)');
+    toast('🦉 Old Pip: '+tip,6000);return true;
+  }
+  return false;
+});
+X2.hint.push(function(){
+  if(deepIslNear())return{t:'<b>E</b> ⛏️ Ride the lift down into the Underdeep'};
+  if(deepOnBedrock())return{t:'<b>E</b> ⛏️ Break through the bedrock into the Underdeep'};
+  if(deepLiftNear())return{t:'<b>E</b> ⬆️ Ride the lift back up to the island'};
+  if(deepPipNear())return{t:'<b>E</b> 🦉 Talk to Old Pip'};
+  return null;
+});
+function deepWhere(){
+  const s=deepIslSpot();if(!s)return'by the north-west woods';
+  const dx=s.x-P.x,dz=s.z-P.z,d=Math.round(Math.hypot(dx,dz));if(d<6)return'right here';
+  const a=Math.atan2(dz,dx)*180/Math.PI,dirs=['east','south-east','south','south-west','west','north-west','north','north-east'];
+  return dirs[(Math.round(a/45)+8)%8]+' of you, '+d+' blocks away';
+}
+X2.cmd.deep=function(arg){
+  const a=String(arg||'').trim().toLowerCase(),inDeep=dim.on&&dim.kind==='deep';
+  if(a==='up'||a==='leave'||a==='home'){if(!inDeep)sysChat('⛏️ You’re not in the Underdeep.');else deepLeave();return true;}
+  if(a==='go'||a==='down'){
+    if(inDeep){sysChat('⛏️ You’re already in the Underdeep.');return true;}
+    if(dim.on){sysChat('⛏️ Come home to the island first.');return true;}
+    if(survival()){sysChat('⛏️ In survival you go down the mine shaft ('+deepWhere()+'), or dig to the bedrock and press E on it.');return true;}
+    deepEnter();return true;
+  }
+  const c=DEEP_CAVES.filter(function(q){return q.id===a||q.name.toLowerCase().indexOf(a)>=0;})[0];
+  if(a&&c){
+    if(!inDeep){sysChat('⛏️ Go down to the Underdeep first (/deep go).');return true;}
+    if(!deepLog.caves[c.id]){sysChat('⛏️ You haven’t found the '+c.name+' yet. Its line leaves Deep Station.');return true;}
+    if(survival()){sysChat('⛏️ In survival, take the minecart: the '+c.name+' line leaves Deep Station.');return true;}
+    const L=DEEP.lines.filter(function(q){return q.id===c.id;})[0];if(cart.on)cartLeave();P.x=L.end.x+0.5;P.y=L.end.y+0.2;P.z=L.end.z+0.5;P.vx=P.vy=P.vz=0;
+    sysChat('⛏️ To the '+c.name+'.');return true;
+  }
+  sysChat('⛏️ The Underdeep: '+(inDeep?'you’re in it. The lift at Deep Station goes back up.':'the way down is the mine lift, '+deepWhere()+' (or dig to the bedrock and press E on it).'));
+  sysChat('⛏️ Caverns found: '+deepFoundN()+' of '+DEEP_CAVES.length+(deepFoundN()?' ('+DEEP_CAVES.filter(function(q){return deepLog.caves[q.id];}).map(function(q){return q.icon+' '+q.name;}).join(', ')+')':'')+'. /deep go, /deep up, /deep <cavern>.');
+  return true;
+};
+if(window.__isle)window.__isle.deep={
+  state:function(){return{on:dim.on&&dim.kind==='deep',world:myWorld(),found:deepFoundN(),caves:Object.keys(deepLog.caves),mobs:ud.mobs.length,isl:DEEP.isl,spawn:DEEP.spawn,from:dim.from,kills:deepLog.kills,trips:deepLog.trips,met:Object.keys(deepLog.met)};},
+  enter:function(){return deepEnter();},leave:function(){return deepLeave();},
+  lines:function(){return DEEP.lines;},caves:function(){return DEEP_CAVES.map(function(c){return{id:c.id,x:c.x,y:c.y,z:c.z,rx:c.rx,rz:c.rz};});},
+  at:function(x,y,z){return get(x,y,z);},
+  count:function(b){let n=0;for(let i=0;i<vox.length;i++)if(vox[i]===b)n++;return n;},
+  countBand:function(b,y0,y1){let n=0;for(let y=y0;y<=y1;y++){const o=y*D*W;for(let i=0;i<D*W;i++)if(vox[o+i]===b)n++;}return n;},
+  tp:function(x,y,z){P.x=x;P.y=y;P.z=z;P.vx=P.vy=P.vz=0;return true;},
+  isl:function(){return deepIslSpot();},islNear:function(){return deepIslNear();},
+  spawn:function(kind,dx,dz){const x=Math.floor(P.x+(dx||0))+0.5,z=Math.floor(P.z+(dz||0))+0.5,fl=deepFloor(x,P.y+3,z,8);if(fl===null)return null;const m=deepMobAdd(kind,x,kind==='moth'?fl+1.5:fl,z);return{id:m.id,x:m.x,y:m.y,z:m.z};},
+  mobs:function(){return ud.mobs.map(function(m){return{id:m.id,kind:m.kind,hp:m.hp,x:m.x,y:m.y,z:m.z};});},
+  clear:function(){deepMobsClear();return true;},
+  tick:function(n,dt){for(let i=0;i<(n||1);i++)deepTick(dt||0.05);return ud.mobs.length;},
+  hit:function(){return X2.deepMelee('sword_diamond',50,false);},
+  arrow:function(q){return X2.deepArrow(Object.assign({x:q.x,y:q.y,z:q.z,vx:0,vy:0,vz:0,dmg:2},q));},
+  ride:function(id,steps,back){
+    const L=DEEP.lines.filter(function(q){return q.id===id;})[0];if(!L)return null;
+    if(cart.on)cartLeave();
+    const L0=back?L.end:L.start,L1=back?L.start:L.end;
+    P.x=L0.x+0.5;P.y=L0.y+0.05;P.z=L0.z+0.5;P.vx=P.vy=P.vz=0;P.yaw=0;
+    if(!cartStart())return{started:false};
+    keys.add('KeyW');for(let i=0;i<10;i++)cartRide(0.05);keys.delete('KeyW');
+    let n=0,top=0;for(;n<(steps||4000)&&cart.on;n++){cartRide(0.05);top=Math.max(top,cart.on?cart.on.v:0);if(cart.on&&!cart.on.b&&n>20)break;}
+    const p=cart.on?cartPos(cart.on):{x:P.x,y:P.y,z:P.z};if(cart.on)cartLeave();
+    return{started:true,steps:n,x:p.x,y:p.y,z:p.z,top:top,end:L1,dist:Math.hypot(p.x-(L1.x+0.5),p.z-(L1.z+0.5))};
+  },
+  onBedrock:function(){return deepOnBedrock();},hint:function(){return x2Hint(null);},pos:function(){return{x:P.x,y:P.y,z:P.z};},
+  face:function(m){P.yaw=Math.atan2(-(m.x-P.x),-(m.z-P.z));return P.yaw;},
+  pip:function(){return DEEP.pip;},liftPos:function(){return DEEP.lift;}
+};
+/* ============ end of the Underdeep ============ */
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */
@@ -27773,7 +28357,7 @@ function dbgLines(){
   let open=true;for(let y=by+2;y<H;y++){const b=get(bx,y,bz);if(b&&b!==B.WATER&&b!==B.GLASS&&b!==B.LEAVES){open=false;break;}}
   L.push('Sky above: '+(open?'open':'covered'));
   L.push('');
-  L.push('World: '+(dim.on?(dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas, '+seaSectorName(sea.s)+' (seed '+sea.seed+')':'the Glimmer'):'the island')+'  ·  layout '+LAYOUT+'  ·  '+gameMode+(survival()?' ('+hp+' hearts)':''));
+  L.push('World: '+(dim.on?(dim.kind==='deep'?'the Underdeep':dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas, '+seaSectorName(sea.s)+' (seed '+sea.seed+')':'the Glimmer'):'the island')+'  ·  layout '+LAYOUT+'  ·  '+gameMode+(survival()?' ('+hp+' hearts)':''));
   let mv='walk';try{mv=moveNow();}catch(e){}
   L.push('Moving by: '+mv+'  ·  Arena: '+ARENA.k+'  ·  '+(playing?'playing':'menu open')+(document.hidden?' (tab hidden)':''));
   L.push('Time: '+dbgTime(envHour())+(env.cycle?' (day runs on)':'')+'  ·  weather '+env.weather);
