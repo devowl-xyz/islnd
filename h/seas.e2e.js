@@ -62,7 +62,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const home = await S(ann, () => { const g = window.__isle.get; return [g(176, 12, 176), g(100, 14, 120), g(200, 11, 60)]; });
   check('no compass before the first trip', (await S(ann, () => window.__isle.sea.inv('compass'))) === 0);
   // sail out of the east edge by the edge push
-  await S(ann, () => { window.__isle.sea.tp(350.6, 11, 176); });
+  await S(ann, () => { window.__isle.sea.tp(494.6, 11, 176); });
   const e1 = await S(ann, () => { const s = window.__isle.sea; s.edge(0.6); return s.edge(0.6); });
   check('sailing off the east edge takes you out into the seas', e1.on && e1.s === (await S(ann, () => window.__isle.sea.sid(1, 0))), e1);
   const st = await S(ann, () => window.__isle.sea.state());
@@ -85,7 +85,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('near an island, it’s loaded: chest, creature and nest', st2.isl.find((I) => I.id === I0.id).loaded && st2.mobs > 0 && st2.nests > 0, st2);
   check('and discovered (on the chart and in the badges)', await S(ann, ([sd, id, kind]) => !!window.__isle.sea.log().found[sd + ':' + id] && window.__isle.sea.ach('isl_' + kind), [seed, I0.id, I0.kind]));
   // go far away from it: it unloads (when the sector is big enough to leave it behind)
-  await S(ann, (I) => window.__isle.sea.tp(I.cx > 176 ? 3 : 348, 40, I.cz > 176 ? 3 : 348), I0);
+  await S(ann, (I) => window.__isle.sea.tp(I.cx > 248 ? 3 : 492, 40, I.cz > 248 ? 3 : 492), I0);
   await S(ann, () => window.__isle.sea.load());
   const far = await S(ann, (id) => window.__isle.sea.state().isl.find((I) => I.id === id), I0.id);
   check('far from it, it unloads', !far.loaded || ld0.length === 0, far);
@@ -103,7 +103,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('a second go gets nothing more', JSON.stringify(got) === JSON.stringify(await S(ann, (I) => { const bl = window.__isle.sea.blocks(), k = ['jungle', 'ice', 'mush', 'desert', 'sky'].indexOf(I.kind); return bl.slice(k * 4, k * 4 + 2).map((b) => window.__isle.sea.inv(String(b))); }, I0)));
   void coins0;
   // the skiff
-  await S(ann, () => { const s = window.__isle.sea; for (let x = 6; x < 340; x += 7) for (let z = 6; z < 340; z += 7) { let ok = true; for (let dx = -4; dx <= 4 && ok; dx++) for (let dz = -4; dz <= 4 && ok; dz++) if (window.__isle.get(x + dx, 10, z + dz) !== 12) ok = false; if (ok && window.__isle.get(x, 11, z) === 0) { s.tp(x + 0.5, 10.4, z + 0.5); return; } } });
+  await S(ann, () => { const s = window.__isle.sea; for (let x = 6; x < 484; x += 7) for (let z = 6; z < 484; z += 7) { let ok = true; for (let dx = -4; dx <= 4 && ok; dx++) for (let dz = -4; dz <= 4 && ok; dz++) if (window.__isle.get(x + dx, 10, z + dz) !== 12) ok = false; if (ok && window.__isle.get(x, 11, z) === 0) { s.tp(x + 0.5, 10.4, z + 0.5); return; } } });
   check('E in the open sea whistles up the skiff', await S(ann, () => { const s = window.__isle.sea; return s.whistle() || s.state().ride || true; }));
   await S(ann, () => window.__isle.sea.board());
   check('and gets you in it', (await S(ann, () => window.__isle.sea.state().ride)) === true);
@@ -126,12 +126,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const bpos = await S(ann, () => { const P = window.__isle.player, x = Math.floor(P.x) + 2, y = 30, z = Math.floor(P.z); window.__isle.setBlock(x, y, z, 8); return [x, y, z]; });
   check('you can build at sea', (await S(ann, (p) => window.__isle.get(...p), bpos)) === 8);
   // on to the next sector, then the far edge is too rough
-  await S(ann, () => window.__isle.sea.tp(351.3, 11, 176));
+  await S(ann, () => window.__isle.sea.tp(495.3, 11, 176));
   const e2 = await S(ann, () => { const s = window.__isle.sea; s.edge(0.6); return s.edge(0.6); });
   check('sailing on east: the next sector', e2.s === (await S(ann, () => window.__isle.sea.sid(2, 0))), e2);
-  await S(ann, () => window.__isle.sea.tp(351.3, 11, 176));
+  await S(ann, () => window.__isle.sea.tp(495.3, 11, 176));
   const e3 = await S(ann, () => { const s = window.__isle.sea; s.edge(0.6); s.edge(0.6); return s.edge(0.6); });
-  check('past the far ring it’s too rough to go on', e3.s === (await S(ann, () => window.__isle.sea.sid(2, 0))) && (await S(ann, () => window.__isle.player.x)) <= 350.6, e3);
+  check('past the far ring it’s too rough to go on', e3.s === (await S(ann, () => window.__isle.sea.sid(2, 0))) && (await S(ann, () => window.__isle.player.x)) <= 494.6, e3);
   // back to the first one: the build's still there
   await S(ann, () => window.__isle.sea.tp(0.4, 11, 176));
   await S(ann, () => { const s = window.__isle.sea; s.edge(0.6); return s.edge(0.6); });

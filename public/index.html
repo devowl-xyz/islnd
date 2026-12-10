@@ -1129,8 +1129,8 @@ const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,LOG:5,LEAVES:6,PLANKS:7,BRICK:8,GLA
   /* 2.0: Island life (tilled soil, crops, a scarecrow, the stove, a guestbook, furniture) */
   SOIL:244,CROP:245,SCARECROW:246,STOVE:247,GUESTBOOK:248,FURN:249,
   /* 2.0: the Underdeep (moonstone ore, the enchanting ore; fossil stone) */
-  MOONORE:250,FOSSIL:251,ENCHANT:252};
-const MAXB=88,LASTB=252;
+  MOONORE:250,FOSSIL:251,ENCHANT:252,FIREWORK:253};
+const MAXB=88,LASTB=253;
 /* redstone's state: its parts, gate outputs, what's powered, lit TNT. Up here so the world can be built before it */
 const rs={chipOut:new Map(),spState:new Map(),cells:new Set(),scanned:false,t:0,out:new Map(),hist:new Map(),pow:new Map(),devOn:new Set(),doorBy:new Set(),tnt:new Map(),btn:new Map(),obs:new Map(),cool:new Map(),zap:new Map(),disp:new Map(),elevOn:new Set(),beltOn:new Set(),railOn:new Set(),tick:0,flights:0,notes:0,booms:0,pushes:0,ac:null};
 function isWireB(b){return b===B.WIRE||b===B.WIRE_ON;}
@@ -1185,7 +1185,7 @@ for(let k=0;k<4;k++){NAMES[B.INNER_WOOD+k]='Wood inner corner';NAMES[B.INNER_STO
   ['MYCEL','Mycelium'],['MSTEM','Mushroom stem'],['MCAP','Mushroom cap'],['GLOWCAP','Glowcap'],['REDSAND','Red sand'],['CACTUS','Cactus'],['SANDBRICK','Sand brick'],['TURQ','Turquoise'],
   ['SKYGRASS','Skygrass'],['FLOAT','Floatstone'],['CLOUDWOOD','Cloudwood'],['SUNSTONE','Sunstone'],['KTROPHY','Kraken trophy'],['INK','Ink block'],['SPEAKER','Spark speaker'],['CHIP','Spark chip']].forEach(function(q){NAMES[B[q[0]]]=q[1];});
 for(let k=0;k<4;k++){NAMES[B.SPGATE+k]='Spark gate';NAMES[B.LAUNCH+k]='TNT launcher';NAMES[B.DROP+k]='Item dropper';}
-NAMES[B.MOONORE]='Moonstone ore';NAMES[B.FOSSIL]='Fossil stone';NAMES[B.ENCHANT]='Enchanting table';NAMES[B.SOIL]='Tilled soil';NAMES[B.CROP]='Crop';NAMES[B.SCARECROW]='Scarecrow';NAMES[B.STOVE]='Stove';NAMES[B.GUESTBOOK]='Guestbook';NAMES[B.FURN]='Furniture';
+NAMES[B.MOONORE]='Moonstone ore';NAMES[B.FOSSIL]='Fossil stone';NAMES[B.ENCHANT]='Enchanting table';NAMES[B.FIREWORK]='Fireworks block';NAMES[B.SOIL]='Tilled soil';NAMES[B.CROP]='Crop';NAMES[B.SCARECROW]='Scarecrow';NAMES[B.STOVE]='Stove';NAMES[B.GUESTBOOK]='Guestbook';NAMES[B.FURN]='Furniture';
 /* the island blocks, by kind (the picker lists them after the sky's) */
 const SEA_BLOCKS=[B.JLOG,B.JLEAVES,B.BAMBOO,B.MOSSY,B.PICE,B.FROST,B.SNOWBRICK,B.ICELAMP,B.MYCEL,B.MSTEM,B.MCAP,B.GLOWCAP,B.REDSAND,B.CACTUS,B.SANDBRICK,B.TURQ,B.SKYGRASS,B.FLOAT,B.CLOUDWOOD,B.SUNSTONE];
 /* the last slot (0) is the item slot: it holds an item, not a block */
@@ -1195,7 +1195,7 @@ const PICKS=[B.GRASS,B.DIRT,B.STONE,B.SAND,B.SANDSTONE,B.SNOW,B.LOG,B.PLANKS,B.L
   B.CLAY,B.GRAVEL,B.GRANITE,B.MARBLE,B.BASALT,B.DEEP,B.COAL,B.COPPER,B.IRON,B.GOLD,B.CRYSTAL,B.ICE,B.OBSIDIAN,B.MAGMA,B.WIRE,B.LEVER,B.BUTTON,B.PLATE,B.RSBLOCK,B.RLAMP,B.NOTG,B.DELAY,B.TNT,B.NOTE,B.PISTON,B.STICKY,B.OBSERVER,B.SLIME,B.RAIL,B.PRAIL,B.SDOOR,B.DSENSOR,B.DISPLAY,B.ELEV,B.BELT,B.BEAT,B.PETBED,B.PAINT,B.RUNWAY,B.SPONGE,B.BEDROCK,B.SLAB_WOOD_TOP,B.SLAB_STONE_TOP,B.CORNER_WOOD,B.CORNER_STONE,B.CLOUD,B.SKYSTONE,B.STARLAMP].concat(SEA_BLOCKS,PAINTS.map(function(p){return p[0];}),PAINTS.map(function(p,i){return B.WOOL+i;}),PAINTS.map(function(p,i){return B.CARPET+i;}));
 [B.SPGATE,B.SPEAKER,B.CHIP,B.LAUNCH,B.DROP].forEach(function(b){PICKS.push(b);});
 [B.SOIL,B.SCARECROW,B.STOVE,B.GUESTBOOK,B.FURN].forEach(function(b){PICKS.push(b);});
-[B.MOONORE,B.FOSSIL,B.ENCHANT].forEach(function(b){PICKS.push(b);});
+[B.MOONORE,B.FOSSIL,B.ENCHANT,B.FIREWORK].forEach(function(b){PICKS.push(b);});
 /* ---------- game modes and your inventory ----------
    Creative (the default) is the island as it's always been: every block, as many as you like, flying, and
    blocks break at a touch. Survival is the Minecraft way: you only have the blocks you've mined (placing
@@ -1286,7 +1286,7 @@ function potOn(n){return performance.now()<(pot[n]||0);}
 function hardness(b){
   if(b===B.CROP)return 0.05;if(b===B.SOIL)return 0.5;if(b===B.SCARECROW||b===B.GUESTBOOK)return 0.6;if(b===B.FURN)return 1;if(b===B.STOVE)return 1.5;
   if(b===B.BEDROCK)return 38;
-  if(b===B.ENCHANT)return 2.2;if(b===B.MOONORE)return 2.6;if(b===B.FOSSIL)return 1.8;
+  if(b===B.ENCHANT)return 2.2;if(b===B.FIREWORK)return 0.8;if(b===B.MOONORE)return 2.6;if(b===B.FOSSIL)return 1.8;
   if(isInner(b))return b<B.INNER_STONE?1:1.5;
   if(b===B.SLAB_WOOD_TOP||b===B.CORNER_WOOD||(b>=B.CORNER_WOOD&&b<B.CORNER_WOOD+4))return 1;if(b===B.SLAB_STONE_TOP||(b>=B.CORNER_STONE&&b<B.CORNER_STONE+4))return 1.5;
   if(b===B.LEAVES||b===B.BLOSSOM||b===B.STARLEAF)return 0.25;if(b===B.GLIMCRYSTAL)return 0.5;if(b===B.GLIMMOSS)return 0.7;if(b===B.GLIMWOOD)return 1;if(b===B.GLIMSTONE)return 1.5;if(b===B.SPARKORE)return 2;if(b===B.GLASS||b===B.PANE)return 0.3;
@@ -2065,6 +2065,25 @@ paint(222,function(u,v){
   if(Math.min(u,1-u)<0.1&&v>0.7)c=[200,214,255];
   return mulc(c,bev(u,v,0.8));
 });
+/* (2.0) the fireworks block: on top, the mouth of a cardboard tube with a green fuse; on its sides, navy paper
+   with red and white stripes and a gold star */
+paint(223,function(u,v){
+  const x=u-0.5,y=v-0.5,r=Math.hypot(x,y);
+  let c=mixc([26,34,74],[40,50,100],pf(u,v,2231));
+  if(r<0.36)c=mixc([196,150,96],[220,176,120],pf(u,v,2232));
+  if(r<0.26)c=mixc([30,20,16],[48,34,26],pf(u,v,2233));
+  if(Math.abs(x-0.04+y*0.3)<0.035&&y<0.05&&y>-0.3)c=[70,200,90];
+  if(Math.hypot(x-0.13,y+0.3)<0.05)c=[255,200,90];
+  return mulc(c,bev(u,v,0.8));
+});
+paint(224,function(u,v){
+  let c=mixc([26,34,74],[38,48,96],pf(u,v,2241));
+  const s=(u+v*0.6)*5;if(Math.floor(s)%2===0&&(s-Math.floor(s))<0.45)c=Math.floor(s/2)%2?[226,48,56]:[244,238,226];
+  const x=u-0.5,y=v-0.42,a=Math.atan2(y,x),rr=Math.hypot(x,y),k=0.2*(0.55+0.45*Math.cos(5*(a+Math.PI/2)));
+  if(rr<k)c=[255,206,70];
+  if(v>0.86)c=mixc([196,150,96],[220,176,120],pf(u,v,2242));
+  return mulc(c,bev(u,v,0.8));
+});
 /* ink block: glossy black with purple swirls */
 paint(169,function(u,v){const sw=0.5+0.5*Math.sin((u*3+v*2+pf(u,v,1691)*2.2)*Math.PI*2);return mulc(mixc([18,12,30],[70,36,96],Math.pow(sw,4)*0.8),bev(u,v,0.6));});
 paint(204,function(u,v){
@@ -2107,7 +2126,7 @@ BT[B.REDSAND]=[155,155,155];BT[B.CACTUS]=[156,156,157];BT[B.SANDBRICK]=[158,158,
 BT[B.SKYGRASS]=[160,162,161];BT[B.FLOAT]=[162,162,162];BT[B.CLOUDWOOD]=[163,163,164];BT[B.SUNSTONE]=[165,165,165];
 BT[B.KTROPHY]=[166,167,168];BT[B.INK]=[169,169,169];
 for(let k=0;k<4;k++){BT[B.SPGATE+k]=[3,3,3];BT[B.LAUNCH+k]=[170+k,175,174];BT[B.DROP+k]=[176+k,175,180];}BT[B.SPEAKER]=[181,175,182];BT[B.CHIP]=[183,184,184];
-BT[B.MOONORE]=[219,219,219];BT[B.FOSSIL]=[220,220,220];BT[B.ENCHANT]=[221,222,222];
+BT[B.MOONORE]=[219,219,219];BT[B.FOSSIL]=[220,220,220];BT[B.ENCHANT]=[221,222,222];BT[B.FIREWORK]=[223,224,175];
 BT[B.SOIL]=[191,BT[B.DIRT][1],BT[B.DIRT][2]];BT[B.CROP]=[198,198,198];BT[B.SCARECROW]=[195,195,195];BT[B.STOVE]=[194,193,193];BT[B.GUESTBOOK]=[196,196,196];BT[B.FURN]=[213,214,214];
 BT[B.GHOST]=[204,204,204];BT[B.BEACON]=[205,205,205];for(let k=0;k<4;k++){BT[B.INNER_WOOD+k]=[8,8,8];BT[B.INNER_STONE+k]=[3,3,3];}BT[B.SLIME]=[81,81,81];BT[B.RAIL]=[82,82,82];BT[B.PRAIL]=[88,88,88];BT[B.SDOOR]=BT[B.SDOOR_OPEN]=[92,92,92];BT[B.DSENSOR]=[93,8,8];BT[B.GLOW]=[94,94,94];BT[B.GLOW+1]=[95,95,95];BT[B.GLOW+2]=[96,96,96];BT[B.DISPLAY]=[113,113,97];BT[B.ELEV]=[114,3,3];for(let k=0;k<4;k++)BT[B.BELT+k]=[115+k,119,119];BT[B.PAINT]=[120,120,120];BT[B.BEAT]=[121,121,121];BT[B.PETBED]=[9,8,122];BT[B.BLOSSOM]=[123,123,123];BT[B.CRAFT]=[124,8,125];BT[B.GLIMMOSS]=[126,128,127];BT[B.GLIMSTONE]=[128,128,128];BT[B.SPARKORE]=[129,129,129];BT[B.GLIMCRYSTAL]=[130,130,130];BT[B.GLIMWOOD]=[131,131,132];BT[B.STARLEAF]=[133,133,133];BT[B.RUNWAY]=BT[B.WHITE];BT[B.SPONGE]=[200,200,200];BT[B.CLOUD]=[201,201,201];BT[B.SKYSTONE]=[202,202,202];BT[B.STARLAMP]=[203,203,203];BT[B.SLAB_WOOD_TOP]=[8,8,8];BT[B.SLAB_STONE_TOP]=[3,3,3];for(let k=0;k<4;k++){BT[B.CORNER_WOOD+k]=[8,8,8];BT[B.CORNER_STONE+k]=[3,3,3];}
 
@@ -5218,7 +5237,7 @@ function placeBlock(){
   if(isBed(target.b)){sleepIn(target.x,target.y,target.z);return'use';}
   if(target.b===B.SIGN){editSign(target.x,target.y,target.z);return'use';}
   if(x2Place(target))return'use';
-  if(isSpDir(target.b)||target.b===B.SPEAKER||target.b===B.CHIP||(target.b>=B.DELAY&&target.b<B.DELAY+4)){if(spUse(target))return'use';}
+  if(isSpDir(target.b)||target.b===B.SPEAKER||target.b===B.FIREWORK||target.b===B.CHIP||(target.b>=B.DELAY&&target.b<B.DELAY+4)){if(spUse(target))return'use';}
   /* ringing the gold bell on a dock's post calls the jet */
   for(let i=0;i<DOCKS.length;i++){const q=DOCKS[i].post;if(q&&target.x===q[0]&&target.y===q[1]+2&&target.z===q[2]&&target.b===B.GOLD){callJet(i);return'use';}}
   if(!target.nx&&!target.ny&&!target.nz)return;
@@ -9685,6 +9704,7 @@ const COMMANDS=[
   ['debug','','the debug screen: speed, position, world, network and errors (F3)'],
   ['ski','','put skis on, or take them off (racks stand on the cable car stations too)'],
   ['fireworks','[palace]','set off a fireworks show in front of you, or over the Sky Palace'],
+  ['fireworkblock','','the fireworks block: a Spark part that sends up a rocket when powered, so you can program your own shows'],
   ['time','day | night | dawn | dusk | 0-24 | cycle','set the time of day (cycle lets the day run on)'],
   ['weather','clear | rain | snow | storm','change the weather'],
   ['announce','message','show a big message on everyone’s screen'],
@@ -9776,7 +9796,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /keys, /actions, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /keys, /actions, /fireworkblock, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -11760,7 +11780,7 @@ function fireworksTick(dt){
     if(fwClock<q.at)continue;
     q.up=true;q.fuse-=dt;q.y+=q.vy*dt;q.vy-=6*dt;
     fwSpark(q.x+(Math.random()-0.5)*0.2,q.y,q.z+(Math.random()-0.5)*0.2,(Math.random()-0.5)*1.2,-2-Math.random()*2,(Math.random()-0.5)*1.2,[1,0.75,0.4],0.5,2);
-    if(q.fuse<=0){fwBurst(q);fwRockets.splice(k,1);}
+    if(q.fuse<=0){(q.fn||fwBurst)(q);fwRockets.splice(k,1);}
   }
   const pos=fwPts.geometry.attributes.position.array,col=fwPts.geometry.attributes.color.array;let live=false;
   for(let i=0;i<FW_N;i++){
@@ -17691,7 +17711,7 @@ function rsStep(){
   const lit=function(j){return src.has(j)||(pw.get(j)||0)>0;};
   /* everything next to a source or a live wire, and everything a gate points at, is powered */
   const powered=new Set();
-  const mark=function(j){const b=vox[j];if(b===B.SPEAKER||isLaunch(b)||isDrop(b)||b===B.RLAMP||b===B.RLAMP_ON||b===B.TNT||b===B.NOTE||isPistonB(b)||b===B.SDOOR||b===B.SDOOR_OPEN||b===B.PRAIL||b===B.ELEV||(b>=B.BELT&&b<=B.BELT+3)||isDoor(b))powered.add(isDoor(b)?rsDoorBottom(j):j);};
+  const mark=function(j){const b=vox[j];if(b===B.SPEAKER||b===B.FIREWORK||isLaunch(b)||isDrop(b)||b===B.RLAMP||b===B.RLAMP_ON||b===B.TNT||b===B.NOTE||isPistonB(b)||b===B.SDOOR||b===B.SDOOR_OPEN||b===B.PRAIL||b===B.ELEV||(b>=B.BELT&&b<=B.BELT+3)||isDoor(b))powered.add(isDoor(b)?rsDoorBottom(j):j);};
   src.forEach(function(i){rsNb(i).forEach(mark);});
   pw.forEach(function(p,i){rsNb(i).forEach(mark);});
   fronts.forEach(mark);
@@ -17719,7 +17739,7 @@ function rsStep(){
     const b=vox[i];
     if(b===B.TNT&&!rs.tnt.has(i)){rs.tnt.set(i,now+1500);rsHiss(i);}
     if(b===B.NOTE&&!rs.devOn.has(i))rsNote(i);
-    if((b===B.SPEAKER||isLaunch(b)||isDrop(b))&&!rs.devOn.has(i))spFire(i,b);
+    if((b===B.SPEAKER||b===B.FIREWORK||isLaunch(b)||isDrop(b))&&!rs.devOn.has(i))spFire(i,b);
     if(isDoor(b)&&!rs.doorBy.has(i)){
       rs.doorBy.add(i);
       if(!doorOpen(b)){rsLocal(i,B.DOOR_OPEN);if(isDoor(vox[i+SLAB]))rsLocal(i+SLAB,B.DOOR_TOP_OPEN);}
@@ -17841,7 +17861,7 @@ function rsTick(dt){
 }
 /* how the redstone parts look: wire lies flat and joins what's beside it, levers and buttons stand on a stone
    base, plates are thin, and gates are a stone slab with little torches that light when the output is on */
-function rsLinks(b){return(b>=B.SPGATE&&b<=B.CHIP)||b===B.DISPLAY||b===B.ELEV||b===B.BEAT||(b>=B.BELT&&b<=B.BELT+3)||isWireB(b)||(b>=B.LEVER&&b<=B.NOTE)||isPistonB(b)||isObs(b)||isDoor(b)||b===B.SDOOR||b===B.SDOOR_OPEN||b===B.DSENSOR||b===B.PRAIL;}
+function rsLinks(b){return(b>=B.SPGATE&&b<=B.CHIP)||b===B.FIREWORK||b===B.DISPLAY||b===B.ELEV||b===B.BEAT||(b>=B.BELT&&b<=B.BELT+3)||isWireB(b)||(b>=B.LEVER&&b<=B.NOTE)||isPistonB(b)||isObs(b)||isDoor(b)||b===B.SDOOR||b===B.SDOOR_OPEN||b===B.DSENSOR||b===B.PRAIL;}
 function rsShape(out,b,x,y,z,x0,z0,lt){
   const T=function(t){return[t,t,t,t,t,t];},glow=Math.max(lt,LCURVE[15]);
   const A=function(a,c,t,l){addBox(out,x,y,z,x0,z0,a,c,T(t),l||lt);};
@@ -24595,8 +24615,8 @@ function isSpDir(b){return isSpGate(b)||isLaunch(b)||isDrop(b);}
 function spDir(b){return isSpGate(b)?b-B.SPGATE:isLaunch(b)?b-B.LAUNCH:isDrop(b)?b-B.DROP:0;}
 function spBase(b){return isSpGate(b)?B.SPGATE:isLaunch(b)?B.LAUNCH:isDrop(b)?B.DROP:b;}
 /* the blocks that keep a setting */
-function spMetaB(b){return b===B.CROP||b===B.GUESTBOOK||b===B.FURN||isSpGate(b)||isDrop(b)||b===B.SPEAKER||b===B.CHIP||(b>=B.DELAY&&b<B.DELAY+4);}
-function isRSCell(b){return(b>=B.WIRE&&b<=B.PETBED)||(b>=B.SPGATE&&b<=B.CHIP);}
+function spMetaB(b){return b===B.FIREWORK||b===B.CROP||b===B.GUESTBOOK||b===B.FURN||isSpGate(b)||isDrop(b)||b===B.SPEAKER||b===B.CHIP||(b>=B.DELAY&&b<B.DELAY+4);}
+function isRSCell(b){return(b>=B.WIRE&&b<=B.PETBED)||(b>=B.SPGATE&&b<=B.CHIP)||b===B.FIREWORK;}
 /* ----- the settings ----- */
 function spText(i){return spm.get(i)||'';}
 function spKind(i){const w=spText(i).toLowerCase().split(/\s+/)[0];return SP_KINDS.indexOf(w)>=0?w:w==='comparator'?'compare':w==='counter'?'count':w==='randomiser'||w==='randomizer'||w==='rand'?'random':'and';}
@@ -24634,17 +24654,18 @@ function spDescribe(i){
   if(isSpGate(b)){const k=spKind(i);return SP_KIND_NAME[k]+(k==='count'?' (a pulse every '+spCountN(i)+')':'');}
   if(b>=B.DELAY&&b<B.DELAY+4)return'Delay: '+spDelayN(i)+' tick'+(spDelayN(i)===1?'':'s');
   if(b===B.SPEAKER)return'Spark speaker: '+(spText(i)||'ding');
+  if(b===B.FIREWORK)return fwkDescribe(i);
   if(b===B.CHIP)return'Spark chip: '+(spText(i)||'no rules yet');
   if(isDrop(b)){const s=spDropStock(i);return'Item dropper: '+(s.n?s.n+' '+(NAMES[s.b]||'blocks').toLowerCase():'empty');}
   if(isLaunch(b))return'TNT launcher';
   return'';
 }
 /* what you type for each part, and the hint in the box */
-const SP_HELP={gate:'and, or, xor, count 4, compare or random',delay:'how many ticks: 1 to 8',speaker:'ding, horn, drum, chime, alarm, fanfare, boing, or words to say',chip:'rules, like: N = E and W; S = not E'};
+const SP_HELP={firework:'a shape (burst, ring, willow, heart, star), colours, low, mid or high, and x1 to x5',gate:'and, or, xor, count 4, compare or random',delay:'how many ticks: 1 to 8',speaker:'ding, horn, drum, chime, alarm, fanfare, boing, or words to say',chip:'rules, like: N = E and W; S = not E'};
 function spEdit(i){
   const b=vox[i],x=i%W,z=Math.floor(i/W)%D,y=Math.floor(i/SLAB);
   if(!mayEditCell(x,y,z)){toast('You can’t change that here.');return false;}
-  const k=isSpGate(b)?'gate':b===B.CHIP?'chip':b===B.SPEAKER?'speaker':'delay';
+  const k=isSpGate(b)?'gate':b===B.CHIP?'chip':b===B.SPEAKER?'speaker':b===B.FIREWORK?'firework':'delay';
   signEdit={i:i,r:0,spark:true};
   openChat(spText(i)||(k==='gate'?spKind(i):k==='delay'?String(spDelayN(i)):''));
   const el=$('chatIn');el.placeholder=SP_HELP[k]+', then Enter';el.maxLength=SIGN_MAX;
@@ -24659,6 +24680,7 @@ function spSubmit(se,text){
     t=k==='count'?'count '+Math.max(1,Math.min(15,+((/(\d+)/.exec(w)||[])[1])||4)):k;}
   else if(b>=B.DELAY&&b<B.DELAY+4){const n=+((/(\d+)/.exec(t)||[])[1]);if(!(n>=1&&n<=8)){toast('A delay waits 1 to 8 ticks.');return;}t=String(n);}
   else if(b===B.CHIP){const r=chipParse(t);if(r.err){toast('🔌 '+r.err);return;}}
+  else if(b===B.FIREWORK){const f=fwkParse(t);if(f.err){toast('🎆 “'+f.err+'” isn’t a fireworks word. Try '+SP_HELP.firework+': “ring red gold high”.');return;}}
   spSet(se.i,t);
 }
 /* ----- the chip's rules: N = E and W; S = not (E or W); W = E xor S ----- */
@@ -24732,6 +24754,7 @@ function spStep(spg,chips,src,pw,fronts){
 /* ----- powered parts: speakers, launchers, droppers (on the rising edge, like a note block) ----- */
 function spFire(i,b){
   if(b===B.SPEAKER)spSpeak(i);
+  else if(b===B.FIREWORK)fwkLaunch(i);
   else if(isLaunch(b))spLaunch(i,b);
   else if(isDrop(b))spDropOne(i,b);
 }
@@ -24839,7 +24862,7 @@ function spUse(t){
 /* what you're looking at */
 X2.hint.push(function(){
   if(!playing||!target)return null;const b=target.b;
-  if(!(isSpDir(b)||b===B.SPEAKER||b===B.CHIP||(b>=B.DELAY&&b<B.DELAY+4)))return null;
+  if(!(isSpDir(b)||b===B.SPEAKER||b===B.FIREWORK||b===B.CHIP||(b>=B.DELAY&&b<B.DELAY+4)))return null;
   const i=(target.y*D+target.z)*W+target.x;
   return{t:'✨ '+spDescribe(i)+' · <b>right click</b> to '+(isDrop(b)?'load it':isLaunch(b)?'see what it does':'change it')};
 });
@@ -24860,7 +24883,7 @@ function spGateShape(out,b,x,y,z,x0,z0,lt,A){
 if(window.__isle)window.__isle.spark=Object.assign(window.__isle.spark||{},{meta:function(i){return spText(i);},set:function(x,y,z,t){return spSet((y*D+z)*W+x,t,true);},kind:function(x,y,z){return spKind((y*D+z)*W+x);},
   out:function(x,y,z){const i=(y*D+z)*W+x;return vox[i]===B.CHIP?(rs.chipOut.get(i)||0):!!rsOut(i,vox[i]);},step:function(n){for(let k=0;k<(n||1);k++)rsStep();return rs.tick;},
   stats:function(){return{speaks:rs.speaks||0,launches:rs.launches||0,drops:rs.drops||0,booms:rs.booms,shots:spShots.length,items:spDrops.length};},parse:function(t){const r=chipParse(t);return{err:r.err,n:r.rules.length};},
-  ids:function(){return{gate:B.SPGATE,launch:B.LAUNCH,drop:B.DROP,speaker:B.SPEAKER,chip:B.CHIP,wire:B.WIRE,wireOn:B.WIRE_ON,lever:B.LEVER,leverOn:B.LEVER_ON,button:B.BUTTON,buttonOn:B.BUTTON_ON,lamp:B.RLAMP,lampOn:B.RLAMP_ON,delay:B.DELAY,rsblock:B.RSBLOCK,stone:B.STONE,tnt:B.TNT,door:B.DOOR,display:B.DISPLAY};},
+  ids:function(){return{firework:B.FIREWORK,gate:B.SPGATE,launch:B.LAUNCH,drop:B.DROP,speaker:B.SPEAKER,chip:B.CHIP,wire:B.WIRE,wireOn:B.WIRE_ON,lever:B.LEVER,leverOn:B.LEVER_ON,button:B.BUTTON,buttonOn:B.BUTTON_ON,lamp:B.RLAMP,lampOn:B.RLAMP_ON,delay:B.DELAY,rsblock:B.RSBLOCK,stone:B.STONE,tnt:B.TNT,door:B.DOOR,display:B.DISPLAY};},
   edit:function(x,y,z,t){const i=(y*D+z)*W+x;spSubmit({i:i},t);return spText(i);},use:function(x,y,z){return spUse({x:x,y:y,z:z,b:get(x,y,z)});},
   tickShots:function(s){const n=Math.round(s/0.05);for(let k=0;k<n;k++){spShotsTick(0.05);spDropsTick(0.05);}return spShots.length;},drops:function(){return spDrops.map(function(d){return{x:d.x,y:d.y,z:d.z,b:d.b};});},
   showroom:function(){return sparkShowroom();},at:function(){return SPT;}});
@@ -24872,7 +24895,7 @@ function sptSpot(){
   const cands=[[20,300],[290,300],[20,20],[290,24],[150,320],[20,160]];
   for(const c of cands){
     let free=true;
-    for(let y=SPT_Y-1;y<=SPT_Y+5&&free;y++)for(let z=c[1]-2;z<c[1]+SPT_D+2&&free;z+=2)for(let x=c[0]-2;x<c[0]+SPT_W+2;x+=2){const b=get(x,y,z);if(b!==0&&!(b>=B.WIRE&&b<=B.CHIP)&&b!==B.SIGN&&b!==B.WHITE&&b!==B.STONE&&b!==B.GLASS){free=false;break;}}
+    for(let y=SPT_Y-1;y<=SPT_Y+5&&free;y++)for(let z=c[1]-2;z<c[1]+SPT_D+2&&free;z+=2)for(let x=c[0]-2;x<c[0]+SPT_W+2;x+=2){const b=get(x,y,z);if(b!==0&&!(b>=B.WIRE&&b<=B.CHIP)&&b!==B.FIREWORK&&b!==B.SIGN&&b!==B.WHITE&&b!==B.STONE&&b!==B.GLASS){free=false;break;}}
     if(free){SPT={x:c[0],y:SPT_Y,z:c[1]};return SPT;}
   }
   SPT={x:cands[0][0],y:SPT_Y,z:cands[0][1]};return SPT;
@@ -24924,6 +24947,11 @@ function sparkShowroom(){
   label(2,10,'Spark doors, displays and more');
   put(0,1,11,B.LEVER);put(1,1,11,B.WIRE);put(3,1,11,B.WIRE);put(4,1,11,B.LEVER);put(2,1,11,B.SPGATE+2);meta(2,1,11,'or');
   put(2,1,12,B.WIRE);put(3,1,12,B.DISPLAY);put(2,1,13,B.SDOOR);put(2,2,13,B.SDOOR);
+  /* fireworks: a button sends up two at once, then three more after a delay */
+  label(13,9,'Fireworks: press the button');
+  put(10,1,8,B.BUTTON);put(10,1,9,B.WIRE);put(9,1,9,B.FIREWORK);meta(9,1,9,'burst gold');put(11,1,9,B.FIREWORK);meta(11,1,9,'ring blue');
+  put(10,1,10,B.WIRE);put(10,1,11,B.DELAY+2);meta(10,1,11,'6');put(10,1,12,B.WIRE);
+  put(9,1,12,B.FIREWORK);meta(9,1,12,'star gold');put(11,1,12,B.FIREWORK);meta(11,1,12,'willow white');put(10,1,13,B.FIREWORK);meta(10,1,13,'heart pink high');
   return sptBuild(list,metas,signsTo);
 }
 function sptBuild(list,metas,signsTo){
@@ -27530,6 +27558,7 @@ const WN_LOG=[
   ['Inventory & enchanting',['The inventory (I) is laid out in slots: armour, the 2×2 grid, your bag in stacks of 64 and the hotbar row.','Armour is four pieces: helmet, chestplate, leggings and boots. Old suits became all four.','Enchanting tables run on moonstone: Sharpness, Efficiency, Power, Flame, Protection, Feather Falling and Respiration.']],
   ['Island Museum',['A marble museum near the meadow, with Quill the curator, a barn owl in spectacles.','Four halls: the Aquarium (12 fish swimming in tanks), Fossil Hall, the Hall of Shards and Rare Blocks.','Eight shards to find, now and then, mining special blocks all over the world.','The Fish Book on its lectern in the Aquarium. Badges for each full hall.']],
   ['A bigger ocean',['The sea is twice the size, out to the east and south.','The army base has moved out into it, at (420, 420). Old saves move with it.']],
+  ['The fireworks block',['A Spark part that sends up a rocket when it’s powered: burst, ring, willow, heart or star, in your colours.','Wire them through delays and counters to program your own show (/fireworkblock).']],
   ['Simpler keys',['E use, C hook, Q the action menu, I inventory, M map. Everything else is in the Q menu, under its old letter (Q then T is your pet’s power).','Settings has “Classic keys” to bring back every old key (/keys classic). Phones have a ☰ button for the menu.']],
   ['Polish',['This page, and the What’s new card.','Particles setting (high, medium or low), and the render distance.','Badges for Spark 2.0, and The Deep & Beyond for a badge in every part of 2.0.']]
 ];
@@ -29044,7 +29073,7 @@ window.addEventListener('keydown',function(e){
   /* an old key, with classic keys off: it does nothing (a nudge the first few times) */
   e.stopImmediatePropagation();
   if(!e.repeat&&(qm.nudge=(qm.nudge||0)+1)<=3){const it=QM_ITEMS.filter(function(q){return q[0]===e.code;})[0];
-    toast('⌨️ That’s in the action menu now: Q, then '+qmKeyName(e.code)+(it?' ('+it[2].toLowerCase()+')':'')+'. Settings has “Classic keys” to bring the old ones back.',4500);}
+    toast('⌨️ That’s in the action menu now: Q, then '+qmKeyName(e.code)+(it?' ('+it[2].toLowerCase()+')':'')+'.'+(qm.nudge===1?' Settings has “Classic keys” for the old ones.':''),4500);}
 },true);
 /* words that name an old key (hints, toasts, help) say the new way when classic keys are off */
 const QM_TEXT={B:'All blocks',T:'Pet power',G:'Second power',Y:'Pet trick',V:'View',P:'Sky Palace',Z:'Spyglass',X:'Emotes',N:'Pigeon seed',O:'Photo mode',U:'Trident wave',R:'Back to the start',L:'Quest log',Q:'Fish'};
@@ -29073,6 +29102,108 @@ X2.cmd.actions=function(){if(!playing){sysChat('Start playing first.');return fa
 window.__isle.keys={classic:function(){return classicKeys();},setClassic:function(v){setSetting('classicKeys',!!v);return classicKeys();},open:function(){return qm.open;},menu:function(){return qm.open?qmShown().map(function(q){return q[0];}):null;},
   openMenu:function(){return qmOpen();},close:function(){qmClose(false);},pick:function(c){return qmDo(c);},text:function(s){return keyText(s);}};
 /* ============ end of simpler keys ============ */
+/* ============ (2.0) the fireworks block: Spark-powered rockets ============
+   A fireworks launcher sends up a rocket each time it's powered (a lever going on, a button press, a pulse from a
+   clock, a counter or a chip). Its setting says what kind: a shape, one or two colours, how high, and how many.
+     burst, ring, willow, heart or star · red, orange, gold, green, blue, purple, pink, white, cyan or rainbow ·
+     low, mid or high · x1 to x5
+   e.g. "ring red gold high", "heart pink", "willow gold x3". Wire several through delays for a show of your own.
+   In a room the circuits run on every computer (a lever or button press reaches everyone as a block change), so
+   everyone sees the same rockets from the same blocks; their drift comes from the block's place and how many it has
+   fired, not from chance. */
+const FWK_SHAPES=['burst','ring','willow','heart','star'];
+const FWK_COL={red:[1,0.25,0.2],orange:[1,0.55,0.15],gold:[1,0.82,0.25],yellow:[1,0.9,0.3],green:[0.35,1,0.4],blue:[0.3,0.55,1],purple:[0.75,0.4,1],pink:[1,0.5,0.8],white:[1,1,1],cyan:[0.3,1,1],aqua:[0.3,1,1]};
+const FWK_HIGH={low:[14,0.85],mid:[19,1.05],high:[25,1.3]};
+const fwk={t:new Map(),n:new Map(),launched:0,bursts:0,last:null};
+/* the setting, read: {shape, c1, c2, rainbow, high, n}, or {err} for a word it doesn't know */
+function fwkParse(text){
+  const out={shape:'burst',cols:[],rainbow:false,high:'mid',n:1,err:null};
+  String(text||'').toLowerCase().replace(/[,;]/g,' ').split(/\s+/).filter(Boolean).forEach(function(w){
+    if(FWK_SHAPES.indexOf(w)>=0)out.shape=w;
+    else if(w==='rainbow')out.rainbow=true;
+    else if(FWK_COL[w]){if(out.cols.length<2)out.cols.push(w);}
+    else if(FWK_HIGH[w])out.high=w;
+    else if(w==='medium')out.high='mid';
+    else if(/^[x×]?[1-5]$/.test(w))out.n=+w.replace(/[x×]/,'');
+    else if(!out.err)out.err=w;
+  });
+  if(!out.cols.length&&!out.rainbow)out.cols.push('gold');
+  return out;
+}
+function fwkText(i){return spText(i)||'burst gold';}
+function fwkDescribe(i){
+  const f=fwkParse(fwkText(i));
+  return'Fireworks: '+f.shape+', '+(f.rainbow?'rainbow':f.cols.join(' and '))+', '+f.high+(f.n>1?' ×'+f.n:'');
+}
+/* powered: up it goes (no faster than three a second from one block, and not too many in the sky at once) */
+function fwkLaunch(i){
+  const now=performance.now();
+  if((fwk.t.get(i)||0)>now)return false;
+  fwk.t.set(i,now+300);
+  if(!rsNear(i,240))return false;
+  if(!fwPts)fwInit();
+  if(fwRockets.length>=80)return false;
+  const f=fwkParse(fwkText(i)),k=(fwk.n.get(i)||0)+1;fwk.n.set(i,k);
+  const r=mulberry32(((i*2654435761)^(k*40503))>>>0||1),h=FWK_HIGH[f.high];
+  const x=i%W+0.5,z=Math.floor(i/W)%D+0.5,y=Math.floor(i/SLAB)+1.1;
+  for(let m=0;m<f.n;m++){
+    const c1=f.rainbow?null:FWK_COL[f.cols[0]],c2=f.rainbow?null:FWK_COL[f.cols[1]||f.cols[0]];
+    fwRockets.push({at:fwClock+m*0.28,x:x+(f.n>1?(r()-0.5)*3:0),y:y,z:z+(f.n>1?(r()-0.5)*3:0),vy:h[0]+r()*2,fuse:h[1]+r()*0.15,
+      kind:f.shape==='ring'?1:f.shape==='willow'?2:0,shape:f.shape,c1:c1||FW_COLS[0],c2:c2||FW_COLS[1],rainbow:f.rainbow,seed:r()*1e9,fn:fwkBurst,from:i});
+  }
+  fwk.launched+=f.n;fwk.last={i:i,shape:f.shape,n:f.n,high:f.high};
+  fwkSound(false,x,y,z);
+  return true;
+}
+/* the burst: the old shapes from the island's shows, and hearts and stars that face whoever is watching */
+function fwkBurst(q){
+  fwk.bursts++;
+  const r=mulberry32((q.seed>>>0)||1),col=function(n){return q.rainbow?FW_COLS[Math.floor(r()*FW_COLS.length)]:(n%3===0?q.c2:q.c1);};
+  fwkSound(true,q.x,q.y,q.z);
+  if(q.shape==='heart'||q.shape==='star'){
+    let dx=camera.position.x-q.x,dz=camera.position.z-q.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+    const rx=-dz,rz=dx;/* across the view */
+    const pts=[];
+    if(q.shape==='heart'){for(let n=0;n<110;n++){const t=n/110*Math.PI*2;pts.push([16*Math.pow(Math.sin(t),3)/16,(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16]);}}
+    else{const v=[];for(let n=0;n<10;n++){const a=Math.PI/2+n*Math.PI/5,rr=n%2?0.42:1;v.push([Math.cos(a)*rr,Math.sin(a)*rr]);}
+      for(let n=0;n<10;n++){const a=v[n],b=v[(n+1)%10];for(let s=0;s<11;s++){const u=s/11;pts.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]);}}}
+    pts.forEach(function(p,n){const sp=9;fwSpark(q.x,q.y,q.z,(rx*p[0])*sp,p[1]*sp+1.5,(rz*p[0])*sp,col(n),1.5+r()*0.3,2.2);});
+    for(let n=0;n<24;n++)fwSpark(q.x,q.y,q.z,(r()-0.5)*2,(r()-0.5)*2,(r()-0.5)*2,[1,0.95,0.7],0.6+r()*0.4,2);
+    return;
+  }
+  if(!q.rainbow){fwBurst(q);return;}
+  /* rainbow: the old shapes, each spark its own colour */
+  const n=q.kind===1?90:130;
+  for(let s=0;s<n;s++){
+    let vx,vy,vz;
+    if(q.kind===1){const a=s/n*Math.PI*2;vx=Math.cos(a)*11;vy=(r()-0.5)*1.5;vz=Math.sin(a)*11;}
+    else{const u=r()*2-1,a=r()*Math.PI*2,sq=Math.sqrt(1-u*u),sp=(q.kind===2?6:9)+r()*3;vx=Math.cos(a)*sq*sp;vy=u*sp;vz=Math.sin(a)*sq*sp;}
+    fwSpark(q.x,q.y,q.z,vx,vy,vz,col(s),q.kind===2?0.9+r()*0.6:1.4+r()*0.6,1.6);
+  }
+}
+/* a whoosh going up, a bang at the top: quieter the further off you are */
+function fwkSound(bang,x,y,z){
+  const d=Math.hypot(P.x-x,P.y-y,P.z-z),v=settings.vol*Math.max(0,1-d/180)*(bang?0.5:0.18);
+  if(v<0.01)return;
+  const ac=rsAC();if(!ac)return;
+  try{
+    const len=bang?0.5:0.6,buf=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),dd=buf.getChannelData(0);
+    for(let n=0;n<dd.length;n++){const t=n/dd.length;dd[n]=(Math.random()*2-1)*(bang?Math.pow(1-t,3):Math.sin(t*Math.PI)*0.6);}
+    const src=ac.createBufferSource(),g=ac.createGain(),fl=ac.createBiquadFilter();
+    src.buffer=buf;fl.type=bang?'lowpass':'bandpass';fl.frequency.value=bang?900:2400;
+    g.gain.value=v;src.connect(fl);fl.connect(g);g.connect(ac.destination);
+    src.start(ac.currentTime+(bang?Math.min(0.5,d/340):0));
+  }catch(e){}
+}
+X2.cmd.fireworkblock=function(){
+  sysChat('🎆 The fireworks block (in the block picker, with the other Spark parts) sends up a rocket each time it’s powered. Right click it to set it: a shape (burst, ring, willow, heart or star), colours (red, orange, gold, green, blue, purple, pink, white, cyan or rainbow), low, mid or high, and x1 to x5. Wire them through delays, counters or a chip for a show. /sparktest has one to try.');
+  return true;
+};
+if(window.__isle)window.__isle.fwk={parse:function(t){return fwkParse(t);},launch:function(x,y,z){return fwkLaunch((y*D+z)*W+x);},
+  stats:function(){return{launched:fwk.launched,bursts:fwk.bursts,rockets:fwRockets.length,sparks:fwP.filter(function(p){return p.t>0;}).length,last:fwk.last};},
+  describe:function(x,y,z){return fwkDescribe((y*D+z)*W+x);},id:function(){return B.FIREWORK;},
+  clear:function(){fwRockets.length=0;fwk.t.clear();}};
+/* ============ end of the fireworks block ============ */
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */

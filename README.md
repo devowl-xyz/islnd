@@ -115,6 +115,7 @@ New spark parts sit alongside wire, levers, lamps, NOT gates, delays and pistons
 - **Spark speaker**: plays a sound or says a line.
 - **TNT launcher**: lobs lit TNT.
 - **Item dropper**: pops out blocks you've loaded into it.
+- **Fireworks block**: sends up a rocket each time it's powered. Its setting is a shape (`burst`, `ring`, `willow`, `heart` or `star`), one or two colours (`red`, `orange`, `gold`, `green`, `blue`, `purple`, `pink`, `white`, `cyan` or `rainbow`), `low`, `mid` or `high`, and `x1` to `x5` rockets, for example `ring red gold high x3`. Wire several through delays, counters, clocks or a chip to program your own show. `/fireworkblock` explains it.
 
 To change a part's setting, right click it (on a phone, tap the place button while looking at it), type the new setting in the box that opens and press Enter. `/sparktest` builds a showroom with every part wired up.
 
@@ -212,4 +213,4 @@ Open the pause menu, go to **Account**, and pick a username and password. Your s
 npm test
 ```
 
-`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep`, `h/inventory`, `h/museum`, `h/ocean` and `h/keys`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.
+`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep`, `h/inventory`, `h/museum`, `h/ocean`, `h/keys` and `h/fireworks`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.

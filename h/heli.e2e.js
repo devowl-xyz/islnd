@@ -91,7 +91,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('K puts out a bridge from the door', !!br.bridge && br.cells.length >= 10, br.cells.length);
   check('two planks wide, all the way to the building', (await get(a, 83, 18, 90)) === PLANKS && (await get(a, 89, 18, 90)) === PLANKS && br.end && /bridge slides out to the building/.test(await toast(a)), br);
   check('nobody can break the bridge', !(await a.evaluate(() => window.__isle.setBlock(85, 18, 90, 0))) && /helicopter’s bridge can’t be changed/.test(await toast(a)));
-  check('the bridge isn’t saved as a build', await a.evaluate(() => { const s = JSON.parse(localStorage.getItem('voxel-isle-edits-v3') || '[]'); const i = (18 * 352 + 90) * 352 + 85; for (let k = 0; k < s.length; k += 2) if (s[k] === i) return false; return true; }));
+  check('the bridge isn’t saved as a build', await a.evaluate(() => { const s = JSON.parse(localStorage.getItem('voxel-isle-edits-v3') || '[]'); const i = (18 * 496 + 90) * 496 + 85; for (let k = 0; k < s.length; k += 2) if (s[k] === i) return false; return true; }));
   await a.keyboard.press('KeyE'); await wait(300);
   await put(a, 84.5, 19.2, 90.5, -Math.PI / 2); await wait(1500);
   const onb = await me(a);

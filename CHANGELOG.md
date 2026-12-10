@@ -1014,3 +1014,41 @@ heart off a 2-heart hit.
   `?keys=classic`.
 - `build`: the grappling hook's "only owners" message names Shelly too (since Shelly was added), and "aimed at the
   empty sky" aims at 52°: straight up, the hook carries you into the sky.
+
+### Phase 11: the fireworks block
+
+**What's new**
+
+- **The fireworks block** (block 253, in the picker with the other Spark parts) sends up a rocket each time it's
+  powered: a lever going on, a button press, a pulse from a clock, a counter or a chip.
+- **Its setting** (right click it, or Place on a phone) is a shape, colours, a height and how many:
+  `burst`, `ring`, `willow`, `heart` or `star`; one or two of `red`, `orange`, `gold`, `yellow`, `green`, `blue`,
+  `purple`, `pink`, `white` or `cyan`, or `rainbow`; `low`, `mid` or `high`; and `x1` to `x5`. A blank one is a
+  gold burst. A word it doesn't know is turned down with a hint.
+- **Program a show**: wire fireworks through delays, counters, clocks or a chip. Hearts and stars face whoever is
+  watching.
+- A whoosh going up and a bang at the top, quieter the further off you are (and later, like real thunder).
+- `/sparktest` has a fireworks corner: a button sends up two, then three more after a delay.
+- `/fireworkblock` explains it, and `/help` lists it.
+
+**Decisions**
+
+- **It's built on the island's fireworks shows** (`/fireworks`): the same sparks and rockets, with two new shapes
+  (heart and star) and rainbow colours.
+- **In a room everyone sees it go off.** Spark circuits already run on every computer, and a lever or button
+  press reaches everyone as a block change, so each computer launches the same rockets from the same blocks
+  without sending any more messages. The room server allows block 253 and keeps the fireworks block's setting like
+  the other Spark parts' settings.
+- **Limits:** a block fires at most three times a second, at most 80 rockets fly at once, and blocks more than 240
+  blocks away don't fire for you (as with the speaker, which is 40). A setting held on doesn't keep firing: like the
+  speaker, it fires when the power comes on.
+- An old version of the game in the same room as this one would show the block as missing; a deploy updates both.
+
+**Tests**
+
+- New `h/fireworks.e2e.js`: block 253 in the picker; settings read and a bad word turned down; a lever sends up
+  two (x2) hearts that burst into sparks, held on it doesn't refire, off and on fires again; a button, two at once
+  then a star after a delay; the setting is saved; `/fireworkblock`, `/help` and the showroom's corner; in a room
+  the guest gets the setting and sees the host's rockets; on a phone, Place opens the setting.
+- `seas` and `heli` were still using the old world size in a few places (sailing off the east edge at x 350, a
+  saved block's index): updated to 496.
