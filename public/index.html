@@ -120,6 +120,35 @@ body{margin:0;background:var(--night);color:var(--text);font:500 15px/1.45 var(-
 #craft .pat code{font:600 12px ui-monospace,monospace;color:#cfe3ff;word-break:break-all}
 #craft .sitem.big{opacity:.6}
 #craft .gclear{margin-left:auto}
+#craft .invtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+#craft .invtop .cwrap{margin-top:0}
+#craft .arm{display:grid;gap:4px}
+#craft .arm .bi{width:44px;height:44px}
+#craft .doll{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:56px}
+#craft .doll i{display:block;box-sizing:border-box;background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.25)}
+#craft .doll i.on{border:2px solid rgba(0,0,0,.35)}
+#craft .doll .dh{width:26px;height:26px}
+#craft .doll .db{width:38px;height:36px}
+#craft .doll .dl{width:30px;height:30px}
+#craft .doll .df{width:36px;height:10px}
+#craft .doll i.ench{box-shadow:0 0 8px 2px rgba(180,140,255,.8)}
+#craft .doll small{margin-top:4px;font:700 12px var(--body)}
+#craft .inv9{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+#craft .inv9.hot{grid-template-columns:repeat(10,minmax(0,1fr));margin-top:8px;padding-top:8px;border-top:2px solid rgba(255,255,255,.15)}
+#craft .inv9 .bi{width:auto;height:auto;min-width:0;aspect-ratio:1}
+#craft .inv9 canvas[data-ic]{width:80%;height:auto}
+#craft .inv9 .em,#craft .arm .em{font-size:clamp(15px,4.4vw,26px)}
+#craft .bi.tc{box-shadow:inset 0 -4px 0 var(--tc)}
+#craft .bi.ench{animation:enchG 1.6s ease-in-out infinite}
+@keyframes enchG{0%,100%{box-shadow:inset 0 -4px 0 var(--tc,#b48cff)}50%{box-shadow:inset 0 -4px 0 var(--tc,#b48cff),0 0 10px 2px rgba(180,140,255,.8)}}
+#craft .bi.on{border-color:#ffd45e}
+#craft .bi.cur{border-color:rgba(255,255,255,.6)}
+#craft .bi .hn{position:absolute;left:3px;top:2px;font:700 10px/1 var(--body);font-style:normal;color:rgba(255,255,255,.65)}
+#craft .em.ghost{opacity:.25;filter:grayscale(1)}
+#craft .isel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 4px;min-height:32px}
+#craft p.isel{display:block;color:var(--muted);font-size:13px}
+#craft .isel small{color:var(--muted);font-size:12px}
+#craft .ench{color:#c9a2ff;font-weight:700}
 #picker button:focus-visible{outline:3px solid #2a6fd6;outline-offset:1px}
 /* owl powers: an amber edge for owl eyes, frost at the corners for frost wings */
 #owlfx{position:absolute;inset:0;z-index:3;pointer-events:none}
@@ -748,7 +777,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Fox den</dt><dd>Under Rusty’s home, once he’s recruited. Three hidden doors: his hatch, a west panel and the lab annex plug.</dd>
         <dt>Fox den gadgets</dt><dd>Recruited owls only. Fox sprint, springs, shadow cloak, fox guard and buried treasure (75 coins).</dd>
         <dt>Slot 0</dt><dd>Your item: 0 to hold it, 0 again for the next.</dd>
-        <dt>Swords &amp; armour</dt><dd>Wood to spark. Craft at a crafting table.</dd>
+        <dt>Swords &amp; armour</dt><dd>Wood to spark. Craft at a crafting table. Armour is four pieces: helmet, chestplate, leggings and boots.</dd>
         <dt>Survival / creative</dt><dd>/gamemode survival or creative. Or in Settings.</dd>
         <dt>Hunger</dt><dd>Survival only. I for your inventory, click food to eat. Or /eat.</dd>
         <dt>The Glimmer</dt><dd>Spark block frame 4×5, E to light it, step in. One’s east of the meadow. Shared in rooms.</dd>
@@ -770,7 +799,7 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Totem of undying</dt><dd>Only in the lab’s secret room, by the gold owl. Saves you once.</dd>
         <dt>Potions</dt><dd>Brew in the grid with a bottle. Drink from I, or /drink.</dd>
         <dt>Food</dt><dd>Dig grass for berries, wheat, carrots. Bake bread, pie, cake.</dd>
-        <dt>Crafting</dt><dd>B then Crafting (2×2), or a crafting table (3×3).</dd>
+        <dt>Crafting</dt><dd>I (or B then 🎒 Inventory) for the 2×2 grid, or a crafting table (3×3).</dd>
         <dt>Shield</dt><dd>Craft one. Hold right click to block.</dd>
         <dt>Grenades</dt><dd>Left click to lob one. It goes off 2.5 seconds later.</dd>
         <dt>Throwing knives</dt><dd>Left click to throw. Walk over them to pick up.</dd>
@@ -854,6 +883,8 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
         <dt>Houses</dt><dd>Your bed is your house. Furniture, a guestbook, /visit.</dd>
         <dt>Spark 2.0</dt><dd>Spark gates (AND, OR, XOR, counter, comparator, randomiser), speakers, TNT launchers, droppers and chips. Right click a part to change it. /sparktest shows them all.</dd>
         <dt>The Shattered Lantern</dt><dd>The island’s story: eight chapters. Light the Great Lantern across the water from the shipwreck again, then stop Baron Vex’s Vex-Titan. L (or tap 🏮 at the top left) for the quest log, M shows the way. /story</dd>
+        <dt>Inventory</dt><dd>I opens it (on a phone: + then 🎒 Inventory). Armour slots, a 2×2 crafting grid, your bag in stacks of 64 and the hotbar. Click a slot to pick it up, then click where it goes: blocks on the hotbar, items in slot 0, armour on you. /inventory too.</dd>
+        <dt>Enchanting</dt><dd>Build an enchanting table (moonstone over two diamonds and four obsidian), or use the one by the Moonwell. Press E at it and spend moonstone: Sharpness and Efficiency for swords and spears, Power and Flame for the bow, Protection for armour, Feather Falling for boots, Respiration for helmets. /enchant.</dd>
         <dt>The Underdeep</dt><dd>A deep cave layer under the island. Ride the mine lift by the north-west woods down (E), or dig to the bedrock and press E on it. Ores lie in tiers: coal and copper near the top, iron and gold in the middle, diamonds and glowing moonstone at the bottom. Six minecart lines run from Deep Station to six glowing caverns. Watch out for rockmites. /deep</dd>
         <dt>Updates</dt><dd>Every 3 minutes the game checks GitHub for a newer version, and a toast tells you when one is out: reload the page to get it. /update checks now.</dd>
         <dt>The Kraken</dt><dd>/kraken calls it up by Atlantis, off the north coast. Hit its tentacles, then the gem on its head. Tridents, torpedoes, spears, bows, TNT and pet powers all work.</dd>
@@ -1045,8 +1076,8 @@ const B={AIR:0,GRASS:1,DIRT:2,STONE:3,SAND:4,LOG:5,LEAVES:6,PLANKS:7,BRICK:8,GLA
   /* 2.0: Island life (tilled soil, crops, a scarecrow, the stove, a guestbook, furniture) */
   SOIL:244,CROP:245,SCARECROW:246,STOVE:247,GUESTBOOK:248,FURN:249,
   /* 2.0: the Underdeep (moonstone ore, the enchanting ore; fossil stone) */
-  MOONORE:250,FOSSIL:251};
-const MAXB=88,LASTB=251;
+  MOONORE:250,FOSSIL:251,ENCHANT:252};
+const MAXB=88,LASTB=252;
 /* redstone's state: its parts, gate outputs, what's powered, lit TNT. Up here so the world can be built before it */
 const rs={chipOut:new Map(),spState:new Map(),cells:new Set(),scanned:false,t:0,out:new Map(),hist:new Map(),pow:new Map(),devOn:new Set(),doorBy:new Set(),tnt:new Map(),btn:new Map(),obs:new Map(),cool:new Map(),zap:new Map(),disp:new Map(),elevOn:new Set(),beltOn:new Set(),railOn:new Set(),tick:0,flights:0,notes:0,booms:0,pushes:0,ac:null};
 function isWireB(b){return b===B.WIRE||b===B.WIRE_ON;}
@@ -1101,7 +1132,7 @@ for(let k=0;k<4;k++){NAMES[B.INNER_WOOD+k]='Wood inner corner';NAMES[B.INNER_STO
   ['MYCEL','Mycelium'],['MSTEM','Mushroom stem'],['MCAP','Mushroom cap'],['GLOWCAP','Glowcap'],['REDSAND','Red sand'],['CACTUS','Cactus'],['SANDBRICK','Sand brick'],['TURQ','Turquoise'],
   ['SKYGRASS','Skygrass'],['FLOAT','Floatstone'],['CLOUDWOOD','Cloudwood'],['SUNSTONE','Sunstone'],['KTROPHY','Kraken trophy'],['INK','Ink block'],['SPEAKER','Spark speaker'],['CHIP','Spark chip']].forEach(function(q){NAMES[B[q[0]]]=q[1];});
 for(let k=0;k<4;k++){NAMES[B.SPGATE+k]='Spark gate';NAMES[B.LAUNCH+k]='TNT launcher';NAMES[B.DROP+k]='Item dropper';}
-NAMES[B.MOONORE]='Moonstone ore';NAMES[B.FOSSIL]='Fossil stone';NAMES[B.SOIL]='Tilled soil';NAMES[B.CROP]='Crop';NAMES[B.SCARECROW]='Scarecrow';NAMES[B.STOVE]='Stove';NAMES[B.GUESTBOOK]='Guestbook';NAMES[B.FURN]='Furniture';
+NAMES[B.MOONORE]='Moonstone ore';NAMES[B.FOSSIL]='Fossil stone';NAMES[B.ENCHANT]='Enchanting table';NAMES[B.SOIL]='Tilled soil';NAMES[B.CROP]='Crop';NAMES[B.SCARECROW]='Scarecrow';NAMES[B.STOVE]='Stove';NAMES[B.GUESTBOOK]='Guestbook';NAMES[B.FURN]='Furniture';
 /* the island blocks, by kind (the picker lists them after the sky's) */
 const SEA_BLOCKS=[B.JLOG,B.JLEAVES,B.BAMBOO,B.MOSSY,B.PICE,B.FROST,B.SNOWBRICK,B.ICELAMP,B.MYCEL,B.MSTEM,B.MCAP,B.GLOWCAP,B.REDSAND,B.CACTUS,B.SANDBRICK,B.TURQ,B.SKYGRASS,B.FLOAT,B.CLOUDWOOD,B.SUNSTONE];
 /* the last slot (0) is the item slot: it holds an item, not a block */
@@ -1111,7 +1142,7 @@ const PICKS=[B.GRASS,B.DIRT,B.STONE,B.SAND,B.SANDSTONE,B.SNOW,B.LOG,B.PLANKS,B.L
   B.CLAY,B.GRAVEL,B.GRANITE,B.MARBLE,B.BASALT,B.DEEP,B.COAL,B.COPPER,B.IRON,B.GOLD,B.CRYSTAL,B.ICE,B.OBSIDIAN,B.MAGMA,B.WIRE,B.LEVER,B.BUTTON,B.PLATE,B.RSBLOCK,B.RLAMP,B.NOTG,B.DELAY,B.TNT,B.NOTE,B.PISTON,B.STICKY,B.OBSERVER,B.SLIME,B.RAIL,B.PRAIL,B.SDOOR,B.DSENSOR,B.DISPLAY,B.ELEV,B.BELT,B.BEAT,B.PETBED,B.PAINT,B.RUNWAY,B.SPONGE,B.BEDROCK,B.SLAB_WOOD_TOP,B.SLAB_STONE_TOP,B.CORNER_WOOD,B.CORNER_STONE,B.CLOUD,B.SKYSTONE,B.STARLAMP].concat(SEA_BLOCKS,PAINTS.map(function(p){return p[0];}),PAINTS.map(function(p,i){return B.WOOL+i;}),PAINTS.map(function(p,i){return B.CARPET+i;}));
 [B.SPGATE,B.SPEAKER,B.CHIP,B.LAUNCH,B.DROP].forEach(function(b){PICKS.push(b);});
 [B.SOIL,B.SCARECROW,B.STOVE,B.GUESTBOOK,B.FURN].forEach(function(b){PICKS.push(b);});
-[B.MOONORE,B.FOSSIL].forEach(function(b){PICKS.push(b);});
+[B.MOONORE,B.FOSSIL,B.ENCHANT].forEach(function(b){PICKS.push(b);});
 /* ---------- game modes and your inventory ----------
    Creative (the default) is the island as it's always been: every block, as many as you like, flying, and
    blocks break at a touch. Survival is the Minecraft way: you only have the blocks you've mined (placing
@@ -1202,7 +1233,7 @@ function potOn(n){return performance.now()<(pot[n]||0);}
 function hardness(b){
   if(b===B.CROP)return 0.05;if(b===B.SOIL)return 0.5;if(b===B.SCARECROW||b===B.GUESTBOOK)return 0.6;if(b===B.FURN)return 1;if(b===B.STOVE)return 1.5;
   if(b===B.BEDROCK)return 38;
-  if(b===B.MOONORE)return 2.6;if(b===B.FOSSIL)return 1.8;
+  if(b===B.ENCHANT)return 2.2;if(b===B.MOONORE)return 2.6;if(b===B.FOSSIL)return 1.8;
   if(isInner(b))return b<B.INNER_STONE?1:1.5;
   if(b===B.SLAB_WOOD_TOP||b===B.CORNER_WOOD||(b>=B.CORNER_WOOD&&b<B.CORNER_WOOD+4))return 1;if(b===B.SLAB_STONE_TOP||(b>=B.CORNER_STONE&&b<B.CORNER_STONE+4))return 1.5;
   if(b===B.LEAVES||b===B.BLOSSOM||b===B.STARLEAF)return 0.25;if(b===B.GLIMCRYSTAL)return 0.5;if(b===B.GLIMMOSS)return 0.7;if(b===B.GLIMWOOD)return 1;if(b===B.GLIMSTONE)return 1.5;if(b===B.SPARKORE)return 2;if(b===B.GLASS||b===B.PANE)return 0.3;
@@ -1923,6 +1954,23 @@ paint(220,function(u,v){
   const bx=u-0.8,by=v-0.2;if(Math.abs(bx+by)<0.05&&Math.abs(bx-by)<0.16||Math.hypot(bx-0.1,by+0.1)<0.045||Math.hypot(bx+0.1,by-0.1)<0.045)c=[238,230,206];
   return mulc(c,bev(u,v,0.9));
 });
+/* (2.0) the enchanting table: a red cloth top with an open book of glowing runes and moonstone corners;
+   obsidian-dark sides under the hanging cloth and its gold tassels */
+paint(221,function(u,v){
+  const x=u-0.5,y=v-0.5,e=Math.min(u,v,1-u,1-v);
+  let c=e<0.1?mixc([26,18,40],[48,34,70],pf(u,v,2211)):mixc([150,30,44],[190,46,60],pf(u,v,2212));
+  if(e<0.1&&Math.abs(x)>0.36&&Math.abs(y)>0.36)c=[200,214,255];
+  if(Math.abs(y)<0.2&&Math.abs(x)<0.3&&Math.abs(x)>0.02){c=mixc([236,226,196],[250,244,222],pf(u,v,2213));if(Math.abs(y)<0.15&&Math.floor((y+0.2)*30)%3===0&&Math.abs(x)>0.06&&Math.abs(x)<0.26)c=[150,110,230];}
+  if(Math.abs(x)<=0.02&&Math.abs(y)<0.21)c=[110,60,30];
+  return mulc(c,bev(u,v,0.8));
+});
+paint(222,function(u,v){
+  let c=mixc([22,14,34],[46,30,66],pf(u,v,2221));
+  if(v<0.18)c=mixc([150,30,44],[180,44,58],pf(u,v,2222));
+  else if(v<0.24&&Math.floor(u*8)%2===0)c=[230,190,90];
+  if(Math.min(u,1-u)<0.1&&v>0.7)c=[200,214,255];
+  return mulc(c,bev(u,v,0.8));
+});
 /* ink block: glossy black with purple swirls */
 paint(169,function(u,v){const sw=0.5+0.5*Math.sin((u*3+v*2+pf(u,v,1691)*2.2)*Math.PI*2);return mulc(mixc([18,12,30],[70,36,96],Math.pow(sw,4)*0.8),bev(u,v,0.6));});
 paint(204,function(u,v){
@@ -1965,7 +2013,7 @@ BT[B.REDSAND]=[155,155,155];BT[B.CACTUS]=[156,156,157];BT[B.SANDBRICK]=[158,158,
 BT[B.SKYGRASS]=[160,162,161];BT[B.FLOAT]=[162,162,162];BT[B.CLOUDWOOD]=[163,163,164];BT[B.SUNSTONE]=[165,165,165];
 BT[B.KTROPHY]=[166,167,168];BT[B.INK]=[169,169,169];
 for(let k=0;k<4;k++){BT[B.SPGATE+k]=[3,3,3];BT[B.LAUNCH+k]=[170+k,175,174];BT[B.DROP+k]=[176+k,175,180];}BT[B.SPEAKER]=[181,175,182];BT[B.CHIP]=[183,184,184];
-BT[B.MOONORE]=[219,219,219];BT[B.FOSSIL]=[220,220,220];
+BT[B.MOONORE]=[219,219,219];BT[B.FOSSIL]=[220,220,220];BT[B.ENCHANT]=[221,222,222];
 BT[B.SOIL]=[191,BT[B.DIRT][1],BT[B.DIRT][2]];BT[B.CROP]=[198,198,198];BT[B.SCARECROW]=[195,195,195];BT[B.STOVE]=[194,193,193];BT[B.GUESTBOOK]=[196,196,196];BT[B.FURN]=[213,214,214];
 BT[B.GHOST]=[204,204,204];BT[B.BEACON]=[205,205,205];for(let k=0;k<4;k++){BT[B.INNER_WOOD+k]=[8,8,8];BT[B.INNER_STONE+k]=[3,3,3];}BT[B.SLIME]=[81,81,81];BT[B.RAIL]=[82,82,82];BT[B.PRAIL]=[88,88,88];BT[B.SDOOR]=BT[B.SDOOR_OPEN]=[92,92,92];BT[B.DSENSOR]=[93,8,8];BT[B.GLOW]=[94,94,94];BT[B.GLOW+1]=[95,95,95];BT[B.GLOW+2]=[96,96,96];BT[B.DISPLAY]=[113,113,97];BT[B.ELEV]=[114,3,3];for(let k=0;k<4;k++)BT[B.BELT+k]=[115+k,119,119];BT[B.PAINT]=[120,120,120];BT[B.BEAT]=[121,121,121];BT[B.PETBED]=[9,8,122];BT[B.BLOSSOM]=[123,123,123];BT[B.CRAFT]=[124,8,125];BT[B.GLIMMOSS]=[126,128,127];BT[B.GLIMSTONE]=[128,128,128];BT[B.SPARKORE]=[129,129,129];BT[B.GLIMCRYSTAL]=[130,130,130];BT[B.GLIMWOOD]=[131,131,132];BT[B.STARLEAF]=[133,133,133];BT[B.RUNWAY]=BT[B.WHITE];BT[B.SPONGE]=[200,200,200];BT[B.CLOUD]=[201,201,201];BT[B.SKYSTONE]=[202,202,202];BT[B.STARLAMP]=[203,203,203];BT[B.SLAB_WOOD_TOP]=[8,8,8];BT[B.SLAB_STONE_TOP]=[3,3,3];for(let k=0;k<4;k++){BT[B.CORNER_WOOD+k]=[8,8,8];BT[B.CORNER_STONE+k]=[3,3,3];}
 
@@ -3333,7 +3381,7 @@ function simWake(i){
 }
 /* the one place a cell changes: keeps water levels, meshes and the simulation in step */
 function passLight(b){return b===0||b===B.GLASS||b===B.GHOST||b===B.WATER||b===B.LEAVES||b===B.BLOSSOM||b===B.STARLEAF||b===B.JLEAVES||isShape(b);}
-function emitOf(b){if(b===B.MOONORE)return 7;if(b===B.ICELAMP||b===B.SUNSTONE)return 14;if(b===B.GLOWCAP)return 12;if(b>=B.GLOW&&b<=B.GLOW+2)return 15;if(b===B.STARLAMP||b===B.BEACON)return 15;if(b===B.GHOST)return 6;if(b===B.GLIMCRYSTAL)return 13;if(b===B.SPARKORE)return 6;return b===B.LAMP||b===B.RLAMP_ON?15:(b===B.CRYSTAL?11:(b===B.MAGMA?13:(b===B.LAVA?15:(b===B.RSBLOCK?7:0))));}
+function emitOf(b){if(b===B.MOONORE||b===B.ENCHANT)return 7;if(b===B.ICELAMP||b===B.SUNSTONE)return 14;if(b===B.GLOWCAP)return 12;if(b>=B.GLOW&&b<=B.GLOW+2)return 15;if(b===B.STARLAMP||b===B.BEACON)return 15;if(b===B.GHOST)return 6;if(b===B.GLIMCRYSTAL)return 13;if(b===B.SPARKORE)return 6;return b===B.LAMP||b===B.RLAMP_ON?15:(b===B.CRYSTAL?11:(b===B.MAGMA?13:(b===B.LAVA?15:(b===B.RSBLOCK?7:0))));}
 const LM=8; /* how far light reaches, in blocks */
 function markArea(x,z,r){
   const a=Math.max(0,Math.floor((x-r)/CH)),b=Math.min(NC-1,Math.floor((x+r)/CH));
@@ -4756,7 +4804,7 @@ function buildPicker(){
   if(!pickerEl)return;
   if(pickerEl.childElementCount&&pickerEl.dataset.mode===gameMode&&!survival())return;
   pickerEl.innerHTML='';pickerEl.dataset.mode=gameMode;
-  const cb=document.createElement('button');cb.type='button';cb.className='pcraft';cb.textContent='🛠️ Crafting';cb.title='Your inventory and a 2×2 crafting grid';
+  const cb=document.createElement('button');cb.type='button';cb.className='pcraft';cb.textContent='🎒 Inventory';cb.title='Your inventory, armour and a 2×2 crafting grid (I)';
   cb.addEventListener('click',function(){closePicker(false);openCraft(2);});pickerEl.appendChild(cb);
   if(survival()){
     const have=PICKS.filter(function(b){return invGet(String(b))>0;});
@@ -4795,7 +4843,7 @@ function togglePicker(){if(pickerOpen)closePicker(true);else openPicker();}
 const brk={i:-1,t0:0,last:0,el:null};
 /* a sword or spear in hand doubles as a pickaxe: the better it is, the faster you dig */
 const DIG_SPEED={wood:1.3,stone:1.7,iron:1.9,copper:2.1,diamond:2.8,spark:3.6};
-function digSpeed(){const id=inHand();let s=1;if(id&&(id.indexOf('sword_')===0||isSpear(id)))s=DIG_SPEED[id.slice(6)]||1;if(bwPower('earth'))s*=1.5;return s;}
+function digSpeed(){const id=inHand();let s=1;if(id&&(id.indexOf('sword_')===0||isSpear(id)))s=(DIG_SPEED[id.slice(6)]||1)*(1+0.3*enchLv(id,'eff'));if(bwPower('earth'))s*=1.5;return s;}
 /* the little bursts that make mining and placing feel physical: flecks in the block's colour fly out of it */
 function blockColour(b){const h=((b*97)%360)/360;const f=function(n){const k=(n+h*12)%12;return Math.max(0,Math.min(k-3,9-k,1));};return[0.15+0.85*f(0),0.15+0.85*f(8),0.15+0.85*f(4)];}
 function blockBurst(x,y,z,b,n,s){
@@ -4878,7 +4926,7 @@ function fallTick(){
     const d=fall.top-P.y;fall.top=null;
     const under=get(Math.floor(P.x),Math.floor(P.y-0.05),Math.floor(P.z));
     if(d>3.5&&under!==B.SLIME&&now>=(vault.god||0)&&now>=(labState.shield||0)){
-      const dmg=Math.floor(d-3)*0.5;
+      const dmg0=Math.floor(d-3)*0.5,dmg=dmg0?Math.max(0.5,Math.round(dmg0*(1-0.25*featherLv())*2)/2):0;
       hp=Math.max(0,Math.round((hp-dmg)*2)/2);hpRegen=0;gear.noHeal=now+8000;fall.hurt++;try{hurtMe();}catch(e){}renderHearts();
       if(hp<=0)die('You fell from a high place.','fell from a high place');else toast('💥 Ouch! That was a long way down. −'+dmg+' heart'+(dmg===1?'':'s')+'.');
     }
@@ -4934,7 +4982,7 @@ const drown={air:10,t:0};
 function drownHead(){return get(Math.floor(P.x),Math.floor(P.y+1.6),Math.floor(P.z))===B.WATER;}
 function drownSafe(){return !survival()||potOn('gills')||dead||bwPower('water')||sub.on||P.fly||P.sleep||P.ride||jet.seat||heli.seat||express.ride||hop.ride||balloonOn()||wisps.ride;}
 function drownTick(dt){
-  if(drownSafe()){drown.air=10;drown.t=0;return;}
+  if(drownSafe()){drown.air=airMax();drown.t=0;return;}
   if(drownHead()){
     drown.air=Math.max(0,drown.air-dt);
     if(drown.air<=0){
@@ -4943,7 +4991,7 @@ function drownTick(dt){
         if(hp<=0){die('🫧 You drowned.','drowned');return;}
         toast('🫧 You’re drowning! Get your head out of the water.');}
     }else if(drown.air<3&&performance.now()-(drown.warnT||0)>2500){drown.warnT=performance.now();toast('🫧 Air! Swim up before you run out.');}
-  }else{drown.air=Math.min(10,drown.air+dt*6);drown.t=0;}
+  }else{drown.air=Math.min(airMax(),drown.air+dt*6);drown.t=0;}
 }
 function hungerTick(dt){
   const now=performance.now();
@@ -5067,6 +5115,7 @@ function placeBlock(){
   if(!target)return;
   swingT=performance.now();
   if(target.b===B.CRAFT){openCraft();return'use';}
+  if(target.b===B.ENCHANT){openEnch();return'use';}
   /* right click on a door opens or shuts it; on a bed you lie down */
   if(isDoor(target.b)){toggleDoor(target.x,target.y,target.z);return'use';}
   /* right click flips a lever or presses a button */
@@ -5155,7 +5204,7 @@ function act(btn){
   if(btn===0&&wispSwat())return;
   if(btn===0&&bwHitBot())return;
   aim();
-  if(sel===ITEM_SLOT){if(btn===0){if(inHand()==='knives'){knifeThrow();return;}if(inHand()==='grenades'){grenadeThrow();return;}if(!swordAttack())breakBlock();return;}if(btn===2){if(target&&target.b===B.CRAFT){openCraft();return'use';}const ih=inHand();if(ih==='bow'){bowDraw();return;}if(isSpear(ih)){spearDraw();return;}if(hasShield()&&(ih==='shield'||itemDmg(ih)>0&&ih!=='trident')){if(!blocking())gear.blockStart=performance.now();gear.blockUntil=performance.now()+320;return;}itemUse();return'use';}if(btn===1)pickBlock();return;}
+  if(sel===ITEM_SLOT){if(btn===0){if(inHand()==='knives'){knifeThrow();return;}if(inHand()==='grenades'){grenadeThrow();return;}if(!swordAttack())breakBlock();return;}if(btn===2){if(target&&target.b===B.CRAFT){openCraft();return'use';}if(target&&target.b===B.ENCHANT){openEnch();return'use';}const ih=inHand();if(ih==='bow'){bowDraw();return;}if(isSpear(ih)){spearDraw();return;}if(hasShield()&&(ih==='shield'||itemDmg(ih)>0&&ih!=='trident')){if(!blocking())gear.blockStart=performance.now();gear.blockUntil=performance.now()+320;return;}itemUse();return'use';}if(btn===1)pickBlock();return;}
   if(btn===0&&HOTBAR[sel]===B.SPONGE){spongeSoak();return 'use';}
   if(btn===0)breakBlock();else if(btn===2)return placeBlock();else if(btn===1)pickBlock();
 }
@@ -5984,7 +6033,7 @@ function netTick(dt){
   if(posT<0.1)return;
   posT=0;
   const r=function(v){return Math.round(v*100)/100;};
-  const m={t:'pos',wd:myWorld(),sf:sea.ride?1:0,x:r(P.x),y:r(P.y),z:r(P.z),yaw:r(P.yaw),pitch:r(P.pitch),rd:P.ride?1:0,pc:P.chute?1:0,js:P.ski!==null?1:0,sk:P.skis?1:0,bk:P.bike!==null?P.bike+1:0,zp:P.zip?P.zip.k+1:0,pp:P.splat?1:0,bl:balloonOn()?1:0,iv:performance.now()<labState.cloak?1:0,po:potatoPet()?1:0,hi:inHand()?ITEM_IDS.indexOf(inHand())+1:0,dd:dead?1:0,hu:gear.hurtN||0,sd:hasShield()?(blocking()?2:1):0,dw:gear.drawing?1:0,fi:gear.burnUntil?1:0,dm:dim.on?1:0,cr:car.ride?1:0,cy:car.ride?r(car.yaw):0,ar:(!gear.noArmor&&wornArmor())?TIERS.indexOf(wornArmor())+1:0,sw:gear.swing,dg:disguise.mode==='pemb'?1:0,sx:sec.decoy?Math.round(sec.decoy.x):0,sz:sec.decoy?Math.round(sec.decoy.z):0,ty:myTyping?1:0,rc:myReact?myReact.i+1:0,rs:myReact?myReact.seq:0,sg:spyK>0.5?1:0,gp:P.grap?1:0,gx:P.grap?r(grapEnd().x):0,gy:P.grap?r(grapEnd().y):0,gz:P.grap?r(grapEnd().z):0,sl:P.sleep?1:0,lf:P.lift?1:0,fr:frost?1:0,gd:P.dash?1:0,fb:fire2?1:0,em:P.emote?P.emote.i+1:0,es:P.emote?P.emote.seq:0,pk:myTrick?myTrick.seq:0,pi:myTrick?myTrick.i:0,fx:fishing?r(fishing.bob.x):0,fy:fishing?r(fishing.bob.y):0,fz:fishing?r(fishing.bob.z):0,cl:P.cloud?1:0,kd:heliCaptive()?(heliHanging()?1:2):0};
+  const m={t:'pos',wd:myWorld(),sf:sea.ride?1:0,x:r(P.x),y:r(P.y),z:r(P.z),yaw:r(P.yaw),pitch:r(P.pitch),rd:P.ride?1:0,pc:P.chute?1:0,js:P.ski!==null?1:0,sk:P.skis?1:0,bk:P.bike!==null?P.bike+1:0,zp:P.zip?P.zip.k+1:0,pp:P.splat?1:0,bl:balloonOn()?1:0,iv:performance.now()<labState.cloak?1:0,po:potatoPet()?1:0,hi:inHand()?ITEM_IDS.indexOf(inHand())+1:0,dd:dead?1:0,hu:gear.hurtN||0,sd:hasShield()?(blocking()?2:1):0,dw:gear.drawing?1:0,fi:gear.burnUntil?1:0,dm:dim.on?1:0,cr:car.ride?1:0,cy:car.ride?r(car.yaw):0,ar:wornArmor()?TIERS.indexOf(wornArmor())+1:0,ap:armourCode(),en:inHand()&&enchanted(inHand())?1:0,sw:gear.swing,dg:disguise.mode==='pemb'?1:0,sx:sec.decoy?Math.round(sec.decoy.x):0,sz:sec.decoy?Math.round(sec.decoy.z):0,ty:myTyping?1:0,rc:myReact?myReact.i+1:0,rs:myReact?myReact.seq:0,sg:spyK>0.5?1:0,gp:P.grap?1:0,gx:P.grap?r(grapEnd().x):0,gy:P.grap?r(grapEnd().y):0,gz:P.grap?r(grapEnd().z):0,sl:P.sleep?1:0,lf:P.lift?1:0,fr:frost?1:0,gd:P.dash?1:0,fb:fire2?1:0,em:P.emote?P.emote.i+1:0,es:P.emote?P.emote.seq:0,pk:myTrick?myTrick.seq:0,pi:myTrick?myTrick.i:0,fx:fishing?r(fishing.bob.x):0,fy:fishing?r(fishing.bob.y):0,fz:fishing?r(fishing.bob.z):0,cl:P.cloud?1:0,kd:heliCaptive()?(heliHanging()?1:2):0};
   const key=m.x+','+m.y+','+m.z+','+m.yaw+','+m.pitch+','+m.rd+','+m.sl+','+m.lf+','+m.fr+','+m.gd+','+m.fb+','+m.em+','+m.es+','+m.pk+','+m.fx+','+m.fz+','+m.cl+','+m.pc+','+m.js+','+m.sk+','+m.bk+','+m.zp+','+m.pp+','+m.bl+','+m.iv+','+m.dg+','+m.sx+','+m.sz+','+m.ty+','+m.rs+','+m.sg+','+m.gp+','+m.gx+','+m.gy+','+m.gz+','+m.po+','+m.hi+','+m.ar+','+m.sw+','+m.dd+','+m.hu+','+m.sd+','+m.dw+','+m.fi+','+m.dm+','+m.cr+','+m.cy;
   if(key===lastSent)return;
   lastSent=key;netSend(m);
@@ -6502,7 +6551,7 @@ function onNet(m){
     case 'jetCall':if(m.dock>=0&&m.dock<DOCKS.length)onJetCall(m);break;
     case 'callNo':toast(m.why==='pilot'?'Someone is flying the jet right now.':m.why==='atc'?'Only the host and admins can be air traffic control.':m.why==='held'?'The host is holding the jet. Only the host or an admin can send it on.':'The jet was only just called. Try again in a moment.');break;
     case 'boardNo':toast(m.why==='full'?'The jet is full.':'Only the host or an admin can fly the jet.');break;
-    case 'pos':{const p=net.peers.get(m.id);if(p)p.seenT=performance.now();if(p)p.tgt={wd:typeof m.wd==='string'?m.wd.slice(0,4):'',sf:!!m.sf,x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,rd:!!m.rd,sl:!!m.sl,lf:!!m.lf,fr:!!m.fr,gd:!!m.gd,fb:!!m.fb,em:m.em|0,es:m.es|0,pk:m.pk|0,pi:m.pi|0,fx:+m.fx||0,fy:+m.fy||0,fz:+m.fz||0,cl:!!m.cl,kd:m.kd|0,pc:!!m.pc,js:!!m.js,sk:!!m.sk,bk:m.bk|0,zp:m.zp|0,pp:!!m.pp,bl:!!m.bl,iv:!!m.iv,po:!!m.po,dd:!!m.dd,hu:m.hu|0,sd:m.sd|0,dw:!!m.dw,fi:!!m.fi,dm:m.dm|0,cr:!!m.cr,cy:+m.cy||0,hi:m.hi|0,ar:m.ar|0,sw:m.sw|0,dg:!!m.dg,sx:m.sx|0,sz:m.sz|0,ty:!!m.ty,rc:m.rc|0,rs:m.rs|0,sg:!!m.sg,gp:!!m.gp,gx:+m.gx||0,gy:+m.gy||0,gz:+m.gz||0};break;}
+    case 'pos':{const p=net.peers.get(m.id);if(p)p.seenT=performance.now();if(p)p.tgt={wd:typeof m.wd==='string'?m.wd.slice(0,4):'',sf:!!m.sf,x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,rd:!!m.rd,sl:!!m.sl,lf:!!m.lf,fr:!!m.fr,gd:!!m.gd,fb:!!m.fb,em:m.em|0,es:m.es|0,pk:m.pk|0,pi:m.pi|0,fx:+m.fx||0,fy:+m.fy||0,fz:+m.fz||0,cl:!!m.cl,kd:m.kd|0,pc:!!m.pc,js:!!m.js,sk:!!m.sk,bk:m.bk|0,zp:m.zp|0,pp:!!m.pp,bl:!!m.bl,iv:!!m.iv,po:!!m.po,dd:!!m.dd,hu:m.hu|0,sd:m.sd|0,dw:!!m.dw,fi:!!m.fi,dm:m.dm|0,cr:!!m.cr,cy:+m.cy||0,hi:m.hi|0,ar:m.ar|0,ap:typeof m.ap==='string'?m.ap.slice(0,4):'',en:!!m.en,sw:m.sw|0,dg:!!m.dg,sx:m.sx|0,sz:m.sz|0,ty:!!m.ty,rc:m.rc|0,rs:m.rs|0,sg:!!m.sg,gp:!!m.gp,gx:+m.gx||0,gy:+m.gy||0,gz:+m.gz||0};break;}
     case 'game':gameMsg(m);break;
     case 'letter':if(m.text)letterArrive(String(m.name||'Someone').slice(0,16),String(m.text).slice(0,200));break;
     case 'gift':giftArrive(m);break;
@@ -7877,6 +7926,7 @@ function updateJetHint(){
   else if(playing&&!P.sleep&&tiedToSomeone())h='🪢 You’re tied on · <b>E</b> to untie yourself';
   else if(playing&&!P.sleep&&sparkChestNear()){const c=sparkChestNear(),t=gear.chests[c.k]||0;h=Date.now()<t?'✨ Empty chest · full again in '+Math.ceil((t-Date.now())/60000)+' min':'<b>E</b> ✨ Open the chest: spark dust';}
   else if(playing&&!P.sleep&&target&&target.b===B.CRAFT&&!gear.open)h='<b>E</b> 🛠️ Crafting table: swords and armour';
+  else if(playing&&!P.sleep&&target&&target.b===B.ENCHANT&&!gear.open)h='<b>E</b> ✨ Enchanting table: '+invGet('moonstone')+' 💠 moonstone';
   else if(playing&&!P.sleep&&gowlOn())h='🦉✨ Midas touch: everything you hit turns to gold · '+Math.ceil((gowl.until-performance.now())/1000)+'s';
   else if(playing&&!P.sleep&&gowlNear()&&isOwlOwner()&&mySkin.pet!=='slinky')h=performance.now()<gowl.ready?'🦉 The golden owl is recharging…':'<b>E</b> 🦉 Make a wish on the golden owl';
   else if(playing&&!P.sleep&&vaultMapNear()&&!vaultOpen()&&isOwlOwner()&&mySkin.pet!=='slinky')h='<b>E</b> 🗺️ The map looks loose…';
@@ -8568,6 +8618,7 @@ function toggleBoard(){
   if(bazNear()){bazServe();return;}
   aim();
   if(target&&target.b===B.CRAFT){openCraft();return;}
+  if(target&&target.b===B.ENCHANT){openEnch();return;}
   if(target&&isDoor(target.b)){toggleDoor(target.x,target.y,target.z);return;}
   if(target&&isBed(target.b)&&!P.ride){sleepIn(target.x,target.y,target.z);return;}
   if(P.ride){dismount();return;}
@@ -9565,6 +9616,8 @@ const COMMANDS=[
   ['whatsnew','','what’s new in ISLND 2.0 (the full list is in Everything else, under What’s new)'],
   ['story','[replay n|track|tick|title|restart yes]','The Shattered Lantern: the quest log (or press L, or tap 🏮). Replay a chapter’s cutscenes, show or hide the way, call Tick, wear the Keeper title'],
   ['answer','<word>','answer the ghost’s riddle at the shipwreck (at night)'],
+  ['enchant','[enchantment] [level]','enchanting: open the table you’re at, or (creative) enchant what’s in your hand or what you wear, e.g. /enchant sharpness 3'],
+  ['inventory','','open or close your inventory (I)'],
   ['deep','[go | up | cavern]','the Underdeep: where the way down is and the caverns you’ve found; go down (creative), come back up, or go to a cavern you’ve found (creative)'],
   ['update','','check GitHub for an update to the game now (it checks by itself every 3 minutes, and a toast tells you when one is out)']
 ];
@@ -9623,7 +9676,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -10584,7 +10637,7 @@ function deathPortrait(){
     }
     if(deathFig){deathScene.remove(deathFig.g);disposeFigure(deathFig);}
     deathFig=makeFigure(mySkin);deathScene.add(deathFig.g);
-    try{dressFig(deathFig,null,gear.noArmor?null:wornArmor());}catch(e){}
+    try{dressFig(deathFig,null,wornAny());}catch(e){}
     animateFigure(deathFig,0.35,0,0,false,0.016);
     deathR.render(deathScene,deathCam);
   }catch(e){}
@@ -21582,7 +21635,11 @@ const RECIPES=[
   {id:'table',name:'Crafting table',pat:['PP','PP'],keys:{P:[K_P]},out:{k:String(B.CRAFT),n:1}}
 ].concat(TIERS.map(function(t){return{id:'sword_'+t,pat:['M','M',t==='spark'?'D':'S'],keys:{M:TIER_MAT[t],S:['stick'],D:['diamond']},out:{gear:'sword_'+t}};}),
   TIERS.map(function(t){return{id:'spear_'+t,pat:['  M',' S ',t==='spark'?'D  ':'S  '],keys:{M:TIER_MAT[t],S:['stick'],D:['diamond']},out:{gear:'spear_'+t}};}),
-  TIERS.map(function(t){return{id:'armor_'+t,pat:['M M','MMM','MMM'],keys:{M:TIER_MAT[t]},out:{gear:'armor_'+t}};}),[
+  TIERS.map(function(t){return{id:'armor_'+t,pat:['M M','MMM','MMM'],keys:{M:TIER_MAT[t]},out:{gear:'armor_'+t}};}),
+  /* (2.0) the other three armour pieces, in Minecraft's patterns (armor_ is the chestplate) */
+  TIERS.map(function(t){return{id:'helmet_'+t,pat:['MMM','M M'],keys:{M:TIER_MAT[t]},out:{gear:'helmet_'+t}};}),
+  TIERS.map(function(t){return{id:'legs_'+t,pat:['MMM','M M','M M'],keys:{M:TIER_MAT[t]},out:{gear:'legs_'+t}};}),
+  TIERS.map(function(t){return{id:'boots_'+t,pat:['M M','M M'],keys:{M:TIER_MAT[t]},out:{gear:'boots_'+t}};}),[
   {id:'shield',pat:['PCP','PPP',' P '],keys:{P:[K_P],C:K_STONE},out:{gear:'shield'}},
   {id:'bow',pat:[' SP','S P',' SP'],keys:{S:['stick'],P:[K_P]},out:{gear:'bow'}},
   {id:'arrows',pat:['C','S'],keys:{C:K_STONE,S:['stick']},out:{gear:'arrows',n:8}},
@@ -21639,7 +21696,9 @@ const RECIPES=[
   {id:'scarecrow',name:'Scarecrow',pat:[' W ','WSW',' S '],keys:{W:['wheat'],S:['stick']},out:{k:String(B.SCARECROW),n:1}},
   {id:'stove',name:'Stove',pat:['CCC','CKC','CCC'],keys:{C:K_STONE,K:['coal']},out:{k:String(B.STOVE),n:1}},
   {id:'guestbook',name:'Guestbook',pat:['W','P'],keys:{W:K_WOOL,P:[K_P]},out:{k:String(B.GUESTBOOK),n:1}},
-  {id:'furniture',name:'2 furniture',pat:['P P','PPP'],keys:{P:[K_P]},out:{k:String(B.FURN),n:2}}
+  {id:'furniture',name:'2 furniture',pat:['P P','PPP'],keys:{P:[K_P]},out:{k:String(B.FURN),n:2}},
+  /* (2.0) the enchanting table: moonstone over two diamonds and four obsidian */
+  {id:'enchanter',name:'Enchanting table',pat:[' M ','DOD','OOO'],keys:{M:['moonstone'],D:['diamond'],O:[String(B.OBSIDIAN)]},out:{k:String(B.ENCHANT),n:1}}
 ]);
 const GEAR_KEY='voxel-isle-gear';
 const gear=(function(){
@@ -21650,12 +21709,49 @@ const gear=(function(){
     mats:matsProxy(m),chests:g.chests&&typeof g.chests==='object'?g.chests:{},
     arrows:g.arrows|0,knives:g.knives|0,grenades:g.grenades|0,fire:g.fire|0,fireFirst:g.fireFirst!==false,burnUntil:0,swing:0,swingT:-9,lastHit:0,hurtN:0,hurtT:-1e9,noHeal:0,open:false,fp:null};
 })();
-function gearSave(){try{localStorage.setItem(GEAR_KEY,JSON.stringify({items:gear.items,armor:gear.armor,wear:gear.wear,held:gear.held,mats:gear.mats,chests:gear.chests,arrows:gear.arrows||0,knives:gear.knives||0,grenades:gear.grenades||0,fire:gear.fire||0,fireFirst:gear.fireFirst!==false}));}catch(e){}}
+/* (2.0) armour is four pieces: a helmet, a chestplate (the old armor_ recipe), leggings and boots. Each takes
+   its share of a hit (a full set takes what a suit did), and each is worn on its own. An old save's suits
+   become all four pieces, and you wear the suit you wore. Enchantments are kept by item (gear.ench) */
+const PARTS=['head','chest','legs','feet'];
+const PART_W={head:0.2,chest:0.35,legs:0.3,feet:0.15};
+const PART_NAME={head:'helmet',chest:'chestplate',legs:'leggings',feet:'boots'};
+const PART_PRE={head:'helmet',chest:'armor',legs:'legs',feet:'boots'};
+const PART_ICON={head:'⛑️',chest:'🦺',legs:'👖',feet:'🥾'};
+function pieceId(p,t){return PART_PRE[p]+'_'+t;}
+function pieceOf(id){if(typeof id!=='string')return null;const i=id.indexOf('_');if(i<0)return null;const pre=id.slice(0,i),t=id.slice(i+1);let part=null;PARTS.forEach(function(p){if(PART_PRE[p]===pre)part=p;});return part&&TIERS.indexOf(t)>=0?{part:part,t:t}:null;}
+(function(){
+  let g={};try{g=JSON.parse(localStorage.getItem(GEAR_KEY)||'{}')||{};}catch(e){g={};}
+  const ok=function(t){return TIERS.indexOf(t)>=0;};
+  gear.pieces={};gear.worn={};
+  PARTS.forEach(function(p){const a=g.pieces&&Array.isArray(g.pieces[p])?g.pieces[p].filter(ok):[];gear.pieces[p]=a.filter(function(t,i){return a.indexOf(t)===i;});
+    gear.worn[p]=g.worn&&ok(g.worn[p])&&gear.pieces[p].indexOf(g.worn[p])>=0?g.worn[p]:null;});
+  if(!g.pieces){
+    let w=gear.wear&&gear.armor.indexOf(gear.wear)>=0?gear.wear:null;
+    gear.armor.forEach(function(t){PARTS.forEach(function(p){if(gear.pieces[p].indexOf(t)<0)gear.pieces[p].push(t);});if(!gear.wear&&TIERS.indexOf(t)>TIERS.indexOf(w))w=t;});
+    if(w)PARTS.forEach(function(p){gear.worn[p]=w;});
+  }
+  gear.armor=gear.pieces.chest.slice();
+  gear.ench={};
+  if(g.ench&&typeof g.ench==='object')Object.keys(g.ench).forEach(function(id){const e=g.ench[id];if(!e||typeof e!=='object'||id.length>30)return;const o={};Object.keys(e).forEach(function(k){const l=e[k]|0;if(l>0&&l<=3&&/^[a-z]{2,10}$/.test(k))o[k]=l;});if(Object.keys(o).length)gear.ench[id]=o;});
+})();
+function armorSetOf(a){if(!a)return null;if(typeof a==='string')return TIERS.indexOf(a)>=0?{head:a,chest:a,legs:a,feet:a}:null;let any=false;const o={};PARTS.forEach(function(p){o[p]=TIERS.indexOf(a[p])>=0?a[p]:null;if(o[p])any=true;});return any?o:null;}
+function armorRep(s){if(!s)return null;if(s.chest)return s.chest;let b=null;PARTS.forEach(function(p){if(s[p]&&TIERS.indexOf(s[p])>TIERS.indexOf(b))b=s[p];});return b;}
+/* how a set of armour shows in a figure's gear key: one tier for a full matching set, else the main tier and the pieces */
+function armorKey(s){if(!s)return'';const v=PARTS.map(function(p){return s[p]||'';});if(v.every(function(t){return t===v[0];}))return v[0];return armorRep(s)+'/'+PARTS.map(function(p){return s[p]?TIERS.indexOf(s[p]):'-';}).join('');}
+function featherLv(){const t=wornSet().feet;return t?enchLv(pieceId('feet',t),'feather'):0;}
+function airMax(){const t=wornSet().head;return 10+(t?5*enchLv(pieceId('head',t),'resp'):0);}
+function gearSave(){try{localStorage.setItem(GEAR_KEY,JSON.stringify({items:gear.items,armor:gear.pieces?gear.pieces.chest:gear.armor,wear:gear.worn?gear.worn.chest:gear.wear,pieces:gear.pieces,worn:gear.worn,ench:gear.ench,held:gear.held,mats:gear.mats,chests:gear.chests,arrows:gear.arrows||0,knives:gear.knives||0,grenades:gear.grenades||0,fire:gear.fire||0,fireFirst:gear.fireFirst!==false}));}catch(e){}}
 function ownedItems(){const a=gear.items.slice();if(atl.trident&&a.indexOf('trident')<0)a.unshift('trident');return ITEM_IDS.filter(function(id){return a.indexOf(id)>=0;});}
 function heldItem(){const o=ownedItems();if(gear.held&&o.indexOf(gear.held)>=0)return gear.held;return o.length?o[o.length-1]:null;}
 /* what's in your hand right now: only while the item slot is picked */
 function inHand(){if(sel!==ITEM_SLOT)return null;const h=heldItem();return h&&gear.thrown===h?null:h;}
-function wornArmor(){if(gear.wear&&gear.armor.indexOf(gear.wear)>=0)return gear.wear;let best=null;gear.armor.forEach(function(t){if(TIERS.indexOf(t)>TIERS.indexOf(best))best=t;});return best;}
+/* what you're wearing, piece by piece (none at all after "take it all off") */
+function wornSet(){const o={};PARTS.forEach(function(p){const t=gear.worn&&gear.worn[p];o[p]=!gear.noArmor&&t&&gear.pieces[p].indexOf(t)>=0?t:null;});return o;}
+function wornAny(){const s=wornSet();return PARTS.some(function(p){return!!s[p];})?s:null;}
+/* the one tier that stands for your armour (the chestplate's, else your best piece): the HUD badge and older players see it */
+function wornArmor(){return armorRep(wornSet());}
+/* how much of a hit your armour takes: each piece its share of its tier, protection on top, never more than 85% */
+function armorCut(){const s=wornSet();let c=0;PARTS.forEach(function(p){const t=s[p];if(t)c+=PART_W[p]*ARMOR_CUT[t]+0.03*enchLv(pieceId(p,t),'prot');});return Math.min(0.85,c);}
 /* press 0 again while holding an item: the next one you own */
 function cycleHeld(){
   const o=ownedItems();if(!o.length){toast('No items yet. Craft a sword at a crafting table (it’s in the block picker).');return false;}
@@ -21737,29 +21833,38 @@ function makeItemModel(id){
 }
 function armorMat(t){return new THREE.MeshPhongMaterial({color:TIER_COL[t],shininess:t==='wood'?8:80,emissive:t==='spark'?0x063a35:0x000000,side:THREE.DoubleSide});}
 /* put what someone holds and wears on their figure (rebuilt only when it changes) */
-function dressFig(fig,held,armor,shield){
+function dressFig(fig,held,armor,shield,glint){
   if(!fig||!fig.g)return;
   if(held==='shield'){held=null;shield=true;}
-  const key=(held||'')+'|'+(armor||'')+(shield?'|S':'');if(fig.gearKey===key)return;fig.gearKey=key;fig.shieldObj=null;
+  const aset=armorSetOf(armor),key=(held||'')+'|'+armorKey(aset)+(shield?'|S':'')+(glint&&held?'|E':'');if(fig.gearKey===key)return;fig.gearKey=key;fig.shieldObj=null;
   (fig.gearObjs||[]).forEach(function(o){if(o.parent)o.parent.remove(o);o.traverse(function(m){if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose();});});
   fig.gearObjs=[];
   if(held){
     const m=makeItemModel(held);
     if(fig.kind==='rod'){m.position.set(0.42,0.85,-0.1);m.rotation.x=-0.9;fig.g.add(m);}
     else{m.position.set(0,-0.55,-0.02);m.rotation.x=-Math.PI/2+0.25;fig.armR.add(m);}
+    if(glint)enchGlint(m);
     fig.gearObjs.push(m);
   }
   if(shield){const sh=makeShield();fig.gearObjs.push(sh);fig.shieldObj=sh;if(fig.kind==='rod')fig.g.add(sh);else fig.armL.add(sh);shieldPose(fig,false);}
-  if(armor&&fig.kind==='rod'){rodArmor(fig,armor);}
-  else if(armor==='spark'){sparkArmor(fig);}
-  else if(armor){
-    const mat=armorMat(armor);
-    if(fig.kind==='rod'){const hm=new THREE.Mesh(new THREE.SphereGeometry(0.42,16,10,0,Math.PI*2,0,Math.PI*0.5),mat);hm.position.y=0.15;fig.head.add(hm);fig.gearObjs.push(hm);}
-    else{
-      const helm=new THREE.Mesh(new THREE.SphereGeometry(0.265,20,12,0,Math.PI*2,0,Math.PI*0.52),mat);helm.position.y=0.02;fig.head.add(helm);fig.gearObjs.push(helm);
-      const chest=new THREE.Mesh(new THREE.SphereGeometry(1,18,12,0,Math.PI*2,0.35,Math.PI*0.62),mat);chest.scale.set(0.285,0.4,0.205);chest.position.y=1.1;fig.g.add(chest);fig.gearObjs.push(chest);
-      [fig.armL,fig.armR].forEach(function(a,k){const pad=new THREE.Mesh(new THREE.SphereGeometry(0.1,12,8,0,Math.PI*2,0,Math.PI*0.55),mat);pad.position.y=0.02;a.add(pad);fig.gearObjs.push(pad);});
-    }
+  if(aset&&fig.kind==='rod'){rodArmor(fig,armorRep(aset));}
+  else if(aset){
+    /* spark pieces have their own look; the rest are plain plate in the tier's colour */
+    const sp={};PARTS.forEach(function(p){if(aset[p]==='spark')sp[p]=true;});
+    if(Object.keys(sp).length)sparkArmor(fig,sp);
+    PARTS.forEach(function(p){
+      const t=aset[p];if(!t||t==='spark')return;const mat=armorMat(t),put=function(par,o){par.add(o);fig.gearObjs.push(o);return o;};
+      if(p==='head'){const helm=new THREE.Mesh(new THREE.SphereGeometry(0.265,20,12,0,Math.PI*2,0,Math.PI*0.52),mat);helm.position.y=0.02;put(fig.head,helm);}
+      else if(p==='chest'){
+        const chest=new THREE.Mesh(new THREE.SphereGeometry(1,18,12,0,Math.PI*2,0.35,Math.PI*0.62),mat);chest.scale.set(0.285,0.4,0.205);chest.position.y=1.1;put(fig.g,chest);
+        [fig.armL,fig.armR].forEach(function(a){const pad=new THREE.Mesh(new THREE.SphereGeometry(0.1,12,8,0,Math.PI*2,0,Math.PI*0.55),mat);pad.position.y=0.02;put(a,pad);});
+      }else if(p==='legs'){
+        const belt=new THREE.Mesh(new THREE.TorusGeometry(0.22,0.03,6,24).rotateX(Math.PI/2),mat);belt.scale.set(1,1,0.78);belt.position.y=0.8;put(fig.g,belt);
+        [fig.legL,fig.legR].forEach(function(l){if(!l)return;const o=new THREE.Mesh(new THREE.CylinderGeometry(0.112,0.1,0.4,14,1,true),mat);o.position.y=-0.22;put(l,o);});
+      }else{
+        [fig.legL,fig.legR].forEach(function(l){if(!l)return;const o=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.16,0.36),mat);o.position.set(0,-0.645,-0.04);put(l,o);});
+      }
+    });
   }
 }
 /* armour for rod creatures (a painted cube head on rods): a boxy helm that frames the face, a collar under the
@@ -21796,12 +21901,14 @@ function rodArmor(fig,t){
 }
 /* spark armour: dark teal plate with glowing seams, a visored helm with a crest, a glowing core on the chest,
    layered pauldrons, bracers and greaves, and specks of spark dust drifting round you */
-function sparkArmor(fig){
+function sparkArmor(fig,only){
+  const want=function(p){return!only||!!only[p];};
   const plate=new THREE.MeshPhongMaterial({color:0x0f6f68,shininess:110,specular:0x9ffff4,emissive:0x05302c,side:THREE.DoubleSide});
   const trim=new THREE.MeshPhongMaterial({color:0x2ee6d2,shininess:120,specular:0xffffff,emissive:0x0a5a52});
   const glow=new THREE.MeshBasicMaterial({color:0x9ffff4});
   const visor=new THREE.MeshPhongMaterial({color:0x061416,shininess:140,specular:0x8ffff0});
   const add=function(par,geo,m,x,y,z,rx,ry,rz){const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);o.rotation.set(rx||0,ry||0,rz||0);par.add(o);fig.gearObjs.push(o);return o;};
+  if(want('head')){
   /* the helm: a dome, a dark visor across the eyes, a glowing crest and two swept fins */
   add(fig.head,new THREE.SphereGeometry(0.275,22,14,0,Math.PI*2,0,Math.PI*0.6),plate,0,0.015,0);
   add(fig.head,new THREE.CylinderGeometry(0.262,0.262,0.09,24,1,true,Math.PI-1.05,2.1),visor,0,0.035,0);
@@ -21809,6 +21916,8 @@ function sparkArmor(fig){
   add(fig.head,new THREE.BoxGeometry(0.035,0.09,0.42),trim,0,0.27,0.02);
   add(fig.head,new THREE.BoxGeometry(0.018,0.05,0.36),glow,0,0.33,0.02);
   [-1,1].forEach(function(sd){add(fig.head,new THREE.ConeGeometry(0.05,0.2,4),trim,sd*0.25,0.1,0.06,-0.5,0,sd*1.2);});
+  }
+  if(want('chest')){
   /* the cuirass: a plate over the chest and back, a glowing collar and belt, and a core gem on the front */
   const c=add(fig.g,new THREE.SphereGeometry(1,22,14,0,Math.PI*2,0.32,Math.PI*0.64),plate,0,1.1,0);c.scale.set(0.29,0.405,0.21);
   add(fig.g,new THREE.TorusGeometry(0.2,0.016,6,28).rotateX(Math.PI/2),glow,0,1.39,0).scale.set(1,1,0.75);
@@ -21824,12 +21933,17 @@ function sparkArmor(fig){
     add(a,new THREE.CylinderGeometry(0.085,0.08,0.16,14),plate,0,-0.37,0);
     add(a,new THREE.TorusGeometry(0.085,0.01,6,20).rotateX(Math.PI/2),glow,0,-0.3,0);
   });
+  }
+  if(want('legs')){
   /* greaves on the shins */
   [fig.legL,fig.legR].forEach(function(l){
     add(l,new THREE.CylinderGeometry(0.11,0.1,0.26,14),plate,0,-0.43,0);
     add(l,new THREE.BoxGeometry(0.05,0.2,0.03),trim,0,-0.43,-0.1);
     add(l,new THREE.TorusGeometry(0.105,0.01,6,20).rotateX(Math.PI/2),glow,0,-0.31,0);
   });
+  }
+  if(want('feet'))[fig.legL,fig.legR].forEach(function(l){if(!l)return;add(l,new THREE.BoxGeometry(0.25,0.16,0.36),plate,0,-0.645,-0.04);add(l,new THREE.BoxGeometry(0.26,0.025,0.37),glow,0,-0.57,-0.04);});
+  if(!want('chest'))return;
   /* spark dust drifting round */
   const n=36,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*6.28,r=0.45+Math.random()*0.25;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=0.3+Math.random()*1.6;pos[i*3+2]=Math.sin(a)*r;}
   const pts=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pos,3)),new THREE.PointsMaterial({color:0x9ffff4,size:0.05,transparent:true,opacity:0.85,depthWrite:false}));
@@ -21861,11 +21975,11 @@ function bowRelease(){
   if(!gear.drawing)return false;
   if(gear.drawWhat&&gear.drawWhat!=='bow')return spearThrow();
   const pw=Math.max(0.15,bowPower());gear.drawing=0;
-  const fire=nextFire();
-  if(fire)gear.fire--;else if(gear.arrows>0)gear.arrows--;else return false;
+  let fire=nextFire();
+  if(fire)gear.fire--;else if(gear.arrows>0){gear.arrows--;fire=enchLv('bow','flame')>0;}else return false;
   gearSave();drawItemSlot();
   const cp=Math.cos(P.pitch),dir=[-Math.sin(P.yaw)*cp,Math.sin(P.pitch),-Math.cos(P.yaw)*cp],sp=14+pw*34,y0=P.y+1.55;
-  const a={x:P.x+dir[0]*0.6,y:y0+dir[1]*0.6,z:P.z+dir[2]*0.6,vx:dir[0]*sp,vy:dir[1]*sp,vz:dir[2]*sp,mine:true,fire:fire,dmg:Math.round((1+pw*2)*2)/2,stuck:0,t:performance.now()};
+  const a={x:P.x+dir[0]*0.6,y:y0+dir[1]*0.6,z:P.z+dir[2]*0.6,vx:dir[0]*sp,vy:dir[1]*sp,vz:dir[2]*sp,mine:true,fire:fire,dmg:Math.round((1+pw*2)*2)/2+0.5*enchLv('bow','power'),stuck:0,t:performance.now()};
   spawnArrow(a);gear.shots=(gear.shots||0)+1;gear.swing++;gear.swingT=performance.now();
   if(inRoom())netSend({t:'arrow',x:a.x,y:a.y,z:a.z,vx:a.vx,vy:a.vy,vz:a.vz,fire:fire?1:0});
   if(fire)gear.fireShots=(gear.fireShots||0)+1;
@@ -22008,7 +22122,7 @@ function spearThrow(){
   const id=gear.drawWhat,pw=Math.max(0.2,bowPower());gear.drawing=0;gear.drawWhat=null;
   if(!isSpear(id)||inHand()!==id)return false;
   const cp=Math.cos(P.pitch),dir=[-Math.sin(P.yaw)*cp,Math.sin(P.pitch),-Math.cos(P.yaw)*cp],sp=12+pw*20,y0=P.y+1.6;
-  const dmg=Math.min(7.5,Math.round(itemDmg(id)*(0.75+0.75*pw)*2)/2);
+  const dmg=Math.min(7.5,Math.round(myDmg(id)*(0.75+0.75*pw)*2)/2);
   const a={spear:id,x:P.x+dir[0]*0.7,y:y0+dir[1]*0.7,z:P.z+dir[2]*0.7,vx:dir[0]*sp,vy:dir[1]*sp+1,vz:dir[2]*sp,mine:true,dmg:dmg,stuck:0,t:performance.now()};
   spawnArrow(a);gear.thrown=id;gear.spearThrows=(gear.spearThrows||0)+1;gear.swing++;gear.swingT=performance.now();drawItemSlot();
   if(inRoom())netSend({t:'arrow',x:a.x,y:a.y,z:a.z,vx:a.vx,vy:a.vy,vz:a.vz,sp:ITEM_IDS.indexOf(id)+1});
@@ -22220,7 +22334,7 @@ function takeHit(dmg,who,from){
       return false;
     }
   }
-  const ar=wornArmor(),d=Math.max(0.5,Math.round(dmg*(1-(ar?ARMOR_CUT[ar]:0))*2)/2);
+  const ar=wornArmor(),d=Math.max(0.5,Math.round(dmg*(1-armorCut())*2)/2);
   hp=Math.max(0,Math.round((hp-d)*2)/2);hpRegen=0;gear.noHeal=now+8000;
   hurtMe();renderHearts();
   if(from){const dx=P.x-from.x,dz=P.z-from.z,l=Math.hypot(dx,dz)||1;P.vx+=dx/l*7;P.vz+=dz/l*7;if(P.onGround)P.vy=5;}
@@ -22238,14 +22352,14 @@ function attackTarget(reach){
   return best;
 }
 function swordAttack(){
-  const id=inHand(),dmg=itemDmg(id);if(!dmg)return false;
+  const id=inHand(),dmg=myDmg(id);if(!dmg)return false;
   const now=performance.now(),sp=isSpear(id);if(now-gear.lastHit<(sp?600:420))return true;
   gear.lastHit=now;gear.swing++;gear.swingT=now;
   /* a spear reaches further than a sword */
   const t=attackTarget(sp?SPEAR_REACH:3.4);if(!t)return!!((X2.storyMelee&&X2.storyMelee(id,dmg,sp))||(X2.krMelee&&X2.krMelee(id,dmg,sp))||(X2.deepMelee&&X2.deepMelee(id,dmg,sp)));
   if(t.dummy)dummyHit(t.dummy,dmg);
   else if(t.wisp)wispHit(t.wisp,dmg,P);
-  else{netSend({t:'hit',to:t.peer.id,w:ITEM_IDS.indexOf(id)});pvpHit();}
+  else{netSend({t:'hit',to:t.peer.id,w:ITEM_IDS.indexOf(id),sh:enchLv(id,'sharp')});pvpHit();}
   return true;
 }
 function dummyHit(d,dmg){
@@ -22264,7 +22378,7 @@ function dummyHit(d,dmg){
 function hitArrive(m){
   const p=net.peers.get(m.by),w=ITEM_IDS[m.w]||'sword_wood';
   gear.lastWeapon=itemName(w);
-  const got=takeHit(w==='bow'?Math.max(0.5,Math.min(3,+m.dmg||1)):((isSpear(w)||w==='knives'||w==='grenades')&&m.dmg?Math.max(0.5,Math.min(7.5,+m.dmg)):(itemDmg(w)||1)),p?p.name:(m.name||'Someone'),p&&p.cur?p.cur:null);
+  const got=takeHit(w==='bow'?Math.max(0.5,Math.min(4.5,+m.dmg||1)):((isSpear(w)||w==='knives'||w==='grenades')&&m.dmg?Math.max(0.5,Math.min(7.5,+m.dmg)):((itemDmg(w)||1)+0.5*Math.max(0,Math.min(3,m.sh|0)))),p?p.name:(m.name||'Someone'),p&&p.cur?p.cur:null);
   if(got&&m.fire&&!dead){gear.lastWeapon='Fire arrow';setMeAlight(p?p.name:(m.name||'Someone'));}
 }
 /* right click with an item in hand */
@@ -22282,12 +22396,12 @@ const cg={size:3,cells:[],cur:null};
 function recipeName(r){
   if(r.name)return r.name;const o=r.out;
   if(o.gear){if(o.gear==='arrows')return'8 arrows';if(o.gear==='firearrows')return'4 fire arrows';if(o.gear==='knives')return'4 throwing knives';if(o.gear==='grenades')return'2 grenades';
-    if(o.gear.indexOf('armor_')===0)return TIER_NAME[o.gear.slice(6)]+' armour';return itemName(o.gear);}
+    if(pieceOf(o.gear))return gearName(o.gear);return itemName(o.gear);}
   return(o.n>1?o.n+' ':'')+keyName(o.k).toLowerCase().replace(/^./,function(c){return c.toUpperCase();});
 }
 function recipeSize(r){return r.pat?{w:r.pat[0].length,h:r.pat.length}:{w:r.any.length>2?3:r.any.length,h:r.any.length>2?2:1};}
 /* the gear you can only have one of */
-function ownsOut(r){const g=r.out.gear;if(!g||r.out.n)return false;if(g.indexOf('armor_')===0)return gear.armor.indexOf(g.slice(6))>=0;return gear.items.indexOf(g)>=0;}
+function ownsOut(r){const g=r.out.gear;if(!g||r.out.n)return false;{const pc=pieceOf(g);if(pc)return gear.pieces[pc.part].indexOf(pc.t)>=0;}return gear.items.indexOf(g)>=0;}
 /* what one craft takes: a list of {opts: things that will do, n} */
 function recipeNeeds(r){
   const m={};
@@ -22321,7 +22435,7 @@ function giveOut(r){
   if(id==='arrows')gear.arrows=(gear.arrows||0)+o.n;
   else if(id==='firearrows')gear.fire=(gear.fire||0)+o.n;
   else if(id==='knives'||id==='grenades'){gear[id]=(gear[id]||0)+o.n;if(gear.items.indexOf(id)<0)gear.items.push(id);gear.held=id;}
-  else if(id.indexOf('armor_')===0){gear.armor.push(id.slice(6));gear.wear=null;gear.noArmor=false;}
+  else if(pieceOf(id)){const pc=pieceOf(id);if(gear.pieces[pc.part].indexOf(pc.t)<0)gear.pieces[pc.part].push(pc.t);gear.armor=gear.pieces.chest.slice();const w=wornSet()[pc.part];if(!w||TIERS.indexOf(pc.t)>=TIERS.indexOf(w))wearPiece(pc.part,pc.t);}
   else{gear.items.push(id);gear.held=id;}
   gearSave();drawItemSlot();renderHearts();
 }
@@ -22331,7 +22445,7 @@ function craftedMsg(r){
   if(id==='firearrows')return'🔥 You make 4 fire arrows. (You have '+gear.fire+'.)';
   if(id==='knives')return'🔪 You make 4 throwing knives. (You have '+gear.knives+'.) Left click to throw one.';
   if(id==='grenades')return'💣 You make 2 grenades. (You have '+gear.grenades+'.) Left click to throw one, then get clear!';
-  if(id&&id.indexOf('armor_')===0)return'🛠️ You crafted '+recipeName(r).toLowerCase()+'! You’re wearing it.';
+  if(id&&pieceOf(id))return'🛠️ You crafted '+recipeName(r).toLowerCase()+'!'+(wornSet()[pieceOf(id).part]===pieceOf(id).t?' You’re wearing it.':' It’s in your bag (I).');
   if(id)return'🛠️ You crafted '+recipeName(r).toLowerCase()+'! Press 0 to hold it.';
   return'🛠️ You crafted '+recipeName(r).toLowerCase()+'.';
 }
@@ -22410,18 +22524,24 @@ function iconHTML(k,n){
   return'<span class="em">'+(ITEM_INFO[k]?ITEM_INFO[k].i:'?')+'</span>'+c;
 }
 function outIcon(r){const o=r.out;if(!o.gear)return iconHTML(o.k,o.n>1?o.n:null);const id=o.gear;
-  const em=id==='arrows'?'➶':id==='firearrows'?'🔥':id==='knives'?'🔪':id==='grenades'?'💣':id==='bow'?'🏹':id==='shield'?'🛡️':id==='rope'?'🪢':id.indexOf('armor_')===0?'🦺':isSpear(id)?'↗':'🗡️';
+  const em=id==='arrows'?'➶':id==='firearrows'?'🔥':id==='knives'?'🔪':id==='grenades'?'💣':id==='bow'?'🏹':id==='shield'?'🛡️':id==='rope'?'🪢':pieceOf(id)?PART_ICON[pieceOf(id).part]:id==='hoe'?'🌾':id==='can'?'🚿':isSpear(id)?'↗':'🗡️';
   const t=id.indexOf('_')>0?id.slice(id.indexOf('_')+1):'',col=TIER_COL[t]?'#'+TIER_COL[t].toString(16).padStart(6,'0'):'#fff';
   return'<span class="em" style="color:'+col+'">'+em+'</span>'+(o.n>1?'<b class="cn">'+o.n+'</b>':'');}
 function openCraft(size){
-  cg.size=size===2?2:3;
+  cg.size=size===2?2:3;cg.ench=false;setPick(null);
   if(cg.cells.length!==cg.size*cg.size){gridClear();cg.cells=new Array(cg.size*cg.size).fill(null);}
   let el=$('craft');
   if(!el){el=document.createElement('div');el.id='craft';el.setAttribute('role','dialog');$('app').appendChild(el);
     el.addEventListener('click',function(ev){const b=ev.target.closest('button');if(!b)return;
       if(b.id==='craftClose'){closeCraft(true);return;}
       if(b.dataset.firefirst){gear.fireFirst=gear.fireFirst===false;gearSave();drawItemSlot();drawCraft();return;}
-      if(b.dataset.cell!==undefined){gridPut(+b.dataset.cell);drawCraft();return;}
+      if(b.dataset.cell!==undefined){const i=+b.dataset.cell;if(cg.pick&&!cg.cur&&!cg.cells[i]){toast('Only materials go in the crafting grid.');return;}gridPut(i);if(cg.pick&&isMatKey(cg.pick.k)&&!cg.cur)setPick(null);drawCraft();return;}
+      if(b.dataset.si!==undefined){invClick('s',+b.dataset.si);drawCraft();return;}
+      if(b.dataset.hs!==undefined){invClick('h',+b.dataset.hs);drawCraft();return;}
+      if(b.dataset.as!==undefined){invClick('a',b.dataset.as);drawCraft();return;}
+      if(b.dataset.act!==undefined){invAct(b.dataset.act);drawCraft();return;}
+      if(b.dataset.epick!==undefined){cg.epick=b.dataset.epick;drawCraft();return;}
+      if(b.dataset.ench!==undefined){const q=b.dataset.ench.split(':');enchant(cg.epick,q[0],+q[1]);drawCraft();return;}
       if(b.dataset.take!==undefined){cg.cur=cg.cur===b.dataset.take?null:b.dataset.take;drawCraft();return;}
       if(b.dataset.out!==undefined){gridCraft();drawCraft();return;}
       if(b.dataset.gclear!==undefined){gridClear();drawCraft();return;}
@@ -22431,14 +22551,18 @@ function openCraft(size){
       if(b.dataset.seed){farmSeedPick(b.dataset.seed);drawCraft();return;}
       if(b.dataset.drink){drink(b.dataset.drink);drawCraft();return;}
       if(b.dataset.craft)craft(b.dataset.craft);else if(b.dataset.hold){gear.held=b.dataset.hold;gearSave();drawItemSlot();selectSlot(ITEM_SLOT);drawCraft();}
-      else if(b.dataset.wear){gear.wear=b.dataset.wear==='none'?null:b.dataset.wear;if(b.dataset.wear==='none'){gear.wear=null;gear.noArmor=true;}else gear.noArmor=false;gearSave();drawCraft();renderHearts();}});}
+      else if(b.dataset.wear){const w=b.dataset.wear;
+        if(w==='none')gear.noArmor=true;
+        else if(w.indexOf(':')>0){const q=w.split(':');if(q[1]==='none')unwearPiece(q[0]);else wearPiece(q[0],q[1]);}
+        else{gear.noArmor=false;PARTS.forEach(function(p){if(gear.pieces[p].indexOf(w)>=0)gear.worn[p]=w;});}
+        gearSave();drawCraft();renderHearts();}});}
   el.setAttribute('aria-label',cg.size===3?'Crafting table':'Inventory');
   gear.open=true;el.hidden=false;keys.clear();stopHold();
   if(locked)try{document.exitPointerLock();}catch(e){}
   drawCraft();return true;
 }
 function closeCraft(relock){
-  gridClear();cg.cur=null;
+  gridClear();cg.cur=null;cg.pick=null;cg.ench=false;
   const el=$('craft');if(el)el.hidden=true;if(!gear.open)return;gear.open=false;
   if(relock&&everLocked&&!touch&&!noLock)try{canvas.requestPointerLock();}catch(e){}
 }
@@ -22447,15 +22571,15 @@ function closeCraft(relock){
 function creativeSupply(){if(survival())return false;['stick','coal','iron','copper','diamond','apple','berries','fish','wheat','egg','mushroom','potato','carrot','pumpkin','melon','coralfruit','starberry',String(B.GOLD),'bottle',String(B.MAGMA)].concat([K_L,K_P,K_SAND,K_CLAY,K_GLASS,String(B.STONE),String(B.WHITE)]).forEach(function(k){if(invGet(k)<64)inv[k]=64;});invChanged();toast('✨ Creative supply: 64 of every material (except spark dust: find that in the owls’ lab or the Glimmer).');return true;}
 function drawCraft(){
   const el=$('craft');if(!el)return;
+  if(cg.ench){drawEnch(el);return;}
   const n=cg.size,m=gridMatch(),owned=m&&ownsOut(m);
   let h='<div class="shead"><b>'+(n===3?'🛠️ Crafting table':'🎒 Inventory')+'</b><span class="gm">'+(survival()?'⛏️ Survival':'✨ Creative')+'</span><button type="button" class="ghost" id="craftClose" aria-label="Close">✕</button></div>';
-  h+='<div class="cwrap"><div class="cgrid s'+n+'">';
-  for(let i=0;i<n*n;i++){const c=cg.cells[i];h+='<button type="button" class="cell" data-cell="'+i+'" aria-label="'+(c?keyName(c.k)+' ×'+c.n:'Empty square')+'">'+(c?iconHTML(c.k,c.n>1?c.n:null):'')+'</button>';}
-  h+='</div><div class="carrow">➜</div><button type="button" class="cout'+(m&&!owned?' ready':'')+'" data-out="1"'+(m&&!owned?'':' disabled')+' aria-label="'+(m?recipeName(m):'Nothing yet')+'">'+(m?outIcon(m)+'<small>'+recipeName(m)+(owned?' (got it)':'')+'</small>':'<small>?</small>')+'</button>';
-  h+='<button type="button" class="ghost gclear" data-gclear="1">Clear</button></div>';
-  h+='<p class="sub">Pick something from your bag, then click squares in the grid to put one in each (click a square again to take it back). When the pattern matches a recipe, the result shows on the right: click it to craft. '+(n===2?'This little grid does 2×2 recipes; a crafting table has the full 3×3.':'Mirror images work too.')+'</p>';
-  const keysHave=Object.keys(inv).filter(function(k){return invGet(k)>0;}).sort(function(a,b){return(isBlockKey(a)-isBlockKey(b))||keyName(a).localeCompare(keyName(b));});
-  h+='<h4>Your bag</h4><div class="bag">'+(keysHave.length?keysHave.map(function(k){return'<button type="button" class="bi'+(cg.cur===k?' on':'')+'" data-take="'+k+'" title="'+keyName(k)+'" aria-label="'+keyName(k)+' ×'+invGet(k)+'">'+iconHTML(k,invGet(k))+'</button>';}).join(''):'<p class="sub">Empty. Mine some blocks: logs, stone, ores…</p>')+'</div>';
+  let gh='<div class="cwrap"><div class="cgrid s'+n+'">';
+  for(let i=0;i<n*n;i++){const c=cg.cells[i];gh+='<button type="button" class="cell" data-cell="'+i+'" aria-label="'+(c?keyName(c.k)+' ×'+c.n:'Empty square')+'">'+(c?iconHTML(c.k,c.n>1?c.n:null):'')+'</button>';}
+  gh+='</div><div class="carrow">➜</div><button type="button" class="cout'+(m&&!owned?' ready':'')+'" data-out="1"'+(m&&!owned?'':' disabled')+' aria-label="'+(m?recipeName(m):'Nothing yet')+'">'+(m?outIcon(m)+'<small>'+recipeName(m)+(owned?' (got it)':'')+'</small>':'<small>?</small>')+'</button>';
+  gh+='<button type="button" class="ghost gclear" data-gclear="1">Clear</button></div>';
+  h+=invTopHTML(gh);
+  h+='<p class="sub">When the pattern in the grid matches a recipe, the result shows beside it: click it to craft. '+(n===2?'This little grid does 2×2 recipes; a crafting table has the full 3×3.':'Mirror images work too.')+'</p>';
   {const foods=Object.keys(FOOD).filter(function(f){return invGet(f)>0;});
     h+='<h4>Food'+(survival()?' · '+(hunger/2)+' of '+(HUNGER_MAX/2)+' 🍗':'')+'</h4><div class="bag">'+(foods.length?foods.map(function(f){return'<button type="button" class="bi food" data-eat="'+f+'" title="Eat: '+keyName(f)+' (+'+(FOOD[f]/2)+' 🍗)" aria-label="Eat '+keyName(f)+', '+invGet(f)+' left">'+iconHTML(f,invGet(f))+'</button>';}).join('')+'<p class="sub">Click a food to eat it.</p>':'<p class="sub">No food. Apples come from leaves; berries, wheat, carrots and potatoes from digging grass and soil; mushrooms from deep stone and gravel; eggs from Bazza’s; fish from fishing. Cook with coal, and bake bread, cookies, stew, pie and cake in the grid.</p>')+'</div>';}
   h+=x2SeedRow();
@@ -22469,7 +22593,7 @@ function drawCraft(){
     const pat=r.pat?r.pat.map(function(row){return row.replace(/ /g,'·');}).join(' / '):r.any.map(function(o){return keyName(o[0]);}).join(' + ');
     const legend=r.pat?Object.keys(r.keys).map(function(ch){return ch+' = '+keyName(r.keys[ch][0]).toLowerCase();}).join(', '):'any arrangement';
     const t=r.out.gear&&r.out.gear.indexOf('_')>0?r.out.gear.slice(r.out.gear.indexOf('_')+1):null;
-    const stat=r.out.gear?(isSpear(r.out.gear)?'Hits for '+SWORD_DMG[t]+', reaches 5 blocks; hold right click to throw'+(t==='spark'?' (flies back)':''):r.out.gear.indexOf('sword_')===0?'Hits for '+SWORD_DMG[t]+' heart'+(SWORD_DMG[t]===1?'':'s'):r.out.gear.indexOf('armor_')===0?'Takes '+Math.round(ARMOR_CUT[t]*100)+'% of each hit':''):'';
+    const stat=r.out.gear?(isSpear(r.out.gear)?'Hits for '+SWORD_DMG[t]+', reaches 5 blocks; hold right click to throw'+(t==='spark'?' (flies back)':''):r.out.gear.indexOf('sword_')===0?'Hits for '+SWORD_DMG[t]+' heart'+(SWORD_DMG[t]===1?'':'s'):pieceOf(r.out.gear)?'Takes '+Math.round(ARMOR_CUT[t]*PART_W[pieceOf(r.out.gear).part]*100)+'% of each hit (a full set: '+Math.round(ARMOR_CUT[t]*100)+'%)':''):'';
     h+='<div class="sitem'+(own?' own':'')+(fits?'':' big')+'"><div class="sic">'+outIcon(r)+'</div><div class="snm">'+recipeName(r)+'</div><div class="pat"><code>'+pat+'</code><small>'+legend+'</small></div>'+(stat?'<div class="sds">'+stat+'</div>':'')+
       (own?'<button type="button" class="ghost" disabled>Got it</button>':'<button type="button" class="go" data-craft="'+r.id+'"'+(can?'':' disabled')+'>Craft</button>')+(fits&&!own?'<button type="button" class="ghost" data-show="'+r.id+'">Show in grid</button>':'')+'</div>';
   });
@@ -22477,10 +22601,10 @@ function drawCraft(){
   /* your gear: what to hold and what to wear */
   const items=ownedItems();
   h+='<h4>Your gear</h4><div class="sgrid">';
-  items.forEach(function(id){h+='<div class="sitem own"><div class="snm">'+itemName(id)+(id==='bow'?' ('+((gear.arrows||0)+(gear.fire||0))+' arrows)':id==='knives'?' ('+(gear.knives||0)+')':id==='grenades'?' ('+(gear.grenades||0)+')':'')+'</div>'+(heldItem()===id?'<button type="button" class="ghost" disabled>Holding it (slot 0)</button>':'<button type="button" class="ghost" data-hold="'+id+'">Hold it</button>')+'</div>';});
-  gear.armor.forEach(function(t){h+='<div class="sitem own"><div class="snm">'+TIER_NAME[t]+' armour</div>'+(wornArmor()===t?'<button type="button" class="ghost" disabled>Wearing it</button>':'<button type="button" class="ghost" data-wear="'+t+'">Wear it</button>')+'</div>';});
+  items.forEach(function(id){h+='<div class="sitem own"><div class="snm">'+itemName(id)+(enchanted(id)?' <span class="ench">✨</span>':'')+(id==='bow'?' ('+((gear.arrows||0)+(gear.fire||0))+' arrows)':id==='knives'?' ('+(gear.knives||0)+')':id==='grenades'?' ('+(gear.grenades||0)+')':'')+'</div>'+(heldItem()===id?'<button type="button" class="ghost" disabled>Holding it (slot 0)</button>':'<button type="button" class="ghost" data-hold="'+id+'">Hold it</button>')+'</div>';});
+  PARTS.forEach(function(p){gear.pieces[p].forEach(function(t){const id=pieceId(p,t),on=wornSet()[p]===t;h+='<div class="sitem own"><div class="snm">'+gearName(id)+(enchanted(id)?' <span class="ench">✨</span>':'')+'</div>'+(on?'<button type="button" class="ghost" data-wear="'+p+':none">Wearing it (take off)</button>':'<button type="button" class="ghost" data-wear="'+p+':'+t+'">Wear it</button>')+'</div>';});});
   if(gear.fire>0)h+='<div class="sitem own"><div class="snm">Fire arrows ('+gear.fire+')</div><button type="button" class="ghost" data-firefirst="1">'+(gear.fireFirst!==false?'🔥 Shooting these first':'Shooting plain arrows first')+'</button></div>';
-  if(!items.length&&!gear.armor.length)h+='<p class="sub">Nothing yet.</p>';
+  if(!items.length&&!PARTS.some(function(p){return gear.pieces[p].length;}))h+='<p class="sub">Nothing yet.</p>';
   el.innerHTML=h+'</div>';
   el.querySelectorAll('canvas[data-ic]').forEach(function(cv){drawIcon(cv,+cv.dataset.ic);});
 }
@@ -22588,7 +22712,7 @@ function makeChest(){
 function gearTick(dt){
   if(!ready)return;
   if(!gearFx.slot){gearFx.slot=true;drawItemSlot();modeBadge();updateHotbarCounts();renderHunger();}
-  const id=inHand(),ar=gear.noArmor?null:wornArmor();
+  const id=inHand(),ar=wornAny();
   if(selfFig&&dead)deathPose(selfFig,dead.t);
   if(selfFig)hurtPose(selfFig,gear.hurtT);
   try{burnMeTick();burnOthersTick();}catch(e){}
@@ -22598,8 +22722,8 @@ function gearTick(dt){
   dummies.forEach(function(d){if(d.fig)hurtPose(d.fig,d.fig.hurtT);});
   arrowsTick(dt);
   if(gear.drawing&&(inHand()!==(gear.drawWhat||'bow')||performance.now()>gear.drawUntil+600)){if(inHand()!==(gear.drawWhat||'bow')){gear.drawing=0;gear.drawWhat=null;}else bowRelease();}
-  if(selfFig){dressFig(selfFig,id,ar,hasShield());shieldPose(selfFig,blocking());drawPose(selfFig,!!gear.drawing,isSpear(gear.drawWhat));if(selfFig.g.visible)swingPose(selfFig,gear.swingT);if(selfFig.sparkDust&&selfFig.sparkDust.parent)selfFig.sparkDust.rotation.y+=dt*0.8;}
-  net.peers.forEach(function(p){if(!p.av||!p.tgt)return;dressFig(p.av,ITEM_IDS[(p.tgt.hi|0)-1]||null,TIERS[(p.tgt.ar|0)-1]||null,(p.tgt.sd|0)>0);shieldPose(p.av,(p.tgt.sd|0)===2);drawPose(p.av,!!p.tgt.dw,isSpear(ITEM_IDS[(p.tgt.hi|0)-1]));
+  if(selfFig){dressFig(selfFig,id,ar,hasShield(),!!id&&enchanted(id));shieldPose(selfFig,blocking());drawPose(selfFig,!!gear.drawing,isSpear(gear.drawWhat));if(selfFig.g.visible)swingPose(selfFig,gear.swingT);if(selfFig.sparkDust&&selfFig.sparkDust.parent)selfFig.sparkDust.rotation.y+=dt*0.8;}
+  net.peers.forEach(function(p){if(!p.av||!p.tgt)return;dressFig(p.av,ITEM_IDS[(p.tgt.hi|0)-1]||null,peerArmour(p.tgt),(p.tgt.sd|0)>0,!!p.tgt.en);shieldPose(p.av,(p.tgt.sd|0)===2);drawPose(p.av,!!p.tgt.dw,isSpear(ITEM_IDS[(p.tgt.hi|0)-1]));
     if(p.tgt.sw!==undefined&&p.tgt.sw!==p.swSeen){if(p.swSeen!==undefined)p.swingT=performance.now();p.swSeen=p.tgt.sw;}
     if(p.swingT)swingPose(p.av,p.swingT);if(p.av.sparkDust&&p.av.sparkDust.parent)p.av.sparkDust.rotation.y+=dt*0.8;
     deathPose(p.av,p.tgt.dd?(p.ddT||(p.ddT=performance.now())):0);if(!p.tgt.dd)p.ddT=0;
@@ -22607,10 +22731,11 @@ function gearTick(dt){
     hurtPose(p.av,p.av.hurtT);});
   /* first person: the item at the bottom right of the view */
   const fpOn=!!id&&!(thirdPerson&&camDist>1.4)&&playing&&!jet.seat&&!photo;
-  if(gearFx.fpKey!==(fpOn?id:'')){
+  const fpK=fpOn?id+(enchanted(id)?'*':''):'';
+  if(gearFx.fpKey!==fpK){
     if(gear.fp){camera.remove(gear.fp);gear.fp=null;}
-    if(fpOn){if(!camera.parent)scene.add(camera);gear.fp=makeItemModel(id);gear.fp.scale.setScalar(0.55);camera.add(gear.fp);}
-    gearFx.fpKey=fpOn?id:'';
+    if(fpOn){if(!camera.parent)scene.add(camera);gear.fp=makeItemModel(id);if(enchanted(id))enchGlint(gear.fp);gear.fp.scale.setScalar(0.55);camera.add(gear.fp);}
+    gearFx.fpKey=fpK;
   }
   if(gear.fp){const u=(performance.now()-gear.swingT)/320,s=u>0&&u<1?Math.sin(Math.PI*u):0;gear.fp.position.set(0.32,-0.32-s*0.05,-0.55);gear.fp.rotation.set(-0.35-s*1.2,0.25,-0.25+s*0.4);}
   /* the chests */
@@ -27283,6 +27408,7 @@ const WN=[
   ['🌱','Island life','Farming, cooking, a night market, dock jobs, and houses with furniture and a guestbook. /farm'],
   ['🏮','The Shattered Lantern','The island’s own story, in eight chapters, with Tick, Rook and Baron Vex. Press L or /story'],
   ['⛏️','The Underdeep','A deep cave layer under the island: ore tiers, glowing caverns, cave creatures and a minecart network. /deep'],
+  ['🎒','Inventory & enchanting','A Minecraft-style inventory (I), armour in four pieces, and enchanting tables that run on moonstone. /enchant'],
   ['🚀','Smoother','The island draws faster, and Settings has render distance and particles.']
 ];
 const WN_LOG=[
@@ -27293,6 +27419,7 @@ const WN_LOG=[
   ['Island life',['Farming with a hoe and a watering can: six crops, seasons, pigeons and scarecrows.','The stove cooks eight dishes, each with a boost.','The night market, the dock noticeboard’s daily jobs, and your bed as your house (/visit).']],
   ['The Shattered Lantern',['Eight chapters: the ghost’s riddles, Mapa, Skipper Kelp, Tick, Rook, the Kraken, Baron Vex and his Vex-Titan.','The quest log (L), a way-finding arrow, the map marker and cutscenes (/story replay).','Rewards: the Keeper’s Lantern, coat and title, and a fully upgraded Tick.']],
   ['The Underdeep',['A deep cave layer under the island, down the mine lift by the north-west woods (or dig to the bedrock and press E).','Ores in tiers by depth, with moonstone (the new enchanting ore) and fossil stone at the bottom.','Six glowing caverns, six minecart lines from Deep Station, rockmites, gemcrabs and glowmoths, and Old Pip.']],
+  ['Inventory & enchanting',['The inventory (I) is laid out in slots: armour, the 2×2 grid, your bag in stacks of 64 and the hotbar row.','Armour is four pieces: helmet, chestplate, leggings and boots. Old suits became all four.','Enchanting tables run on moonstone: Sharpness, Efficiency, Power, Flame, Protection, Feather Falling and Respiration.']],
   ['Polish',['This page, and the What’s new card.','Particles setting (high, medium or low), and the render distance.','Badges for Spark 2.0, and The Deep & Beyond for a badge in every part of 2.0.']]
 ];
 function wnSeen(){try{return localStorage.getItem(WN_KEY)===WN_VER;}catch(e){return true;}}
@@ -27661,6 +27788,8 @@ function deepDecor(c,r,S,G){
       if(d<=2.6){S(c.x+dx,c.y-3,c.z+dz,B.ICELAMP);S(c.x+dx,c.y-2,c.z+dz,B.WATER);S(c.x+dx,c.y-1,c.z+dz,B.WATER);}
       else if(d<=4.2)S(c.x+dx,c.y-1,c.z+dz,B.MARBLE);}
     for(const o of[[-6,-6],[6,-6],[-6,6],[6,6]]){for(let y=0;y<3;y++)S(c.x+o[0],c.y+y,c.z+o[1],B.MARBLE);S(c.x+o[0],c.y+3,c.z+o[1],B.ICELAMP);}
+    /* an enchanting table on a marble step on the far side of the well from the line */
+    S(c.x,c.y-1,c.z-8,B.MARBLE);S(c.x,c.y,c.z-8,B.ENCHANT);S(c.x,c.y+1,c.z-8,0);S(c.x,c.y+2,c.z-8,0);
   }
 }
 function deepSky(){
@@ -27904,6 +28033,7 @@ const PIP_TIPS=[
   'Welcome to the Underdeep! Six lines leave this station, one to each great cavern. E on the rails, then W for a push.',
   'Coal and copper near the top, iron and gold in the middle, and right at the bottom: diamonds and moonstone.',
   'Moonstone glows in the dark. The old owls say it holds a bit of the moon’s magic.',
+  'Moonstone is what enchanting runs on. There’s an enchanting table by the Moonwell, or make your own: moonstone over two diamonds and four obsidian.',
   'Mind the rockmites! In survival they bite. A good sword sorts them out.',
   'Gemcrabs are shy. Catch one and it might drop a gem.',
   'Fossil stone gives up a fossil when you mine it. The Fossil Gallery is full of the stuff.',
@@ -27985,6 +28115,283 @@ if(window.__isle)window.__isle.deep={
   pip:function(){return DEEP.pip;},liftPos:function(){return DEEP.lift;}
 };
 /* ============ end of the Underdeep ============ */
+/* ============ Phase 9: the inventory, armour pieces and enchanting ============
+   The inventory (I, or + then 🎒 on a phone) is laid out the Minecraft way: four armour slots and you, the
+   crafting grid, the storage slots and the hotbar row under them. Stacks hold 64. Click (or tap) a slot to
+   pick it up and another to put it there: two storage slots swap, a block goes on the hotbar, an item goes
+   in slot 0, an armour piece goes on. Your bag underneath is still a count of each thing (the save is
+   unchanged); the slots are only how it's laid out, and that layout is saved on its own.
+   Armour is four pieces now (helmet, chestplate, leggings, boots), each worn on its own. Old full suits
+   became all four pieces.
+   Enchanting: an enchanting table (moonstone over two diamonds and four obsidian) spends moonstone from the
+   Underdeep to give your gear a bit of the moon's magic. There's one in the Moonwell already */
+const INVL_KEY='voxel-isle-invlayout',STACK=64;
+const invL=(function(){let a=null;try{a=JSON.parse(localStorage.getItem(INVL_KEY)||'null');}catch(e){a=null;}return Array.isArray(a)?a.slice(0,360).map(function(k){return typeof k==='string'&&k.length<40?k:null;}):[];})();
+let invLSaved=JSON.stringify(invL);
+function invLSave(){const s=JSON.stringify(invL);if(s===invLSaved)return;invLSaved=s;try{localStorage.setItem(INVL_KEY,s);}catch(e){}}
+/* a slot's key: a block id or item name from your bag, or g:item (a sword, the bow…), a:piece (armour),
+   x:arrows / x:fire (arrows) */
+function gearEmoji(id){
+  const pc=pieceOf(id);if(pc)return PART_ICON[pc.part];
+  return{arrows:'➶',fire:'🔥',knives:'🔪',grenades:'💣',bow:'🏹',shield:'🛡️',rope:'🪢',trident:'🔱',hoe:'🌾',can:'🚿',klantern:'🏮'}[id]||(isSpear(id)?'↗':'🗡️');
+}
+function gearTier(id){const pc=pieceOf(id);if(pc)return pc.t;if(typeof id==='string'&&(id.indexOf('sword_')===0||isSpear(id)))return id.slice(6);return null;}
+function gearName(id){const pc=pieceOf(id);if(pc)return TIER_NAME[pc.t]+' '+PART_NAME[pc.part];if(id==='arrows')return'Arrows';if(id==='fire')return'Fire arrows';return itemName(id);}
+function slotName(k){if(/^[gax]:/.test(k))return gearName(k.slice(2));return keyName(k);}
+function isMatKey(k){return typeof k==='string'&&!/^[gax]:/.test(k)&&!/^h\d$/.test(k);}
+/* everything that goes in the storage slots, as stacks (the hotbar's blocks are on the hotbar) */
+function bagEntries(){
+  const hot=HOTBAR.slice(0,ITEM_SLOT).map(String),out=[],push=function(k,n){while(n>0){out.push({k:k,n:Math.min(STACK,n)});n-=STACK;}};
+  const held=heldItem();
+  ownedItems().forEach(function(id){if(id===held)return;out.push({k:'g:'+id,n:id==='knives'?(gear.knives||0):id==='grenades'?(gear.grenades||0):1});});
+  PARTS.forEach(function(p){gear.pieces[p].forEach(function(t){if(gear.worn[p]===t&&!gear.noArmor)return;out.push({k:'a:'+pieceId(p,t),n:1});});});
+  push('x:arrows',gear.arrows|0);push('x:fire',gear.fire|0);
+  Object.keys(inv).filter(function(k){return invGet(k)>0&&hot.indexOf(k)<0;})
+    .sort(function(a,b){return(isBlockKey(a)-isBlockKey(b))||keyName(a).localeCompare(keyName(b));})
+    .forEach(function(k){push(k,invGet(k));});
+  return out;
+}
+/* lay the stacks out: each one stays in the slot it was in, new ones go in the first empty slot, and past
+   27 stacks the bag grows a row (nothing is ever lost) */
+function bagSlots(){
+  const ents=bagEntries(),want={},order=[];
+  ents.forEach(function(e){if(!want[e.k]){want[e.k]=[];order.push(e.k);}want[e.k].push(e.n);});
+  const slots=[];
+  for(let i=0;i<invL.length;i++){const k=invL[i];slots[i]=k&&want[k]&&want[k].length?{k:k,n:want[k].shift()}:null;}
+  order.forEach(function(k){while(want[k].length){let i=0;while(slots[i])i++;slots[i]={k:k,n:want[k].shift()};}});
+  let last=-1;slots.forEach(function(s,i){if(s)last=i;});
+  const size=Math.max(27,Math.ceil((last+1)/9)*9);
+  for(let i=0;i<size;i++)if(!slots[i])slots[i]=null;
+  slots.length=size;
+  invL.length=0;slots.forEach(function(s,i){invL[i]=s?s.k:null;});invLSave();
+  return slots;
+}
+function slotIcon(k,n){
+  const c=n>1?'<b class="cn">'+n+'</b>':'';
+  if(/^[gax]:/.test(k))return'<span class="em">'+gearEmoji(k.slice(2))+'</span>'+c;
+  return iconHTML(k,n>1?n:null);
+}
+function slotBtn(attr,s,on,label){
+  if(!s)return'<button type="button" class="bi sl'+(on?' on':'')+'" '+attr+' aria-label="'+label+'"></button>';
+  const id=/^[ga]:/.test(s.k)?s.k.slice(2):null,t=id&&gearTier(id),en=id&&enchanted(id);
+  const tip=slotName(s.k)+(s.n>1?' ×'+s.n:'')+(en?' ('+enchText(id)+')':'');
+  return'<button type="button" class="bi sl'+(on?' on':'')+(t?' tc':'')+(en?' ench':'')+'" '+attr+(t?' style="--tc:#'+TIER_COL[t].toString(16).padStart(6,'0')+'"':'')+' title="'+tip+'" aria-label="'+tip+'">'+slotIcon(s.k,s.n)+'</button>';
+}
+/* what's in a slot: s storage, h hotbar (9 = slot 0, the item slot), a armour (by part) */
+function slotAt(src,i){
+  if(src==='s')return(cg.slots||[])[i]||null;
+  if(src==='h'){if(+i===ITEM_SLOT){const h=heldItem();return h?{k:'g:'+h,n:h==='knives'?(gear.knives||0):h==='grenades'?(gear.grenades||0):1}:null;}const k=String(HOTBAR[i]);return{k:k,n:survival()?invGet(k):0};}
+  if(src==='a'){const t=wornSet()[i];return t?{k:'a:'+pieceId(i,t),n:1}:null;}
+  return null;
+}
+function setPick(p){cg.pick=p;cg.cur=p&&isMatKey(p.k)?p.k:null;}
+/* a hotbar slot changes without the selection jumping to it */
+function hotSet(i,b){HOTBAR[i]=b;if(slotEls[i]){drawIcon(slotEls[i].firstChild,b);slotEls[i].setAttribute('aria-label',NAMES[b]);}updateHotbarCounts();}
+function wearPiece(p,t){
+  if(gear.pieces[p].indexOf(t)<0)return false;
+  if(gear.noArmor){gear.noArmor=false;PARTS.forEach(function(q){if(q!==p)gear.worn[q]=null;});}
+  gear.worn[p]=t;gear.armor=gear.pieces.chest.slice();gearSave();renderHearts();armourBadge();return true;
+}
+function unwearPiece(p){gear.worn[p]=null;gearSave();renderHearts();return true;}
+function armourBadge(){const s=wornSet();if(PARTS.every(function(p){return s[p];}))achieve('suitedup');}
+function invClick(src,i){
+  const pk=cg.pick,here=slotAt(src,i);
+  if(!pk){if(here)setPick({src:src,i:i,k:here.k});return;}
+  if(pk.src===src&&String(pk.i)===String(i)){setPick(null);return;}
+  const k=pk.k;
+  if(src==='s'){
+    if(pk.src==='s'){const a=invL[pk.i]||null;invL[pk.i]=invL[i]||null;invL[i]=a;invLSave();setPick(null);return;}
+    if(pk.src==='a'){unwearPiece(pk.i);setPick(null);toast(PART_ICON[pk.i]+' You take off your '+gearName(k.slice(2)).toLowerCase()+'.');return;}
+    if(pk.src==='h'){
+      if(here&&isBlockKey(here.k)&&+pk.i!==ITEM_SLOT){hotSet(+pk.i,+here.k);setPick(null);return;}
+      if(here&&here.k.indexOf('g:')===0&&+pk.i===ITEM_SLOT){gear.held=here.k.slice(2);gearSave();drawItemSlot();setPick(null);return;}
+      toast(+pk.i===ITEM_SLOT?'Slot 0 always holds one of your items: pick another item to swap it for.':'Hotbar slots always hold a block: pick a block from your bag to swap it in.');setPick(null);return;
+    }
+  }
+  if(src==='h'){
+    if(+i===ITEM_SLOT){
+      if(k.indexOf('g:')===0){gear.held=k.slice(2);gearSave();drawItemSlot();setPick(null);return;}
+      toast('Slot 0 is for items: swords, spears, the bow, the rope…');return;
+    }
+    if(pk.src==='h'&&+pk.i!==ITEM_SLOT){const a=HOTBAR[pk.i];hotSet(+pk.i,HOTBAR[i]);hotSet(+i,a);setPick(null);return;}
+    if(isBlockKey(k)&&BT[+k]){hotSet(+i,+k);setPick(null);return;}
+    toast(k.indexOf('g:')===0?'Items go in slot 0 (the last one).':'Slots 1 to 9 hold blocks.');return;
+  }
+  if(src==='a'){
+    const pc=k.indexOf('a:')===0?pieceOf(k.slice(2)):null;
+    if(!pc){toast('Only armour goes there.');return;}
+    if(pc.part!==i){toast('That slot is for '+PART_NAME[i]+'.');return;}
+    wearPiece(pc.part,pc.t);setPick(null);return;
+  }
+}
+/* the buttons under the slots, for whatever you've picked up */
+function invAct(a){
+  const pk=cg.pick;if(!pk)return;const k=pk.k,id=k.slice(2);
+  if(a==='none'){setPick(null);return;}
+  if(a==='wear'){const pc=pieceOf(id);if(pc&&wearPiece(pc.part,pc.t))toast(PART_ICON[pc.part]+' You put on your '+gearName(id).toLowerCase()+'.');setPick(null);return;}
+  if(a==='off'){const pc=pieceOf(id);if(pc){unwearPiece(pc.part);toast(PART_ICON[pc.part]+' You take off your '+gearName(id).toLowerCase()+'.');}setPick(null);return;}
+  if(a==='hold'){gear.held=id;gearSave();drawItemSlot();selectSlot(ITEM_SLOT);setPick(null);return;}
+  if(a==='hot'){const i=sel!==ITEM_SLOT?sel:0;hotSet(i,+k);toast(NAMES[+k]+' is in hotbar slot '+(i+1)+'.');setPick(null);return;}
+  if(a==='eat'){eat(k);if(!invGet(k))setPick(null);return;}
+  if(a==='drink'){drink(k);if(!invGet(k))setPick(null);return;}
+  if(a==='firefirst'){gear.fireFirst=gear.fireFirst===false;gearSave();drawItemSlot();return;}
+}
+function pickHTML(){
+  const pk=cg.pick;
+  if(!pk)return'<p class="sub isel">Click a slot to pick it up, then click where it should go. Blocks go on the hotbar, items in slot 0, armour on you. Materials go in the crafting grid one at a time.</p>';
+  const k=pk.k,id=k.slice(2),s=slotAt(pk.src,pk.i),n=s?s.n:0;
+  let h='<div class="isel"><b>'+slotName(k)+(n>1?' ×'+n:'')+'</b>'+(/^[ga]:/.test(k)&&enchanted(id)?'<span class="ench">✨ '+enchText(id)+'</span>':'');
+  if(k.indexOf('a:')===0)h+=pk.src==='a'?'<button type="button" class="ghost" data-act="off">Take it off</button>':'<button type="button" class="ghost" data-act="wear">Wear it</button>';
+  else if(k.indexOf('g:')===0){if(heldItem()!==id)h+='<button type="button" class="ghost" data-act="hold">Hold it (slot 0)</button>';}
+  else if(k==='x:fire')h+='<button type="button" class="ghost" data-act="firefirst">'+(gear.fireFirst!==false?'🔥 Shooting these first':'Shooting plain arrows first')+'</button>';
+  else if(isBlockKey(k)&&pk.src!=='h')h+='<button type="button" class="ghost" data-act="hot">To hotbar slot '+((sel!==ITEM_SLOT?sel:0)+1)+'</button>';
+  if(FOOD[k]&&invGet(k)>0)h+='<button type="button" class="ghost" data-act="eat">Eat</button>';
+  if(k.indexOf('potion_')===0&&invGet(k)>0)h+='<button type="button" class="ghost" data-act="drink">Drink</button>';
+  if(isMatKey(k))h+='<small>Click squares in the crafting grid to put one in each.</small>';
+  return h+'<button type="button" class="ghost" data-act="none">Put it down</button></div>';
+}
+/* the paper doll: you, with what you're wearing, and how much of a hit it takes */
+function dollHTML(){
+  const s=wornSet(),col=function(p){const t=s[p];return t?'background:#'+TIER_COL[t].toString(16).padStart(6,'0'):'';},en=function(p){return s[p]&&enchanted(pieceId(p,s[p]))?' ench':'';};
+  return'<div class="doll" aria-label="Your armour takes '+Math.round(armorCut()*100)+'% of each hit">'+
+    '<i class="dh'+(s.head?' on':'')+en('head')+'" style="'+col('head')+'"></i><i class="db'+(s.chest?' on':'')+en('chest')+'" style="'+col('chest')+'"></i>'+
+    '<i class="dl'+(s.legs?' on':'')+en('legs')+'" style="'+col('legs')+'"></i><i class="df'+(s.feet?' on':'')+en('feet')+'" style="'+col('feet')+'"></i>'+
+    '<small>🛡️ '+Math.round(armorCut()*100)+'%</small></div>';
+}
+/* the top half of the inventory: armour, you, the crafting grid; then the storage and the hotbar row */
+function invTopHTML(gridHTML){
+  const pk=cg.pick,on=function(src,i){return pk&&pk.src===src&&String(pk.i)===String(i);};
+  let h='<div class="invtop"><div class="arm">';
+  PARTS.forEach(function(p){const s=slotAt('a',p);h+=s?slotBtn('data-as="'+p+'"',s,on('a',p),PART_NAME[p]):'<button type="button" class="bi sl empty'+(on('a',p)?' on':'')+'" data-as="'+p+'" title="'+PART_NAME[p]+'" aria-label="'+PART_NAME[p]+' (empty)"><span class="em ghost">'+PART_ICON[p]+'</span></button>';});
+  h+='</div>'+dollHTML()+gridHTML+'</div>';
+  h+=pickHTML();
+  cg.slots=bagSlots();
+  h+='<h4>Your bag</h4><div class="inv9">';
+  cg.slots.forEach(function(s,i){h+=slotBtn('data-si="'+i+'"',s,on('s',i),'Empty slot');});
+  h+='</div><div class="inv9 hot">';
+  for(let i=0;i<ITEM_SLOT;i++){const b=HOTBAR[i],n=survival()?invGet(String(b)):0;
+    h+='<button type="button" class="bi sl'+(on('h',i)?' on':'')+(i===sel?' cur':'')+'" data-hs="'+i+'" title="'+(i+1)+': '+NAMES[b]+'" aria-label="Hotbar slot '+(i+1)+': '+NAMES[b]+(n?' ×'+n:'')+'">'+iconHTML(String(b),n?n:null)+'<i class="hn">'+(i+1)+'</i></button>';}
+  {const s=slotAt('h',ITEM_SLOT);h+=(s?slotBtn('data-hs="'+ITEM_SLOT+'"',s,on('h',ITEM_SLOT),''):'<button type="button" class="bi sl" data-hs="'+ITEM_SLOT+'" aria-label="Slot 0 (no items yet)"></button>').replace('</button>','<i class="hn">0</i></button>');}
+  h+='</div>';
+  return h;
+}
+/* ----- enchanting ----- */
+const ENCH={
+  sharp:{n:'Sharpness',max:3,d:'+½ heart on every hit, per level',fits:function(id){return id==='trident'||/^(sword|spear)_/.test(id);}},
+  eff:{n:'Efficiency',max:3,d:'digs 30% faster, per level',fits:function(id){return /^(sword|spear)_/.test(id);}},
+  power:{n:'Power',max:3,d:'+½ heart on every arrow, per level',fits:function(id){return id==='bow';}},
+  flame:{n:'Flame',max:1,d:'your plain arrows fly alight too',fits:function(id){return id==='bow';}},
+  prot:{n:'Protection',max:3,d:'this piece takes 3% more of every hit, per level',fits:function(id){return!!pieceOf(id);}},
+  feather:{n:'Feather Falling',max:3,d:'a quarter less fall damage, per level',fits:function(id){const p=pieceOf(id);return!!p&&p.part==='feet';}},
+  resp:{n:'Respiration',max:3,d:'5 more seconds of air under water, per level',fits:function(id){const p=pieceOf(id);return!!p&&p.part==='head';}}
+};
+const ROMAN=['','I','II','III'];
+function enchLv(id,k){const e=gear.ench&&gear.ench[id];return e&&ENCH[k]?Math.min(ENCH[k].max,e[k]|0):0;}
+function enchanted(id){const e=gear.ench&&gear.ench[id];return!!e&&Object.keys(e).some(function(k){return ENCH[k]&&e[k]>0;});}
+function enchText(id){const e=gear.ench&&gear.ench[id];if(!e)return'';return Object.keys(ENCH).filter(function(k){return e[k]>0;}).map(function(k){return ENCH[k].n+(ENCH[k].max>1?' '+ROMAN[Math.min(3,e[k])]:'');}).join(', ');}
+/* each level costs that many moonstone: I is 1, II is 2 more, III 3 more (creative: free) */
+function enchCost(id,k,lv){let c=0;for(let l=enchLv(id,k)+1;l<=lv;l++)c+=l;return c;}
+function enchantables(){
+  const a=ownedItems().filter(function(id){return Object.keys(ENCH).some(function(k){return ENCH[k].fits(id);});});
+  PARTS.forEach(function(p){gear.pieces[p].forEach(function(t){a.push(pieceId(p,t));});});
+  return a;
+}
+/* your own damage with a weapon: its tier, and sharpness on top */
+function myDmg(id){const d=itemDmg(id);return d?d+0.5*enchLv(id,'sharp'):0;}
+function enchant(id,k,lv){
+  if(enchantables().indexOf(id)<0){toast('You don’t have that.');return false;}
+  const E=ENCH[k];if(!E||!E.fits(id)){toast('That enchantment doesn’t go on '+gearName(id).toLowerCase()+'.');return false;}
+  lv=Math.max(1,Math.min(E.max,lv|0||1));
+  if(lv<=enchLv(id,k)){toast(gearName(id)+' already has '+E.n+(E.max>1?' '+ROMAN[enchLv(id,k)]:'')+'.');return false;}
+  const cost=survival()?enchCost(id,k,lv):0;
+  if(cost&&invGet('moonstone')<cost){toast('💠 That takes '+cost+' moonstone, and you have '+invGet('moonstone')+'. Moonstone is deep in the Underdeep.');return false;}
+  if(cost)invTake('moonstone',cost);
+  (gear.ench[id]=gear.ench[id]||{})[k]=lv;gearSave();
+  gear.enchN=(gear.enchN||0)+1;gearFx.fpKey='?';
+  try{if(!fwPts)fwInit();for(let i=0;i<40;i++){const a=Math.random()*6.28,r=0.3+Math.random()*0.7;fwSpark(P.x+Math.cos(a)*r,P.y+0.4+Math.random()*1.6,P.z+Math.sin(a)*r,0,0.8+Math.random()*1.2,0,i%3?[0.75,0.55,1]:[0.85,0.95,1],0.8+Math.random()*0.6,0.2);}}catch(e){}
+  try{sndBurst(880,0.18,0.12,'sine');setTimeout(function(){try{sndBurst(1320,0.22,0.1,'sine');}catch(e){}},120);}catch(e){}
+  toast('✨ '+gearName(id)+': '+E.n+(E.max>1?' '+ROMAN[lv]:'')+'!'+(cost?' (−'+cost+' 💠)':''));
+  achieve('enchanter');if(lv===3)achieve('moonmagic');
+  if(gear.open)drawCraft();
+  return true;
+}
+function enchTableNear(){
+  if(target&&target.b===B.ENCHANT)return true;
+  const cx=Math.floor(P.x),cy=Math.floor(P.y),cz=Math.floor(P.z);
+  for(let y=cy-1;y<=cy+2;y++)for(let z=cz-2;z<=cz+2;z++)for(let x=cx-2;x<=cx+2;x++)if(get(x,y,z)===B.ENCHANT)return true;
+  return false;
+}
+function openEnch(){openCraft(2);cg.ench=true;cg.epick=cg.epick&&enchantables().indexOf(cg.epick)>=0?cg.epick:(inHand()&&enchantables().indexOf(inHand())>=0?inHand():enchantables()[0]||null);$('craft').setAttribute('aria-label','Enchanting table');drawCraft();return true;}
+function drawEnch(el){
+  const list=enchantables(),id=cg.epick&&list.indexOf(cg.epick)>=0?cg.epick:null;
+  let h='<div class="shead"><b>✨ Enchanting table</b><span class="gm">💠 '+invGet('moonstone')+' moonstone</span><button type="button" class="ghost" id="craftClose" aria-label="Close">✕</button></div>';
+  h+='<p class="sub">Pick something of yours, then an enchantment. Each level costs that many moonstone (I: 1, II: 2 more, III: 3 more)'+(survival()?'':'. In creative it’s free')+'. Moonstone is deep in the Underdeep, near the bottom.</p>';
+  h+='<div class="inv9">'+(list.length?list.map(function(g){const t=gearTier(g),en=enchanted(g);return'<button type="button" class="bi sl'+(g===id?' on':'')+(t?' tc':'')+(en?' ench':'')+'" data-epick="'+g+'"'+(t?' style="--tc:#'+TIER_COL[t].toString(16).padStart(6,'0')+'"':'')+' title="'+gearName(g)+(en?' ('+enchText(g)+')':'')+'" aria-label="'+gearName(g)+'"><span class="em">'+gearEmoji(g)+'</span></button>';}).join(''):'')+'</div>';
+  if(!list.length)h+='<p class="sub">Nothing to enchant yet. Craft a sword, a spear, a bow or some armour first.</p>';
+  if(id){
+    h+='<h4>'+gearName(id)+(enchanted(id)?' <span class="ench">✨ '+enchText(id)+'</span>':'')+'</h4><div class="sgrid">';
+    Object.keys(ENCH).filter(function(k){return ENCH[k].fits(id);}).forEach(function(k){
+      const E=ENCH[k],cur=enchLv(id,k);
+      h+='<div class="sitem'+(cur>=E.max?' own':'')+'"><div class="snm">'+E.n+(cur?' '+(E.max>1?ROMAN[cur]:'✓'):'')+'</div><div class="sds">'+E.d+'</div>';
+      for(let lv=cur+1;lv<=E.max;lv++){const c=survival()?enchCost(id,k,lv):0;h+='<button type="button" class="go" data-ench="'+k+':'+lv+'"'+(c>invGet('moonstone')?' disabled':'')+'>'+(E.max>1?ROMAN[lv]:'Enchant')+(c?' · '+c+' 💠':'')+'</button>';}
+      if(cur>=E.max)h+='<button type="button" class="ghost" disabled>Done</button>';
+      h+='</div>';
+    });
+    h+='</div>';
+  }
+  el.innerHTML=h;
+}
+/* a purple shimmer round an enchanted thing in your hand */
+function enchGlint(g){
+  const n=14,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-0.5)*0.22;pos[i*3+1]=Math.random()*1.0;pos[i*3+2]=(Math.random()-0.5)*0.12;}
+  const pts=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pos,3)),new THREE.PointsMaterial({color:0xc9a2ff,size:0.05,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
+  pts.userData.glint=true;g.add(pts);return pts;
+}
+function glintTick(o,dt){if(!o)return;o.traverse(function(q){if(q.userData&&q.userData.glint){q.rotation.y+=dt*2.2;q.material.opacity=0.55+0.4*Math.sin(performance.now()/180);}});}
+/* the four armour pieces you wear, as the room sees them: a digit each (0 none, else the tier + 1) */
+function armourCode(){const s=wornSet();return PARTS.map(function(p){return s[p]?TIERS.indexOf(s[p])+1:0;}).join('');}
+function peerArmour(t){
+  if(typeof t.ap==='string'&&/^[0-6]{4}$/.test(t.ap)){const o={};let any=false;PARTS.forEach(function(p,i){const v=+t.ap[i];o[p]=v?TIERS[v-1]:null;if(v)any=true;});return any?o:null;}
+  return TIERS[(t.ar|0)-1]||null;
+}
+ACH.push(['enchanter','A bit of the moon','Enchant something at an enchanting table.','Inventory & enchanting'],
+  ['moonmagic','Moon magic','Take an enchantment to level III.','Inventory & enchanting'],
+  ['suitedup','Suited up','Wear a helmet, a chestplate, leggings and boots at once.','Inventory & enchanting']);
+X2.tick.push(function(dt){glintTick(gear.fp,dt);if(selfFig)glintTick(selfFig.g,dt);});
+/* /enchant: open the table you're at; in creative, /enchant sharpness 3 enchants what's in your hand */
+X2.cmd.enchant=function(arg){
+  const a=String(arg||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if(!a.length){if(enchTableNear()){openEnch();return true;}sysChat('✨ Enchanting: stand at an enchanting table (moonstone over two diamonds and four obsidian; there’s one in the Moonwell) and press E. Enchantments: '+Object.keys(ENCH).map(function(k){return ENCH[k].n+' ('+k+')';}).join(', ')+'.'+(survival()?'':' In creative, /enchant sharpness 3 enchants what’s in your hand.'));return true;}
+  const k=Object.keys(ENCH).filter(function(q){return q===a[0]||ENCH[q].n.toLowerCase().replace(/ /g,'').indexOf(a[0].replace(/ /g,''))===0;})[0];
+  if(!k){sysChat('There’s no enchantment called that. Try: '+Object.keys(ENCH).map(function(q){return ENCH[q].n.toLowerCase();}).join(', ')+'.');return false;}
+  if(survival()&&!enchTableNear()){sysChat('✨ In survival you enchant at an enchanting table: stand at one and press E.');return false;}
+  let id=inHand();
+  if(!id||!ENCH[k].fits(id)){const s=wornSet();PARTS.forEach(function(p){if(s[p]&&ENCH[k].fits(pieceId(p,s[p]))&&!(id&&ENCH[k].fits(id)))id=pieceId(p,s[p]);});}
+  if(!id||!ENCH[k].fits(id)){sysChat('✨ '+ENCH[k].n+' goes on '+(k==='power'||k==='flame'?'a bow':k==='prot'?'armour you’re wearing':k==='feather'?'boots you’re wearing':k==='resp'?'a helmet you’re wearing':'a sword or spear')+'. Hold it (or wear it) first.');return false;}
+  return enchant(id,k,a[1]?parseInt(a[1].replace(/^iii$/,'3').replace(/^ii$/,'2').replace(/^i$/,'1'),10):enchLv(id,k)+1);
+};
+X2.cmd.inventory=X2.cmd.inv=function(){if(gear.open)closeCraft(true);else openCraft(2);return true;};
+window.__isle.inv9={
+  slots:function(){cg.slots=bagSlots();return cg.slots.map(function(s){return s?{k:s.k,n:s.n}:null;});},
+  layout:function(){return invL.slice();},
+  click:function(src,i){invClick(src,i);if(gear.open)drawCraft();return cg.pick?cg.pick.k:null;},
+  act:function(a){invAct(a);if(gear.open)drawCraft();return cg.pick?cg.pick.k:null;},
+  pick:function(){return cg.pick?{src:cg.pick.src,i:cg.pick.i,k:cg.pick.k}:null;},
+  hot:function(){return HOTBAR.slice();},
+  worn:function(){return wornSet();},
+  pieces:function(){return JSON.parse(JSON.stringify(gear.pieces));},
+  cut:function(){return armorCut();},
+  code:function(){return armourCode();},
+  ench:function(){return JSON.parse(JSON.stringify(gear.ench));},
+  enchant:function(id,k,lv){return enchant(id,k,lv);},
+  openEnch:function(){return openEnch();},
+  epick:function(id){cg.epick=id;if(gear.open)drawCraft();},
+  dmg:function(id){return myDmg(id);},
+  dig:function(){return digSpeed();},
+  airMax:function(){return airMax();},
+  near:function(){return enchTableNear();}
+};
+/* ============ end of Phase 9 ============ */
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */

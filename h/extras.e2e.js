@@ -1727,8 +1727,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('right click on a crafting table opens it', await a.evaluate(() => window.__isle.gear.open()) && (await G()).open && await a.evaluate(() => /Crafting table/.test(document.getElementById('craft').textContent) && /Spark sword/.test(document.getElementById('craft').textContent)));
   check('craft a wooden sword', await a.evaluate(() => window.__isle.gear.craft('sword_wood')) && (await G()).items.indexOf('sword_wood') >= 0 && (await a.evaluate(() => window.__isle.inv.get(window.__isle.blockId('LOG')))) === lg1 - 1);
   check('but not a spark sword without spark dust', !(await a.evaluate(() => window.__isle.gear.craft('sword_spark'))));
-  await a.evaluate(() => window.__isle.gear.setMats({ stone: 20 }));
+  await a.evaluate(() => window.__isle.gear.setMats({ stone: 30 }));
   check('stone armour: crafted and worn straight away', await a.evaluate(() => window.__isle.gear.craft('armor_stone')) && (await G()).armor === 'stone');
+  // (2.0) armour is four pieces: the chestplate above, then the helmet, leggings and boots
+  check('and the helmet, leggings and boots to go with it', await a.evaluate(() => ['helmet_stone', 'legs_stone', 'boots_stone'].every((id) => window.__isle.gear.craft(id))));
   await a.evaluate(() => window.__isle.gear.close());
   // slot 0 is the item slot
   await a.keyboard.press('Digit0'); await wait(300);

@@ -50,6 +50,7 @@ Type `/help` in chat for the full list. The useful ones:
 - `/farm`, `/seed`, `/cook`, `/stall`, `/jobs`, `/house` and `/visit` explain island life. See [Island life](#island-life).
 - `/whatsnew` shows what's new in ISLND 2.0.
 - `/story` opens the quest log for The Shattered Lantern (or press L), and `/answer <word>` answers the ghost's riddles. See [The Shattered Lantern](#the-shattered-lantern).
+- `/inventory` (or I) opens your inventory, and `/enchant` opens the enchanting table you're at. In creative, `/enchant sharpness 3` enchants what's in your hand. See [Inventory and enchanting](#inventory-and-enchanting).
 - `/deep` says where the way down to the Underdeep is and lists the caverns you've found (`/deep go`, `/deep up`, `/deep <cavern>`). See [The Underdeep](#the-underdeep).
 - `/update` checks GitHub for a newer version of the game now. The game also checks by itself every 3 minutes, and a toast tells you when an update is out (reload the page to get it).
 - In a room, the host and admins can also use `/time`, `/weather`, `/announce`, `/freeze`, `/give` and `/kill`.
@@ -142,6 +143,12 @@ A deep cave layer under the island. Ride the mine lift by the north-west woods d
 - **Creatures**: rockmites (they bite in survival), shy gemcrabs and glowmoths. Old Pip the miner owl has tips.
 - In a room the Underdeep is shared.
 
+## Inventory and enchanting
+
+- **The inventory** (I, or + then 🎒 Inventory on a phone) is laid out the Minecraft way: four armour slots, the 2×2 crafting grid, 27 storage slots in stacks of 64, and the hotbar row. Click a slot to pick it up, then click where it goes.
+- **Armour is four pieces**: helmet, chestplate, leggings and boots, for every tier from wood to spark. A full set protects you as much as the old suits did, and old suits became all four pieces.
+- **Enchanting tables** (moonstone over two diamonds and four obsidian, or the one by the Moonwell) spend moonstone: Sharpness, Efficiency, Power, Flame, Protection, Feather Falling and Respiration. Enchanted things shimmer.
+
 ## Settings
 
 In the pause menu (Esc, then Everything else):
@@ -197,4 +204,4 @@ Open the pause menu, go to **Account**, and pick a username and password. Your s
 npm test
 ```
 
-`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update` and `h/underdeep`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.
+`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep` and `h/inventory`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.

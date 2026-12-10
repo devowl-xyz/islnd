@@ -776,3 +776,93 @@ the bottle before the Lantern.
 - a rockmite biting and being beaten, arrows, and moths that can't be hit
 - builds saved, `/deep up`, `/home`
 - a room where host and guest see each other's builds and each other down there
+
+### Phase 9 — Inventory, armour pieces and enchanting
+
+**What's new**
+
+- **A Minecraft-style inventory.** I (or `/inventory`; on a phone, + then 🎒 Inventory) opens it:
+  - four armour slots and a paper doll that shows what you're wearing and how much of a hit it takes
+  - the 2×2 crafting grid, as before
+  - **27 storage slots**, which grow by a row if you ever have more than 27 stacks, so nothing is lost
+  - the **hotbar row** under them (1 to 9 and slot 0)
+
+  Things **stack in 64s**. Click (or tap) a slot to pick it up, then click where it should go. Two bag slots swap,
+  a block goes onto a hotbar slot, an item (a sword, the bow, the rope…) goes in slot 0, and an armour piece goes
+  on. Whatever you've picked up gets buttons under the slots: Wear, Take off, Hold, To hotbar, Eat or Drink.
+  Materials still go into the crafting grid a square at a time. Swords, armour, arrows and the rest now show in
+  the bag as items too, each with a coloured bar for its tier.
+- **Armour in four pieces**, in Minecraft's patterns, for every tier from wood to spark:
+  - **helmet**: `MMM / M M`
+  - **chestplate**: `M M / MMM / MMM` (the old armour recipe)
+  - **leggings**: `MMM / M M / M M`
+  - **boots**: `M M / M M`
+
+  Each piece is worn on its own and takes its share of a hit (helmet 20%, chestplate 35%, leggings 30%, boots 15%
+  of the tier's protection). A full set takes exactly what a suit did, so stone is still 30% and spark 80%.
+  Leggings and boots show on your figure as well as the helmet and chestplate, and spark pieces keep their glow.
+- **Enchanting.** The **enchanting table** is a new block (252): moonstone over two diamonds and four obsidian. Or
+  use the one on a marble step by the **Moonwell** in the Underdeep. E (or right click, or `/enchant`) at a table
+  opens it. Pick something of yours, then an enchantment. Each level costs that many **moonstone**: I is 1, II is 2
+  more, III is 3 more. Moonstone replaces lapis, and in creative enchanting is free.
+
+  | Enchantment | Goes on | Does |
+  |---|---|---|
+  | Sharpness I–III | swords, spears, the trident | +½ heart per hit, per level |
+  | Efficiency I–III | swords and spears (they dig) | digs 30% faster, per level |
+  | Power I–III | the bow | +½ heart per arrow, per level |
+  | Flame | the bow | your plain arrows fly alight too |
+  | Protection I–III | any armour piece | that piece takes 3% more of each hit, per level |
+  | Feather Falling I–III | boots | a quarter less fall damage, per level |
+  | Respiration I–III | helmets | 5 more seconds of air under water, per level |
+
+  Enchanted things shimmer purple, in the inventory and in your hand. In creative, `/enchant sharpness 3` enchants
+  what's in your hand (or the piece you wear that it fits).
+- **Three badges** in a new *Inventory & enchanting* set:
+  - *A bit of the moon*: enchant something
+  - *Moon magic*: take an enchantment to III
+  - *Suited up*: wear all four pieces at once
+- Old Pip has a new tip about enchanting.
+- `/enchant` and `/inventory` are in `/help`. The help panel, What's new and the README describe the inventory and
+  enchanting.
+- **Together:** others in a room see your armour piece by piece and the shimmer on an enchanted weapon. A sharpened
+  sword, a powered bow or a sharpened thrown spear hits other players harder.
+
+**Decisions**
+
+- **Your bag is still saved as a count of each thing.** The slots are a layout laid over it, saved on its own
+  (`voxel-isle-invlayout`). Old saves load exactly as before. The first time, the bag is laid out in the old bag's
+  order (gear first, then items, then blocks), and from then on each stack stays where you put it.
+- **The hotbar's blocks aren't in the storage slots.** As in Minecraft, a thing is either on the hotbar or in the
+  bag. The hotbar slots keep showing your whole count of that block (in survival), as they always have.
+- **Slots 1 to 9 hold blocks and slot 0 holds an item**, as before. Food, potions and materials can't go on the
+  hotbar, because the game has no way to use them from there. You still eat and drink from the inventory (or with
+  `/eat`), and the buttons under the slots do it for whatever you've picked up.
+- **The old armour recipe makes the chestplate.** It's the same pattern as Minecraft's chestplate. Old saves'
+  suits became all four pieces, and you wear the suit you wore, so nobody's protection changed. A new piece goes
+  on when you craft it if it's at least as good as the one you're wearing there.
+- **Block 252 is the enchanting table.** That leaves 253 to 255 for the fireworks block. The room server's top
+  block id went up to 252.
+- **Sharpness travels with the hit.** The room server passes a sword's Sharpness level (0 to 3) along with a
+  melee hit, so the player who's hit takes the extra damage. A thrown spear or a powered bow already sends its
+  damage, and the cap for a bow's arrow went from 3 to 4.5 hearts to leave room for Power III.
+- **Protection is capped**: armour never takes more than 85% of a hit, however it's enchanted.
+- **Others see your pieces** through a new four-digit `ap` field (one digit per piece) next to the old `ar` one.
+  A game from before this update still sends only `ar` and is drawn in a full suit of that tier. The room server
+  had been capping `ar` at 5, so spark armour showed as diamond to others. That's fixed (it's now 6).
+- **The 2×2 grid's button in the block picker is now "🎒 Inventory".** It opens the same place as before, with the
+  inventory on top.
+
+**Tests:** `h/inventory.e2e.js` (61 checks), added to `npm test`. It covers:
+
+- an old save's suits becoming four pieces
+- the slot layout, stacks of 64, moving stacks, the hotbar and slot 0
+- crafting and wearing each piece, and the protection they give
+- the enchanting table's recipe, costs, creative, every enchantment's effect, and a fall with Feather Falling
+- the Moonwell's table
+- everything saved across a reload
+- a room where the guest sees the host's pieces and shimmer, and a Sharpness III sword hits harder
+- the inventory on a phone
+
+`h/extras.e2e.js` now crafts the helmet, leggings and boots too before it checks that stone armour takes half a
+heart off a 2-heart hit.
