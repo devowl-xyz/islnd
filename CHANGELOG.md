@@ -1099,3 +1099,13 @@ heart off a 2-heart hit.
   - in a room: the guest sees the host riding and gets the host's time
   - on a phone: the board and jump buttons
 - The test waits for the game's state instead of fixed times, so it passes on a busy machine.
+
+### Fixes from the test sweep after Phase 12
+
+- **The Ferris wheel works again.** A night-market stall (Phase 5) stood at the wheel's boarding spot, and E there
+  opened the stall ("The night market opens after dark") instead of the wheel. That stall now stands on open meadow
+  at (62.5, 85.5). Stalls are kept by number, so stock already set out is unchanged.
+- **Seagulls leave swimmers alone.** One could splat you while you swam, and the sea washed it straight off: two
+  toasts for nothing, and the second hid whatever toast came next (the `powers` test's Cinder fire check).
+- Run alone, `owl`, `social` and `powers` pass in full. `fish`, `spread`, `cottage`, `sleep` and `autopilot`
+  fail the same checks as before 2.0 (the `autopilot` test script has had a broken step since before 2.0).

@@ -13968,7 +13968,8 @@ function gullTick(dt){
   /* standing under a circling flock for a while: one of them lets go */
   gullFx.cool-=dt;
   const gn=gullNearest(P.x,P.z);
-  const under=gn&&gn.d<gn.f.R+5&&P.y<gn.f.y-3&&!P.splat&&!jet.seat&&!heli.seat&&performance.now()>butler.shieldT;
+  /* not while you're swimming: the sea would wash it straight off again (two toasts for nothing) */
+  const under=gn&&gn.d<gn.f.R+5&&P.y<gn.f.y-3&&!P.splat&&!jet.seat&&!heli.seat&&performance.now()>butler.shieldT&&!waterAt(P.x,P.y+0.9,P.z)&&!waterAt(P.x,P.y+1.6,P.z);
   gullFx.under=under?gullFx.under+dt:Math.max(0,gullFx.under-dt*0.5);
   if(under&&gullFx.under>6&&gullFx.cool<=0&&!gullFx.drop){
     const q=gn.f.list[Math.floor(Math.random()*gn.f.list.length)],o=q.b.g.position;
@@ -25925,7 +25926,8 @@ function stoveCook(id,i){
   return true;
 }
 /* ----- the night market's stalls (players' own) and the seed cart ----- */
-const PSTALLS=[{x:62.5,z:76.5,col:0xe0604a},{x:70.5,z:77.5,col:0x5aa0e8},{x:90.5,z:77.5,col:0x7bd06a},{x:98.5,z:76.5,col:0xc07ae8}];
+/* stall 1 used to stand at (62.5, 76.5), under the festival's Ferris wheel, and took E from anyone boarding it */
+const PSTALLS=[{x:62.5,z:85.5,col:0xe0604a},{x:70.5,z:77.5,col:0x5aa0e8},{x:90.5,z:77.5,col:0x7bd06a},{x:98.5,z:76.5,col:0xc07ae8}];
 const SEEDCART={x:80.5,z:76.5};
 const SEED_PRICE={wheat:2,carrot:2,pumpkin:4,melon:4,coral:6,star:6};
 const stalls={list:[null,null,null,null],objs:null,cart:null,wait:[],npcT:30,sendT:0,was:false};
