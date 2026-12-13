@@ -166,7 +166,7 @@ A deep cave layer under the island. Ride the mine lift by the north-west woods d
 ## VR mode
 
 - **Enter VR** (under the Play button) or `/vr` starts it in a headset. It's made for the **Meta Quest 3 and 3S** (Quest Browser) and uses WebXR, so other headsets can use it too: Quest 2 and Pro, Pico, SteamVR headsets in Chrome or Edge, and Apple Vision Pro in Safari. The page has to be open by itself over https (or on localhost).
-- Look with your head. **Left stick** walks (click to sprint), **right stick** turns, **A** jumps (twice to fly), **right trigger** breaks, **right grip** places, **left trigger** picks a block, **left grip** uses (E), **B / X** change block, and **Y** opens the menu (actions, blocks, the arcade and its games, settings). `/vr help` lists everything, including hands and Vision Pro.
+- Look with your head. **First trigger** (index) breaks and **second trigger** (grip) places, on either hand. **Left stick** walks (click it to sprint), **right stick** turns; push it forward to jump (twice to fly), click it for the next block. **B** is E (use), **A** is C (the grappling hook), **X** does whatever is next to you (a door, a cabinet, a chore), and **Y** opens the menu (actions, blocks, the arcade and its games, settings). `/vr help` lists everything, including hands and Vision Pro.
 - `/vr quality auto|perf|balanced|sharp` sets the picture. Auto uses Balanced on a Quest 3 or 3S.
 
 ## Dolphins

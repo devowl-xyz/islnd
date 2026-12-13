@@ -1165,3 +1165,6 @@ heart off a 2-heart hit.
 **Tests:** `h/vr.e2e.js`.
 
 **Streamlined afterwards:** one way to fly (A twice, like Space twice); the pointer and message code does less work per frame (no new objects for the rays, the on-screen text is read five times a second, not every frame); the settings page lost its second Exit button; dead code removed.
+
+**VR controls, reworked:** the first (index) trigger breaks and the second (grip) trigger places, on either hand, and the pointer follows the hand you used last. B is E (use), A is C (the grappling hook), X does whatever is next to you (it runs the same checks E uses for doors, cabinets, chores and the Gloomwatch bell, without aiming at a block), and Y opens the menu. Because A is now the hook, jumping moved to the right stick pushed forward (twice to fly, back to dive), a right-stick click picks the next block, and the left-stick click still sprints. Left-handed now just swaps the two sticks; the buttons stay where they are. The old left-trigger "pick block" is gone (the menu's Blocks page does it). `h/vr.e2e.js` checks each of these.
+

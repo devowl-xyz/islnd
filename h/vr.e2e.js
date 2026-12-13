@@ -5,7 +5,8 @@
 //  - going in: the frame loop runs from the headset, the rig sits under the player's eyes, the view and fog follow the quality preset
 //    (a Quest 3S gets Balanced, a PC headset Sharp) and the picture scale and foveation are handed to the headset
 //  - the head turns the player; the left stick walks where you look; the right stick snap turns once per push
-//  - the right trigger breaks a block the controller points at; the grip places one
+//  - the first trigger breaks a block the controller points at (either hand); the second (grip) places one
+//  - B is E, A is C (the hook), the right stick forward jumps, X does what's next to you, Y opens the menu
 //  - Y opens the menu: actions, blocks, arcade (and a game starts from it), settings (and they stick); a ray can press a button
 //  - the wrist panel, message panel and a Menu button for handless headsets exist; leaving VR puts the screen back
 // Run: node h/vr.e2e.js   (needs Playwright + Chromium)
@@ -144,6 +145,36 @@ function fakeXR(supported) {
   await E(page, () => window.__xrSess.fire('squeezestart', window.__xrSrc.right)); await wait(400); await E(page, () => window.__xrSess.fire('squeezeend', window.__xrSrc.right));
   const placed = await E(page, (t) => { const S = window.__isle; let n = 0; for (let dx = -2; dx <= 2; dx++) for (let dy2 = -2; dy2 <= 2; dy2++) for (let dz = -2; dz <= 2; dz++) if (S.get(t[0] + dx, t[1] + dy2, t[2] + dz) !== 0) n++; return n; }, tgt);
   check('the right grip places a block', placed >= 2, placed);
+
+  // the left hand's first trigger breaks too (either hand does)
+  await E(page, (t) => { const S = window.__isle, I = S.life.ids(); S.setBlock(t[0], t[1], t[2], I.stone); }, tgt);
+  await E(page, () => { window.__xrCtl.left = { x: 0.25, y: 1.25, z: -0.3 }; });
+  await wait(400);
+  await E(page, () => window.__xrSess.fire('selectstart', window.__xrSrc.left)); await wait(900); await E(page, () => window.__xrSess.fire('selectend', window.__xrSrc.left));
+  check('the first trigger on the left hand breaks a block too', (await E(page, (t) => window.__isle.get(t[0], t[1], t[2]), tgt)) === 0);
+  await E(page, () => { window.__xrCtl.left = { x: -0.25, y: 1.2, z: -0.3 }; });
+  // B is E, A is C
+  await E(page, () => { window.__keysSeen = []; window.addEventListener('keydown', (e) => window.__keysSeen.push(e.code)); });
+  await E(page, () => { window.__xrPad.right.b5 = true; }); await wait(300); await E(page, () => { window.__xrPad.right.b5 = false; });
+  check('B does what E does', await until(page, () => window.__keysSeen.includes('KeyE')));
+  await E(page, () => { window.__xrPad.right.b4 = true; }); await wait(300); await E(page, () => { window.__xrPad.right.b4 = false; });
+  check('A does what C does (the grappling hook)', await until(page, () => window.__keysSeen.includes('KeyC')));
+  // the right stick forward jumps
+  await E(page, () => { window.__isle.player.fly = false; });
+  await wait(1200);
+  const jy0 = await E(page, () => window.__isle.player.y);
+  await E(page, () => { window.__xrPad.right.ay = -1; });
+  let jmax = jy0; for (let k = 0; k < 8; k++) { await wait(100); jmax = Math.max(jmax, await E(page, () => window.__isle.player.y)); }
+  await E(page, () => { window.__xrPad.right.ay = 0; });
+  check('the right stick forward jumps', jmax > jy0 + 0.3, [jy0, jmax]);
+  await wait(1200);
+  // X: what's next to you. At the arcade door it goes in.
+  await E(page, () => { const d = window.__isle.arc.door(), P = window.__isle.player; P.x = d.x; P.z = d.z; P.y = d.y; P.vx = P.vy = P.vz = 0; });
+  await wait(500);
+  await E(page, () => { window.__xrPad.left.b4 = true; }); await wait(300); await E(page, () => { window.__xrPad.left.b4 = false; });
+  check('X does the thing next to you (the arcade door: in you go)', await until(page, () => window.__isle.arc.here(), null, 8000));
+  await E(page, () => window.__isle.arc.leave());
+  await wait(500);
 
   // ---- the panels ----
   const pn = await E(page, () => window.__isle.vr.panels());

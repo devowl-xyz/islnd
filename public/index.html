@@ -30347,7 +30347,7 @@ const VR_KEY='voxel-isle-vr';
 const VR={sup:false,on:false,inXr:false,sess:null,dev:'other',dolly:new THREE.Group(),yawOff:0,lastYaw:0,
   hm:new THREE.Matrix4(),head:new THREE.Vector3(),hq:new THREE.Quaternion(),hs:new THREE.Vector3(),hyaw:0,hpitch:0,
   src:[null,null],ctl:[null,null],grip:[null,null],hand:[null,null],laser:[null,null],
-  pb:{l:{},r:{}},snapLock:false,lastJump:0,hov:null,held:{brk:false,plc:false,walk:false},
+  pb:{l:{},r:{},t:{}},snapLock:false,lastJump:0,use:-1,hov:null,held:{brk:false,plc:false,walk:false},
   set:{quality:'auto',turn:'snap30',lefty:false,pinch:'break',walk:false},
   menu:{open:false,page:'actions',pg:0,sub:null,dirty:true,yaw:0,voteWas:false},P:{},saved:null,hudKey:'',msgKey:'',msgYaw:0,frames:0,msgT:0,icons:new Map(),simYaw:null};
 try{Object.assign(VR.set,JSON.parse(localStorage.getItem(VR_KEY)||'{}'));}catch(e){}
@@ -30518,38 +30518,43 @@ function vrInput(dt){
   /* the body's turn: the head's own yaw is added on top, and turns the game makes itself (a bike's steering, a respawn) are kept */
   const dy=P.yaw-VR.lastYaw;if(Math.abs(dy)>1e-4)VR.yawOff+=dy;
   P.yaw=VR.yawOff+VR.hyaw;P.pitch=Math.max(-1.55,Math.min(1.55,VR.hpitch));VR.lastYaw=P.yaw;
-  const mh=vrMoveHand(),ah=vrActHand();
-  const pads={l:vrPad(vrIdx('l')>=0?vrIdx('l'):-1),r:vrPad(vrIdx('r')>=0?vrIdx('r'):-1)};
-  const M=pads[mh],A=pads[ah];
-  const menuOpen=VR.menu.open;
-  /* the menu button (Y, or X on the other hand layout) works whatever else is going on */
-  if(vrEdge(mh,'b5',M.b5))vrMenuToggle();
-  if(dead){mv.x=mv.z=0;touchJump=touchDown=false;if(vrEdge(ah,'b4',A.b4))deathRespawn();return;}
-  if(!playing){mv.x=mv.z=0;touchJump=touchDown=false;if(vrEdge(ah,'b4',A.b4))setPlaying(true);return;}
-  if(menuOpen){mv.x=mv.z=0;touchJump=touchDown=false;
-    /* the right stick pages the menu */
-    if(Math.abs(A.ax)>0.7&&!VR.snapLock){VR.snapLock=true;vrMenuPage(A.ax>0?1:-1);}else if(Math.abs(A.ax)<0.3)VR.snapLock=false;
+  const pads={l:vrPad(vrIdx('l')),r:vrPad(vrIdx('r'))};
+  /* the buttons stay where they are on the controllers: Y menu, X what's next to you, B use (E), A the hook (C).
+     Left-handed only swaps the two sticks (walk on the right, turn on the left) */
+  const M=pads[vrMoveHand()],T=pads[vrActHand()];
+  if(vrEdge('l','b5',pads.l.b5))vrMenuToggle();
+  if(dead){mv.x=mv.z=0;touchJump=touchDown=false;if(vrEdge('r','b4',pads.r.b4)|vrEdge('r','b5',pads.r.b5))deathRespawn();return;}
+  if(!playing){mv.x=mv.z=0;touchJump=touchDown=false;if(vrEdge('r','b4',pads.r.b4)|vrEdge('r','b5',pads.r.b5))setPlaying(true);return;}
+  if(VR.menu.open){mv.x=mv.z=0;touchJump=touchDown=false;
+    /* the turn stick pages the menu */
+    if(Math.abs(T.ax)>0.7&&!VR.snapLock){VR.snapLock=true;vrMenuPage(T.ax>0?1:-1);}else if(Math.abs(T.ax)<0.3)VR.snapLock=false;
     return;}
-  /* walking: the move hand's stick, relative to where you look */
+  /* walking: the move stick, relative to where you look */
   mv.x=M.ax;mv.z=-M.ay;
   if(VR.set.walk||VR.held.walk)mv.z=Math.max(mv.z,1);
   /* turning */
-  if(VR.set.turn==='smooth'){if(Math.abs(A.ax)>0)VR.yawOff-=A.ax*2.0*dt;}
+  if(VR.set.turn==='smooth'){if(Math.abs(T.ax)>0)VR.yawOff-=T.ax*2.0*dt;}
   else{
     const step=(VR.set.turn==='snap45'?45:30)*Math.PI/180;
-    if(Math.abs(A.ax)>0.7&&!VR.snapLock){VR.snapLock=true;VR.yawOff-=Math.sign(A.ax)*step;}
-    else if(Math.abs(A.ax)<0.3)VR.snapLock=false;
+    if(Math.abs(T.ax)>0.7&&!VR.snapLock){VR.snapLock=true;VR.yawOff-=Math.sign(T.ax)*step;}
+    else if(Math.abs(T.ax)<0.3)VR.snapLock=false;
   }
-  /* jumping and flying */
-  const fly=!!P.fly;
-  const jump=A.b4||(fly&&A.ay<-0.5);
-  if(vrEdge(ah,'b4',A.b4)){const n=performance.now();if(n-VR.lastJump<300&&!onTramp(P.x,P.z))toggleFly();VR.lastJump=n;}
-  touchJump=jump;
-  touchDown=(M.stick&&!fly)||(fly&&A.ay>0.5);
-  if(vrEdge(ah,'b5',A.b5))selectSlot(sel+1);
-  if(vrEdge(mh,'b4',M.b4))selectSlot(sel-1);
+  /* the turn stick forward jumps (and flies up); twice flies; back dives. Click it for the next block; click the walk stick to sprint */
+  const fly=!!P.fly,up=T.ay<-0.6;
+  if(vrEdge('t','up',up)){const n=performance.now();if(n-VR.lastJump<300&&!onTramp(P.x,P.z))toggleFly();VR.lastJump=n;}
+  touchJump=up;
+  touchDown=(M.stick&&!fly)||(fly&&T.ay>0.6);
+  if(vrEdge('t','stick',T.stick))selectSlot(sel+1);
+  if(vrEdge('r','b5',pads.r.b5))qmPress('KeyE');
+  if(vrEdge('r','b4',pads.r.b4))qmPress('KeyC');
+  if(vrEdge('l','b4',pads.l.b4))vrNear();
 }
-/* trigger and grip (and a pinch, for hands and Vision Pro) arrive as events */
+/* X: whatever is next to you (a door, a cabinet, a chore, the bell...), through the same chain E uses for those */
+function vrNear(){
+  for(let k=0;k<X2.e.length;k++){try{if(X2.e[k]()){return true;}}catch(e){}}
+  toast('Nothing next to you.',1200);return false;
+}
+/* the first trigger breaks, the second (grip) places: on either hand */
 function vrSel(i,type,down){
   if(!VR.on)return;
   const s=VR.src[i],h=vrHandOf(i);
@@ -30558,25 +30563,21 @@ function vrSel(i,type,down){
   if(down&&!playing){setPlaying(true);return;}
   if(down&&dead){deathRespawn();return;}
   if(!playing||dead)return;
-  const act=h===vrActHand();
-  if(s&&s.hand&&!act){
+  if(s&&s.hand&&h==='l'&&!VR.set.lefty){
     /* a bare left hand: pinch for the menu, squeeze to walk */
     if(down&&type==='select')vrMenuToggle();
     if(type==='squeeze')VR.held.walk=down;
     return;
   }
+  if(down)VR.use=i;
   if(s&&s.targetRayMode!=='tracked-pointer'){
     /* gaze and pinch (Vision Pro): a tap does what the Pinch setting says */
     const btn=VR.set.pinch==='place'?2:0;
     if(down)startHold(btn);else stopHold();
     return;
   }
-  if(act){
-    if(type==='select'){if(down)startHold(0);else stopHold();}
-    else{if(down)startHold(2);else stopHold();}
-  }else{
-    if(down){if(type==='select')act(1);else qmPress('KeyE');}
-  }
+  const btn=type==='select'?0:2;
+  if(down)startHold(btn);else stopHold();
 }
 /* ----- the pointer ----- */
 const _vm=new THREE.Matrix4(),_vray=[{o:new THREE.Vector3(),d:new THREE.Vector3()},{o:new THREE.Vector3(),d:new THREE.Vector3()}];
@@ -30588,7 +30589,7 @@ function vrRay(i){
 }
 /* the game's own aim, from the right hand instead of the eyes */
 function vrAim(){
-  let i=vrIdx(vrActHand());if(i<0)return;
+  let i=VR.use>=0&&VR.src[VR.use]?VR.use:vrIdx('r');if(i<0)i=vrIdx('l');if(i<0)return;
   const s=VR.src[i];if(!s||s.targetRayMode!=='tracked-pointer')return;
   const r=vrRay(i);if(!r)return;
   cam.x=r.o.x;cam.y=r.o.y;cam.z=r.o.z;cam.fx=r.d.x;cam.fy=r.d.y;cam.fz=r.d.z;
@@ -30746,7 +30747,7 @@ function vrDrawSettings(p){
   const qn=S.quality==='auto'?'Auto ('+VR_Q[vrQKey()].n+')':VR_Q[S.quality].n;
   row(0,'Picture quality',qn,function(){const o=['auto','perf','balanced','sharp'],n=o[(o.indexOf(S.quality)+1)%4];S.quality=n;vrSaveSet();vrApplyQuality();},'Sharpness and how far you see. The picture scale applies next time you go in.');
   row(1,'Turning',S.turn==='smooth'?'Smooth':(S.turn==='snap45'?'Snap 45°':'Snap 30°'),function(){const o=['snap30','snap45','smooth'];S.turn=o[(o.indexOf(S.turn)+1)%3];vrSaveSet();},'Right stick, left and right.');
-  row(2,'Controller hands',S.lefty?'Left-handed':'Right-handed',function(){S.lefty=!S.lefty;vrSaveSet();vrAttachHud();},'Left-handed swaps the sticks and the buttons.');
+  row(2,'Sticks',S.lefty?'Walk on right':'Walk on left',function(){S.lefty=!S.lefty;vrSaveSet();vrAttachHud();},'Left-handed swaps the walk and turn sticks. The buttons stay put.');
   row(3,'Walk forward by itself',S.walk?'On':'Off',function(){S.walk=!S.walk;vrSaveSet();},'For hands and Vision Pro: you walk where you look.');
   row(4,'Pinch (hands, Vision Pro) does',S.pinch==='place'?'Place a block':'Break a block',function(){S.pinch=S.pinch==='place'?'break':'place';vrSaveSet();});
   vrTx(x,'Headset: '+VR_DEV[VR.dev]+'  ·  '+VR_Q[vrQKey()].n+' picture',60,640,26,'rgba(255,255,255,.75)','left','600');
@@ -30786,7 +30787,7 @@ function vrDrawHud(){
   vrTx(x,'X '+Math.floor(P.x)+'  Y '+Math.floor(P.y)+'  Z '+Math.floor(P.z)+'   '+mode,16,150,24,'rgba(255,255,255,.85)','left','600');
   const nm=sel===ITEM_SLOT?'':(NAMES[HOTBAR[sel]]||'');
   vrTx(x,nm,16,196,28,'#fff','left','700');
-  vrTx(x,'Y: menu   B/X: next / last block',16,246,21,'rgba(255,255,255,.55)','left','500');
+  vrTx(x,'Y menu  X nearby  B use  A hook',16,246,21,'rgba(255,255,255,.55)','left','500');
   p.tex.needsUpdate=true;
 }
 function vrMsgLines(){
@@ -30834,7 +30835,7 @@ function vrBeforeRender(dt){
     const ln=VR.laser[i];if(!ln)continue;
     const r=vrRay(i);let len=5;
     if(r){
-      const ai=vrIdx(vrActHand())>=0?vrIdx(vrActHand()):i;
+      const ai=VR.use>=0&&VR.src[VR.use]?VR.use:(vrIdx('r')>=0?vrIdx('r'):i);
       [VR.P.menu,VR.P.mb].forEach(function(pp){const h=vrHit(pp,r);if(h){len=Math.min(len,h.t);if(pp===VR.P.menu&&i===ai){hov={p:pp,b:vrFindHit(pp,h)};}}});
     }
     ln.scale.z=len;
@@ -30876,7 +30877,7 @@ function vrTest(){return{on:VR.on,sup:VR.sup,dev:VR.dev,quality:vrQKey(),frames:
 X2.cmd.vr=function(arg){
   const a=String(arg||'').trim().toLowerCase();
   if(a==='off'||a==='exit'){if(VR.on){VR.sess.end();return true;}sysChat('🥽 VR isn’t on.');return false;}
-  if(a==='help'||a==='controls'){sysChat('🥽 VR controls. Left stick: walk (where you look; click it to sprint). Right stick: turn (left/right), and up/down when flying. A: jump (twice to fly). Right trigger: break. Right grip: place. Left trigger: pick the block you point at. Left grip: use (E). B / X: next / last block. Y: the menu (actions, blocks, arcade, settings). With hands: pinch with your right hand to break, squeeze to place; pinch with your left for the menu, squeeze it to walk. Vision Pro: pinch does what Settings says; use Walk forward.');return true;}
+  if(a==='help'||a==='controls'){sysChat('🥽 VR controls. First trigger (index) breaks, second trigger (grip) places, on either hand. Left stick walks, click it to sprint. Right stick turns; push it forward to jump (twice to fly), back to dive, click it for the next block. B: use (E). A: the grappling hook (C). X: whatever is next to you (a door, a cabinet, a chore). Y: the menu (actions, blocks, arcade, settings). With hands: pinch with your right hand to break, squeeze to place; pinch with your left for the menu, squeeze it to walk. Vision Pro: pinch does what Settings says; use Walk forward.');return true;}
   if(a==='info'||a==='status'){sysChat('🥽 VR: '+(VR.sup?'your browser can do VR':'not available here (it needs a headset, a WebXR browser such as the Quest Browser, and the page opened by itself, not inside another page)')+'. Headset: '+VR_DEV[vrDevice()]+'. Picture: '+VR_Q[(function(){const o=VR.dev;VR.dev=vrDevice();const k=vrQKey();VR.dev=o;return k;})()].n+'.');return true;}
   if(a.indexOf('quality')===0){const q=a.split(/\s+/)[1];if(q==='auto'||VR_Q[q]){VR.set.quality=q;vrSaveSet();vrApplyQuality();sysChat('🥽 VR picture: '+(q==='auto'?'Auto':VR_Q[q].n)+'.');return true;}sysChat('🥽 /vr quality auto | perf | balanced | sharp');return false;}
   if(VR.on){sysChat('🥽 VR is on. Y (left controller) opens the menu. /vr off leaves VR.');return true;}
@@ -30888,7 +30889,7 @@ if(window.__isle)window.__isle.vr={state:vrTest,enter:function(){return vrEnter(
   press:function(label){vrDrawMenu();const b=VR.P.menu.hits.filter(function(h){return h.label===label&&!h.off;})[0];if(!b)return false;b.fn();VR.menu.dirty=true;return true;},labels:function(){vrDrawMenu();return VR.P.menu.hits.map(function(h){return h.label+(h.off?' (off)':'');});},
   device:vrDevice,q:vrQKey,
   simYaw:function(y){VR.simYaw=y;},panels:function(){return{hud:VR.P.hud.m.visible,msg:VR.P.msg.m.visible,menu:VR.P.menu.m.visible,mb:VR.P.mb.m.visible};},
-  aimRay:function(){const i=vrIdx(vrActHand());const r=i>=0&&vrRay(i);return r?{o:[r.o.x,r.o.y,r.o.z],d:[r.d.x,r.d.y,r.d.z]}:null;},
+  aimRay:function(){const i=vrIdx('r');const r=i>=0&&vrRay(i);return r?{o:[r.o.x,r.o.y,r.o.z],d:[r.d.x,r.d.y,r.d.z]}:null;},
   rayTest:function(label){vrDrawMenu();const p=VR.P.menu,b=p.hits.filter(function(h){return h.label===label;})[0];if(!b)return null;
     const lx=((b.x+b.w/2)/p.pw-0.5)*p.w,ly=(0.5-(b.y+b.h/2)/p.ph)*p.h;p.m.updateWorldMatrix(true,false);
     const pt=new THREE.Vector3(lx,ly,0).applyMatrix4(p.m.matrixWorld),n=new THREE.Vector3(0,0,1).transformDirection(p.m.matrixWorld);
