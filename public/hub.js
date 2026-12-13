@@ -687,6 +687,12 @@ function handle(peer, msg) {
       const kind = String(msg.kind || '').slice(0, 12), data = msg.data && typeof msg.data === 'object' && !Array.isArray(msg.data) ? msg.data : {};
       if ((data.act === 'start' || data.act === 'stop') && !isBoss(room, peer)) return;
       if (JSON.stringify(data).length > 1500) return;
+      // a game message with a `to` goes to that one player (secret roles, votes sent to the host)
+      if (data.to !== undefined) {
+        const target = room.peers.get(data.to);
+        if (target) send(target.ws, { t: 'game', by: peer.id, kind, data });
+        return;
+      }
       broadcast(room, { t: 'game', by: peer.id, kind, data });
       return;
     }

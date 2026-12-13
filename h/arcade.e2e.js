@@ -64,16 +64,20 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const labels = await E(() => window.__isle.arc.menu());
   check('the pause menu has an arcade button, and no game buttons', labels.some((t) => /Arcade/.test(t)) && !labels.some((t) => /Build battle|Pet race|Race to the campsite|Hide and seek|Start tag|Speedboat/.test(t)), labels);
   check('/arcade says what’s in it', await E(() => window.__isle.cmd('/arcade') !== false));
-  check('/help lists /arcade', await E(() => { window.__isle.cmd('/help'); return /\/arcade/.test(document.body.textContent); }));
-  check('the old commands still work: /bedwars opens its panel', await E(() => { window.__isle.cmd('/bedwars'); return true; }));
-  await E(() => window.__isle.cmd('/bedwars'));
   // ---- back out the door ----
+  await E(() => { const b = document.getElementById('play'); if (b) b.click(); }); await wait(500);
   await E(() => window.__isle.cmd('/tp arcade')); await wait(300);
   await page.keyboard.press('KeyE'); await until(() => window.__isle.arc.here());
-  await E(() => { const P = window.__isle.player, d = window.__isle.arc.door(); P.x = d.x; P.z = d.z - 1.2; P.y = d.y; P.vx = P.vy = P.vz = 0; });
-  await wait(200);
+  await E(() => { const P = window.__isle.player, d = window.__isle.arc.inDoor(); P.x = d.x; P.z = d.z - 1.2; P.y = d.y; P.vx = P.vy = P.vz = 0; });
+  await page.keyboard.press('Escape'); await wait(300);
+  await E(() => { const P = window.__isle.player, d = window.__isle.arc.inDoor(); P.x = d.x; P.z = d.z - 1.2; P.y = d.y; P.vx = P.vy = P.vz = 0; });
+  await until(() => /Back out/.test(document.getElementById('jethint').textContent));
   await page.keyboard.press('KeyE');
   check('E at the south door: back on the island', await until(() => !window.__isle.arc.here()));
+  check('/help lists /arcade', await E(() => { window.__isle.cmd('/help'); return /\/arcade/.test(document.body.textContent); }));
+  // the old commands still work
+  check('the old commands still work: /bedwars opens its panel', await E(() => { window.__isle.cmd('/bedwars'); return true; }));
+  await E(() => window.__isle.cmd('/bedwars'));
   console.log(fails ? 'FAILURES: ' + fails : 'ALL PASS');
   await browser.close(); process.exit(fails ? 1 : 0);
 })();

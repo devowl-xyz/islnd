@@ -5433,7 +5433,7 @@ document.addEventListener('pointerlockchange',function(){
   if(locked){everLocked=true;qm.freed=false;setPlaying(true);}
   /* the action menu let go of the mouse: that isn't a pause, even if the menu has shut again before this arrives */
   else if(qm.freed){qm.freed=false;}
-  else if(everLocked&&!pickerOpen&&!chatOpen&&!photo&&!shop.open&&!butler.menu&&!dead&&!gear.open&&!fr.open&&!car.menu&&!skybPanOn()&&!qm.open&&!musFx.open){setPlaying(false);}
+  else if(everLocked&&!pickerOpen&&!chatOpen&&!photo&&!shop.open&&!butler.menu&&!dead&&!gear.open&&!fr.open&&!car.menu&&!skybPanOn()&&!qm.open&&!musFx.open&&!ARC.open&&!gw.meetOpen){setPlaying(false);}
 });
 let resetArmed=0;
 const resetBtn=$('reset');
@@ -6134,7 +6134,7 @@ function updateAvatars(dt){
     if(p.tgt.iv)p.av.g.visible=false;
     /* someone in the other world (the island or the Glimmer) isn't here */
     if(peerAway(p.tgt))p.av.g.visible=false;else if(dim.on)dimLayer(p.av.g);
-    peerCar(p);peerSkiff(p);peerDol(p);
+    peerCar(p);peerSkiff(p);peerDol(p);peerGw(p);
     if(p.tgt.rs&&p.tgt.rs!==p.reactSeen){if(p.reactSeen!==undefined)spawnReact(p.av,p.tgt.rc-1);p.reactSeen=p.tgt.rs;}
     if(p.tgt.bk){p.av.g.position.y=p.cur.y+0.4;animateFigure(p.av,p.cur.yaw,p.cur.pitch,0,false,dt);bikePose(p.av,(bikes[p.tgt.bk-1]||{spin:0}).spin*0.5);}
     if(p.tgt.cl&&!p.cloudFx){p.cloudFx=makeCloud(1.1);scene.add(p.cloudFx);}
@@ -9741,6 +9741,7 @@ const COMMANDS=[
   ['inventory','','open or close your inventory (I)'],
   ['keys','[simple | classic]','the keys: simple (E use, C hook, Q the action menu, I inventory, M map) or classic (every old one-letter key, Tab for the menu)'],
   ['actions','','open the action menu (Q): everything that isn’t E, C, I or M'],
+  ['gloom','[start | stop | dark | stats]','Gloomwatch, the hidden-traitor mystery at Lampwick Manor (3 to 10 players, in the arcade): do chores, find the Gloom, vote'],
   ['arcade','[go | in | leave]','the Island Arcade: every game is in there, one cabinet each (Bedwars, PvP, tag, races, capture the flag and Gloomwatch)'],
   ['dolphin','[call | race | times | leave]','ride a dolphin: E by one at Dolphin Cove (/tp cove), then call one in any open sea; race the Dolphin Dash'],
   ['museum','[go | leave | donate | book]','the Island Museum: where it is and how full each hall is; go in (creative), come out, give Quill everything you can, or read the Fish Book'],
@@ -29064,7 +29065,7 @@ function qmVehicleKey(c){
   return false;
 }
 /* a panel or game of its own is open: it uses its own keys (photo mode's O, the French quiz's R, and so on) */
-function qmBusy(){return!!(chatOpen||pickerOpen||mapOpen||shop.open||gear.open||fr.open||car.menu||butler.menu||photo||cut.on||wnOn||musFx.open||atcOn||skinOpen||skybPanOn()||emoteBar);}
+function qmBusy(){return!!(ARC.open||gw.meetOpen||chatOpen||pickerOpen||mapOpen||shop.open||gear.open||fr.open||car.menu||butler.menu||photo||cut.on||wnOn||musFx.open||atcOn||skinOpen||skybPanOn()||emoteBar);}
 window.addEventListener('keydown',function(e){
   if(qm.pass)return;
   const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;
@@ -29587,6 +29588,8 @@ function arcSky(){
   envL.value=0.95;envTint.value.set(0.9,0.85,1.1);
   dome.material.color.setRGB(0.1,0.08,0.22);scene.fog.color.setRGB(0.1,0.08,0.22);scene.fog.near=40;scene.fog.far=150;
   if(renderer)renderer.setClearColor(0x1a1640);
+  const L=typeof gwLook==='function'?gwLook():null;
+  if(L){envL.value=L.l;scene.fog.near=L.near;scene.fog.far=L.far;}
 }
 /* ----- getting in and out ----- */
 function arcIslSpot(){
@@ -29725,12 +29728,604 @@ X2.cmd.arcade=function(arg){
   sysChat('🕹️ /arcade takes you to the Island Arcade. Every game is in there: '+ARC_GAMES.map(function(g){return g.icon+' '+g.name;}).join(', ')+'.');return true;
 };
 ACH.push(['arcadegoer','Arcade-goer','Go into the Island Arcade.','The Arcade'],['arcadeplay','Player one','Start a game from an arcade cabinet.','The Arcade']);
-if(window.__isle)window.__isle.arc={here:function(){return arcHere();},door:function(){return arcIslDoor();},isl:function(){return arcIslSpot();},enter:function(){return arcEnter();},leave:function(){return arcLeave();},
+if(window.__isle)window.__isle.arc={here:function(){return arcHere();},door:function(){return arcIslDoor();},inDoor:function(){return{x:ARC.door.x,y:ARC.door.y,z:ARC.door.z};},isl:function(){return arcIslSpot();},enter:function(){return arcEnter();},leave:function(){return arcLeave();},
   cabs:function(){return ARC.cabs.map(function(c){return{id:c.g.id,x:c.x,z:c.z};});},near:function(){const c=arcCabNear();return c?c.g.id:null;},open:function(){return ARC.open?ARC.open.g.id:null;},
   play:function(id){return arcPlay(id);},why:function(id){const g=ARC_GAMES.filter(function(q){return q.id===id;})[0];return g?g.why():null;},goto:function(){return arcGoTo();},bbOn:function(){return!!bb.on;},bbStop:function(){if(bb.on){bb.on=false;}return true;},
   menu:function(){renderPlay();return Array.from($('playCtl').querySelectorAll('button')).map(function(b){return b.textContent;});},
   log:function(){return JSON.parse(JSON.stringify(arcLog));},games:function(){return ARC_GAMES.map(function(g){return g.id;});}};
 /* ============ end of the arcade ============ */
+/* ============ (2.0) Gloomwatch ============
+   A hidden-traitor mystery, played in the arcade at Lampwick Manor. The manor's lanterns keep failing, and a Gloom has
+   slipped in among the Keepers who look after them. 3 to 10 players in a room (or practise alone with bots).
+   Everyone is a Keeper except one Gloom (two with 7 or more). Keepers do four chores each round the manor's rooms
+   (E by a chore, then hold still for 3 seconds); the Lantern meter fills as everyone's chores get done. The Gloom pretends
+   to do chores, and can snuff a Keeper (E close to them), or put the lights out for everyone else.
+   Find a snuffed lantern and press E on it, or ring the bell in the hall (E), to call a meeting: everyone talks in chat,
+   then votes on who to put out of the manor. Keepers win when the meter is full or the Gloom is gone; the Gloom wins when
+   they're as many as the Keepers left. Roles are secret: the host sends each player theirs privately.
+   Each player is a ghost once snuffed or voted out: ghosts can still do chores but nobody sees them. */
+const GW={cx:330,cz:176,FY:52,key:'voxel-isle-gloom',half:7};
+const GW_ROOMS=[
+  {id:'lib',name:'Library',icon:'📚',ax:0,az:-1,floor:B.BROWN,wall:B.BRICK},
+  {id:'kit',name:'Kitchen',icon:'🍳',ax:1,az:0,floor:B.WHITE,wall:B.BRICK},
+  {id:'gre',name:'Greenhouse',icon:'🌿',ax:0,az:1,floor:B.GRASS,wall:B.GLASS},
+  {id:'boi',name:'Boiler room',icon:'🔥',ax:-1,az:0,floor:B.GREY,wall:B.STONE}];
+/* three chores in each room: how far out along the room and how far sideways */
+const GW_ST=[
+  {id:'clock',r:0,dd:14,ss:-4,icon:'🕰️',name:'Wind the grandfather clock'},{id:'books',r:0,dd:14,ss:4,icon:'📚',name:'Shelve the loose books'},{id:'globe',r:0,dd:18,ss:0,icon:'🌍',name:'Dust the globe'},
+  {id:'stove',r:1,dd:14,ss:-4,icon:'🔥',name:'Stoke the stove'},{id:'turnip',r:1,dd:14,ss:4,icon:'🥕',name:'Peel the turnips'},{id:'kettle',r:1,dd:18,ss:0,icon:'🫖',name:'Fill the kettle'},
+  {id:'ferns',r:2,dd:14,ss:-4,icon:'🌿',name:'Water the ferns'},{id:'roses',r:2,dd:14,ss:4,icon:'🌹',name:'Prune the roses'},{id:'plant',r:2,dd:18,ss:0,icon:'🪴',name:'Feed the snap-plant'},
+  {id:'coal',r:3,dd:14,ss:-4,icon:'⚫',name:'Shovel the coal'},{id:'valve',r:3,dd:14,ss:4,icon:'🛠️',name:'Turn the big valve'},{id:'gears',r:3,dd:18,ss:0,icon:'⚙️',name:'Oil the gears'}];
+GW_ST.forEach(function(s){const R=GW_ROOMS[s.r];s.x=GW.cx+R.ax*s.dd+(-R.az)*s.ss+0.5;s.z=GW.cz+R.az*s.dd+R.ax*s.ss+0.5;});
+const GW_TUNE={perPlayer:4,grace:12,cool:20,chore:3,discuss:20,vote:25,after:6,bellGap:15,darkCool:45,darkLen:35,reach:2.5,min:3,max:10};
+const GW_BOTS=[['Wick','#e0884a'],['Ember','#d8583c'],['Pip','#6fb35a'],['Moth','#8a78c8'],['Soot','#5c6470'],['Bram','#c9a24a'],['Dot','#e66ea0']];
+const gwSave=(function(){let o=null;try{o=JSON.parse(localStorage.getItem(GW.key)||'null');}catch(e){o=null;}o=o&&typeof o==='object'?o:{};
+  ['played','kwins','gwins','caught','cleared'].forEach(function(k){o[k]=o[k]|0;});return o;})();
+function gwStore(){try{localStorage.setItem(GW.key,JSON.stringify(gwSave));}catch(e){}}
+const gw={phase:'idle',practice:false,lobby:{},players:[],names:{},role:null,mates:[],roles:null,seed:0,ng:1,
+  done:{},dead:new Set(),bodies:[],tasks:[],mine:new Set(),doing:null,cool:0,t0:0,bell:false,callT:0,dark:false,darkT:0,darkCool:0,
+  meet:null,votes:{},bots:[],g:null,st:null,bellObj:null,lamp:null,hudT:0,overT:0,openT:0,beat:0,result:null};
+function gwMe(){return gw.practice?'me':net.you;}
+function gwName(id){return gw.names[id]||heliName(id);}
+function gwHost(){return gw.practice||(inRoom()&&net.host);}
+function gwAlive(id){return gw.players.indexOf(id)>=0&&!gw.dead.has(id);}
+function gwAliveList(){return gw.players.filter(function(i){return!gw.dead.has(i);});}
+function gwHash(str){let h=2166136261;str=String(str);for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+/* a player's chores: four different ones, the same on every screen for a seed (the Gloom gets a list too, for show) */
+function gwTasksFor(id,seed){
+  const r=mulberry32((gwHash(id)^seed)>>>0),a=GW_ST.map(function(s){return s.id;});
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}
+  return a.slice(0,GW_TUNE.perPlayer);
+}
+function gwStation(id){return GW_ST.filter(function(s){return s.id===id;})[0];}
+function gwTotal(){return GW_TUNE.perPlayer*(gw.players.length-gw.ng);}
+function gwDoneCount(){let n=0;Object.keys(gw.done).forEach(function(id){if(gw.roles&&gw.roles[id]==='g')return;n+=gw.done[id].size;});return n;}
+function gwDoneShown(){let n=0;Object.keys(gw.done).forEach(function(id){n+=gw.done[id].size;});return n;}
+/* where each player stands when everyone gathers in the hall */
+function gwRing(i,n){const a=i/Math.max(1,n)*Math.PI*2;return{x:GW.cx+0.5+Math.cos(a)*4.2,z:GW.cz+0.5+Math.sin(a)*4.2};}
+function gwSendTo(to,d){
+  /* a private message (roles). In practice only the human's own reaches the handler: the bots' roles are the host's. */
+  if(gw.practice){if(to==='me')setTimeout(function(){gwHandle('me',d);},0);return;}
+  lifeSend('gw',Object.assign({to:to},d));
+}
+/* a request for the host to rule on (snuff, bell, vote, lights): everyone hears it, only the host acts */
+function gwReq(d){gwEmit(gwMe(),d);}
+function gwEmit(by,d){
+  if(gw.practice){setTimeout(function(){gwHandle(by,d);},0);return;}
+  lifeSend('gw',d);
+}
+/* ----- the manor ----- */
+function gwGen(){
+  const cx=GW.cx,cz=GW.cz,F=GW.FY;
+  const S=function(x,y,z,b){if(x<1||z<1||x>=W-1||z>=D-1||y<1||y>=H-1)return;const i=(y*D+z)*W+x;vox[i]=b;wl[i]=0;};
+  for(let z=cz-32;z<=cz+32;z++)for(let x=cx-32;x<=cx+32;x++){S(x,F-1,z,B.DIRT);S(x,F,z,B.GRASS);}
+  const box=function(x0,x1,z0,z1,floor,wall,glass){
+    for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
+      const edge=x===x0||x===x1||z===z0||z===z1;
+      S(x,F,z,floor===B.MARBLE?(((x+z)&1)?B.MARBLE:B.WHITE):floor);
+      for(let y=F+1;y<=F+6;y++)S(x,y,z,edge?(glass&&y>=F+2&&y<=F+5&&!((x-x0)%5===0)&&!((z-z0)%5===0)?B.GLASS:wall):0);
+      S(x,F+7,z,edge?wall:(glass?B.GLASS:(((x-cx)%5===0&&(z-cz)%5===0)?B.LAMP:B.BLACK)));
+    }
+  };
+  box(cx-GW.half,cx+GW.half,cz-GW.half,cz+GW.half,B.MARBLE,B.BRICK,false);
+  GW_ROOMS.forEach(function(R){
+    const x0=R.ax?(R.ax>0?cx+GW.half:cx-20):cx-GW.half,x1=R.ax?(R.ax>0?cx+20:cx-GW.half):cx+GW.half;
+    const z0=R.az?(R.az>0?cz+GW.half:cz-20):cz-GW.half,z1=R.az?(R.az>0?cz+20:cz-GW.half):cz+GW.half;
+    box(x0,x1,z0,z1,R.floor,R.wall,R.wall===B.GLASS);
+    /* the doorway between the hall and the room, three wide, through both walls */
+    for(let k=-1;k<=1;k++)for(let y=F+1;y<=F+3;y++){
+      if(R.ax){S(cx+R.ax*GW.half,y,cz+k,0);S(cx+R.ax*(GW.half+1),y,cz+k,0);S(cx+R.ax*(GW.half-1),y,cz+k,0);}
+      else{S(cx+k,y,cz+R.az*GW.half,0);S(cx+k,y,cz+R.az*(GW.half+1),0);S(cx+k,y,cz+R.az*(GW.half-1),0);}
+    }
+  });
+  /* the hall: a dais for the bell, a rug */
+  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)S(cx+dx,F,cz+dz,B.GOLD);
+  for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)S(cx+dx,F+1,cz+dz,B.MARBLE);
+  GW.spawn={x:cx+0.5,y:F+1,z:cz+5.5};
+}
+function gwBuild(){
+  if(gw.g){scene.remove(gw.g);gw.g=null;}
+  const g=new THREE.Group();gw.g=g;gw.st={};
+  GW_ST.forEach(function(s){
+    const m=new THREE.Group(),base=lam(0x6b4a2a),top=lam(0xf2c14e,{emissive:0x3a2a00});
+    boxM(m,1.0,0.7,1.0,0,0.35,0,base);boxM(m,1.1,0.1,1.1,0,0.75,0,top);
+    const lb=makeLabel(s.icon);lb.position.set(0,1.8,0);lb.scale.multiplyScalar(0.7);m.add(lb);
+    m.position.set(s.x,GW.FY+1,s.z);g.add(m);gw.st[s.id]=m;
+  });
+  /* the bell, on its dais */
+  const bell=new THREE.Group(),gold=lam(0xf2c14e,{emissive:0x4a3500});
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.8,1.1,14),gold);b.position.y=2.35;bell.add(b);boxM(bell,0.15,0.5,0.15,0,3.1,0,lam(0x3a2a1a));
+  const bl=makeLabel('🔔 Meeting bell');bl.position.set(0,4.1,0);bl.scale.multiplyScalar(0.8);bell.add(bl);
+  bell.position.set(GW.cx+0.5,GW.FY,GW.cz+0.5);g.add(bell);gw.bellObj=bell;
+  /* the lantern switch for putting the lights back on */
+  const sw=new THREE.Group();boxM(sw,0.9,1.4,0.5,0,0.7,0,lam(0x2a2a30));boxM(sw,0.5,0.25,0.2,0,1.0,-0.3,lam(0xff5555,{emissive:0x401010}));
+  const sl=makeLabel('💡 Lights');sl.position.set(0,2.2,0);sl.scale.multiplyScalar(0.7);sw.add(sl);
+  sw.position.set(GW.cx+5.5,GW.FY+1,GW.cz-5.5);g.add(sw);gw.lamp=sw;
+  const nm=makeLabel('🏚️ Lampwick Manor');nm.position.set(GW.cx+0.5,GW.FY+5.4,GW.cz-5.2);g.add(nm);
+  GW_ROOMS.forEach(function(R){const l=makeLabel(R.icon+' '+R.name);l.position.set(GW.cx+R.ax*10+0.5,GW.FY+5.6,GW.cz+R.az*10+0.5);l.scale.multiplyScalar(0.8);g.add(l);});
+  dimLayer(g);scene.add(g);
+  gwBodiesShow();
+}
+/* ----- the lobby (the big cabinet) ----- */
+function gwLobbyList(){
+  const now=performance.now(),r=[];
+  Object.keys(gw.lobby).forEach(function(id){if(now-gw.lobby[id].t<10000)r.push(/^\d+$/.test(id)?+id:id);});
+  return r;
+}
+function gwOpenLobby(){
+  const c=ARC.cabs.filter(function(q){return q.g.id==='gw';})[0];
+  return arcOpen(c);
+}
+function gwDraw(){
+  const ids=gwLobbyList(),me=gwMe(),joined=gw.lobby[me]&&performance.now()-gw.lobby[me].t<10000;
+  let h='<h3>🕯️ Gloomwatch</h3><p class="sub">Lampwick Manor’s lanterns keep going out, and a <b>Gloom</b> is hiding among the Keepers. Do your chores, watch who’s where, and when a lantern is snuffed, <b>talk and vote</b>. Keepers win by filling the Lantern meter or finding the Gloom; the Gloom wins by snuffing Keepers until there are as many of them as you. 3–10 players.</p>';
+  if(gw.phase!=='idle'&&gw.phase!=='over'){h+='<p class="why">A game is on'+(gw.players.indexOf(me)>=0?' and you’re in it.':': wait for it to end, then join the next.')+'</p>';}
+  else if(gw.practice){h+='<p class="why">Starting…</p>';}
+  else if(inRoom()){
+    h+='<div class="lst"><b>In the lobby ('+ids.length+')</b><br>'+(ids.length?ids.map(function(i){return esc(i===me?'you':gwName(i)||'someone');}).join(', '):'nobody yet')+'</div>';
+    h+='<div class="row"><button type="button" class="ghost" data-a="close">Close</button><button type="button" class="'+(joined?'ghost':'go')+'" data-a="gwjoin">'+(joined?'Leave the lobby':'Join the game')+'</button></div>';
+    if(net.host)h+='<div class="row"><button type="button" class="go" data-a="gwstart"'+(ids.length>=GW_TUNE.min&&joined?'':' disabled')+'>Start the game ('+(ids.length<GW_TUNE.min?'needs '+GW_TUNE.min:ids.length+' players')+')</button></div>';
+    else h+='<p class="sub">The host starts the game once '+GW_TUNE.min+' or more have joined.</p>';
+    return h;
+  }
+  else h+='<p class="sub">Playing alone? Practise with four bot Keepers: one of you is the Gloom.</p>';
+  h+='<div class="row"><button type="button" class="ghost" data-a="close">Close</button>'+(inRoom()?'':'<button type="button" class="go" data-a="gwpractice"'+(gw.phase==='idle'||gw.phase==='over'?'':' disabled')+'>Practise with bots</button>')+'</div>';
+  return h;
+}
+function gwPanelClick(d){
+  if(d.a==='gwjoin'){const me=gwMe(),on=gw.lobby[me]&&performance.now()-gw.lobby[me].t<10000;if(on){delete gw.lobby[me];lifeSend('gw',{a:'out'});}else{gw.lobby[me]={t:performance.now()};lifeSend('gw',{a:'join'});}arcDraw();}
+  else if(d.a==='gwstart'){gwHostStart(false);}
+  else if(d.a==='gwpractice'){arcClose(false);gwHostStart(true);}
+}
+/* ----- starting ----- */
+function gwHostStart(practice,force){
+  if(gw.phase!=='idle'&&gw.phase!=='over')return false;
+  let ids;
+  if(practice){
+    if(inRoom()){toast('🕯️ Practice is for playing alone.');return false;}
+    gw.practice=true;gw.bots=[];ids=['me'];
+    for(let i=0;i<4;i++)ids.push('b'+(i+1));
+  }else{
+    if(!(inRoom()&&net.host)){toast('🕯️ Only the host starts Gloomwatch.');return false;}
+    ids=gwLobbyList().filter(function(i){return i===net.you||net.peers.has(i);});
+    if(ids.length<GW_TUNE.min){toast('🕯️ Gloomwatch needs at least '+GW_TUNE.min+' players in the lobby.');return false;}
+    ids=ids.slice(0,GW_TUNE.max);
+  }
+  const ng=ids.length>=7?2:1,seed=(Math.random()*0xffffffff)>>>0,names={};
+  ids.forEach(function(i){names[i]=i==='me'?(myName()||'you'):(/^b\d$/.test(i)?GW_BOTS[+i.slice(1)-1][0]:(heliName(i)));});
+  /* who's the Gloom: the host's secret */
+  const pool=ids.slice(),gl=[];if(force&&pool.indexOf(force)>=0){gl.push(force);pool.splice(pool.indexOf(force),1);}
+  while(gl.length<ng){const k=Math.floor(Math.random()*pool.length);gl.push(pool.splice(k,1)[0]);}
+  gw.roles={};ids.forEach(function(i){gw.roles[i]=gl.indexOf(i)>=0?'g':'k';});
+  gwEmit(gwMe(),{act:'start',a:'start',seed:seed,ids:ids,names:names,ng:ng});
+  ids.forEach(function(i){gwSendTo(i,{a:'role',r:gw.roles[i],m:gw.roles[i]==='g'?gl:[]});});
+  return true;
+}
+function gwBegin(d,by){
+  gw.phase='play';gw.players=d.ids.slice();gw.names=d.names||{};gw.seed=d.seed>>>0;gw.ng=d.ng|0||1;
+  gw.done={};gw.players.forEach(function(i){gw.done[i]=new Set();});
+  gw.dead=new Set();gw.bodies=[];gw.mine=new Set();gw.doing=null;gw.role=null;gw.mates=[];
+  gw.bellUsed={};gw.snuffT={};gw.ending=0;gw.dropSent={};gw.ghost=false;
+  gw.t0=performance.now();gw.cool=gw.t0+GW_TUNE.grace*1000;gw.bell=false;gw.callT=gw.t0;gw.dark=false;gw.darkCool=gw.t0+25000;gw.meet=null;gw.votes={};gw.result=null;
+  gw.tasks=gwTasksFor(gwMe(),gw.seed);
+  if(gw.practice)gwBotsInit();
+  gwEnterManor();
+  showAnnounce('🕯️ GLOOMWATCH','Lampwick Manor. One of you is the Gloom. Keepers: do your chores. Everyone: watch each other.');
+  if(gw.practice)sysChat('🕯️ Practice game: you and four bots. Find out who the Gloom is!');
+}
+function gwEnterManor(){
+  if(!arcHere())return;
+  arcClose(false);
+  const i=Math.max(0,gw.players.indexOf(gwMe())),p=gwRing(i,gw.players.length);
+  P.fly=false;P.x=p.x;P.z=p.z;P.y=GW.FY+1;P.vx=P.vy=P.vz=0;P.yaw=0;
+}
+function gwOnLeave(){
+  if(gw.phase==='idle')return;
+  if(gw.players.indexOf(gwMe())>=0&&gw.phase!=='over'&&!gw.practice)lifeSend('gw',{a:'out'});
+  gwReset();
+}
+function gwReset(){
+  gw.phase='idle';gw.practice=false;gw.players=[];gw.role=null;gw.mates=[];gw.roles=null;gw.meet=null;gw.dark=false;gw.doing=null;gw.dead=new Set();gw.bodies.forEach(function(b){if(b.obj)scene.remove(b.obj);});gw.bodies=[];
+  gwBotsClear();gwMeetClose();gwHudHide();
+  if(P.fly&&gw.ghost){P.fly=false;}gw.ghost=false;
+}
+/* ----- messages ----- */
+X2.game.gw=function(by,d){gwHandle(by,d);};
+function gwHandle(by,d,to){
+  if(!d||typeof d!=='object')return;
+  const me=gwMe();
+  if(d.a==='join'){gw.lobby[by]={t:performance.now()};if(ARC.open&&ARC.open.g.id==='gw')arcDraw();return;}
+  if(d.a==='out'){delete gw.lobby[by];if(gw.phase==='play'||gw.phase==='meet'){if(gwHost()&&gw.players.indexOf(by)>=0&&!gw.dead.has(by)){gwEmit(me,{a:'drop',id:by});}}if(ARC.open&&ARC.open.g.id==='gw')arcDraw();return;}
+  if(d.a==='start'){if(gw.phase!=='idle'&&gw.phase!=='over')return;if(!Array.isArray(d.ids)||d.ids.indexOf(me)<0)return;if(!arcHere())return;gwBegin(d,by);return;}
+  if(d.a==='stop'){if(gw.phase!=='idle'){gwReset();toast('🕯️ The host stopped the game.');}return;}
+  if(d.a==='role'){gw.role=d.r==='g'?'g':'k';gw.mates=Array.isArray(d.m)?d.m.filter(function(i){return i!==me;}).slice(0,3):[];gwRoleShow();return;}
+  if(gw.phase==='idle'||gw.players.indexOf(by)<0&&d.a!=='drop')return;
+  if(d.a==='task'){const s=gwStation(d.st);if(!s||!gw.done[by])return;if(gwTasksFor(by,gw.seed).indexOf(s.id)<0||gw.done[by].has(s.id))return;gw.done[by].add(s.id);if(by!==me)gwChime();gwHostCheck();return;}
+  if(d.a==='drop'){if(gw.players.indexOf(d.id)<0||gw.dead.has(d.id))return;gw.dead.add(d.id);gwNote('👋 '+gwName(d.id)+' left the manor.');gwHostCheck();return;}
+  if(d.a==='snuffreq'&&gwHost()){gwHostSnuff(by,d.v);return;}
+  if(d.a==='snuff'){gwApplySnuff(d);return;}
+  if(d.a==='callreq'&&gwHost()){gwHostCall(by,d);return;}
+  if(d.a==='meet'){gwMeetStart(d);return;}
+  if(d.a==='vote'&&gwHost()){gwHostVote(by,d.to);return;}
+  if(d.a==='voted'){if(gw.meet&&gw.meet.voted)gw.meet.voted[d.who]=1;gwMeetDraw();return;}
+  if(d.a==='result'){gwApplyResult(d);return;}
+  if(d.a==='darkreq'&&gwHost()){if(gw.roles&&gw.roles[by]==='g'&&gw.phase==='play'&&!gw.dark&&performance.now()>gw.darkCool)gwEmit(me,{a:'dark',on:1});return;}
+  if(d.a==='fixreq'&&gwHost()){if(gw.dark&&gwAlive(by))gwEmit(me,{a:'dark',on:0,by:by});return;}
+  if(d.a==='dark'){gw.dark=!!d.on;if(gw.dark){gw.darkT=performance.now()+GW_TUNE.darkLen*1000;gw.darkCool=performance.now()+GW_TUNE.darkCool*1000;if(gw.role!=='g'&&!gw.dead.has(me))showAnnounce('🌑 LIGHTS OUT','Something put the lanterns out! Find the 💡 switch in the hall.');else if(gw.role==='g')toast('🌑 You put the lights out. The others can’t see far.');}else{if(d.by)gwNote('💡 '+gwName(d.by)+' put the lights back on.');}return;}
+  if(d.a==='end'){gwApplyEnd(d);return;}
+}
+function gwNote(t){sysChat(t);}
+function gwChime(){if(typeof rsTone==='function')rsTone(520,0.1,'triangle',0.04);}
+function gwRoleShow(){
+  if(gw.role==='g'){showAnnounce('🌑 YOU ARE THE GLOOM',(gw.mates.length?'With '+gw.mates.map(gwName).join(' and ')+'. ':'')+'Snuff Keepers (E, up close), put the lights out (Q menu), and don’t get caught.');}
+  else showAnnounce('🏮 YOU ARE A KEEPER','Do your four chores and work out who the Gloom is. Press E at a chore, and hold still.');
+}
+/* ----- the host's rulings ----- */
+function gwPos(id){
+  if(id===gwMe())return{x:P.x,y:P.y,z:P.z};
+  if(gw.practice){const b=gw.bots.filter(function(q){return q.id===id;})[0];return b?{x:b.x,y:GW.FY+1,z:b.z}:null;}
+  const p=net.peers.get(id);return p&&p.cur?{x:p.cur.x,y:p.cur.y,z:p.cur.z}:null;
+}
+function gwHostSnuff(by,v){
+  if(gw.phase!=='play'||!gw.roles||gw.roles[by]!=='g'||!gwAlive(by)||!gwAlive(v)||gw.roles[v]==='g')return;
+  const now=performance.now();gw.snuffT=gw.snuffT||{};if(now<(gw.snuffT[by]||gw.t0+GW_TUNE.grace*1000))return;
+  const a=gwPos(by),b=gwPos(v);if(!a||!b||Math.hypot(a.x-b.x,a.z-b.z)>GW_TUNE.reach+1.2)return;
+  gw.snuffT[by]=now+GW_TUNE.cool*1000-400;
+  gwEmit(gwMe(),{a:'snuff',v:v,x:Math.round(b.x*10)/10,z:Math.round(b.z*10)/10});
+}
+function gwApplySnuff(d){
+  if(!gwAlive(d.v))return;
+  gw.dead.add(d.v);
+  const o=gwBodyModel();o.position.set(d.x,GW.FY+1,d.z);scene.add(o);dimLayer(o);gw.bodies.push({id:d.v,x:d.x,z:d.z,obj:o});
+  const me=gwMe();
+  if(d.v===me){gw.ghost=true;P.fly=true;showAnnounce('🕯️ YOU WERE SNUFFED','You’re a ghost now: nobody can see you. You can still do your chores and listen in.');}
+  else if(gw.role==='g'&&gw.cool>performance.now()-1000&&Math.hypot(P.x-d.x,P.z-d.z)<GW_TUNE.reach+1.5){toast('🌑 Snuffed '+gwName(d.v)+'. Slip away before anyone finds them.');}
+  else if(Math.hypot(P.x-d.x,P.z-d.z)<30)gwChime();
+  gwHostCheck();
+}
+function gwHostCall(by,d){
+  if(gw.phase!=='play'||!gwAlive(by))return;
+  const now=performance.now();
+  if(d.k==='bell'){gw.bellUsed=gw.bellUsed||{};if(gw.bellUsed[by]||now<gw.callT+GW_TUNE.bellGap*1000||now<gw.t0+GW_TUNE.grace*1000)return;gw.bellUsed[by]=1;}
+  else if(d.k==='body'){if(!gw.bodies.some(function(b){return b.id===d.b;}))return;}
+  else return;
+  gwEmit(gwMe(),{a:'meet',by:by,k:d.k,b:d.b||null});
+}
+function gwHostVote(by,to){
+  if(gw.phase!=='meet'||!gw.meet||gw.meet.stage!=='vote'||!gwAlive(by)||gw.votes[by]!==undefined)return;
+  if(to!=='skip'&&!gwAlive(to))return;
+  gw.votes[by]=to;gwEmit(gwMe(),{a:'voted',who:by});
+  if(gwAliveList().every(function(i){return gw.votes[i]!==undefined;}))gwHostTally();
+}
+function gwHostTally(){
+  if(gw.phase!=='meet')return;
+  const tally={};Object.keys(gw.votes).forEach(function(v){const t=gw.votes[v];tally[t]=(tally[t]||0)+1;});
+  let top=null,n=0,tie=false;Object.keys(tally).forEach(function(t){if(t==='skip')return;if(tally[t]>n){top=t;n=tally[t];tie=false;}else if(tally[t]===n)tie=true;});
+  const skips=tally.skip||0;let out=null;if(top&&!tie&&n>skips)out=top;
+  gwEmit(gwMe(),{a:'result',out:out,was:out?gw.roles[out]:null,votes:gw.votes});
+}
+function gwHostCheck(){
+  if(!gwHost()||!gw.roles||(gw.phase!=='play'&&gw.phase!=='meet'))return;
+  const al=gwAliveList(),g=al.filter(function(i){return gw.roles[i]==='g';}).length,k=al.length-g;
+  let w=null;
+  if(g===0)w='k';else if(g>=k)w='g';else if(gwDoneCount()>=gwTotal())w='k';
+  if(w&&gw.phase!=='over'&&!gw.ending){gw.ending=1;gwEmit(gwMe(),{a:'end',w:w,roles:gw.roles});}
+}
+/* ----- meetings ----- */
+function gwMeetStart(d){
+  if(gw.phase!=='play')return;
+  gw.phase='meet';gw.doing=null;gw.votes={};
+  gw.meet={by:d.by,k:d.k,b:d.b,stage:'talk',t0:performance.now(),voted:{},mine:null};
+  gw.callT=performance.now();
+  if(d.k==='bell')gw.callT=performance.now();
+  gw.bodies.forEach(function(b){if(b.obj)b.obj.visible=false;});
+  const me=gwMe(),ring=gwAliveList();
+  ring.forEach(function(i,k){if(i===me){const p=gwRing(k,ring.length);P.x=p.x;P.z=p.z;P.y=GW.FY+1;P.vx=P.vy=P.vz=0;}});
+  if(gw.practice)gwBotsGather(ring);
+  showAnnounce(d.k==='body'?'🕯️ A LANTERN WAS SNUFFED':'🔔 MEETING BELL',(gwName(d.by)||'Someone')+(d.k==='body'?' found '+(gwName(d.b)||'someone')+'’s lantern.':' rang the bell.')+' Talk in chat, then vote.');
+  sysChat('🕯️ Meeting! Talk it over in chat. Voting opens in '+GW_TUNE.discuss+' seconds.');
+  gwMeetOpen();
+}
+function gwMeetOpen(){
+  let el=$('gwmeet');
+  if(!el){el=document.createElement('div');el.id='gwmeet';el.setAttribute('role','dialog');$('app').appendChild(el);
+    el.addEventListener('click',function(ev){const b=ev.target.closest('button');if(!b||!gw.meet||gw.meet.stage!=='vote'||gw.meet.mine||gw.dead.has(gwMe()))return;
+      gw.meet.mine=b.dataset.v;gwReq({a:'vote',to:b.dataset.v});gwMeetDraw();});}
+  el.hidden=false;gw.meetOpen=true;keys.clear();stopHold();
+  if(locked)try{document.exitPointerLock();}catch(e){}
+  gwMeetDraw();
+}
+function gwMeetClose(){const el=$('gwmeet');if(el)el.hidden=true;gw.meetOpen=false;}
+function gwMeetDraw(){
+  const el=$('gwmeet');if(!el||!gw.meet||el.hidden)return;
+  const M=gw.meet,me=gwMe(),dead=gw.dead.has(me),vote=M.stage==='vote';
+  const left=Math.max(0,Math.ceil(((vote?GW_TUNE.discuss+GW_TUNE.vote:GW_TUNE.discuss)*1000-(performance.now()-M.t0))/1000));
+  let h='<h3>'+(vote?'🗳️ Vote':'💬 Talk')+' <span class="tm">'+left+'s</span></h3><p class="sub">'+(vote?(dead?'You’re a ghost: you can listen, but not vote.':'Who’s the Gloom? Pick one, or skip.'):'Say what you saw in chat. Voting opens soon.')+'</p><div class="vl">';
+  gw.players.forEach(function(i){
+    const out=gw.dead.has(i),voted=M.voted[i],mine=M.mine===i;
+    h+='<button type="button" data-v="'+esc(i)+'" class="'+(mine?'on':'')+'"'+((!vote||out||dead||M.mine)?' disabled':'')+'>'+(out?'👻 ':'🏮 ')+esc(i===me?'You':gwName(i))+(voted?' ✔':'')+'</button>';
+  });
+  h+='<button type="button" data-v="skip" class="'+(M.mine==='skip'?'on':'')+'"'+((!vote||dead||M.mine)?' disabled':'')+'>Skip</button></div>';
+  el.innerHTML=h;
+}
+function gwApplyResult(d){
+  if(gw.phase!=='meet')return;
+  const me=gwMe(),M=gw.meet;
+  gwMeetClose();
+  let line;
+  if(d.out&&gw.players.indexOf(d.out)>=0){
+    gw.dead.add(d.out);
+    line='🕯️ '+gwName(d.out)+' was put out of the manor… and was '+(d.was==='g'?'a GLOOM!':'a Keeper. The Gloom is still out there.');
+    if(d.out===me){gw.ghost=true;P.fly=true;}
+    if(d.was==='g'&&d.votes&&d.votes[me]===d.out){gwSave.caught++;gwStore();achieve('gwsleuth');}
+  }else line='🕯️ Nobody was put out: the vote was tied or skipped.';
+  const names=Object.keys(d.votes||{}).map(function(v){const t=d.votes[v];return(v===me?'You':gwName(v))+' → '+(t==='skip'?'skip':(t===me?'you':gwName(t)));});
+  sysChat(line);if(names.length)sysChat('🗳️ '+names.join(' · '));
+  showAnnounce(d.out?(d.was==='g'?'🌑 THE GLOOM!':'🏮 NOT THE GLOOM'):'🤷 NO ONE',line.replace(/^🕯️ /,''));
+  gw.bodies.forEach(function(b){if(b.obj)scene.remove(b.obj);});gw.bodies=[];
+  gw.meet=null;gw.phase='play';gw.snuffT={};if(gw.roles)Object.keys(gw.roles).forEach(function(i){if(gw.roles[i]==='g')gw.snuffT[i]=performance.now()+GW_TUNE.cool*1000;});gw.cool=performance.now()+GW_TUNE.cool*1000;gw.callT=performance.now();
+  gwBotsAfterMeeting();
+  const ring=gwAliveList(),i=ring.indexOf(me);if(i>=0){const p=gwRing(i,ring.length);P.x=p.x;P.z=p.z;P.y=GW.FY+1;P.vx=P.vy=P.vz=0;}
+  gwHostCheck();
+}
+function gwApplyEnd(d){
+  if(gw.phase==='over')return;
+  gw.phase='over';gw.overT=performance.now();gwMeetClose();gw.doing=null;gw.dark=false;
+  const me=gwMe(),mineRole=(d.roles&&d.roles[me])||gw.role||'k',win=d.w===mineRole;
+  gw.roles=d.roles||gw.roles;
+  showAnnounce(d.w==='k'?'🏮 THE KEEPERS WIN':'🌑 THE GLOOM WINS',win?'You win!':'Better luck next time.');
+  const gl=Object.keys(d.roles||{}).filter(function(i){return d.roles[i]==='g';}).map(gwName);
+  sysChat('🕯️ Gloomwatch is over: '+(d.w==='k'?'the Keepers kept the lanterns lit.':'the Gloom took the manor.')+' The Gloom '+(gl.length>1?'were ':'was ')+gl.join(' and ')+'.');
+  gwSave.played++;if(win){if(mineRole==='g')gwSave.gwins++;else gwSave.kwins++;}gwStore();
+  achieve('gwplay');if(win){achieve(mineRole==='g'?'gwgloom':'gwkeeper');addCoins(win&&mineRole==='g'?20:15,'winning Gloomwatch');}
+  gw.ending=0;
+  setTimeout(function(){if(gw.phase==='over'){const wasPractice=gw.practice;gwReset();gw.phase='idle';if(arcHere()){P.fly=false;P.x=ARC.spawn.x;P.z=ARC.spawn.z-6;P.y=ARC.spawn.y;P.vx=P.vy=P.vz=0;}if(wasPractice)toast('🕯️ Back in the arcade. Practise again from the big cabinet.');}},GW_TUNE.after*1000);
+}
+/* ----- bodies ----- */
+function gwBodyModel(){
+  const g=new THREE.Group(),dk=lam(0x2a2a34),glass=lam(0x555566);
+  boxM(g,0.7,0.14,0.7,0,0.08,0,dk);const b=boxM(g,0.5,0.7,0.5,0.1,0.35,0,glass);b.rotation.z=1.2;boxM(g,0.14,0.14,0.14,0.55,0.18,0.1,lam(0x111111));
+  const lb=makeLabel('🕯️ snuffed');lb.position.set(0,1.1,0);lb.scale.multiplyScalar(0.55);g.add(lb);return g;
+}
+function gwBodiesShow(){gw.bodies.forEach(function(b){if(b.obj&&!b.obj.parent){scene.add(b.obj);}});}
+function gwBodyNear(){let best=null,bd=2.8;gw.bodies.forEach(function(b){const d=Math.hypot(P.x-b.x,P.z-b.z);if(d<bd){bd=d;best=b;}});return best;}
+/* ----- what the player does ----- */
+function gwPlaying(){return arcHere()&&gw.players.indexOf(gwMe())>=0&&gw.phase==='play';}
+function gwStationNear(){
+  if(!gwPlaying())return null;
+  let best=null,bd=2.4;
+  gw.tasks.forEach(function(id){if(gw.done[gwMe()]&&gw.done[gwMe()].has(id))return;const s=gwStation(id);const d=Math.hypot(P.x-s.x,P.z-s.z);if(d<bd){bd=d;best=s;}});
+  return best;
+}
+function gwSnuffTarget(){
+  if(!gwPlaying()||gw.role!=='g'||gw.dead.has(gwMe())||performance.now()<gw.cool)return null;
+  let best=null,bd=GW_TUNE.reach;
+  gw.players.forEach(function(i){if(i===gwMe()||gw.dead.has(i)||gw.mates.indexOf(i)>=0)return;const p=gwPos(i);if(!p)return;const d=Math.hypot(P.x-p.x,P.z-p.z);if(d<bd){bd=d;best=i;}});
+  return best;
+}
+function gwBellNear(){return gwPlaying()&&Math.hypot(P.x-(GW.cx+0.5),P.z-(GW.cz+0.5))<2.9;}
+function gwLampNear(){return gwPlaying()&&gw.dark&&Math.hypot(P.x-(GW.cx+5.5),P.z-(GW.cz-5.5))<2.6;}
+function gwUse(){
+  if(!arcHere())return false;
+  if(gw.phase==='meet'||gw.phase==='over')return gw.players.indexOf(gwMe())>=0;
+  if(!gwPlaying())return false;
+  const me=gwMe();
+  if(gw.dead.has(me)&&!gw.ghost)return false;
+  const sn=gwSnuffTarget();if(sn){gwReq({a:'snuffreq',v:sn});gw.cool=performance.now()+GW_TUNE.cool*1000;return true;}
+  if(!gw.dead.has(me)){
+    const b=gwBodyNear();if(b){gwReq({a:'callreq',k:'body',b:b.id});return true;}
+    if(gwBellNear()){if(gw.bell){toast('🔔 You’ve already rung the bell this game.');return true;}gw.bell=true;gwReq({a:'callreq',k:'bell'});return true;}
+    if(gwLampNear()){gwReq({a:'fixreq'});return true;}
+  }
+  const s=gwStationNear();if(s){gw.doing={id:s.id,t0:performance.now()};toast(s.icon+' '+s.name+'… hold still.');return true;}
+  return false;
+}
+function gwHint(){
+  if(!arcHere()||gw.players.indexOf(gwMe())<0)return null;
+  if(gw.phase==='meet')return{t:'💬 Meeting: talk in chat'+(gw.meet&&gw.meet.stage==='vote'?', and vote':''),pri:true};
+  if(gw.phase!=='play')return null;
+  if(gw.doing)return{t:'🔧 Hold still… '+Math.round(Math.min(1,(performance.now()-gw.doing.t0)/(GW_TUNE.chore*1000))*100)+'%',pri:true};
+  if(gwSnuffTarget())return{t:'<b>E</b> 🌑 Snuff '+gwName(gwSnuffTarget()),pri:true};
+  if(!gw.dead.has(gwMe())){
+    if(gwBodyNear())return{t:'<b>E</b> 🕯️ Report the snuffed lantern',pri:true};
+    if(gwLampNear())return{t:'<b>E</b> 💡 Put the lights back on',pri:true};
+    if(gwBellNear())return{t:gw.bell?'🔔 You’ve rung the bell':'<b>E</b> 🔔 Ring the meeting bell (once)'};
+  }
+  const s=gwStationNear();if(s)return{t:'<b>E</b> '+s.icon+' '+s.name};
+  return null;
+}
+/* the Gloom's lights-out, in the Q menu */
+function gwCanDark(){return gwPlaying()&&gw.role==='g'&&!gw.dead.has(gwMe())&&!gw.dark&&performance.now()>gw.darkCool;}
+QM_ITEMS.splice(QM_ITEMS.length-1,0,['GwDark','🌑','Lights out (Gloom)',gwCanDark,function(){if(gwCanDark())gwReq({a:'darkreq'});}]);
+/* ----- the look: the manor is dim, and much darker in a blackout (the Gloom sees fine) ----- */
+function gwLook(){
+  if(!arcHere()||gw.players.indexOf(gwMe())<0||gw.phase==='idle')return null;
+  const black=gw.dark&&gw.role!=='g'&&!gw.dead.has(gwMe());
+  return black?{l:0.28,near:1,far:9}:{l:0.8,near:25,far:80};
+}
+/* ----- bots (practice) ----- */
+function gwBotsInit(){
+  gw.bots=[];
+  for(let i=0;i<4;i++){
+    const nm=GW_BOTS[i],f=makeFigure({shirt:nm[1],pants:'#3a3f55'}),lb=makeLabel(nm[0]);f.g.add(lb);f.label=lb;scene.add(f.g);dimLayer(f.g);
+    const p=gwRing(i+1,5);
+    gw.bots.push({id:'b'+(i+1),name:nm[0],f:f,x:p.x,z:p.z,yaw:0,path:[],chore:null,work:0,tasks:gwTasksFor('b'+(i+1),gw.seed),wait:1+Math.random()*3,cool:performance.now()+GW_TUNE.grace*1000+Math.random()*8000,alive:true});
+  }
+}
+function gwBotsClear(){gw.bots.forEach(function(b){scene.remove(b.f.g);});gw.bots=[];}
+function gwBotRole(b){return gw.roles&&gw.roles[b.id];}
+/* a way from here to a station: out through this room's door, across the hall, into the target room */
+function gwRoomOf(x,z){
+  const dx=x-GW.cx,dz=z-GW.cz;
+  if(Math.abs(dx)<=GW.half&&Math.abs(dz)<=GW.half)return-1;
+  if(Math.abs(dz)>Math.abs(dx))return dz<0?0:2;
+  return dx>0?1:3;
+}
+function gwDoorPt(r,inner){const R=GW_ROOMS[r],d=inner?GW.half-2:GW.half+3;return{x:GW.cx+0.5+R.ax*d,z:GW.cz+0.5+R.az*d};}
+function gwPathTo(b,tx,tz){
+  const a=gwRoomOf(b.x,b.z),t=gwRoomOf(tx,tz),pts=[];
+  if(a>=0&&a!==t){pts.push(gwDoorPt(a,false));pts.push(gwDoorPt(a,true));}
+  if(t>=0&&t!==a){pts.push(gwDoorPt(t,true));pts.push(gwDoorPt(t,false));}
+  pts.push({x:tx,z:tz});return pts;
+}
+function gwBotsTick(dt){
+  const now=performance.now();
+  gw.bots.forEach(function(b){
+    if(!b.alive||gw.dead.has(b.id)){b.f.g.visible=false;b.alive=false;return;}
+    b.f.g.visible=true;
+    if(gw.phase==='meet'){b.f.g.position.set(b.x,GW.FY+1,b.z);animateFigure(b.f,b.yaw,0,0,false,dt);return;}
+    if(gw.phase!=='play')return;
+    const role=gwBotRole(b);
+    if(b.wait>0){b.wait-=dt;animateFigure(b.f,b.yaw,0,0,false,dt);return;}
+    /* the Gloom bot hunts: snuffs somebody who's alone with it */
+    if(role==='g'&&!GW_TUNE.noHunt){
+      const near=gw.players.filter(function(i){return i!==b.id&&gwAlive(i)&&gw.roles[i]!=='g';});
+      let tgt=null,td=1e9;near.forEach(function(i){const p=gwPos(i);if(!p)return;const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<td){td=d;tgt=i;}});
+      if(tgt&&now>b.cool&&td<GW_TUNE.reach){
+        const witnesses=gw.players.filter(function(i){return i!==b.id&&i!==tgt&&gwAlive(i)&&(function(){const p=gwPos(i);return p&&Math.hypot(p.x-b.x,p.z-b.z)<9;})();}).length;
+        if(witnesses===0&&Math.random()<0.5){gwEmit(b.id,{a:'snuffreq',v:tgt});b.cool=now+GW_TUNE.cool*1000+3000;b.wait=1.5;return;}
+      }
+      if(tgt&&td<14&&now>b.cool-2000&&!b.hunt){b.hunt=1;const p=gwPos(tgt);b.path=gwPathTo(b,p.x,p.z);}
+    }
+    /* any bot that comes upon a body reports it */
+    const bd=gw.bodies.filter(function(q){return Math.hypot(q.x-b.x,q.z-b.z)<3.4;})[0];
+    if(bd&&!(role==='g'&&Math.random()<0.7)&&gw.phase==='play'){gwEmit(b.id,{a:'callreq',k:'body',b:bd.id});b.wait=2;return;}
+    if(!b.path.length){
+      b.hunt=0;
+      if(b.chore&&b.work<GW_TUNE.chore){b.work+=dt;animateFigure(b.f,b.yaw,0,0,false,dt);
+        if(b.work>=GW_TUNE.chore){if(role!=='g')gwEmit(b.id,{a:'task',st:b.chore});b.chore=null;b.wait=0.5+Math.random()*2;}
+        return;}
+      const left=b.tasks.filter(function(id){return!(gw.done[b.id]&&gw.done[b.id].has(id))&&id!==b.chore;});
+      const pick=left.length?left[Math.floor(Math.random()*left.length)]:GW_ST[Math.floor(Math.random()*GW_ST.length)].id;
+      const s=gwStation(pick);b.chore=pick;b.work=0;b.path=gwPathTo(b,s.x-0.8,s.z);
+      /* a bot without anything left to do wanders (and ends up as the lonely Keeper) */
+      if(!left.length&&role!=='g'){b.chore=null;}
+    }
+    const p=b.path[0],dx=p.x-b.x,dz=p.z-b.z,d=Math.hypot(dx,dz),sp=3.4*dt;
+    if(d<=sp){b.x=p.x;b.z=p.z;b.path.shift();}else{b.x+=dx/d*sp;b.z+=dz/d*sp;b.yaw=Math.atan2(-dx,-dz);}
+    b.f.g.position.set(b.x,GW.FY+1,b.z);animateFigure(b.f,b.yaw,0,3.4,false,dt);
+  });
+}
+function gwBotsGather(ring){ring.forEach(function(id,k){const b=gw.bots.filter(function(q){return q.id===id;})[0];if(b){const p=gwRing(k,ring.length);b.x=p.x;b.z=p.z;b.path=[];b.chore=null;b.yaw=Math.atan2(-(GW.cx+0.5-p.x),-(GW.cz+0.5-p.z));}});}
+function gwBotsAfterMeeting(){gw.bots.forEach(function(b){b.path=[];b.chore=null;b.wait=1+Math.random()*3;b.hunt=0;b.cool=performance.now()+GW_TUNE.cool*1000;});}
+/* bots at a meeting: they chat a little, then vote */
+function gwBotsMeeting(){
+  if(!gw.practice||!gw.meet)return;
+  const M=gw.meet,now=performance.now();
+  if(M.stage==='vote'&&!M.botsVoted){
+    M.botsVoted=true;
+    gw.bots.forEach(function(b,k){
+      if(!gwAlive(b.id))return;
+      setTimeout(function(){
+        if(gw.phase!=='meet')return;
+        const alive=gwAliveList().filter(function(i){return i!==b.id;});let to='skip';
+        const role=gwBotRole(b);
+        if(gw.botTarget!==undefined)to=gw.botTarget;
+        else if(role==='g'){const ks=alive.filter(function(i){return gw.roles[i]!=='g';});to=Math.random()<0.2?'skip':ks[Math.floor(Math.random()*ks.length)];}
+        else{
+          /* a Keeper bot votes for whoever was nearest to the body, else mostly skips */
+          const body=gw.bodies[0];let c=null,cd=1e9;
+          if(body)alive.forEach(function(i){const p=gwPos(i);if(!p)return;const d=Math.hypot(p.x-body.x,p.z-body.z);if(d<cd){cd=d;c=i;}});
+          to=(c&&Math.random()<0.55)?c:(Math.random()<0.5?'skip':alive[Math.floor(Math.random()*alive.length)]);
+        }
+        gwEmit(b.id,{a:'vote',to:to});
+      },700+k*600);
+    });
+  }
+}
+/* ----- every frame ----- */
+function gwTick(dt){
+  if(gw.phase==='idle'){
+    if(gw.lobbyBeat===undefined)gw.lobbyBeat=0;
+    gw.lobbyBeat-=dt;
+    const me=gwMe(),on=gw.lobby[me]&&performance.now()-gw.lobby[me].t<10000;
+    if(on&&gw.lobbyBeat<=0&&inRoom()){gw.lobbyBeat=4;lifeSend('gw',{a:'join'});gw.lobby[me]={t:performance.now()};}
+    return;
+  }
+  if(gw.players.indexOf(gwMe())<0)return;
+  const now=performance.now(),me=gwMe();
+  if(!gw.ghost)P.fly=false;
+  if(gw.phase==='meet'&&gw.meet){
+    const M=gw.meet;
+    if(M.stage==='talk'&&now-M.t0>=GW_TUNE.discuss*1000){M.stage='vote';gwBotsMeeting();sysChat('🗳️ Voting is open!');}
+    if(gwHost()&&now-M.t0>=(GW_TUNE.discuss+GW_TUNE.vote)*1000&&!M.tallied){M.tallied=true;gwHostTally();}
+  }
+  if(gw.phase==='play'){
+    /* chores: hold still by the spot */
+    if(gw.doing){
+      const s=gwStation(gw.doing.id),moved=!s||Math.hypot(P.x-s.x,P.z-s.z)>3;
+      if(moved||Math.hypot(P.vx,P.vz)>2.5){gw.doing=null;toast('Chore interrupted.');}
+      else if(now-gw.doing.t0>=GW_TUNE.chore*1000){
+        const id=gw.doing.id;gw.doing=null;gw.done[me]=gw.done[me]||new Set();gw.done[me].add(id);
+        if(gw.role==='g'){toast('🎭 You pretend to '+s.name.toLowerCase()+'.');}
+        else{gwEmit(me,{a:'task',st:id});toast('✔ '+s.name+'! The Lantern meter fills.');addCoins(1);}
+      }
+    }
+    if(gw.dark&&now>gw.darkT&&gwHost()){gw.darkT=Infinity;gwEmit(me,{a:'dark',on:0});}
+    if(gwHost()){
+      /* anyone who's gone from the room is out */
+      if(!gw.practice)gw.players.forEach(function(i){if(i!==me&&!gw.dead.has(i)&&!net.peers.has(i)&&!gw.dropSent[i]){gw.dropSent[i]=1;gwEmit(me,{a:'drop',id:i});}});
+    }
+  }
+  gw.hudT-=dt;if(gw.hudT<=0){gw.hudT=0.3;gwHudDraw();if(gw.phase==='meet')gwMeetDraw();}
+  if(gw.phase==='play'&&gw.practice)gwBotsTick(dt);
+  else if(gw.practice&&(gw.phase==='meet'||gw.phase==='over'))gwBotsTick(dt);
+  if(gw.bellObj)gw.bellObj.children[0].rotation.z=Math.sin(now/600)*0.05;
+}
+/* ----- the HUD: your role, your chores, the Lantern meter ----- */
+(function(){const s=document.createElement('style');s.textContent=
+  '#gwhud{position:absolute;left:16px;top:150px;z-index:6;width:min(270px,calc(100vw - 32px));padding:10px 12px;border-radius:14px;background:rgba(10,8,22,.78);color:#fff;font:13px/1.45 var(--body,system-ui);pointer-events:none}'+
+  '#gwhud b.role{display:block;font:900 14px var(--display,system-ui);margin-bottom:4px}#gwhud .bar{height:9px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;margin:4px 0 6px}#gwhud .bar i{display:block;height:100%;background:#ffdf5a}'+
+  '#gwhud .t{opacity:.9}#gwhud .t.dn{opacity:.5;text-decoration:line-through}#gwhud[hidden]{display:none}'+
+  '#gwmeet{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:9;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 80px);overflow:auto;box-sizing:border-box;padding:14px;border-radius:18px;background:rgba(22,14,40,.95);color:#fff;font-family:var(--body,system-ui)}'+
+  '#gwmeet h3{margin:0 0 4px;font:900 20px var(--display,system-ui)}#gwmeet .tm{float:right;opacity:.8}#gwmeet .sub{margin:4px 0 8px;font-size:13px;opacity:.85}#gwmeet .vl{display:flex;flex-direction:column;gap:6px}'+
+  '#gwmeet button{padding:9px 12px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;font:700 14px var(--display,system-ui);text-align:left;cursor:pointer}#gwmeet button.on{background:#ffdf5a;color:#000}#gwmeet button:disabled{opacity:.55;cursor:default}#gwmeet[hidden]{display:none}';
+  document.head.appendChild(s);})();
+function gwHudHide(){const el=$('gwhud');if(el)el.hidden=true;}
+function gwHudDraw(){
+  let el=$('gwhud');if(!el){el=document.createElement('div');el.id='gwhud';$('app').appendChild(el);}
+  if(!arcHere()||gw.phase==='idle'||gw.players.indexOf(gwMe())<0){el.hidden=true;return;}
+  el.hidden=false;
+  const me=gwMe(),total=gwTotal(),done=gw.roles?gwDoneCount():gwDoneShown(),frac=total?Math.min(1,done/total):0;
+  let h='<b class="role">'+(gw.role==='g'?'🌑 You are the GLOOM':gw.role==='k'?'🏮 You are a Keeper':'🕯️ Gloomwatch')+(gw.dead.has(me)?' (ghost)':'')+'</b>';
+  if(gw.role==='g'&&gw.mates.length)h+='<div class="t">With '+gw.mates.map(function(i){return esc(gwName(i));}).join(', ')+'</div>';
+  h+='<div class="t">Lantern meter</div><div class="bar"><i style="width:'+Math.round(frac*100)+'%"></i></div>';
+  gw.tasks.forEach(function(id){const s=gwStation(id),dn=gw.done[me]&&gw.done[me].has(id);h+='<div class="t'+(dn?' dn':'')+'">'+(dn?'☑':'☐')+' '+s.icon+' '+s.name+'</div>';});
+  if(gw.role==='g'){const c=Math.max(0,Math.ceil((gw.cool-performance.now())/1000));h+='<div class="t">'+(gw.dead.has(me)?'':(c>0?'🌑 Snuff ready in '+c+'s':'🌑 Snuff ready (E, up close)'))+'</div>';}
+  if(gw.dark&&gw.role!=='g')h+='<div class="t">🌑 Lights out! Find 💡 in the hall.</div>';
+  el.innerHTML=h;
+}
+/* snuffed and put-out players can't be seen by the living */
+function peerGw(p){
+  if(!p.av)return;
+  if(gw.phase!=='idle'&&arcHere()&&gw.dead.has(p.id)&&!gw.dead.has(gwMe()))p.av.g.visible=false;
+}
+/* a game in a room: when I leave the arcade or the room the player list needs trimming */
+/* ----- the command ----- */
+X2.cmd.gloom=function(arg){
+  const a=String(arg||'').trim().toLowerCase();
+  if(a==='start'){if(!arcHere()){sysChat('🕯️ Gloomwatch is played in the arcade (/arcade): the big cabinet at the far end.');return false;}return gwHostStart(!inRoom());}
+  if(a==='stop'){if(gw.phase==='idle'){sysChat('🕯️ No game is on.');return false;}if(inRoom()&&!net.host){sysChat('🕯️ Only the host can stop the game.');return false;}if(gw.practice){gwReset();toast('🕯️ Practice game stopped.');}else lifeSend('gw',{act:'stop',a:'stop'});return true;}
+  if(a==='dark'){if(!gwCanDark()){sysChat('🌑 You can only put the lights out as the Gloom, in a game, once the lights are back.');return false;}gwReq({a:'darkreq'});return true;}
+  if(a==='stats'){sysChat('🕯️ Gloomwatch: played '+gwSave.played+', won as a Keeper '+gwSave.kwins+', as the Gloom '+gwSave.gwins+', Glooms caught '+gwSave.caught+'.');return true;}
+  sysChat('🕯️ Gloomwatch (in the arcade): a hidden-traitor mystery for 3–10 players. Keepers do chores and find the Gloom; the Gloom snuffs Keepers. E at a chore (hold still), E on a snuffed lantern or the 🔔 to call a meeting, then vote. /gloom start, /gloom stop, /gloom stats. Alone? Practise with bots from the cabinet.');
+  return true;
+};
+ACH.push(['gwplay','Lampwick regular','Play a game of Gloomwatch.','The Arcade'],['gwkeeper','Lamp tender','Win Gloomwatch as a Keeper.','The Arcade'],
+  ['gwgloom','Shadow in the manor','Win Gloomwatch as the Gloom.','The Arcade'],['gwsleuth','Sharp eyes','Vote out the Gloom.','The Arcade']);
+if(window.__isle)window.__isle.gw={state:function(){return{phase:gw.phase,practice:gw.practice,role:gw.role,mates:gw.mates.slice(),players:gw.players.slice(),dead:Array.from(gw.dead),tasks:gw.tasks.slice(),
+    mine:gw.done[gwMe()]?Array.from(gw.done[gwMe()]):[],done:gwDoneShown(),total:gw.players.length?gwTotal():0,dark:gw.dark,bodies:gw.bodies.map(function(b){return b.id;}),meet:gw.meet?{stage:gw.meet.stage,k:gw.meet.k}:null,cool:Math.max(0,gw.cool-performance.now()),ghost:!!gw.ghost,roles:gw.roles};},
+  start:function(p,f){return gwHostStart(!!p,f);},botVote:function(id){gw.botTarget=id;},lobby:function(){return gwLobbyList();},join:function(){gw.lobby[gwMe()]={t:performance.now()};lifeSend('gw',{a:'join'});return true;},
+  stations:function(){return GW_ST.map(function(s){return{id:s.id,x:s.x,z:s.z};});},tasksFor:function(id,seed){return gwTasksFor(id,seed);},
+  doChore:function(id){const s=gwStation(id);P.x=s.x;P.z=s.z-0.8;P.y=GW.FY+1;P.vx=P.vy=P.vz=0;gw.doing={id:id,t0:performance.now()-GW_TUNE.chore*1000-50};return true;},
+  use:function(){return gwUse();},put:function(x,z){P.x=x;P.z=z;P.y=GW.FY+1;P.vx=P.vy=P.vz=0;},pos:function(id){return gwPos(id);},
+  snuff:function(v){gwReq({a:'snuffreq',v:v});return true;},cooldown:function(){gw.cool=0;gw.snuffT={};gw.darkCool=0;gw.callT=-60000;gw.t0-=60000;return true;},
+  vote:function(to){gw.meet&&(gw.meet.mine=to);gwReq({a:'vote',to:to});},skipTalk:function(){if(gw.meet)gw.meet.t0-=GW_TUNE.discuss*1000;return true;},
+  call:function(){gwReq({a:'callreq',k:'bell'});gw.bell=true;return true;},dark:function(){gwReq({a:'darkreq'});return true;},fix:function(){gwReq({a:'fixreq'});return true;},
+  bots:function(){return gw.bots.map(function(b){return{id:b.id,x:b.x,z:b.z,alive:b.alive};});},stop:function(){gwReset();return true;},tune:GW_TUNE,save:gwSave,
+  nearStation:function(){const s=gwStationNear();return s?s.id:null;},manor:function(){return{x:GW.cx,z:GW.cz,y:GW.FY};},look:function(){return gwLook();},
+  bodyNear:function(){const b=gwBodyNear();return b?b.id:null;},canDark:function(){return gwCanDark();}};
+/* ============ end of Gloomwatch ============ */
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */
