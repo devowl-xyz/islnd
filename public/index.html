@@ -3549,7 +3549,7 @@ function setBlock(x,y,z,b){
   const i=(y*D+z)*W+x;
   if(vox[i]===b&&!((b===B.WATER||b===B.LAVA)&&wl[i]!==WMAX))return false;
   /* the Glimmer has none of the island's rules; in a room its edits go to everyone there */
-  if(dim.on){if(dim.kind==='mus'){toast('🏛️ This is a museum: look, don’t build.');return false;}if(y<1)return false;writeCell(i,b);if(dim.kind==='sea'){seaEdit(i,b);return true;}dim.edits.set(i,b);if(inRoom())netSend({t:'glimedit',x:x,y:y,z:z,b:b,d:dimKind()});glimSave();return true;}
+  if(dim.on){if(dim.kind==='mus'){toast('🏛️ This is a museum: look, don’t build.');return false;}if(dim.kind==='arc'){toast('🕹️ This is the arcade: play, don’t build.');return false;}if(y<1)return false;writeCell(i,b);if(dim.kind==='sea'){seaEdit(i,b);return true;}dim.edits.set(i,b);if(inRoom())netSend({t:'glimedit',x:x,y:y,z:z,b:b,d:dimKind()});glimSave();return true;}
   if(isFloor(x,y,z)){toast('The meadow floor can\u2019t be dug. Dig down beside the meadow and tunnel under it.');return false;}
   const th=thCell(x,y,z,false,true);
   if(th==='base'){toast(fixedMsg(x,y,z));return false;}
@@ -9741,6 +9741,7 @@ const COMMANDS=[
   ['inventory','','open or close your inventory (I)'],
   ['keys','[simple | classic]','the keys: simple (E use, C hook, Q the action menu, I inventory, M map) or classic (every old one-letter key, Tab for the menu)'],
   ['actions','','open the action menu (Q): everything that isn’t E, C, I or M'],
+  ['arcade','[go | in | leave]','the Island Arcade: every game is in there, one cabinet each (Bedwars, PvP, tag, races, capture the flag and Gloomwatch)'],
   ['dolphin','[call | race | times | leave]','ride a dolphin: E by one at Dolphin Cove (/tp cove), then call one in any open sea; race the Dolphin Dash'],
   ['museum','[go | leave | donate | book]','the Island Museum: where it is and how full each hall is; go in (creative), come out, give Quill everything you can, or read the Fish Book'],
   ['deep','[go | up | cavern]','the Underdeep: where the way down is and the caverns you’ve found; go down (creative), come back up, or go to a cavern you’ve found (creative)'],
@@ -9801,7 +9802,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /keys, /actions, /fireworkblock, /dolphin, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /arcade, /gloom, /keys, /actions, /fireworkblock, /dolphin, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -10039,7 +10040,7 @@ const TP_PLACES={
   wreck:'wreck',shipwreck:'wreck',ship:'wreck',pirate:'wreck',pirates:'wreck',
   express:'express','red jet':'express','bird air express':'express',
   hopper:'hopper','owl hopper':'hopper','bird air hopper':'hopper',shuttle:'shuttle','island shuttle':'shuttle',biplane:'shuttle',mini:'mini','mini isle':'mini','mini island':'mini',
-  'owl island':'owlisle',owlisle:'owlisle',stork:'owlisle','army base':'army',army:'army',dolphin:'cove',dolphins:'cove',cove:'cove','dolphin cove':'cove',hangar:'army','high palace':'skyp','high sky palace':'skyp',palace:'skyp','sky palace':'skyp'
+  'owl island':'owlisle',owlisle:'owlisle',stork:'owlisle','army base':'army',army:'army',arcade:'arcade',games:'arcade','game room':'arcade',dolphin:'cove',dolphins:'cove',cove:'cove','dolphin cove':'cove',hangar:'army','high palace':'skyp','high sky palace':'skyp',palace:'skyp','sky palace':'skyp'
 };
 /* the first of these spots with ground just under it and room to stand */
 function standAt(spots,maxDrop){
@@ -10053,6 +10054,7 @@ function tpTo(x,y,z,what){P.x=x;P.y=y;P.z=z;P.vx=P.vy=P.vz=0;P.fly=false;sysChat
 function tpPlace(w){
   const id=TP_PLACES[w.replace(/[’']/g,'').replace(/\s+/g,' ').trim()];
   if(!id)return null;
+  if(id==='arcade'){if(dim.on)return null;P.fly=false;const d=arcIslDoor();if(!d)return null;return tpTo(d.x+Math.sin(arcIslYaw())*-0.8,d.y+0.1,d.z+Math.cos(arcIslYaw())*-0.8,'the Island Arcade');}
   if(id==='cove'){if(dim.on)return null;P.fly=false;return tpTo(DOL.cx+0.5,WATER_Y-0.2,DOL.cz+15.5,'Dolphin Cove');}
   if(id==='jet'){
     const q=jet.pose,c=Math.cos(q.h),sn=Math.sin(q.h),y=q.y-1.55;
@@ -10353,12 +10355,8 @@ function renderPlay(){
   const el=$('playCtl');if(!el||!el.appendChild)return;
   el.innerHTML='';
   const btn=function(t,f){const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=t;b.addEventListener('click',f);el.appendChild(b);};
-  if(!inRoom()||net.host)btn(race?'Racing…':(inRoom()?'Start a race for everyone':'Race to the campsite')+(raceBest&&!inRoom()?' (best '+fmtTime(raceBest)+')':''),function(){if(!race)raceButton();});
-  if(inRoom()&&net.host)btn(tagState?'Stop tag':'Start tag (2 min)',function(){if(tagState)tagStop();else tagStart();});
-  if(inRoom()&&net.host)btn(hs.on?'Stop hide and seek':'Hide and seek',function(){if(hs.on)hsStop();else{setPlaying(true);hsStart();}});
-  if(!inRoom()||net.host)btn(bb.on?'Build battle on…':(inRoom()?'Build battle (3 minutes)':'Build battle (solo, 3 minutes)'),function(){if(!bb.on){setPlaying(true);bbStart();}});
-  btn(boat.on?'Speedboat race on…':'Speedboat race (on a jet ski)',function(){if(!boat.on){setPlaying(true);boatStart();}});
-  btn(prace.on?'Pet race on…':'Pet race: bet 5 coins',function(){if(!prace.on){setPlaying(true);petRaceStart();}});
+  /* every game lives in the Island Arcade now: /arcade, or the cabinets inside */
+  btn(arcHere()?'You’re in the arcade: pick a cabinet':'🕹️ Go to the Island Arcade (all the games)',function(){setPlaying(true);arcGoTo();});
   if(atcMay())btn('Air traffic control: route the jet',openATC);
   if(heli.seat){
     btn(heli.down?'Wind the rope up (H)':'Let the rope down (H)',function(){heliRopeKey();renderPlay();});
@@ -10564,7 +10562,7 @@ function atcClick(e){
 function toggleMap(v){
   /* the Glimmer has no map: you find your own way there (the seas have their chart) */
   if(dim.on&&dim.kind==='sea'&&v!==false&&!mapOpen)sea.chart=true;
-  if(dim.on&&dim.kind!=='sea'&&v!==false){if(mapOpen){mapOpen=false;const e0=$('map');if(e0)e0.hidden=true;}toast('🗺️ '+(dim.kind==='mus'?'You’re in the Island Museum (the door out is in the south hall)':dim.kind==='deep'?'The Underdeep has no map (follow the minecart lines)':dim.kind==='sky'?'The sky has no map':'The Glimmer has no map')+'. You’ll have to find your own way.');return;}
+  if(dim.on&&dim.kind!=='sea'&&v!==false){if(mapOpen){mapOpen=false;const e0=$('map');if(e0)e0.hidden=true;}toast('🗺️ '+(dim.kind==='arc'?'You’re in the Island Arcade (the door out is in the south wall)':dim.kind==='mus'?'You’re in the Island Museum (the door out is in the south hall)':dim.kind==='deep'?'The Underdeep has no map (follow the minecart lines)':dim.kind==='sky'?'The sky has no map':'The Glimmer has no map')+'. You’ll have to find your own way.');return;}
   mapOpen=v===undefined?!mapOpen:v;
   if(!mapOpen&&atcOn){atcOn=false;atcRoute=[];atcPanel();}
   const el=$('map');if(!el)return;
@@ -10588,6 +10586,7 @@ function mapPlaces(){
   if(NSA.strip)a.push(['🛩️ North Shore Airstrip',(NSA.strip.x0+NSA.strip.x1)/2,NSA.strip.z0-4,'#e8eef6']);
   a.push(['☠️ Shipwreck',SHIP.x,SHIP.z,'#c9b37a']);
   a.push(['🐬 Dolphin Cove',DOL.cx,DOL.cz,'#6fc3ff']);
+  {const as=ARC.isl;if(as)a.push(['🕹️ Island Arcade',as.x,as.z,'#c07ae8']);}
   DOCKS.forEach(function(d){a.push(['\u2693 '+d.name,d.cx,d.cz,'#7fd0ff']);});
   a.push(['🛍️ Island Shop',SHOP.x,SHOP.z,'#ffd45e']);
   if(GOAT_LOOK.ok)a.push(['🐐 Gruff’s lookout',GOAT_LOOK.cx,GOAT_LOOK.cz,'#eeeae0']);
@@ -11991,7 +11990,7 @@ function rotateCmd(){
 }
 /* can this one cell be changed by me right now? (the same checks as building by hand) */
 function mayEditCell(x,y,z){
-  if(dim.on&&dim.kind==='mus')return false;
+  if(dim.on&&(dim.kind==='mus'||dim.kind==='arc'))return false;
   if(x<0||z<0||x>=W||z>=D||y<1||y>=H)return false;
   if(isFloor(x,y,z))return false;
   const th=thCell(x,y,z,false,true);
@@ -22959,9 +22958,9 @@ function inPortal(f){
   return me[0]>lo[0]&&me[0]<lo[0]+2&&me[1]>lo[1]-0.1&&me[1]<lo[1]+1.1&&P.y>=f.y-0.2&&P.y<f.y+2.5;
 }
 /* ----- the sky: a second dimension of floating cloud islands, reached by a portal of cloud blocks ----- */
-function dimName(){return dim.kind==='mus'?'the Island Museum':dim.kind==='deep'?'the Underdeep':dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas':'the Glimmer';}
+function dimName(){return dim.kind==='arc'?'the Island Arcade':dim.kind==='mus'?'the Island Museum':dim.kind==='deep'?'the Underdeep':dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas':'the Glimmer';}
 const SKY={cx:200,cz:200,spawn:null,portal:null};
-function dimSpawn(){return dim.kind==='mus'?MUS.spawn:dim.kind==='deep'?DEEP.spawn:dim.kind==='sky'?SKY.spawn:dim.kind==='sea'?{x:P.x,y:SEA+2,z:P.z}:GLIM.spawn;}
+function dimSpawn(){return dim.kind==='arc'?ARC.spawn:dim.kind==='mus'?MUS.spawn:dim.kind==='deep'?DEEP.spawn:dim.kind==='sky'?SKY.spawn:dim.kind==='sea'?{x:P.x,y:SEA+2,z:P.z}:GLIM.spawn;}
 function skyGen(){
   vox.fill(0);wl.fill(0);
   const r=mulberry32(7741),S=function(x,y,z,b){if(x<0||z<0||x>=W||z>=D||y<1||y>=H)return;vox[(y*D+z)*W+x]=b;};
@@ -23152,15 +23151,15 @@ function glimGen(){
 }
 /* each other world's builds are saved under its own key */
 const SKY_KEY='voxel-isle-sky';
-function dimKind(){return dim.kind==='mus'?'mus':dim.kind==='sky'?'sky':dim.kind==='sea'?'sea':dim.kind==='deep'?'deep':'glim';}
+function dimKind(){return dim.kind==='arc'?'arc':dim.kind==='mus'?'mus':dim.kind==='sky'?'sky':dim.kind==='sea'?'sea':dim.kind==='deep'?'deep':'glim';}
 function dimKey(d){return d==='sky'?SKY_KEY:d==='deep'?DEEP_KEY:GLIM_KEY;}
 function dimLoad(d){const m=new Map();try{const a=JSON.parse(localStorage.getItem(dimKey(d))||'[]');for(let k=0;k+1<a.length;k+=2)m.set(a[k]|0,a[k+1]|0);}catch(e){}return m;}
 function dimWrite(d,map){const a=[];map.forEach(function(b,i){a.push(i,b);});try{localStorage.setItem(dimKey(d),JSON.stringify(a));}catch(e){}}
 const dimSaveT={glim:0,sky:0,deep:0};
 /* saves the world you're in (a moment later, so a burst of building is one save). In a room it's the room's,
    which is saved only when the room is your own island */
-function glimSave(){if(!dim.on||dim.kind==='mus')return;if(dim.kind==='sea'){seaSave();return;}const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=setTimeout(function(){dimSaveT[d]=0;dimWrite(d,map);},800);}
-function glimSaveNow(){if(dim.kind==='mus')return;if(dim.kind==='sea'){seaSaveNow();return;}const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=0;dimWrite(d,map);}
+function glimSave(){if(!dim.on||dim.kind==='mus'||dim.kind==='arc')return;if(dim.kind==='sea'){seaSave();return;}const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=setTimeout(function(){dimSaveT[d]=0;dimWrite(d,map);},800);}
+function glimSaveNow(){if(dim.kind==='mus'||dim.kind==='arc')return;if(dim.kind==='sea'){seaSaveNow();return;}const d=dimKind(),map=dim.edits;if(inRoom()&&!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=0;dimWrite(d,map);}
 /* someone else built in your room's sky or Glimmer: it's your world, so it saves too */
 function dimRoomSave(d){if(!inRoom()||!net.mine)return;clearTimeout(dimSaveT[d]);dimSaveT[d]=setTimeout(function(){dimSaveT[d]=0;dimWrite(d,dim.room[d]);},1500);}
 /* ----- going there and back ----- */
@@ -23215,6 +23214,7 @@ function glimLeave(){
 function glimSky(){
   if(dim.kind==='sea')return;
   if(dim.kind==='deep'){deepSky();return;}
+  if(dim.kind==='arc'){arcSky();return;}
   if(dim.kind==='mus'){musSky();return;}
   if(dim.kind==='sky'){envL.value=0.95;envTint.value.set(1,1,1.05);dome.material.color.setRGB(0.55,0.8,1);scene.fog.color.setRGB(0.7,0.88,1);scene.fog.near=60;scene.fog.far=220;if(renderer)renderer.setClearColor(0x9fd8ff);return;}
   envL.value=0.72;envTint.value.set(0.92,0.8,1.08);
@@ -23844,7 +23844,7 @@ function wispTick(dt){
   const now=performance.now(),night=envDark();
   /* spawning: now and then on the island, far more often in the Glimmer */
   wisps.spawnT-=dt;
-  if(wisps.auto&&wisps.spawnT<=0&&!(dim.on&&(dim.kind==='deep'||dim.kind==='mus'))){
+  if(wisps.auto&&wisps.spawnT<=0&&!(dim.on&&(dim.kind==='deep'||dim.kind==='mus'||dim.kind==='arc'))){
     const wildDim=dim.on&&dim.kind!=='sea'&&dim.kind!=='deep';
     wisps.spawnT=wildDim?0.8:4;
     const near=wisps.list.filter(function(w){return!w.tame&&!w.nest;}).length,cap=wildDim?10:3;
@@ -23919,7 +23919,7 @@ function x2Hint(h){
 }
 function x2Tick(dt){for(let i=0;i<X2.tick.length;i++){try{X2.tick[i](dt);}catch(e){if(!X2.tick[i].bad){X2.tick[i].bad=1;console.error(e);}}}}
 /* which world you're in, as the other players see it: h the island, g the Glimmer, k the sky, d the Underdeep, s0-s24 a sea sector */
-function myWorld(){return!dim.on?'h':dim.kind==='mus'?'m':dim.kind==='sky'?'k':dim.kind==='sea'?'s'+sea.s:dim.kind==='deep'?'d':'g';}
+function myWorld(){return!dim.on?'h':dim.kind==='arc'?'a':dim.kind==='mus'?'m':dim.kind==='sky'?'k':dim.kind==='sea'?'s'+sea.s:dim.kind==='deep'?'d':'g';}
 /* is someone (their last position message) in another world from you? Older players only say island or not */
 function peerAway(t){if(!t)return false;if(typeof t.wd==='string'&&t.wd)return t.wd!==myWorld();return((t.dm|0)===1)!==dim.on;}
 
@@ -27568,6 +27568,7 @@ const WN_LOG=[
   ['Island Museum',['A marble museum near the meadow, with Quill the curator, a barn owl in spectacles.','Four halls: the Aquarium (12 fish swimming in tanks), Fossil Hall, the Hall of Shards and Rare Blocks.','Eight shards to find, now and then, mining special blocks all over the world.','The Fish Book on its lectern in the Aquarium. Badges for each full hall.']],
   ['A bigger ocean',['The sea is twice the size, out to the east and south.','The army base has moved out into it, at (420, 420). Old saves move with it.']],
   ['The fireworks block',['A Spark part that sends up a rocket when it’s powered: burst, ring, willow, heart or star, in your colours.','Wire them through delays and counters to program your own show (/fireworkblock).']],
+  ['The Island Arcade',['Every game now lives in the Island Arcade on the west side: E at its door, then E at a cabinet.','The old commands still work, and there’s a new game: Gloomwatch, a hidden-traitor mystery for 3 to 10 players (or practise with bots).']],
   ['Dolphins',['A pod plays at Dolphin Cove in the new sea (/tp cove): E to ride one, Space to leap, Shift to dive.','Then call one in any open sea, and race the Dolphin Dash: ten rings, leap through the gold ones.']],
   ['Simpler keys',['E use, C hook, Q the action menu, I inventory, M map. Everything else is in the Q menu, under its old letter (Q then T is your pet’s power).','Settings has “Classic keys” to bring back every old key (/keys classic). Phones have a ☰ button for the menu.']],
   ['Polish',['This page, and the What’s new card.','Particles setting (high, medium or low), and the render distance.','Badges for Spark 2.0, and The Deep & Beyond for a badge in every part of 2.0.']]
@@ -29473,6 +29474,263 @@ if(window.__isle)window.__isle.dol={state:function(){const r=dol.ride;return{rid
   put:function(x,y,z,h){const r=dol.ride;if(!r)return false;r.x=x;r.z=z;if(y!==undefined&&y!==null){r.y=y;r.air=y>WATER_Y;r.vy=0;}if(h!==undefined)r.h=h;return true;},
   water:function(x,z){return dolWater(x,z);},forget:function(){dol.save={};dolSave();return true;}};
 /* ============ end of dolphins ============ */
+/* ============ (2.0) the Island Arcade ============
+   Every game now lives in the arcade: a neon building on the island's west side, with a door you walk into (E), like
+   the museum. Inside is a hall of cabinets, one per game: walk up, press E, read about it and press Play. The game
+   starts out on the island (or up in the sky, for Bedwars and the PvP arena). The old commands (/bedwars, /pvp, /hide,
+   /battle, /ctf, /petrace, /boatrace) still work from anywhere, and the pause menu has one Arcade button where the
+   game buttons used to be. The arcade is also where Gloomwatch is played (see below).
+   Like the museum it's a world of its own (world code 'a'), unsaved and not for building. */
+const ARC={cx:176,cz:176,FY:52,isl:null,islLay:null,spawn:null,door:null,cabs:[],KEY:'voxel-isle-arcade',open:null};
+const arcLog=(function(){let o=null;try{o=JSON.parse(localStorage.getItem(ARC.KEY)||'null');}catch(e){o=null;}o=o&&typeof o==='object'?o:{};
+  o.visits=o.visits|0;o.plays=o.plays&&typeof o.plays==='object'?o.plays:{};return o;})();
+function arcSave(){try{localStorage.setItem(ARC.KEY,JSON.stringify(arcLog));}catch(e){}}
+const arcFx={g:null,isl:null,t:0,cabObjs:[]};
+/* why a game can't start right now ('' if it can) */
+function arcRoomHost(what){if(!inRoom())return'';if(net.host||net.admin)return'';return'Only the host or an admin can start '+what+' in a room.';}
+const ARC_GAMES=[
+  {id:'bw',icon:'⛏️',name:'Bedwars',col:B.RED,side:'w',n:0,
+    blurb:'Four elemental teams fight in the sky. Guard your crystal, break theirs, and each team has its own power. Pick a team and start a round (3 minutes).',
+    why:function(){return'';},go:function(){return runCommand('/bedwars');}},
+  {id:'pvp',icon:'⚔️',name:'PvP Arena',col:B.ORANGE,side:'w',n:1,
+    blurb:'A floating fighting ground: a platform with four satellites on plank bridges. Swords and bows land on other players. /pvp leave takes you out.',
+    why:function(){return'';},go:function(){return runCommand('/pvp');}},
+  {id:'ctf',icon:'🚩',name:'Capture the Flag',col:B.BLUE,side:'w',n:2,
+    blurb:'Red’s flag is at the lighthouse, Blue’s on Volcano Island. Bring the other flag home: first to 3 captures wins. Alone, you play Red.',
+    why:function(){return arcRoomHost('it');},go:function(){return runCommand('/ctf start');}},
+  {id:'bb',icon:'🧱',name:'Build Battle',col:B.YELLOW,side:'w',n:3,
+    blurb:'Three minutes to build the theme you’re given, then everyone votes. Alone, it’s a timed build.',
+    why:function(){return inRoom()&&!net.host?'The host starts build battles.':'';},go:function(){return bbStart();}},
+  {id:'hs',icon:'🙈',name:'Hide and Seek',col:B.GREEN,side:'w',n:4,
+    blurb:'Hiders get a disguise and 15 seconds; the seeker has to find them all in 4 minutes. For rooms of two or more.',
+    why:function(){return!inRoom()?'Hide and seek is for rooms: host or join one.':(!net.host?'The host starts hide and seek.':'');},go:function(){return hsStart();}},
+  {id:'tag',icon:'🏃',name:'Tag',col:B.PINK,side:'e',n:0,
+    blurb:'Two minutes, one person is It. Touch someone to pass it on; whoever is It least wins. For rooms of two or more.',
+    why:function(){return!inRoom()?'Tag is for rooms: host or join one.':(!net.host?'The host starts tag.':'');},go:function(){tagStart();return true;}},
+  {id:'race',icon:'🏁',name:'Campsite Race',col:B.CYAN,side:'e',n:1,
+    blurb:'Ring after ring across the island to the campsite. Your best time is kept. In a room the host starts it for everyone.',
+    why:function(){return inRoom()&&!net.host?'The host starts races in a room.':'';},go:function(){raceButton();return true;}},
+  {id:'boat',icon:'🚤',name:'Speedboat Race',col:B.BLUE,side:'e',n:2,
+    blurb:'Eight buoys round the island, in order, on a jet ski. Take one from the campsite jetty, then press Play here or type /boatrace.',
+    why:function(){return'';},go:function(){if(P.ski===null||P.ski===undefined){sysChat('🚤 Grab a jet ski at the campsite jetty, then type /boatrace.');return true;}return boatStart();}},
+  {id:'pet',icon:'🐾',name:'Pet Race',col:B.PURPLE,side:'e',n:3,
+    blurb:'Five pets race round the meadow track. Bet 5 coins on one with the number keys in the first six seconds.',
+    why:function(){return'';},go:function(){tpTo(PRACE_C.x+PRACE_R+4,FIELD_Y+0.1,PRACE_C.z,'the pet race track');return petRaceStart();}}
+];
+/* the arcade's big cabinet: Gloomwatch (its code is further down, in the arcade's second half) */
+ARC_GAMES.push({id:'gw',icon:'🕯️',name:'Gloomwatch',col:B.GOLD,side:'n',n:0,big:true,inside:true,
+  blurb:'',why:function(){return'';},go:function(){return gwOpenLobby();}});
+/* ----- the inside: a hall with the cabinets round the walls ----- */
+function arcGen(){
+  vox.fill(0);wl.fill(0);
+  const cx=ARC.cx,cz=ARC.cz,F=ARC.FY;
+  const S=function(x,y,z,b){if(x<1||z<1||x>=W-1||z>=D-1||y<1||y>=H-1)return;const i=(y*D+z)*W+x;vox[i]=b;wl[i]=0;};
+  for(let z=cz-34;z<=cz+34;z++)for(let x=cx-34;x<=cx+34;x++){S(x,F-1,z,B.DIRT);S(x,F,z,B.GRASS);}
+  /* the hall: 49 by 43, a checkerboard floor, purple walls with a cyan stripe, a black roof with lamps */
+  const x0=cx-24,x1=cx+24,z0=cz-20,z1=cz+22;
+  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
+    const edge=x===x0||x===x1||z===z0||z===z1;
+    S(x,F,z,((x+z)&1)?B.BLACK:B.PURPLE);
+    for(let y=F+1;y<=F+8;y++)S(x,y,z,edge?(y===F+5?B.CYAN:B.PURPLE):0);
+    S(x,F+9,z,edge?B.PURPLE:(((x-cx)%6===0&&(z-cz)%6===0)?B.LAMP:B.BLACK));
+  }
+  /* the way in: a doorway in the south wall */
+  for(let k=-2;k<=2;k++){for(let y=F+1;y<=F+4;y++)S(cx+k,y,z1,0);S(cx+k,F,z1,B.RED);S(cx+k,F,z1+1,B.RED);}
+  for(let k=-5;k<=5;k++)S(cx+k,F+5,z1,B.GOLD);
+  /* a rug down the middle */
+  for(let z=cz-14;z<=cz+16;z++)for(let x=cx-2;x<=cx+2;x++)S(x,F,z,(x===cx-2||x===cx+2)?B.GOLD:B.RED);
+  /* the cabinets */
+  ARC.cabs=[];
+  ARC_GAMES.forEach(function(g){
+    let bx,bz,fx,fz,w=g.big?5:3,stand;
+    if(g.side==='w'){bx=x0+1;bz=cz-12+g.n*6;fx=1;fz=0;stand={x:x0+4.5,z:bz+0.5};}
+    else if(g.side==='e'){bx=x1-2;bz=cz-9+g.n*6;fx=-1;fz=0;stand={x:x1-4.5,z:bz+0.5};}
+    else{bx=cx-2;bz=z0+1;fx=0;fz=1;stand={x:cx+0.5,z:z0+4.5};}
+    for(let a=0;a<w;a++)for(let d=0;d<2;d++)for(let y=F+1;y<=F+(g.big?4:3);y++){
+      const along=(fx?0:a)-(g.big?2:1),x=fx?bx+d:bx+a,z=fx?bz+a-1:bz+d,top=y===F+(g.big?4:3);
+      const front=fx?(fx>0?d===1:d===0):d===1;
+      S(x,y,z,(front&&y===F+2&&!(g.big&&0))?g.col:(top?B.BLACK:B.BASALT));
+    }
+    ARC.cabs.push({g:g,x:stand.x,y:F+1,z:stand.z,lx:fx?bx+(fx>0?1:0)+0.5:bx+w/2,lz:fx?bz+0.5:bz+(fz>0?1:0)+0.5,fx:fx,fz:fz});
+  });
+  ARC.spawn={x:cx+0.5,y:F+1,z:z1-2.5};
+  ARC.door={x:cx+0.5,y:F+1,z:z1+0.5};
+  if(typeof gwGen==='function')gwGen();
+}
+/* ----- models ----- */
+function arcFacadeModel(){
+  const g=new THREE.Group(),pur=lam(0x5b2a8c),blk=lam(0x14101f),cy=lam(0x2fd0e8,{emissive:0x0a5560}),gold=lam(0xf2c14e,{emissive:0x3a2a00}),pink=lam(0xff4fa3,{emissive:0x501030});
+  boxM(g,9,0.3,5.4,0,0.15,0,blk);
+  boxM(g,8.2,4.2,3.6,0,2.4,0.4,pur);
+  boxM(g,8.6,0.4,4,0,4.7,0.4,blk);
+  boxM(g,8.2,0.22,0.12,0,3.9,-1.45,cy);boxM(g,8.2,0.22,0.12,0,0.95,-1.45,cy);
+  boxM(g,2.2,2.6,0.12,0,1.6,-1.45,blk);boxM(g,0.08,2.6,0.14,0,1.6,-1.5,gold);
+  /* two cabinets by the door */
+  [-3.1,3.1].forEach(function(x,k){boxM(g,1.4,2.2,1,x,1.4,-1.7,blk);boxM(g,1.1,0.8,0.1,x,1.9,-2.25,k?pink:cy);boxM(g,1.0,0.1,0.5,x,1.25,-2.1,gold);});
+  const lb=makeLabel('🕹️ Island Arcade');lb.position.set(0,5.9,-1.4);lb.scale.multiplyScalar(1.15);g.add(lb);
+  return g;
+}
+function arcBuild(){
+  if(arcFx.g)scene.remove(arcFx.g);
+  const g=new THREE.Group();arcFx.g=g;arcFx.cabObjs=[];
+  ARC.cabs.forEach(function(c){
+    const lb=makeLabel(c.g.icon+' '+c.g.name);lb.position.set(c.lx,ARC.FY+(c.g.big?6:4.9),c.lz);lb.scale.multiplyScalar(c.g.big?1:0.8);g.add(lb);
+    /* a glowing marquee strip across the top, and a stool */
+    const m=new THREE.Mesh(new THREE.BoxGeometry(c.fx?0.12:(c.g.big?5:3),0.28,c.fx?3:0.12),new THREE.MeshBasicMaterial({color:0xffe08a}));
+    m.position.set(c.lx,ARC.FY+(c.g.big?4.4:3.4),c.lz);g.add(m);arcFx.cabObjs.push(m);
+  });
+  const dl=makeLabel('🚪 Back to the island');dl.position.set(ARC.door.x,ARC.FY+5.8,ARC.door.z-1);dl.scale.multiplyScalar(0.7);g.add(dl);
+  dimLayer(g);scene.add(g);
+  if(typeof gwBuild==='function')gwBuild();
+}
+function arcSky(){
+  envL.value=0.95;envTint.value.set(0.9,0.85,1.1);
+  dome.material.color.setRGB(0.1,0.08,0.22);scene.fog.color.setRGB(0.1,0.08,0.22);scene.fog.near=40;scene.fog.far=150;
+  if(renderer)renderer.setClearColor(0x1a1640);
+}
+/* ----- getting in and out ----- */
+function arcIslSpot(){
+  if(ARC.isl&&ARC.islLay===LAYOUT)return ARC.isl;
+  if(!ready||dim.on||!origHt)return ARC.isl;
+  ARC.isl=stSpot(46,112,26);ARC.islLay=LAYOUT;
+  if(arcFx.isl){scene.remove(arcFx.isl);arcFx.isl=null;}
+  return ARC.isl;
+}
+function arcIslYaw(){const s=ARC.isl;if(!s)return 0;return Math.atan2(-(FX-s.x),-(FZ-s.z));}
+function arcIslDoor(){const s=arcIslSpot();if(!s)return null;const a=arcIslYaw();return{x:s.x+Math.sin(a)*-2.6,y:s.y,z:s.z+Math.cos(a)*-2.6};}
+function arcIslNear(){if(dim.on||!playing||dead)return false;const d=arcIslDoor();return!!d&&Math.hypot(P.x-d.x,P.z-d.z)<3.2&&Math.abs(P.y-d.y)<3;}
+function arcHere(){return dim.on&&dim.kind==='arc';}
+function arcEnter(){
+  if(dim.on)return false;
+  if(ARENA.k!=='none'){toast('🕹️ Finish the game you’re in first.');return false;}
+  moveLeaveAll();if(P.fly&&survival())P.fly=false;
+  const d=arcIslDoor();
+  dim.from=d?{x:d.x+Math.sin(arcIslYaw())*-1.2,y:d.y+0.1,z:d.z+Math.cos(arcIslYaw())*-1.2}:{x:FX+0.5,y:FIELD_Y,z:FZ+0.5};
+  dim.ov=vox.slice();dim.ovWl=wl.slice();dim.ovEdits=new Map(edits);
+  saveNow();
+  dim.kind='arc';dim.edits=new Map();
+  arcGen();
+  dim.on=true;dim.inT=0;
+  P.x=ARC.spawn.x;P.y=ARC.spawn.y;P.z=ARC.spawn.z;P.vx=P.vy=P.vz=0;P.yaw=0;P.pitch=0;
+  camera.layers.set(1);
+  worldSwapped();arcBuild();travelShow('🕹️ Into the Island Arcade…');
+  arcLog.visits++;arcSave();
+  toast('🕹️ The Island Arcade! Every game lives here: walk up to a cabinet and press E. Gloomwatch, our newest, is the big one at the far end.',6500);
+  achieve('arcadegoer');
+  return true;
+}
+function arcLeave(quiet){
+  if(!arcHere())return false;
+  arcClose(false);
+  if(typeof gwOnLeave==='function')gwOnLeave();
+  glimLeave();
+  if(arcFx.g){scene.remove(arcFx.g);arcFx.g=null;arcFx.cabObjs=[];}
+  if(quiet)travelShow('🕹️ Off to play…');else travelShow('🕹️ Back out into the sunshine…');
+  return true;
+}
+function arcDoorNear(){return arcHere()&&Math.abs(P.x-ARC.door.x)<2.6&&P.z>ARC.door.z-3.5&&P.z<ARC.door.z+3&&P.x>ARC.cx-8&&P.x<ARC.cx+8&&P.z>ARC.cz+15;}
+function arcCabNear(){
+  if(!arcHere())return null;let best=null,bd=2.6;
+  ARC.cabs.forEach(function(c){const d=Math.hypot(P.x-c.x,P.z-c.z);if(d<bd&&Math.abs(P.y-c.y)<2.5){bd=d;best=c;}});
+  return best;
+}
+/* ----- a cabinet's panel ----- */
+(function(){const s=document.createElement('style');s.textContent=
+  '#arcp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 60px);overflow:auto;box-sizing:border-box;padding:18px;border-radius:20px;background:rgba(22,14,40,.96);color:#fff;font-family:var(--body,system-ui)}'+
+  '#arcp h3{margin:0 0 4px;font:900 22px var(--display,system-ui)}#arcp .sub{margin:6px 0 10px;opacity:.85;font-size:14px;line-height:1.4}#arcp .why{color:#ffd27a;font-size:13px;margin:6px 0}'+
+  '#arcp .row{display:flex;gap:8px;margin-top:10px}#arcp .row button{flex:1;padding:12px;border-radius:12px;border:0;font:800 15px var(--display,system-ui);cursor:pointer}'+
+  '#arcp .go{background:#ffdf5a;color:#000}#arcp .ghost{background:rgba(255,255,255,.14);color:#fff}#arcp button:disabled{opacity:.4;cursor:default}#arcp[hidden]{display:none}'+
+  '#arcp .lst{margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08);font-size:14px;line-height:1.5}';
+  document.head.appendChild(s);})();
+function arcOpen(c){
+  let el=$('arcp');
+  if(!el){el=document.createElement('div');el.id='arcp';el.setAttribute('role','dialog');$('app').appendChild(el);
+    el.addEventListener('click',function(ev){const b=ev.target.closest('button');if(!b)return;
+      if(b.dataset.a==='close'){arcClose(true);return;}
+      if(b.dataset.a==='play'&&ARC.open){arcPlay(ARC.open.g.id);return;}
+      if(typeof gwPanelClick==='function')gwPanelClick(b.dataset);});}
+  ARC.open=c;el.hidden=false;keys.clear();stopHold();
+  if(locked)try{document.exitPointerLock();}catch(e){}
+  arcDraw();return true;
+}
+function arcClose(relock){const el=$('arcp');if(el)el.hidden=true;if(!ARC.open)return;ARC.open=null;if(relock&&everLocked&&!touch&&!noLock)try{canvas.requestPointerLock();}catch(e){}}
+function arcDraw(){
+  const el=$('arcp');if(!el||!ARC.open)return;const g=ARC.open.g;
+  if(g.id==='gw'&&typeof gwDraw==='function'){el.innerHTML=gwDraw();return;}
+  const why=g.why(),plays=arcLog.plays[g.id]|0;
+  el.innerHTML='<h3>'+g.icon+' '+g.name+'</h3><p class="sub">'+g.blurb+'</p>'+(why?'<p class="why">'+why+'</p>':'')+
+    (plays?'<p class="sub">You’ve played it '+plays+' time'+(plays===1?'':'s')+' from here.</p>':'')+
+    '<div class="row"><button type="button" class="ghost" data-a="close">Close</button><button type="button" class="go" data-a="play"'+(why?' disabled':'')+'>Play</button></div>';
+}
+/* start a game by its id: out of the arcade first, then the game's own start */
+function arcPlay(id){
+  const g=ARC_GAMES.filter(function(q){return q.id===id;})[0];if(!g)return false;
+  const why=g.why();if(why){toast('🕹️ '+why);return false;}
+  arcLog.plays[id]=(arcLog.plays[id]|0)+1;arcSave();
+  arcClose(false);
+  if(!g.inside&&arcHere())arcLeave(true);
+  achieve('arcadeplay');
+  const r=g.go();
+  return r!==false;
+}
+/* ----- every frame ----- */
+function arcTick(dt){
+  if(!dim.on){const s=arcIslSpot();if(s&&!arcFx.isl){arcFx.isl=arcFacadeModel();arcFx.isl.position.set(s.x,s.y,s.z);arcFx.isl.rotation.y=arcIslYaw();scene.add(arcFx.isl);}}
+  if(arcFx.isl)arcFx.isl.visible=!dim.on;
+  if(!arcHere())return;
+  if(!arcFx.g)arcBuild();
+  const t=performance.now()/1000;
+  arcFx.cabObjs.forEach(function(m,k){m.material.color.setHSL((t*0.15+k*0.09)%1,0.9,0.62);});
+  if(typeof gwTick==='function')gwTick(dt);
+}
+X2.tick.push(arcTick);
+window.addEventListener('keydown',function(e){if(!ARC.open)return;e.stopImmediatePropagation();if(e.code==='Escape'||e.code==='KeyE'){e.preventDefault();arcClose(true);}},true);
+respawn=(function(old){return function(){if(arcHere())arcLeave(true);return old.apply(this,arguments);};})(respawn);
+X2.e.push(function(){
+  if(ARC.open){arcClose(true);return true;}
+  if(arcIslNear()){arcEnter();return true;}
+  if(!arcHere())return false;
+  if(typeof gwUse==='function'&&gwUse())return true;
+  if(arcDoorNear()){arcLeave();return true;}
+  const c=arcCabNear();if(c){arcOpen(c);return true;}
+  return false;
+});
+X2.hint.push(function(){
+  if(arcIslNear())return{t:'<b>E</b> 🕹️ Go into the Island Arcade: every game is in there'};
+  if(!arcHere()||!playing)return null;
+  if(typeof gwHint==='function'){const h=gwHint();if(h)return h;}
+  if(arcDoorNear())return{t:'<b>E</b> 🚪 Back out to the island'};
+  const c=arcCabNear();if(c)return{t:'<b>E</b> '+c.g.icon+' '+c.g.name+' cabinet'};
+  return null;
+});
+/* where the games' old homes were: the pause menu now has just one button, and the Q menu a tile that gets you there */
+function arcGoTo(){
+  if(arcHere()){toast('🕹️ You’re in the arcade already.');return true;}
+  if(dim.on){toast('🕹️ Go back to the island first: the arcade is on the island’s west side.');return false;}
+  if(!arcIslSpot()){toast('🕹️ The arcade is still being set up.');return false;}
+  const d=arcIslDoor();P.fly=false;moveLeaveAll();P.x=d.x+Math.sin(arcIslYaw())*-0.8;P.z=d.z+Math.cos(arcIslYaw())*-0.8;P.y=d.y+0.1;P.vx=P.vy=P.vz=0;
+  sysChat('Teleported to the Island Arcade. E at its door goes in.');
+  return true;
+}
+QM_ITEMS.splice(QM_ITEMS.length-1,0,['Arcade','🕹️','Go to the arcade',function(){return!dim.on;},function(){arcGoTo();}]);
+X2.cmd.arcade=function(arg){
+  const a=String(arg||'').trim().toLowerCase();
+  if(a==='leave'||a==='out'||a==='home'){if(arcHere()){arcLeave();return true;}sysChat('You’re not in the arcade.');return false;}
+  if(a==='go'||a==='in'||a===''){
+    if(arcHere()){sysChat('🕹️ You’re in the Island Arcade. Walk up to a cabinet and press E. '+ARC_GAMES.map(function(g){return g.icon+' '+g.name;}).join(', ')+'.');return true;}
+    if(!arcGoTo())return false;
+    if(a==='in'||(a==='go'&&!survival()))arcEnter();
+    return true;
+  }
+  sysChat('🕹️ /arcade takes you to the Island Arcade. Every game is in there: '+ARC_GAMES.map(function(g){return g.icon+' '+g.name;}).join(', ')+'.');return true;
+};
+ACH.push(['arcadegoer','Arcade-goer','Go into the Island Arcade.','The Arcade'],['arcadeplay','Player one','Start a game from an arcade cabinet.','The Arcade']);
+if(window.__isle)window.__isle.arc={here:function(){return arcHere();},door:function(){return arcIslDoor();},isl:function(){return arcIslSpot();},enter:function(){return arcEnter();},leave:function(){return arcLeave();},
+  cabs:function(){return ARC.cabs.map(function(c){return{id:c.g.id,x:c.x,z:c.z};});},near:function(){const c=arcCabNear();return c?c.g.id:null;},open:function(){return ARC.open?ARC.open.g.id:null;},
+  play:function(id){return arcPlay(id);},why:function(id){const g=ARC_GAMES.filter(function(q){return q.id===id;})[0];return g?g.why():null;},goto:function(){return arcGoTo();},bbOn:function(){return!!bb.on;},bbStop:function(){if(bb.on){bb.on=false;}return true;},
+  menu:function(){renderPlay();return Array.from($('playCtl').querySelectorAll('button')).map(function(b){return b.textContent;});},
+  log:function(){return JSON.parse(JSON.stringify(arcLog));},games:function(){return ARC_GAMES.map(function(g){return g.id;});}};
+/* ============ end of the arcade ============ */
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */
@@ -29845,7 +30103,7 @@ function dbgLines(){
   let open=true;for(let y=by+2;y<H;y++){const b=get(bx,y,bz);if(b&&b!==B.WATER&&b!==B.GLASS&&b!==B.LEAVES){open=false;break;}}
   L.push('Sky above: '+(open?'open':'covered'));
   L.push('');
-  L.push('World: '+(dim.on?(dim.kind==='mus'?'the Island Museum':dim.kind==='deep'?'the Underdeep':dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas, '+seaSectorName(sea.s)+' (seed '+sea.seed+')':'the Glimmer'):'the island')+'  ·  layout '+LAYOUT+'  ·  '+gameMode+(survival()?' ('+hp+' hearts)':''));
+  L.push('World: '+(dim.on?(dim.kind==='arc'?'the Island Arcade':dim.kind==='mus'?'the Island Museum':dim.kind==='deep'?'the Underdeep':dim.kind==='sky'?'the sky':dim.kind==='sea'?'the Uncharted Seas, '+seaSectorName(sea.s)+' (seed '+sea.seed+')':'the Glimmer'):'the island')+'  ·  layout '+LAYOUT+'  ·  '+gameMode+(survival()?' ('+hp+' hearts)':''));
   let mv='walk';try{mv=moveNow();}catch(e){}
   L.push('Moving by: '+mv+'  ·  Arena: '+ARENA.k+'  ·  '+(playing?'playing':'menu open')+(document.hidden?' (tab hidden)':''));
   L.push('Time: '+dbgTime(envHour())+(env.cycle?' (day runs on)':'')+'  ·  weather '+env.weather);
