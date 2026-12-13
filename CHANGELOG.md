@@ -1172,3 +1172,12 @@ heart off a 2-heart hit.
 - Hold the walk stick and swing **both hands up together**, firmly, and you jump. It needs both controllers rising faster than about 1.2 m/s (`VR_SWING`) within the same 150 ms, so a slow lift, one hand, or just walking about does nothing. Hand height is read inside the rig, so walking or snap-turning can't fake it. There is a 600 ms cooldown. It needs the walk stick held (so waving your hands while standing still is safe). Bare hands (hand tracking) don't swing-jump. The turn stick forward still jumps (twice to fly).
 - Decision: the 1.2 m/s threshold is a first guess without a real headset to hand; it's a single constant to tune.
 
+### Nautilus
+- **Nautilus Reef**, in the deep south sea (`/tp reef`, and on the map): three giant nautiluses (cream shell, orange stripes, big eyes, a wave of tentacles) drift round a buoy by the clock.
+- **Riding:** swim up and press E (the board button on a phone). W swims (slower than a dolphin), A and D steer, **Space rises and Shift dives**, right down to the sea bed. There's a pocket of air inside the shell, so you can't drown. E lets go.
+- **Friends:** after one ride, the action menu's 🐚 **Call a nautilus** (or `/nautilus`) brings one up in any open sea, here or in the Uncharted Seas.
+- **Pearls:** eight glowing pearls lie on the sea bed round the reef. Touch one on a nautilus for 2 coins; `/nautilus pearls` counts them. They grow back each time you reload.
+- **Badges:** Shell rider, Deep diver, Pearl diver. `/nautilus`, `/tp reef`, `/help` and the What's new card cover it.
+- **Rooms:** everyone sees you on a nautilus. Decision: position messages carry `dl: 2` for a nautilus (1 is still a dolphin), and `hub.js` passes the 2 through, so old clients just see a dolphin. Saves are untouched (a new `voxel-isle-nautilus` key).
+- Decision: I read "natilous" as a nautilus, the shelled sea creature, and made it a rideable deep-sea mount to go with the dolphins.
+

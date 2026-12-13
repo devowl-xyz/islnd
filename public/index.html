@@ -4580,6 +4580,7 @@ function update(dt){
   if(P.ski!==null){skiDrive(dt);return;}
   if(sea.ride){skiffDrive(dt);return;}
   if(dol.ride){dolDrive(dt);return;}
+  if(nau.ride){nauDrive(dt);return;}
   /* frozen by the host: stuck fast, wherever you are */
   if(iceMe){P.vx=P.vy=P.vz=0;P.grap=null;mode='Frozen';return;}
   if(P.grap){const jp=keys.has('Space')||touchJump;if(P.grap.phase==='pull'&&jp&&!jumpWas)P.grap=null;else if(grapTick(dt)){jumpWas=jp;thTick();return;}}
@@ -5096,7 +5097,7 @@ function renderEffects(){
    are safe, and so is a dead body. */
 const drown={air:10,t:0};
 function drownHead(){return get(Math.floor(P.x),Math.floor(P.y+1.6),Math.floor(P.z))===B.WATER;}
-function drownSafe(){return !survival()||potOn('gills')||dead||bwPower('water')||sub.on||P.fly||P.sleep||P.ride||jet.seat||heli.seat||express.ride||hop.ride||balloonOn()||wisps.ride;}
+function drownSafe(){return !survival()||potOn('gills')||dead||bwPower('water')||sub.on||P.fly||P.sleep||P.ride||nau.ride||jet.seat||heli.seat||express.ride||hop.ride||balloonOn()||wisps.ride;}
 function drownTick(dt){
   if(drownSafe()){drown.air=airMax();drown.t=0;return;}
   if(drownHead()){
@@ -6075,6 +6076,7 @@ function updateSelf(dt){
   if(P.bike!==null){selfFig.g.position.y=P.y+0.4;animateFigure(selfFig,P.yaw,P.pitch,0,false,dt);bikePose(selfFig,bikes[P.bike].spin*0.5);return;}
   if(P.ski!==null){const s=skis[P.ski];selfFig.g.position.y=P.y-0.3;animateFigure(selfFig,figYaw(s.h),0,0,false,dt);ridePose(selfFig,true);return;}
   if(dol.ride){selfFig.g.position.y=P.y-0.3;animateFigure(selfFig,figYaw(dol.ride.h),0,0,false,dt);ridePose(selfFig,true);return;}
+  if(nau.ride){selfFig.g.position.y=P.y-0.3;animateFigure(selfFig,figYaw(nau.ride.h),0,0,false,dt);ridePose(selfFig,true);return;}
   if(!selfFig.bubble){const m=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,12),new THREE.MeshBasicMaterial({color:0xcfeeff,transparent:true,opacity:0.22,depthWrite:false}));m.position.y=0.9;selfFig.g.add(m);selfFig.bubble=m;}
   selfFig.bubble.visible=!!P.dash;
   if(P.lift){animateFigure(selfFig,P.yaw,P.pitch,0,true,dt);if(P.lift.kind==='dragon')ridePose(selfFig,true);else liftPose(selfFig);return;}
@@ -6136,7 +6138,7 @@ function updateAvatars(dt){
     if(p.tgt.iv)p.av.g.visible=false;
     /* someone in the other world (the island or the Glimmer) isn't here */
     if(peerAway(p.tgt))p.av.g.visible=false;else if(dim.on)dimLayer(p.av.g);
-    peerCar(p);peerSkiff(p);peerDol(p);peerGw(p);
+    peerCar(p);peerSkiff(p);peerDol(p);peerNau(p);peerGw(p);
     if(p.tgt.rs&&p.tgt.rs!==p.reactSeen){if(p.reactSeen!==undefined)spawnReact(p.av,p.tgt.rc-1);p.reactSeen=p.tgt.rs;}
     if(p.tgt.bk){p.av.g.position.y=p.cur.y+0.4;animateFigure(p.av,p.cur.yaw,p.cur.pitch,0,false,dt);bikePose(p.av,(bikes[p.tgt.bk-1]||{spin:0}).spin*0.5);}
     if(p.tgt.cl&&!p.cloudFx){p.cloudFx=makeCloud(1.1);scene.add(p.cloudFx);}
@@ -6155,7 +6157,7 @@ function netTick(dt){
   if(posT<0.1)return;
   posT=0;
   const r=function(v){return Math.round(v*100)/100;};
-  const m={t:'pos',wd:myWorld(),sf:sea.ride?1:0,x:r(P.x),y:r(P.y),z:r(P.z),yaw:r(P.yaw),pitch:r(P.pitch),rd:P.ride?1:0,pc:P.chute?1:0,js:P.ski!==null?1:0,sk:P.skis?1:0,bk:P.bike!==null?P.bike+1:0,zp:P.zip?P.zip.k+1:0,pp:P.splat?1:0,bl:balloonOn()?1:0,iv:performance.now()<labState.cloak?1:0,po:potatoPet()?1:0,hi:inHand()?ITEM_IDS.indexOf(inHand())+1:0,dd:dead?1:0,hu:gear.hurtN||0,sd:hasShield()?(blocking()?2:1):0,dw:gear.drawing?1:0,fi:gear.burnUntil?1:0,dm:dim.on?1:0,cr:car.ride?1:0,cy:car.ride?r(car.yaw):0,ar:wornArmor()?TIERS.indexOf(wornArmor())+1:0,ap:armourCode(),en:inHand()&&enchanted(inHand())?1:0,sw:gear.swing,dg:disguise.mode==='pemb'?1:0,sx:sec.decoy?Math.round(sec.decoy.x):0,sz:sec.decoy?Math.round(sec.decoy.z):0,ty:myTyping?1:0,rc:myReact?myReact.i+1:0,rs:myReact?myReact.seq:0,sg:spyK>0.5?1:0,gp:P.grap?1:0,gx:P.grap?r(grapEnd().x):0,gy:P.grap?r(grapEnd().y):0,gz:P.grap?r(grapEnd().z):0,sl:P.sleep?1:0,dl:dol.ride?1:0,lf:P.lift?1:0,fr:frost?1:0,gd:P.dash?1:0,fb:fire2?1:0,em:P.emote?P.emote.i+1:0,es:P.emote?P.emote.seq:0,pk:myTrick?myTrick.seq:0,pi:myTrick?myTrick.i:0,fx:fishing?r(fishing.bob.x):0,fy:fishing?r(fishing.bob.y):0,fz:fishing?r(fishing.bob.z):0,cl:P.cloud?1:0,kd:heliCaptive()?(heliHanging()?1:2):0};
+  const m={t:'pos',wd:myWorld(),sf:sea.ride?1:0,x:r(P.x),y:r(P.y),z:r(P.z),yaw:r(P.yaw),pitch:r(P.pitch),rd:P.ride?1:0,pc:P.chute?1:0,js:P.ski!==null?1:0,sk:P.skis?1:0,bk:P.bike!==null?P.bike+1:0,zp:P.zip?P.zip.k+1:0,pp:P.splat?1:0,bl:balloonOn()?1:0,iv:performance.now()<labState.cloak?1:0,po:potatoPet()?1:0,hi:inHand()?ITEM_IDS.indexOf(inHand())+1:0,dd:dead?1:0,hu:gear.hurtN||0,sd:hasShield()?(blocking()?2:1):0,dw:gear.drawing?1:0,fi:gear.burnUntil?1:0,dm:dim.on?1:0,cr:car.ride?1:0,cy:car.ride?r(car.yaw):0,ar:wornArmor()?TIERS.indexOf(wornArmor())+1:0,ap:armourCode(),en:inHand()&&enchanted(inHand())?1:0,sw:gear.swing,dg:disguise.mode==='pemb'?1:0,sx:sec.decoy?Math.round(sec.decoy.x):0,sz:sec.decoy?Math.round(sec.decoy.z):0,ty:myTyping?1:0,rc:myReact?myReact.i+1:0,rs:myReact?myReact.seq:0,sg:spyK>0.5?1:0,gp:P.grap?1:0,gx:P.grap?r(grapEnd().x):0,gy:P.grap?r(grapEnd().y):0,gz:P.grap?r(grapEnd().z):0,sl:P.sleep?1:0,dl:dol.ride?1:(nau.ride?2:0),lf:P.lift?1:0,fr:frost?1:0,gd:P.dash?1:0,fb:fire2?1:0,em:P.emote?P.emote.i+1:0,es:P.emote?P.emote.seq:0,pk:myTrick?myTrick.seq:0,pi:myTrick?myTrick.i:0,fx:fishing?r(fishing.bob.x):0,fy:fishing?r(fishing.bob.y):0,fz:fishing?r(fishing.bob.z):0,cl:P.cloud?1:0,kd:heliCaptive()?(heliHanging()?1:2):0};
   const key=m.x+','+m.y+','+m.z+','+m.yaw+','+m.pitch+','+m.rd+','+m.sl+','+m.lf+','+m.fr+','+m.gd+','+m.fb+','+m.em+','+m.es+','+m.pk+','+m.fx+','+m.fz+','+m.cl+','+m.pc+','+m.js+','+m.sk+','+m.bk+','+m.zp+','+m.pp+','+m.bl+','+m.iv+','+m.dg+','+m.sx+','+m.sz+','+m.ty+','+m.rs+','+m.sg+','+m.gp+','+m.gx+','+m.gy+','+m.gz+','+m.po+','+m.hi+','+m.ar+','+m.sw+','+m.dd+','+m.hu+','+m.sd+','+m.dw+','+m.fi+','+m.dm+','+m.cr+','+m.cy;
   if(key===lastSent)return;
   lastSent=key;netSend(m);
@@ -6673,7 +6675,7 @@ function onNet(m){
     case 'jetCall':if(m.dock>=0&&m.dock<DOCKS.length)onJetCall(m);break;
     case 'callNo':toast(m.why==='pilot'?'Someone is flying the jet right now.':m.why==='atc'?'Only the host and admins can be air traffic control.':m.why==='held'?'The host is holding the jet. Only the host or an admin can send it on.':'The jet was only just called. Try again in a moment.');break;
     case 'boardNo':toast(m.why==='full'?'The jet is full.':'Only the host or an admin can fly the jet.');break;
-    case 'pos':{const p=net.peers.get(m.id);if(p)p.seenT=performance.now();if(p)p.tgt={wd:typeof m.wd==='string'?m.wd.slice(0,4):'',sf:!!m.sf,dl:!!m.dl,x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,rd:!!m.rd,sl:!!m.sl,lf:!!m.lf,fr:!!m.fr,gd:!!m.gd,fb:!!m.fb,em:m.em|0,es:m.es|0,pk:m.pk|0,pi:m.pi|0,fx:+m.fx||0,fy:+m.fy||0,fz:+m.fz||0,cl:!!m.cl,kd:m.kd|0,pc:!!m.pc,js:!!m.js,sk:!!m.sk,bk:m.bk|0,zp:m.zp|0,pp:!!m.pp,bl:!!m.bl,iv:!!m.iv,po:!!m.po,dd:!!m.dd,hu:m.hu|0,sd:m.sd|0,dw:!!m.dw,fi:!!m.fi,dm:m.dm|0,cr:!!m.cr,cy:+m.cy||0,hi:m.hi|0,ar:m.ar|0,ap:typeof m.ap==='string'?m.ap.slice(0,4):'',en:!!m.en,sw:m.sw|0,dg:!!m.dg,sx:m.sx|0,sz:m.sz|0,ty:!!m.ty,rc:m.rc|0,rs:m.rs|0,sg:!!m.sg,gp:!!m.gp,gx:+m.gx||0,gy:+m.gy||0,gz:+m.gz||0};break;}
+    case 'pos':{const p=net.peers.get(m.id);if(p)p.seenT=performance.now();if(p)p.tgt={wd:typeof m.wd==='string'?m.wd.slice(0,4):'',sf:!!m.sf,dl:m.dl|0,x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,rd:!!m.rd,sl:!!m.sl,lf:!!m.lf,fr:!!m.fr,gd:!!m.gd,fb:!!m.fb,em:m.em|0,es:m.es|0,pk:m.pk|0,pi:m.pi|0,fx:+m.fx||0,fy:+m.fy||0,fz:+m.fz||0,cl:!!m.cl,kd:m.kd|0,pc:!!m.pc,js:!!m.js,sk:!!m.sk,bk:m.bk|0,zp:m.zp|0,pp:!!m.pp,bl:!!m.bl,iv:!!m.iv,po:!!m.po,dd:!!m.dd,hu:m.hu|0,sd:m.sd|0,dw:!!m.dw,fi:!!m.fi,dm:m.dm|0,cr:!!m.cr,cy:+m.cy||0,hi:m.hi|0,ar:m.ar|0,ap:typeof m.ap==='string'?m.ap.slice(0,4):'',en:!!m.en,sw:m.sw|0,dg:!!m.dg,sx:m.sx|0,sz:m.sz|0,ty:!!m.ty,rc:m.rc|0,rs:m.rs|0,sg:!!m.sg,gp:!!m.gp,gx:+m.gx||0,gy:+m.gy||0,gz:+m.gz||0};break;}
     case 'game':gameMsg(m);break;
     case 'letter':if(m.text)letterArrive(String(m.name||'Someone').slice(0,16),String(m.text).slice(0,200));break;
     case 'gift':giftArrive(m);break;
@@ -9746,6 +9748,7 @@ const COMMANDS=[
   ['gloom','[start | stop | dark | stats]','Gloomwatch, the hidden-traitor mystery at Lampwick Manor (3 to 10 players, in the arcade): do chores, find the Gloom, vote'],
   ['vr','[off | help | info | quality auto|perf|balanced|sharp]','play in a VR headset (made for the Meta Quest 3 and 3S, and works with other WebXR headsets): /vr goes in, /vr off comes out'],
   ['arcade','[go | in | leave]','the Island Arcade: every game is in there, one cabinet each (Bedwars, PvP, tag, races, capture the flag and Gloomwatch)'],
+  ['nautilus','[call | pearls | leave]','ride a giant nautilus: E by one at Nautilus Reef (/tp reef), dive to the sea bed, find the pearls, then call one in any open sea'],
   ['dolphin','[call | race | times | leave]','ride a dolphin: E by one at Dolphin Cove (/tp cove), then call one in any open sea; race the Dolphin Dash'],
   ['museum','[go | leave | donate | book]','the Island Museum: where it is and how full each hall is; go in (creative), come out, give Quill everything you can, or read the Fish Book'],
   ['deep','[go | up | cavern]','the Underdeep: where the way down is and the caverns you’ve found; go down (creative), come back up, or go to a cavern you’ve found (creative)'],
@@ -9806,7 +9809,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /arcade, /gloom, /vr, /keys, /actions, /fireworkblock, /dolphin, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /arcade, /gloom, /vr, /keys, /actions, /fireworkblock, /dolphin, /nautilus, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -10044,7 +10047,7 @@ const TP_PLACES={
   wreck:'wreck',shipwreck:'wreck',ship:'wreck',pirate:'wreck',pirates:'wreck',
   express:'express','red jet':'express','bird air express':'express',
   hopper:'hopper','owl hopper':'hopper','bird air hopper':'hopper',shuttle:'shuttle','island shuttle':'shuttle',biplane:'shuttle',mini:'mini','mini isle':'mini','mini island':'mini',
-  'owl island':'owlisle',owlisle:'owlisle',stork:'owlisle','army base':'army',army:'army',arcade:'arcade',games:'arcade','game room':'arcade',dolphin:'cove',dolphins:'cove',cove:'cove','dolphin cove':'cove',hangar:'army','high palace':'skyp','high sky palace':'skyp',palace:'skyp','sky palace':'skyp'
+  'owl island':'owlisle',owlisle:'owlisle',stork:'owlisle','army base':'army',army:'army',arcade:'arcade',games:'arcade','game room':'arcade',dolphin:'cove',dolphins:'cove',nautilus:'reef',nautiluses:'reef',reef:'reef','nautilus reef':'reef',cove:'cove','dolphin cove':'cove',hangar:'army','high palace':'skyp','high sky palace':'skyp',palace:'skyp','sky palace':'skyp'
 };
 /* the first of these spots with ground just under it and room to stand */
 function standAt(spots,maxDrop){
@@ -10059,6 +10062,7 @@ function tpPlace(w){
   const id=TP_PLACES[w.replace(/[’']/g,'').replace(/\s+/g,' ').trim()];
   if(!id)return null;
   if(id==='arcade'){if(dim.on)return null;P.fly=false;const d=arcIslDoor();if(!d)return null;return tpTo(d.x+Math.sin(arcIslYaw())*-0.8,d.y+0.1,d.z+Math.cos(arcIslYaw())*-0.8,'the Island Arcade');}
+  if(id==='reef'){if(dim.on)return null;P.fly=false;return tpTo(NAU.cx+0.5,WATER_Y-0.2,NAU.cz+15.5,'Nautilus Reef');}
   if(id==='cove'){if(dim.on)return null;P.fly=false;return tpTo(DOL.cx+0.5,WATER_Y-0.2,DOL.cz+15.5,'Dolphin Cove');}
   if(id==='jet'){
     const q=jet.pose,c=Math.cos(q.h),sn=Math.sin(q.h),y=q.y-1.55;
@@ -10590,6 +10594,7 @@ function mapPlaces(){
   if(NSA.strip)a.push(['🛩️ North Shore Airstrip',(NSA.strip.x0+NSA.strip.x1)/2,NSA.strip.z0-4,'#e8eef6']);
   a.push(['☠️ Shipwreck',SHIP.x,SHIP.z,'#c9b37a']);
   a.push(['🐬 Dolphin Cove',DOL.cx,DOL.cz,'#6fc3ff']);
+  a.push(['🐚 Nautilus Reef',NAU.cx,NAU.cz,'#ffb07a']);
   {const as=ARC.isl;if(as)a.push(['🕹️ Island Arcade',as.x,as.z,'#c07ae8']);}
   DOCKS.forEach(function(d){a.push(['\u2693 '+d.name,d.cx,d.cz,'#7fd0ff']);});
   a.push(['🛍️ Island Shop',SHOP.x,SHOP.z,'#ffd45e']);
@@ -27579,6 +27584,7 @@ const WN_LOG=[
   ['The Island Arcade',['Every game now lives in the Island Arcade on the west side: E at its door, then E at a cabinet.','The old commands still work, and there’s a new game: Gloomwatch, a hidden-traitor mystery for 3 to 10 players (or practise with bots).']],
   ['VR mode',['Play in a headset: Enter VR on the start screen, or /vr. Made for the Meta Quest 3 and 3S, and it works with other WebXR headsets too.','Left stick walks, right stick turns, right trigger breaks, right grip places, Y opens the menu with every action, block and game.']],
   ['Dolphins',['A pod plays at Dolphin Cove in the new sea (/tp cove): E to ride one, Space to leap, Shift to dive.','Then call one in any open sea, and race the Dolphin Dash: ten rings, leap through the gold ones.']],
+  ['Nautilus',['Three giant nautiluses drift round Nautilus Reef in the deep south sea (/tp reef): E to ride one, Space to rise, Shift to dive all the way to the sea bed. You can breathe inside the shell.','Find the eight glowing pearls on the sea bed, and call a nautilus in any open sea (/nautilus).']],
   ['Simpler keys',['E use, C hook, Q the action menu, I inventory, M map. Everything else is in the Q menu, under its old letter (Q then T is your pet’s power).','Settings has “Classic keys” to bring back every old key (/keys classic). Phones have a ☰ button for the menu.']],
   ['Polish',['This page, and the What’s new card.','Particles setting (high, medium or low), and the render distance.','Badges for Spark 2.0, and The Deep & Beyond for a badge in every part of 2.0.']]
 ];
@@ -29439,7 +29445,7 @@ X2.tick.push(function(dt){
 });
 /* someone else on a dolphin: a dolphin under them */
 function peerDol(p){
-  const on=!!(p.tgt&&p.tgt.dl)&&!peerAway(p.tgt);
+  const on=p.tgt&&p.tgt.dl===1&&!peerAway(p.tgt);
   if(on&&!p.dolFx){p.dolFx=dolModel(true);dimLayer(p.dolFx);scene.add(p.dolFx);}
   if(p.dolFx){p.dolFx.visible=on;if(on){p.dolFx.position.set(p.cur.x,p.cur.y-0.42,p.cur.z);p.dolFx.rotation.set(0,p.cur.yaw+Math.PI/2,0);p.dolFx.userData.tail.rotation.y=Math.sin(Date.now()/150)*0.35;ridePose(p.av,true);}}
 }
@@ -29483,6 +29489,201 @@ if(window.__isle)window.__isle.dol={state:function(){const r=dol.ride;return{rid
   put:function(x,y,z,h){const r=dol.ride;if(!r)return false;r.x=x;r.z=z;if(y!==undefined&&y!==null){r.y=y;r.air=y>WATER_Y;r.vy=0;}if(h!==undefined)r.h=h;return true;},
   water:function(x,z){return dolWater(x,z);},forget:function(){dol.save={};dolSave();return true;}};
 /* ============ end of dolphins ============ */
+/* ============ (2.0) nautilus: the deep-sea shell mount, and the pearls ============
+   Three giant nautiluses drift round Nautilus Reef, in the deep south sea (/tp reef). Swim up to one and press E (or the
+   board button) to ride it. Unlike a dolphin it goes all the way down: W goes, A and D steer, Space rises and Shift
+   dives, right down to the sea bed, and you have a bubble of air inside the shell, so you can't drown. E lets go.
+   Once one has carried you, it's your friend: in any open sea the action menu's "Call a nautilus", or /nautilus, brings
+   one drifting up. Eight glowing pearls lie on the sea bed round the reef: touch one on a nautilus to pick it up.
+   Each player rides their own, so a room only needs to see it (position messages carry dl: 2 for a nautilus). */
+const NAU={cx:200,cz:420,N:3,MAX:11,KEY:'voxel-isle-nautilus',PEARLS:8};
+const nau={ride:null,pod:[],podObjs:null,obj:null,reef:null,pearlObjs:null,got:{},
+  save:(function(){try{const s=JSON.parse(localStorage.getItem('voxel-isle-nautilus')||'{}');return s&&typeof s==='object'?s:{};}catch(e){return{};}})()};
+function nauSave(){try{localStorage.setItem(NAU.KEY,JSON.stringify(nau.save));}catch(e){}}
+function nauHere(){return!dim.on||dim.kind==='sea';}
+/* the top of the sea bed in this column */
+function nauFloor(x,z){const xi=Math.floor(x),zi=Math.floor(z);let y=SEA;while(y>1&&get(xi,y,zi)===B.WATER)y--;return y+1;}
+/* is the shell (a little above and below its middle) in clear water here? */
+function nauOpen(x,y,z){const xi=Math.floor(x),zi=Math.floor(z);if(xi<1||zi<1||xi>=W-1||zi>=D-1)return false;
+  return get(xi,Math.floor(y-0.6),zi)===B.WATER&&get(xi,Math.floor(y),zi)===B.WATER&&get(xi,Math.floor(y+0.5),zi)===B.WATER;}
+/* ----- the model: a cream shell with orange stripes and a spiral, a soft pink body, big eyes, a wave of tentacles ----- */
+function nauModel(saddle){
+  const g=new THREE.Group(),L=function(c){return new THREE.MeshLambertMaterial({color:c});};
+  const cream=L(0xf3e3c4),orange=L(0xd9722e),body=L(0xe8a58a),hood=L(0xb85a45),white=L(0xffffff),blk=new THREE.MeshBasicMaterial({color:0x111111});
+  const box=function(w,h,d,m,x,y,z,par){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(par||g).add(o);return o;};
+  box(1.5,1.5,1.1,cream,-0.35,0.35,0);box(0.3,1.1,0.9,cream,-1.2,0.25,0);
+  for(const x of[-0.95,-0.55,-0.15])box(0.14,1.4,1.14,orange,x,0.35,0);
+  for(const s of[-1,1]){box(0.7,0.7,0.06,orange,-0.35,0.35,0.58*s);box(0.4,0.4,0.06,cream,-0.35,0.35,0.61*s);box(0.16,0.16,0.06,orange,-0.35,0.35,0.64*s);}
+  box(0.9,0.8,0.9,body,0.65,-0.1,0);box(0.7,0.28,0.95,hood,0.62,0.4,0);
+  for(const s of[-1,1]){box(0.08,0.24,0.24,white,1.12,0.05,0.3*s);box(0.06,0.12,0.12,blk,1.16,0.05,0.3*s);}
+  box(0.12,0.12,0.12,new THREE.MeshBasicMaterial({color:0xbffcff}),1.1,0.42,0);
+  const tent=[];
+  for(let k=0;k<7;k++){const t=new THREE.Group();t.position.set(1.05,-0.42,-0.4+k*0.133);g.add(t);box(0.7,0.1,0.1,body,0.35,0,0,t);t.rotation.z=-0.3;tent.push(t);}
+  g.userData.tent=tent;
+  if(saddle){const red=L(0xe0443a),gold=L(0xf2c14e);box(0.8,0.08,0.7,red,-0.3,1.12,0);box(0.82,0.06,0.06,gold,-0.3,1.16,0.34);box(0.82,0.06,0.06,gold,-0.3,1.16,-0.34);}
+  return g;
+}
+function nauSway(o,T,k,v){const t=o.userData.tent;for(let i=0;i<t.length;i++)t[i].rotation.y=Math.sin(T*(2+v*0.2)+i*0.7+k)*0.35;}
+function nauPodAt(k,T){
+  const a=T*0.12+k*2.09,r=10+3*Math.sin(T*0.2+k);
+  return{x:NAU.cx+0.5+Math.cos(a)*r,z:NAU.cz+0.5+Math.sin(a)*r,h:a+Math.PI/2,y:WATER_Y-2.6-1.2*Math.sin(T*0.25+k*1.7)};
+}
+/* ----- the reef: a bobbing buoy with a lamp, and the pearls on the sea bed ----- */
+function nauReef(){
+  if(nau.reef)return nau.reef;
+  const g=new THREE.Group(),red=new THREE.MeshLambertMaterial({color:0xe0443a}),wh=new THREE.MeshLambertMaterial({color:0xf4f4f4});
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.9,1.4,10),red);b.position.y=0.3;g.add(b);
+  const s=new THREE.Mesh(new THREE.CylinderGeometry(0.72,0.72,0.35,10),wh);s.position.y=0.5;g.add(s);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(0.12,2.2,0.12),wh);m.position.y=2;g.add(m);
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.4,0.4),new THREE.MeshBasicMaterial({color:0xbffcff}));lamp.position.y=3.2;g.add(lamp);
+  const lb=makeLabel('🐚 Nautilus Reef');lb.position.set(0,4.4,0);lb.scale.set(3.2,0.55,1);g.add(lb);
+  g.position.set(NAU.cx+0.5,WATER_Y,NAU.cz+0.5);scene.add(g);g.userData.b=b;nau.reef=g;return g;
+}
+function nauPearls(){
+  if(nau.pearls)return nau.pearls;
+  nau.pearls=[];
+  for(let k=0;k<NAU.PEARLS;k++){
+    const a=k/NAU.PEARLS*Math.PI*2+0.4,r=14+(k%2)*10,x=NAU.cx+0.5+Math.cos(a)*r,z=NAU.cz+0.5+Math.sin(a)*r;
+    nau.pearls.push({x:x,z:z,y:nauFloor(x,z)+0.7});
+  }
+  return nau.pearls;
+}
+function nauPearlObjs(){
+  if(nau.pearlObjs)return nau.pearlObjs;
+  nau.pearlObjs=nauPearls().map(function(p){
+    const o=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,0.5),new THREE.MeshBasicMaterial({color:0xfff0f6}));
+    o.position.set(p.x,p.y,p.z);o.rotation.set(0.6,0.6,0);scene.add(o);return o;});
+  return nau.pearlObjs;
+}
+/* ----- riding ----- */
+function nauNear(){
+  if(dim.on||!nau.pod.length)return-1;
+  let best=-1,bd=4.8;
+  nau.pod.forEach(function(q,k){const d=Math.hypot(P.x-q.x,P.y+0.9-q.y,P.z-q.z);if(d<bd){bd=d;best=k;}});
+  return best;
+}
+function nauMount(x,y,z,h,how){
+  if(!nauHere())return false;
+  moveEnter('nautilus');
+  const fl=nauFloor(x,z)+0.9;
+  nau.ride={x:x,z:z,h:h,v:0,y:Math.max(fl,Math.min(WATER_Y-0.7,y)),vy:0,t:0};
+  P.fly=false;P.vx=P.vy=P.vz=0;
+  if(!nau.obj){nau.obj=nauModel(true);dimLayer(nau.obj);scene.add(nau.obj);}
+  nau.obj.visible=true;
+  const first=!nau.save.friend;nau.save.friend=1;nau.save.rides=(nau.save.rides||0)+1;nauSave();
+  if(first)achieve('nautilus');
+  toast(how||(first?'🐚 The nautilus lets you climb on! W to swim, A and D to steer, Space to rise, Shift to dive, E to let go. You can breathe inside its shell. Now it’s your friend: call one in any open sea.':'🐚 Off you go! E to let go.'));
+  splash(x,WATER_Y,z,10,0.5);
+  return true;
+}
+function nauLeave(quiet){
+  const r=nau.ride;if(!r)return;
+  nau.ride=null;if(nau.obj)nau.obj.visible=false;
+  P.x=r.x+Math.sin(r.h)*1.4;P.z=r.z-Math.cos(r.h)*1.4;P.y=Math.max(nauFloor(P.x,P.z),r.y);P.vx=P.vy=P.vz=0;
+  if(!quiet)toast('🐚 The nautilus drifts off, trailing bubbles.');
+}
+function nauCanCall(){return!!nau.save.friend&&!nau.ride&&!dol.ride&&nauHere()&&dolWater(P.x,P.z)&&P.y<WATER_Y+1.6&&P.y>WATER_Y-9&&moveNow()==='walk';}
+function nauCall(){
+  if(nau.ride){toast('🐚 You’re already riding one.');return false;}
+  if(!nauHere()){toast('🐚 No nautiluses here: they live in the sea.');return false;}
+  if(!nau.save.friend){toast('🐚 Make friends first: ride one at Nautilus Reef, in the deep south sea (/tp reef).');return false;}
+  if(!nauCanCall()){toast('🐚 Get into open sea first: swim out from the shore.');return false;}
+  return nauMount(P.x,P.y-0.9,P.z,-P.yaw-Math.PI/2,'🐚 You tap the water, and a nautilus drifts up from the deep. Climb on!');
+}
+function nauDrive(dt){
+  const r=nau.ride;
+  if(!nauHere()){nauLeave(true);return;}
+  const thr=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)+mv.z;
+  const turn=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+mv.x;
+  const up=keys.has('Space')||touchJump,down=keys.has('ShiftLeft')||keys.has('ShiftRight')||touchDown;
+  const want=thr>0.1?NAU.MAX*Math.min(1,thr):(thr<-0.1?-2.5*Math.min(1,-thr):0);
+  r.v+=(want-r.v)*(1-Math.exp(-(thr>0.1?1.4:(thr<-0.1?2.2:0.9))*dt));
+  r.h+=Math.max(-1,Math.min(1,turn))*dt*(0.9+Math.min(0.9,Math.abs(r.v)/10))*(r.v<0?-1:1);
+  const c=Math.cos(r.h),sn=Math.sin(r.h),nx=r.x+c*r.v*dt,nz=r.z+sn*r.v*dt,f=r.v>=0?1.5:-1.5;
+  if(nauOpen(nx+c*f,r.y,nz+sn*f)&&nauOpen(nx,r.y,nz)){r.x=nx;r.z=nz;}else r.v=-r.v*0.2;
+  /* up and down: free, from the surface to the sea bed */
+  const vyw=(up?1:0)-(down?1:0);
+  r.vy+=(vyw*5.5-r.vy)*(1-Math.exp(-3*dt));
+  const lo=nauFloor(r.x,r.z)+0.9,hi=WATER_Y-0.7;
+  r.y=Math.max(lo,Math.min(hi,r.y+r.vy*dt));if(r.y<=lo&&r.vy<0||r.y>=hi&&r.vy>0)r.vy=0;
+  nau.depth=Math.max(nau.depth||0,hi-r.y);
+  if(r.y<=lo+0.2&&hi-lo>5)achieve('nautdeep');
+  P.yaw+=angDiff(P.yaw,figYaw(r.h))*Math.min(1,dt*2.4);
+  P.x=r.x-c*0.3;P.z=r.z-sn*0.3;P.y=r.y+1.15;P.vx=P.vy=P.vz=0;P.onGround=true;
+  mode=r.y<WATER_Y-2?'Diving on a nautilus':'Riding a nautilus';
+  nauPearlTick();
+}
+function nauPearlTick(){
+  const r=nau.ride;if(!r||dim.on)return;
+  if(Math.hypot(r.x-NAU.cx,r.z-NAU.cz)>60)return;
+  nauPearls().forEach(function(p,k){
+    if(nau.got[k])return;
+    if(Math.hypot(r.x-p.x,r.y-p.y,r.z-p.z)<2.8){
+      nau.got[k]=1;nau.save.pearls=(nau.save.pearls||0)+1;nauSave();
+      addCoins(2,'a pearl');rsTone(900+k*60,0.14,'triangle',0.05);
+      const n=Object.keys(nau.got).length;
+      toast('🫧 A pearl! '+n+'/'+NAU.PEARLS+' this dive.');
+      if(n>=NAU.PEARLS){achieve('nautpearls');showAnnounce('🫧 PEARL DIVER','You found all eight pearls round the reef!');}
+    }
+  });
+}
+/* ----- every frame: the herd, your nautilus, the pearls ----- */
+X2.tick.push(function(dt){
+  if(nau.ride&&dead)nauLeave(true);
+  const home=!dim.on,T=Date.now()/1000;
+  const near=home&&Math.hypot(cam.x-NAU.cx,cam.z-NAU.cz)<VIEW_R+40;
+  if(near&&!nau.podObjs){nau.podObjs=[];for(let k=0;k<NAU.N;k++){const o=nauModel(false);scene.add(o);nau.podObjs.push(o);}nauReef();nauPearlObjs();}
+  if(nau.podObjs){
+    nau.pod=[];
+    for(let k=0;k<NAU.N;k++){
+      const q=nauPodAt(k,T),o=nau.podObjs[k];nau.pod.push(q);
+      o.visible=near;if(!near)continue;
+      o.position.set(q.x,q.y,q.z);o.rotation.set(0,-q.h,Math.sin(T*0.5+k)*0.05);nauSway(o,T,k,1);
+    }
+    if(nau.reef){nau.reef.visible=near;nau.reef.position.y=WATER_Y+Math.sin(T*1.3)*0.12;}
+    nau.pearlObjs.forEach(function(o,k){o.visible=near&&!nau.got[k];o.position.y=nau.pearls[k].y+Math.sin(T*2+k)*0.15;o.rotation.y=T*1.5+k;});
+  }
+  const r=nau.ride;
+  if(r&&nau.obj){
+    nau.obj.position.set(r.x,r.y,r.z);nau.obj.rotation.set(0,-r.h,Math.max(-0.35,Math.min(0.35,r.vy*0.05)));
+    nauSway(nau.obj,T,0,Math.abs(r.v));
+  }
+});
+/* someone else on a nautilus (dl is 2) */
+function peerNau(p){
+  const on=!!(p.tgt&&p.tgt.dl===2)&&!peerAway(p.tgt);
+  if(on&&!p.nauFx){p.nauFx=nauModel(true);dimLayer(p.nauFx);scene.add(p.nauFx);}
+  if(p.nauFx){p.nauFx.visible=on;if(on){p.nauFx.position.set(p.cur.x,p.cur.y-1.15,p.cur.z);p.nauFx.rotation.set(0,p.cur.yaw+Math.PI/2,0);nauSway(p.nauFx,Date.now()/1000,0,3);ridePose(p.av,true);}}
+}
+MOVES.push({k:'nautilus',on:function(){return!!nau.ride;},drop:function(){nauLeave(true);}});
+X2.e.unshift(function(){if(!nau.ride)return false;nauLeave();return true;});
+X2.e.push(function(){
+  const k=nauNear();if(k<0)return false;
+  const q=nau.pod[k];return nauMount(q.x,q.y,q.z,q.h);
+});
+X2.hint.push(function(){
+  const r=nau.ride;
+  if(r)return{t:'🐚 <b>W</b> swim · <b>A</b>/<b>D</b> steer · <b>Space</b> rise · <b>Shift</b> dive · <b>E</b> let go',pri:true};
+  if(nauNear()>=0)return{t:'<b>E</b> 🐚 Ride the nautilus'};
+  return null;
+});
+QM_ITEMS.splice(QM_ITEMS.length-1,0,['Nautilus','🐚','Call a nautilus',function(){return nauCanCall();},function(){nauCall();}]);
+X2.cmd.nautilus=function(arg){
+  const a=String(arg||'').trim().toLowerCase();
+  if(a==='leave'||a==='off'){if(nau.ride)nauLeave();return true;}
+  if(a==='pearls'){sysChat('🫧 Pearls: '+Object.keys(nau.got).length+'/'+NAU.PEARLS+' this dive, '+(nau.save.pearls||0)+' in all. They lie on the sea bed round Nautilus Reef (/tp reef).');return true;}
+  if(a==='call'||a==='')return nau.ride?(sysChat('🐚 You’re riding a nautilus. Space rises, Shift dives, /nautilus leave to let go.'),true):(nau.save.friend?nauCall():(sysChat('🐚 Nautiluses drift round Nautilus Reef, in the deep south sea (/tp reef). Swim up to one and press E to ride it; after that you can call one in any open sea.'),true));
+  sysChat('🐚 /nautilus (call one), /nautilus pearls, /nautilus leave.');return true;
+};
+ACH.push(['nautilus','Shell rider','Ride a nautilus at Nautilus Reef.','Nautilus'],
+  ['nautdeep','Deep diver','Dive a nautilus all the way to the sea bed.','Nautilus'],
+  ['nautpearls','Pearl diver','Collect all eight pearls round Nautilus Reef in one dive.','Nautilus']);
+if(window.__isle)window.__isle.nau={state:function(){const r=nau.ride;return{ride:r?{x:r.x,y:r.y,z:r.z,h:r.h,v:r.v}:null,friend:!!nau.save.friend,pearls:Object.keys(nau.got).length,total:nau.save.pearls||0,depth:nau.depth||0};},
+  pod:function(){return nau.pod.slice();},reef:function(){return[NAU.cx,NAU.cz];},pearlList:function(){return nauPearls().map(function(p){return{x:p.x,y:p.y,z:p.z};});},
+  near:function(){return nauNear();},call:function(){return nauCall();},canCall:function(){return nauCanCall();},leave:function(){nauLeave();return!nau.ride;},
+  put:function(x,y,z,h){const r=nau.ride;if(!r)return false;r.x=x;r.z=z;if(y!==undefined&&y!==null)r.y=y;if(h!==undefined)r.h=h;return true;},
+  open:function(x,y,z){return nauOpen(x,y,z);},floor:function(x,z){return nauFloor(x,z);},forget:function(){nau.save={};nau.got={};nauSave();return true;}};
+/* ============ end of nautilus ============ */
 /* ============ (2.0) the Island Arcade ============
    Every game now lives in the arcade: a neon building on the island's west side, with a door you walk into (E), like
    the museum. Inside is a hall of cabinets, one per game: walk up, press E, read about it and press Play. The game
