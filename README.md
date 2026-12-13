@@ -169,6 +169,8 @@ A deep cave layer under the island. Ride the mine lift by the north-west woods d
 - Look with your head. **First trigger** (index) breaks and **second trigger** (grip) places, on either hand. **Left stick** walks (click it to sprint), **right stick** turns; push it forward to jump (twice to fly), click it for the next block. **B** is E (use), **A** is C (the grappling hook), **X** does whatever is next to you (a door, a cabinet, a chore), and **Y** opens the menu (actions, blocks, the arcade and its games, settings). `/vr help` lists everything, including hands and Vision Pro.
 - `/vr quality auto|perf|balanced|sharp` sets the picture. Auto uses Balanced on a Quest 3 or 3S.
 
+**Arm-swing jump:** hold the walk stick and swing both controllers up together, firmly, to jump.
+
 ## Dolphins
 
 - **Dolphin Cove** is out in the eastern sea (`/tp cove`). Swim up to one of the pod and press E (the board button on a phone) to ride it. W swims fast, A and D steer, Space leaps, Shift dives and E lets go.

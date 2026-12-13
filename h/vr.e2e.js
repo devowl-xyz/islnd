@@ -168,6 +168,27 @@ function fakeXR(supported) {
   await E(page, () => { window.__xrPad.right.ay = 0; });
   check('the right stick forward jumps', jmax > jy0 + 0.3, [jy0, jmax]);
   await wait(1200);
+  // the arm swing: hold the walk stick, both hands up together
+  const swing = async (dz, ms) => { await E(page, (a) => { const c = window.__xrCtl; const y0 = { l: c.left.y, r: c.right.y }; window.__swing0 = y0;
+      const t0 = performance.now(); const id = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / a[1]); c.left.y = y0.l + a[0] * u; c.right.y = y0.r + a[0] * u; if (u >= 1) { clearInterval(id); } }, 8); }, [dz, ms]); await wait(ms + 150);
+    await E(page, () => { window.__xrCtl.left.y = window.__swing0.l; window.__xrCtl.right.y = window.__swing0.r; }); await wait(300); };
+  const jumpPeak = async () => { let m = await E(page, () => window.__isle.player.y); const y0 = m; for (let k = 0; k < 8; k++) { await wait(100); m = Math.max(m, await E(page, () => window.__isle.player.y)); } return m - y0; };
+  await wait(1000);
+  await E(page, () => { window.__xrPad.left.ay = -1; });
+  // a real swing can be missed on a slow frame; allow three tries
+  let hop = 0; for (let tries = 0; tries < 3 && hop <= 0.3; tries++) { swing(0.4, 200); hop = await jumpPeak(); await wait(900); }
+  check('walking and swinging both hands up firmly makes you jump', hop > 0.3, hop + ' ' + JSON.stringify(await E(page, () => window.__isle.vr.swingDbg())));
+  await E(page, () => { window.__xrPad.left.ay = 0; }); await wait(1200);
+  swing(0.4, 200); const hop2 = await jumpPeak(); await wait(600);
+  check('…but only while the walk stick is held', hop2 < 0.15, hop2);
+  await E(page, () => { window.__xrPad.left.ay = -1; }); await wait(300);
+  // walking alone can climb a step, so compare with a walk where the hands don't move at all
+  swing(0, 600); const base = await jumpPeak(); await wait(600);
+  await E(page, () => { window.__xrPad.left.ay = 0; }); await wait(1200);
+  await E(page, () => { window.__xrPad.left.ay = -1; }); await wait(300);
+  swing(0.05, 600); const hop3 = await jumpPeak(); await wait(600);
+  await E(page, () => { window.__xrPad.left.ay = 0; }); await wait(1200);
+  check('a slow, gentle lift does nothing', hop3 - base < 0.15, hop3 + ' vs ' + base);
   // X: what's next to you. At the arcade door it goes in.
   await E(page, () => { const d = window.__isle.arc.door(), P = window.__isle.player; P.x = d.x; P.z = d.z; P.y = d.y; P.vx = P.vy = P.vz = 0; });
   await wait(500);

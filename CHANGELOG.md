@@ -1168,3 +1168,7 @@ heart off a 2-heart hit.
 
 **VR controls, reworked:** the first (index) trigger breaks and the second (grip) trigger places, on either hand, and the pointer follows the hand you used last. B is E (use), A is C (the grappling hook), X does whatever is next to you (it runs the same checks E uses for doors, cabinets, chores and the Gloomwatch bell, without aiming at a block), and Y opens the menu. Because A is now the hook, jumping moved to the right stick pushed forward (twice to fly, back to dive), a right-stick click picks the next block, and the left-stick click still sprints. Left-handed now just swaps the two sticks; the buttons stay where they are. The old left-trigger "pick block" is gone (the menu's Blocks page does it). `h/vr.e2e.js` checks each of these.
 
+### VR arm-swing jump
+- Hold the walk stick and swing **both hands up together**, firmly, and you jump. It needs both controllers rising faster than about 1.2 m/s (`VR_SWING`) within the same 150 ms, so a slow lift, one hand, or just walking about does nothing. Hand height is read inside the rig, so walking or snap-turning can't fake it. There is a 600 ms cooldown. It needs the walk stick held (so waving your hands while standing still is safe). Bare hands (hand tracking) don't swing-jump. The turn stick forward still jumps (twice to fly).
+- Decision: the 1.2 m/s threshold is a first guess without a real headset to hand; it's a single constant to tune.
+

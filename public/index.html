@@ -30347,7 +30347,7 @@ const VR_KEY='voxel-isle-vr';
 const VR={sup:false,on:false,inXr:false,sess:null,dev:'other',dolly:new THREE.Group(),yawOff:0,lastYaw:0,
   hm:new THREE.Matrix4(),head:new THREE.Vector3(),hq:new THREE.Quaternion(),hs:new THREE.Vector3(),hyaw:0,hpitch:0,
   src:[null,null],ctl:[null,null],grip:[null,null],hand:[null,null],laser:[null,null],
-  pb:{l:{},r:{},t:{}},snapLock:false,lastJump:0,use:-1,hov:null,held:{brk:false,plc:false,walk:false},
+  pb:{l:{},r:{},t:{}},snapLock:false,lastJump:0,use:-1,swing:[{y:0,v:0,t:0},{y:0,v:0,t:0}],jumpUntil:0,swingCool:0,hov:null,held:{brk:false,plc:false,walk:false},
   set:{quality:'auto',turn:'snap30',lefty:false,pinch:'break',walk:false},
   menu:{open:false,page:'actions',pg:0,sub:null,dirty:true,yaw:0,voteWas:false},P:{},saved:null,hudKey:'',msgKey:'',msgYaw:0,frames:0,msgT:0,icons:new Map(),simYaw:null};
 try{Object.assign(VR.set,JSON.parse(localStorage.getItem(VR_KEY)||'{}'));}catch(e){}
@@ -30542,12 +30542,29 @@ function vrInput(dt){
   /* the turn stick forward jumps (and flies up); twice flies; back dives. Click it for the next block; click the walk stick to sprint */
   const fly=!!P.fly,up=T.ay<-0.6;
   if(vrEdge('t','up',up)){const n=performance.now();if(n-VR.lastJump<300&&!onTramp(P.x,P.z))toggleFly();VR.lastJump=n;}
-  touchJump=up;
+  /* the arm swing: holding the walk stick, bring both hands up together, firmly (about 1.2 m/s or more), and you jump */
+  const now=performance.now();
+  if(vrSwing(dt)&&Math.hypot(M.ax,M.ay)>0.3&&now>VR.swingCool){VR.jumpUntil=now+180;VR.swingCool=now+600;}
+  touchJump=up||now<VR.jumpUntil;
   touchDown=(M.stick&&!fly)||(fly&&T.ay>0.6);
   if(vrEdge('t','stick',T.stick))selectSlot(sel+1);
   if(vrEdge('r','b5',pads.r.b5))qmPress('KeyE');
   if(vrEdge('r','b4',pads.r.b4))qmPress('KeyC');
   if(vrEdge('l','b4',pads.l.b4))vrNear();
+}
+/* both controllers rising together: their height is taken in the rig's own space, so walking about doesn't count.
+   A hand's speed is kept for a moment (a swing is quick), and both hands must have been that fast within the last 0.15 s */
+const VR_SWING=1.2;
+function vrSwing(dt){
+  if(dt<=0)return false;const now=performance.now();let n=0;
+  for(let i=0;i<2;i++){
+    const c=VR.ctl[i],w=VR.swing[i];
+    if(!c||!VR.src[i]||!c.visible||VR.src[i].hand){w.v=0;w.t=0;w.y=c?c.position.y:0;continue;}
+    const v=(c.position.y-w.y)/dt;w.y=c.position.y;
+    if(v>VR_SWING){w.t=now;w.v=v;}
+    if(w.t&&now-w.t<150)n++;
+  }
+  return n===2;
 }
 /* X: whatever is next to you (a door, a cabinet, a chore, the bell...), through the same chain E uses for those */
 function vrNear(){
@@ -30877,7 +30894,7 @@ function vrTest(){return{on:VR.on,sup:VR.sup,dev:VR.dev,quality:vrQKey(),frames:
 X2.cmd.vr=function(arg){
   const a=String(arg||'').trim().toLowerCase();
   if(a==='off'||a==='exit'){if(VR.on){VR.sess.end();return true;}sysChat('🥽 VR isn’t on.');return false;}
-  if(a==='help'||a==='controls'){sysChat('🥽 VR controls. First trigger (index) breaks, second trigger (grip) places, on either hand. Left stick walks, click it to sprint. Right stick turns; push it forward to jump (twice to fly), back to dive, click it for the next block. B: use (E). A: the grappling hook (C). X: whatever is next to you (a door, a cabinet, a chore). Y: the menu (actions, blocks, arcade, settings). With hands: pinch with your right hand to break, squeeze to place; pinch with your left for the menu, squeeze it to walk. Vision Pro: pinch does what Settings says; use Walk forward.');return true;}
+  if(a==='help'||a==='controls'){sysChat('🥽 VR controls. First trigger (index) breaks, second trigger (grip) places, on either hand. Left stick walks, click it to sprint. Right stick turns; push it forward to jump (twice to fly), back to dive, click it for the next block. Or hold the walk stick and swing both hands up together, firmly, to jump. B: use (E). A: the grappling hook (C). X: whatever is next to you (a door, a cabinet, a chore). Y: the menu (actions, blocks, arcade, settings). With hands: pinch with your right hand to break, squeeze to place; pinch with your left for the menu, squeeze it to walk. Vision Pro: pinch does what Settings says; use Walk forward.');return true;}
   if(a==='info'||a==='status'){sysChat('🥽 VR: '+(VR.sup?'your browser can do VR':'not available here (it needs a headset, a WebXR browser such as the Quest Browser, and the page opened by itself, not inside another page)')+'. Headset: '+VR_DEV[vrDevice()]+'. Picture: '+VR_Q[(function(){const o=VR.dev;VR.dev=vrDevice();const k=vrQKey();VR.dev=o;return k;})()].n+'.');return true;}
   if(a.indexOf('quality')===0){const q=a.split(/\s+/)[1];if(q==='auto'||VR_Q[q]){VR.set.quality=q;vrSaveSet();vrApplyQuality();sysChat('🥽 VR picture: '+(q==='auto'?'Auto':VR_Q[q].n)+'.');return true;}sysChat('🥽 /vr quality auto | perf | balanced | sharp');return false;}
   if(VR.on){sysChat('🥽 VR is on. Y (left controller) opens the menu. /vr off leaves VR.');return true;}
@@ -30888,7 +30905,7 @@ ACH.push(['vrplay','Head in the game','Play ISLND in a VR headset.','The Arcade'
 if(window.__isle)window.__isle.vr={state:vrTest,enter:function(){return vrEnter();},end:function(){if(VR.sess)VR.sess.end();},menu:function(p){vrMenuOpen(p);VR.menu.dirty=true;return true;},closeMenu:vrMenuClose,
   press:function(label){vrDrawMenu();const b=VR.P.menu.hits.filter(function(h){return h.label===label&&!h.off;})[0];if(!b)return false;b.fn();VR.menu.dirty=true;return true;},labels:function(){vrDrawMenu();return VR.P.menu.hits.map(function(h){return h.label+(h.off?' (off)':'');});},
   device:vrDevice,q:vrQKey,
-  simYaw:function(y){VR.simYaw=y;},panels:function(){return{hud:VR.P.hud.m.visible,msg:VR.P.msg.m.visible,menu:VR.P.menu.m.visible,mb:VR.P.mb.m.visible};},
+  simYaw:function(y){VR.simYaw=y;},swingDbg:function(){return{sw:VR.swing,jt:VR.jumpUntil,cool:VR.swingCool,now:performance.now(),vis:VR.ctl.map(function(c){return c&&c.visible;}),hand:VR.src.map(function(s){return s&&!!s.hand;})};},panels:function(){return{hud:VR.P.hud.m.visible,msg:VR.P.msg.m.visible,menu:VR.P.menu.m.visible,mb:VR.P.mb.m.visible};},
   aimRay:function(){const i=vrIdx('r');const r=i>=0&&vrRay(i);return r?{o:[r.o.x,r.o.y,r.o.z],d:[r.d.x,r.d.y,r.d.z]}:null;},
   rayTest:function(label){vrDrawMenu();const p=VR.P.menu,b=p.hits.filter(function(h){return h.label===label;})[0];if(!b)return null;
     const lx=((b.x+b.w/2)/p.pw-0.5)*p.w,ly=(0.5-(b.y+b.h/2)/p.ph)*p.h;p.m.updateWorldMatrix(true,false);
