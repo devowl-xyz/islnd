@@ -3762,6 +3762,7 @@ scene.fog=new THREE.Fog(HORIZON,55,170);
 const camera=new THREE.PerspectiveCamera(72,1,0.05,900);
 camera.rotation.order='YXZ';
 function resize(){
+  if(vrActive)return;
   const w=app.clientWidth||window.innerWidth||800,h=app.clientHeight||window.innerHeight||600;
   if(renderer){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(w,h,false);}
   camera.aspect=w/h;camera.updateProjectionMatrix();
@@ -4829,6 +4830,7 @@ function placeCamera(dt){
 }
 function aim(){
   placeCamera(0);
+  if(vrActive)vrAim();
   /* cast from the camera through the crosshair, but only accept blocks within reach of the player */
   const along=Math.hypot(cam.x-P.x,cam.y-eyeY(),cam.z-P.z);
   const hit=raycast(cam.x,cam.y,cam.z,cam.fx,cam.fy,cam.fz,REACH+along+1,HOTBAR[sel]===B.WATER||HOTBAR[sel]===B.LAVA||HOTBAR[sel]===B.SPONGE);
@@ -5433,7 +5435,7 @@ document.addEventListener('pointerlockchange',function(){
   if(locked){everLocked=true;qm.freed=false;setPlaying(true);}
   /* the action menu let go of the mouse: that isn't a pause, even if the menu has shut again before this arrives */
   else if(qm.freed){qm.freed=false;}
-  else if(everLocked&&!pickerOpen&&!chatOpen&&!photo&&!shop.open&&!butler.menu&&!dead&&!gear.open&&!fr.open&&!car.menu&&!skybPanOn()&&!qm.open&&!musFx.open&&!ARC.open&&!gw.meetOpen){setPlaying(false);}
+  else if(everLocked&&!vrActive&&!pickerOpen&&!chatOpen&&!photo&&!shop.open&&!butler.menu&&!dead&&!gear.open&&!fr.open&&!car.menu&&!skybPanOn()&&!qm.open&&!musFx.open&&!ARC.open&&!gw.meetOpen){setPlaying(false);}
 });
 let resetArmed=0;
 const resetBtn=$('reset');
@@ -9742,6 +9744,7 @@ const COMMANDS=[
   ['keys','[simple | classic]','the keys: simple (E use, C hook, Q the action menu, I inventory, M map) or classic (every old one-letter key, Tab for the menu)'],
   ['actions','','open the action menu (Q): everything that isn’t E, C, I or M'],
   ['gloom','[start | stop | dark | stats]','Gloomwatch, the hidden-traitor mystery at Lampwick Manor (3 to 10 players, in the arcade): do chores, find the Gloom, vote'],
+  ['vr','[off | help | info | quality auto|perf|balanced|sharp]','play in a VR headset (made for the Meta Quest 3 and 3S, and works with other WebXR headsets): /vr goes in, /vr off comes out'],
   ['arcade','[go | in | leave]','the Island Arcade: every game is in there, one cabinet each (Bedwars, PvP, tag, races, capture the flag and Gloomwatch)'],
   ['dolphin','[call | race | times | leave]','ride a dolphin: E by one at Dolphin Cove (/tp cove), then call one in any open sea; race the Dolphin Dash'],
   ['museum','[go | leave | donate | book]','the Island Museum: where it is and how full each hall is; go in (creative), come out, give Quill everything you can, or read the Fish Book'],
@@ -9803,7 +9806,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /arcade, /gloom, /keys, /actions, /fireworkblock, /dolphin, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /arcade, /gloom, /vr, /keys, /actions, /fireworkblock, /dolphin, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -11440,12 +11443,14 @@ let cullT=1;
 const colAir=new THREE.Color(HORIZON),colWet=new THREE.Color(0x1e5a8c);
 /* every frame is timed for the debug screen: how long between frames, and how long our own work took */
 function frame(now){
+  if(vrActive&&!VR.inXr)return;
   const w0=performance.now();
   try{frameBody(now);}finally{dbgFrame(now,performance.now()-w0);}
 }
 function frameBody(now){
-  requestAnimationFrame(frame);
+  if(!vrActive)requestAnimationFrame(frame);
   const rawDt=Math.min(0.5,Math.max(0,(now-last)/1000)),dt=Math.min(0.05,rawDt);last=now;clock+=dt;
+  if(vrActive)vrInput(dt);
   if(!ready){
     /* nobody is playing while the island loads, so spend most of each frame building it */
     processDirty(45);
@@ -11517,7 +11522,9 @@ function frameBody(now){
     coordsEl.innerHTML='<b>X</b>'+Math.floor(P.x)+'<b>Y</b>'+Math.floor(P.y)+'<b>Z</b>'+Math.floor(P.z)+'<em>'+mode+'</em>';
   }
   if(dim.on)glimSky();
+  if(vrActive)vrBeforeRender(dt);
   if(renderer){lodHide();try{renderer.render(scene,camera);}finally{lodShow();}}
+  if(vrActive)vrAfterRender();
 }
 
 /* ---------- far detail: what can't be seen isn't drawn ----------
@@ -27570,6 +27577,7 @@ const WN_LOG=[
   ['A bigger ocean',['The sea is twice the size, out to the east and south.','The army base has moved out into it, at (420, 420). Old saves move with it.']],
   ['The fireworks block',['A Spark part that sends up a rocket when it’s powered: burst, ring, willow, heart or star, in your colours.','Wire them through delays and counters to program your own show (/fireworkblock).']],
   ['The Island Arcade',['Every game now lives in the Island Arcade on the west side: E at its door, then E at a cabinet.','The old commands still work, and there’s a new game: Gloomwatch, a hidden-traitor mystery for 3 to 10 players (or practise with bots).']],
+  ['VR mode',['Play in a headset: Enter VR on the start screen, or /vr. Made for the Meta Quest 3 and 3S, and it works with other WebXR headsets too.','Left stick walks, right stick turns, right trigger breaks, right grip places, Y opens the menu with every action, block and game.']],
   ['Dolphins',['A pod plays at Dolphin Cove in the new sea (/tp cove): E to ride one, Space to leap, Shift to dive.','Then call one in any open sea, and race the Dolphin Dash: ten rings, leap through the gold ones.']],
   ['Simpler keys',['E use, C hook, Q the action menu, I inventory, M map. Everything else is in the Q menu, under its old letter (Q then T is your pet’s power).','Settings has “Classic keys” to bring back every old key (/keys classic). Phones have a ☰ button for the menu.']],
   ['Polish',['This page, and the What’s new card.','Particles setting (high, medium or low), and the render distance.','Badges for Spark 2.0, and The Deep & Beyond for a badge in every part of 2.0.']]
@@ -30326,6 +30334,571 @@ if(window.__isle)window.__isle.gw={state:function(){return{phase:gw.phase,practi
   nearStation:function(){const s=gwStationNear();return s?s.id:null;},manor:function(){return{x:GW.cx,z:GW.cz,y:GW.FY};},look:function(){return gwLook();},
   bodyNear:function(){const b=gwBodyNear();return b?b.id:null;},canDark:function(){return gwCanDark();}};
 /* ============ end of Gloomwatch ============ */
+/* ============ (2.0) VR mode ============
+   WebXR (immersive-vr) for the Meta Quest 3 and 3S (the Quest Browser), and anything else that speaks WebXR:
+   Quest 2 and Pro, Pico, SteamVR headsets in Chrome or Edge, and Apple Vision Pro (Safari).
+   How it works: you look with your head, so the game's own yaw and pitch just follow the headset (turning the body is a
+   snap or smooth turn on the right stick). The headset is carried by a "dolly" that sits where the player's eyes are.
+   The right controller is the pointer: it aims at blocks (the game's own aim, break, place, hotbar). Everything the
+   screen shows in HTML is drawn again here on little canvas panels: a wrist panel (hotbar, hearts, coins), a message
+   panel (toasts, hints, chat), and one menu (actions, blocks, the arcade, Gloomwatch voting, settings). */
+var vrActive=false;
+const VR_KEY='voxel-isle-vr';
+const VR={sup:false,on:false,inXr:false,sess:null,dev:'other',dolly:new THREE.Group(),yawOff:0,lastYaw:0,
+  hm:new THREE.Matrix4(),head:new THREE.Vector3(),hq:new THREE.Quaternion(),hs:new THREE.Vector3(),hyaw:0,hpitch:0,
+  src:[null,null],ctl:[null,null],grip:[null,null],hand:[null,null],laser:[null,null],
+  pb:{l:{},r:{}},snapLock:false,lastJump:0,hov:null,hovT:0,held:{brk:false,plc:false,walk:false},
+  set:{quality:'auto',turn:'snap30',lefty:false,pinch:'break',walk:false},
+  menu:{open:false,page:'actions',pg:0,sub:null,dirty:true,yaw:0,voteWas:false},P:{},saved:null,hudKey:'',msgKey:'',msgYaw:0,frames:0,msgT:0,icons:new Map(),simYaw:null};
+try{Object.assign(VR.set,JSON.parse(localStorage.getItem(VR_KEY)||'{}'));}catch(e){}
+function vrSaveSet(){try{localStorage.setItem(VR_KEY,JSON.stringify(VR.set));}catch(e){}}
+const VR_DEV={quest3s:'Meta Quest 3S',quest3:'Meta Quest 3',questpro:'Meta Quest Pro',quest:'Meta Quest',pico:'Pico',visionpro:'Apple Vision Pro',other:'your headset'};
+function vrDevice(){
+  const ua=(typeof navigator!=='undefined'&&navigator.userAgent)||'';
+  if(/Quest 3S/i.test(ua))return'quest3s';if(/Quest 3/i.test(ua))return'quest3';if(/Quest Pro/i.test(ua))return'questpro';
+  if(/OculusBrowser|Quest/i.test(ua))return'quest';if(/Pico/i.test(ua))return'pico';if(/visionOS|Vision/i.test(ua))return'visionpro';
+  return'other';
+}
+/* how hard the headset's graphics are worked: scale of the picture, how much of the edge is blurred (foveation), and how far you see.
+   The Quest 3 and 3S get the middle setting; older and weaker headsets the light one; a PC headset the full one */
+const VR_Q={perf:{n:'Performance',scale:0.7,fov:1,view:90,fog:[30,95]},balanced:{n:'Balanced',scale:0.85,fov:0.8,view:130,fog:[45,130]},sharp:{n:'Sharp',scale:1,fov:0.4,view:196,fog:[55,170]}};
+function vrQKey(){
+  let q=VR.set.quality;
+  if(!VR_Q[q]){const d=VR.dev;q=(d==='quest3'||d==='quest3s'||d==='questpro')?'balanced':(d==='quest'||d==='pico')?'perf':'sharp';}
+  return q;
+}
+function vrQuality(){return VR_Q[vrQKey()];}
+/* does this browser do VR? (it needs a secure page, and a headset, and the page can't be in a frame without permission) */
+(function(){try{
+  if(navigator.xr&&navigator.xr.isSessionSupported){
+    navigator.xr.isSessionSupported('immersive-vr').then(function(ok){VR.sup=!!ok;vrButtons();},function(){});
+  }
+}catch(e){}})();
+function vrButtons(){
+  let b=$('vrBtn');
+  if(!b){
+    b=document.createElement('button');b.type='button';b.id='vrBtn';b.className='ghost wide';b.textContent='🥽 Enter VR';
+    b.title='Play in a VR headset (Meta Quest 3, 3S and others)';
+    b.addEventListener('click',function(){if(!ready){toast('🥽 Wait for the island to finish raising.');return;}vrEnter();});
+    if(playBtn&&playBtn.parentNode)playBtn.parentNode.insertBefore(b,playBtn.nextSibling);
+  }
+  b.hidden=!VR.sup;
+}
+/* ----- the rig ----- */
+let vrBuilt=false;
+function vrLayers(o){o.traverse(function(c){c.layers.mask=3;});}
+function vrPanel(w,h,pw,ph,depth){
+  const cv=document.createElement('canvas');cv.width=pw;cv.height=ph;
+  const tex=new THREE.CanvasTexture(cv);tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
+  const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthTest:!!depth,depthWrite:false,fog:false,side:THREE.DoubleSide});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.renderOrder=1000;m.frustumCulled=false;m.layers.mask=3;
+  return{m:m,cv:cv,x:cv.getContext('2d'),tex:tex,w:w,h:h,pw:pw,ph:ph,hits:[]};
+}
+function vrBuild(){
+  if(vrBuilt)return;vrBuilt=true;
+  const d=VR.dolly;d.name='vrDolly';
+  for(let i=0;i<2;i++){
+    const c=renderer.xr.getController(i),g=renderer.xr.getControllerGrip(i),hd=renderer.xr.getHand?renderer.xr.getHand(i):null;
+    c.addEventListener('connected',function(e){VR.src[i]=e.data||null;vrSrcChanged();});
+    c.addEventListener('disconnected',function(){VR.src[i]=null;vrSrcChanged();});
+    ['select','squeeze'].forEach(function(t){
+      c.addEventListener(t+'start',function(){vrSel(i,t,true);});
+      c.addEventListener(t+'end',function(){vrSel(i,t,false);});
+    });
+    /* the controller itself: a little box in the hand, and a pointer line */
+    const body=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.035,0.13),new THREE.MeshBasicMaterial({color:0x2a2f3a}));
+    body.position.set(0,0,0.04);const tip=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.012,0.03),new THREE.MeshBasicMaterial({color:0xffd45e}));tip.position.set(0,0.022,-0.01);
+    g.add(body);g.add(tip);
+    const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,0,0,-1],3));
+    const ln=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.8}));ln.scale.z=6;ln.frustumCulled=false;
+    c.add(ln);VR.laser[i]=ln;
+    d.add(c);d.add(g);if(hd)d.add(hd);
+    VR.ctl[i]=c;VR.grip[i]=g;VR.hand[i]=hd;
+  }
+  /* the three panels */
+  VR.P.hud=vrPanel(0.3,0.15,600,300,true);
+  VR.P.msg=vrPanel(1.2,0.3,960,240,false);
+  VR.P.menu=vrPanel(1.7,1.0,1360,800,true);
+  VR.P.mb=vrPanel(0.2,0.08,200,80,false);
+  VR.P.hud.m.rotation.x=-1.0;VR.P.hud.m.position.set(0,0.06,0.05);
+  [VR.P.hud,VR.P.msg,VR.P.menu,VR.P.mb].forEach(function(p){d.add(p.m);});
+  VR.P.menu.m.visible=false;VR.P.msg.m.visible=false;
+  vrLayers(d);
+}
+function vrSrcChanged(){
+  VR.src.forEach(function(s,i){if(VR.laser[i])VR.laser[i].visible=!!s&&s.targetRayMode!=='gaze'&&s.targetRayMode!=='screen';
+    if(VR.grip[i]){VR.grip[i].children.forEach(function(c){c.visible=!!s&&!s.hand;});}});
+  /* the wrist panel rides on the left (movement) hand if there is a tracked one, otherwise it floats low in front of you */
+  vrAttachHud();
+}
+function vrHandOf(i){const s=VR.src[i];if(!s)return i===0?'l':'r';return s.handedness==='left'?'l':'r';}
+function vrIdx(h){for(let i=0;i<2;i++)if(VR.src[i]&&vrHandOf(i)===h)return i;return -1;}
+function vrMoveHand(){return VR.set.lefty?'r':'l';}
+function vrActHand(){return VR.set.lefty?'l':'r';}
+function vrAttachHud(){
+  const p=VR.P.hud;if(!p)return;const gi=vrIdx(vrMoveHand());
+  const g=gi>=0&&!VR.src[gi].hand&&VR.src[gi].targetRayMode==='tracked-pointer'?VR.grip[gi]:null;
+  VR.hudOnHand=!!g;
+  if(g){if(p.m.parent!==g)g.add(p.m);p.m.rotation.x=-1.0;p.m.rotation.y=0;p.m.position.set(0,0.07,0.07);}
+  else if(p.m.parent!==VR.dolly)VR.dolly.add(p.m);
+  vrLayers(p.m);
+}
+/* ----- going in and out ----- */
+function vrEnter(){
+  if(VR.on)return true;
+  if(!VR.sup){toast('🥽 VR isn’t available here. It needs a headset and a browser with WebXR (like the Quest Browser), on a page opened by itself.');return false;}
+  if(!ready){toast('🥽 Wait for the island to finish raising.');return false;}
+  VR.dev=vrDevice();const q=vrQuality();
+  try{
+    renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local-floor');renderer.xr.setFramebufferScaleFactor(q.scale);
+  }catch(e){toast('🥽 Couldn’t set VR up.');return false;}
+  navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor','hand-tracking']}).then(vrBegin).catch(function(e){
+    toast('🥽 VR didn’t start: '+((e&&e.message)||e));
+  });
+  return true;
+}
+function vrBegin(sess){
+  vrBuild();
+  VR.sess=sess;VR.on=true;vrActive=true;VR.snapLock=false;VR.frames=0;
+  VR.saved={view:VIEW_R,fa:[FOG_AIR[0],FOG_AIR[1]],tp:thirdPerson};
+  const q=vrQuality();VIEW_R=q.view;FOG_AIR[0]=q.fog[0];FOG_AIR[1]=q.fog[1];
+  if(!underNow){scene.fog.near=q.fog[0];scene.fog.far=q.fog[1];}
+  thirdPerson=false;camDist=0;
+  VR.yawOff=P.yaw;VR.lastYaw=P.yaw;
+  if(!VR.dolly.parent)scene.add(VR.dolly);
+  sess.addEventListener('end',vrEnd);
+  const done=function(){try{sess.renderState.baseLayer.fixedFoveation=q.fov;}catch(e){}};
+  const pr=renderer.xr.setSession(sess);if(pr&&pr.then)pr.then(done,function(){});else done();
+  renderer.setAnimationLoop(vrLoop);
+  started=true;if(!playing)setPlaying(true);
+  VR.menu.open=false;VR.menu.dirty=true;
+  try{achieve('vrplay');}catch(e){}
+  toast('🥽 VR on: look with your head. Y (left) opens the menu. /vr help lists the controls.',5000);
+}
+function vrEnd(){
+  if(!VR.on)return;
+  VR.on=false;vrActive=false;
+  try{renderer.setAnimationLoop(null);}catch(e){}
+  camera.parent=null;
+  if(VR.dolly.parent)VR.dolly.parent.remove(VR.dolly);
+  if(VR.saved){VIEW_R=VR.saved.view;FOG_AIR[0]=VR.saved.fa[0];FOG_AIR[1]=VR.saved.fa[1];if(!underNow){scene.fog.near=FOG_AIR[0];scene.fog.far=FOG_AIR[1];}thirdPerson=VR.saved.tp;camDist=thirdPerson?CAM_DIST:0;}
+  mv.x=mv.z=0;touchJump=touchDown=false;stopHold();VR.held.brk=VR.held.plc=VR.held.walk=false;
+  VR.src=[null,null];VR.sess=null;VR.menu.open=false;
+  try{resize();}catch(e){}
+  requestAnimationFrame(frame);
+  if(playing)setPlaying(false);
+  toast('🥽 Back to the screen.');
+}
+/* the headset's own animation loop: take the head's pose, then run the same frame as ever */
+function vrLoop(t){
+  VR.inXr=true;
+  try{
+    try{const a=renderer.xr.getCamera(camera);VR.hm.copy(a.matrix);}catch(e){}
+    VR.hm.decompose(VR.head,VR.hq,VR.hs);
+    const e=new THREE.Euler().setFromQuaternion(VR.hq,'YXZ');VR.hyaw=e.y;VR.hpitch=e.x;
+    if(VR.simYaw!==null){VR.hyaw=VR.simYaw;}
+    VR.frames++;
+    frame(t);
+  }finally{VR.inXr=false;}
+}
+/* ----- what the controllers say, once a frame ----- */
+function vrPad(i){
+  const s=VR.src[i],o={on:false,ax:0,ay:0,stick:false,b4:false,b5:false,hand:false};
+  if(!s)return o;o.on=true;o.hand=!!s.hand;
+  const gp=s.gamepad;if(!gp)return o;
+  const a=gp.axes||[],b=gp.buttons||[];
+  let ax=a[2]||0,ay=a[3]||0;if(Math.abs(ax)+Math.abs(ay)<0.05){ax=a[0]||0;ay=a[1]||0;}
+  if(Math.abs(ax)<0.15)ax=0;if(Math.abs(ay)<0.15)ay=0;
+  o.ax=ax;o.ay=ay;o.stick=!!(b[3]&&b[3].pressed);o.b4=!!(b[4]&&b[4].pressed);o.b5=!!(b[5]&&b[5].pressed);
+  return o;
+}
+function vrEdge(h,k,v){const was=VR.pb[h][k];VR.pb[h][k]=v;return v&&!was;}
+function vrInput(dt){
+  thirdPerson=false;camDist=0;
+  /* the body's turn: the head's own yaw is added on top, and turns the game makes itself (a bike's steering, a respawn) are kept */
+  const dy=P.yaw-VR.lastYaw;if(Math.abs(dy)>1e-4)VR.yawOff+=dy;
+  P.yaw=VR.yawOff+VR.hyaw;P.pitch=Math.max(-1.55,Math.min(1.55,VR.hpitch));VR.lastYaw=P.yaw;
+  const mh=vrMoveHand(),ah=vrActHand();
+  const pads={l:vrPad(vrIdx('l')>=0?vrIdx('l'):-1),r:vrPad(vrIdx('r')>=0?vrIdx('r'):-1)};
+  /* a headset with one unnamed controller counts as the action hand */
+  if(!pads.l.on&&!pads.r.on){const o=vrPad(VR.src[0]?0:1);pads[ah]=o;}
+  const M=pads[mh],A=pads[ah];
+  const menuOpen=VR.menu.open;
+  /* the menu button (Y, or X on the other hand layout) works whatever else is going on */
+  if(vrEdge(mh,'b5',M.b5))vrMenuToggle();
+  if(dead){mv.x=mv.z=0;touchJump=touchDown=false;if(vrEdge(ah,'b4',A.b4))deathRespawn();return;}
+  if(!playing){mv.x=mv.z=0;touchJump=touchDown=false;if(vrEdge(ah,'b4',A.b4))setPlaying(true);return;}
+  if(menuOpen){mv.x=mv.z=0;touchJump=touchDown=false;
+    /* the right stick pages the menu */
+    if(Math.abs(A.ax)>0.7&&!VR.snapLock){VR.snapLock=true;vrMenuPage(A.ax>0?1:-1);}else if(Math.abs(A.ax)<0.3)VR.snapLock=false;
+    return;}
+  /* walking: the move hand's stick, relative to where you look */
+  mv.x=M.ax;mv.z=-M.ay;
+  if(VR.set.walk||VR.held.walk)mv.z=Math.max(mv.z,1);
+  /* turning */
+  if(VR.set.turn==='smooth'){if(Math.abs(A.ax)>0)VR.yawOff-=A.ax*2.0*dt;}
+  else{
+    const step=(VR.set.turn==='snap45'?45:30)*Math.PI/180;
+    if(Math.abs(A.ax)>0.7&&!VR.snapLock){VR.snapLock=true;VR.yawOff-=Math.sign(A.ax)*step;}
+    else if(Math.abs(A.ax)<0.3)VR.snapLock=false;
+  }
+  /* jumping and flying */
+  const fly=!!P.fly;
+  const jump=A.b4||(fly&&A.ay<-0.5);
+  if(vrEdge(ah,'b4',A.b4)){const n=performance.now();if(n-VR.lastJump<300&&!onTramp(P.x,P.z))toggleFly();VR.lastJump=n;}
+  touchJump=jump;
+  touchDown=(M.stick&&!fly)||(fly&&A.ay>0.5);
+  if(vrEdge(ah,'stick',A.stick))qmPress('KeyF');
+  if(vrEdge(ah,'b5',A.b5))selectSlot(sel+1);
+  if(vrEdge(mh,'b4',M.b4))selectSlot(sel-1);
+}
+/* trigger and grip (and a pinch, for hands and Vision Pro) arrive as events */
+function vrSel(i,type,down){
+  if(!VR.on)return;
+  const s=VR.src[i],h=vrHandOf(i);
+  if(down&&type==='select'&&vrUiClick(i))return;
+  if(VR.menu.open){return;}
+  if(down&&!playing){setPlaying(true);return;}
+  if(down&&dead){deathRespawn();return;}
+  if(!playing||dead)return;
+  const act=h===vrActHand();
+  if(s&&s.hand&&!act){
+    /* a bare left hand: pinch for the menu, squeeze to walk */
+    if(down&&type==='select')vrMenuToggle();
+    if(type==='squeeze')VR.held.walk=down;
+    return;
+  }
+  if(s&&s.targetRayMode!=='tracked-pointer'){
+    /* gaze and pinch (Vision Pro): a tap does what the Pinch setting says */
+    const btn=VR.set.pinch==='place'?2:0;
+    if(down)startHold(btn);else stopHold();
+    return;
+  }
+  if(act){
+    if(type==='select'){if(down)startHold(0);else stopHold();}
+    else{if(down)startHold(2);else stopHold();}
+  }else{
+    if(down){if(type==='select')act(1);else qmPress('KeyE');}
+  }
+}
+/* ----- the pointer ----- */
+const _vm=new THREE.Matrix4(),_vo=new THREE.Vector3(),_vd=new THREE.Vector3();
+function vrRay(i){
+  const c=VR.ctl[i];if(!c||!VR.src[i]||!c.visible)return null;
+  _vm.multiplyMatrices(VR.dolly.matrixWorld,c.matrix);
+  _vo.setFromMatrixPosition(_vm);_vd.set(0,0,-1).transformDirection(_vm);
+  return{o:_vo,d:_vd};
+}
+/* the game's own aim, from the right hand instead of the eyes */
+function vrAim(){
+  let i=vrIdx(vrActHand());if(i<0)return;
+  const s=VR.src[i];if(!s||s.targetRayMode!=='tracked-pointer')return;
+  const r=vrRay(i);if(!r)return;
+  cam.x=r.o.x;cam.y=r.o.y;cam.z=r.o.z;cam.fx=r.d.x;cam.fy=r.d.y;cam.fz=r.d.z;
+}
+const _vi=new THREE.Matrix4(),_vl=new THREE.Vector3(),_vld=new THREE.Vector3();
+/* where a ray lands on a panel, in the panel's pixels (or null) */
+function vrHit(p,r){
+  if(!r||!p.m.visible)return null;
+  p.m.updateWorldMatrix(true,false);
+  _vi.copy(p.m.matrixWorld).invert();
+  _vl.copy(r.o).applyMatrix4(_vi);_vld.copy(r.d).transformDirection(_vi);
+  if(Math.abs(_vld.z)<1e-5)return null;
+  const t=-_vl.z/_vld.z;if(t<0.02||t>8)return null;
+  const x=_vl.x+_vld.x*t,y=_vl.y+_vld.y*t,u=x/p.w+0.5,v=0.5-y/p.h;
+  if(u<0||u>1||v<0||v>1)return null;
+  return{t:t,x:u*p.pw,y:v*p.ph};
+}
+function vrFindHit(p,h){for(let k=p.hits.length-1;k>=0;k--){const b=p.hits[k];if(h.x>=b.x&&h.x<=b.x+b.w&&h.y>=b.y&&h.y<=b.y+b.h)return b;}return null;}
+function vrUiClick(i){
+  const r=vrRay(i);if(!r)return false;
+  const r2={o:r.o.clone(),d:r.d.clone()};
+  if(VR.menu.open){
+    const h=vrHit(VR.P.menu,r2);
+    if(h){const b=vrFindHit(VR.P.menu,h);if(b&&!b.off&&b.fn){try{b.fn();}catch(e){console.error(e);}VR.menu.dirty=true;}}
+    return true;
+  }
+  if(VR.P.mb.m.visible){const h=vrHit(VR.P.mb,r2);if(h){vrMenuOpen();return true;}}
+  return false;
+}
+/* ----- the menu ----- */
+const VR_HIDE=['KeyB','KeyX','KeyO','KeyL','F3','KeyV'];
+function vrMenuOpen(page){
+  VR.menu.open=true;if(page)VR.menu.page=page;VR.menu.pg=0;VR.menu.sub=null;VR.menu.dirty=true;
+  keys.clear();stopHold();VR.held.brk=VR.held.plc=false;mv.x=mv.z=0;
+  VR.menu.yaw=VR.hyaw;const y=VR.menu.yaw,m=VR.P.menu.m;
+  m.position.set(VR.head.x-Math.sin(y)*1.5,VR.head.y-0.08,VR.head.z-Math.cos(y)*1.5);m.rotation.set(0,y,0);m.visible=true;
+}
+function vrMenuClose(){VR.menu.open=false;VR.P.menu.m.visible=false;VR.menu.sub=null;}
+function vrMenuToggle(){if(gw&&gw.meetOpen&&VR.menu.page==='vote'){return;}if(VR.menu.open)vrMenuClose();else vrMenuOpen();}
+function vrMenuPage(d){VR.menu.pg=Math.max(0,VR.menu.pg+d);VR.menu.dirty=true;}
+function vrIcon(b){
+  let c=VR.icons.get(b);
+  if(!c){c=document.createElement('canvas');c.width=c.height=64;try{drawIcon(c,b);}catch(e){}VR.icons.set(b,c);}
+  return c;
+}
+function vrRR(x,px,py,w,h,r,fill,stroke){
+  x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();
+  if(fill){x.fillStyle=fill;x.fill();}if(stroke){x.strokeStyle=stroke;x.lineWidth=4;x.stroke();}
+}
+function vrTx(x,t,px,py,size,col,al,wt){x.font=(wt||'700')+' '+size+'px system-ui,-apple-system,"Segoe UI",sans-serif';x.fillStyle=col||'#fff';x.textAlign=al||'left';x.textBaseline='middle';x.fillText(String(t),px,py);}
+function vrBtn(p,px,py,w,h,label,fn,o){
+  o=o||{};const hov=VR.hov&&VR.hov.p===p&&VR.hov.b&&VR.hov.b.x===px&&VR.hov.b.y===py;
+  const x=p.x;
+  vrRR(x,px,py,w,h,16,o.off?'rgba(255,255,255,.06)':(o.on?'rgba(255,212,94,.28)':(hov?'rgba(255,255,255,.32)':'rgba(255,255,255,.14)')),hov&&!o.off?'#fff':(o.on?'#ffd45e':null));
+  if(o.icon){vrTx(x,o.icon,px+18,py+h/2,Math.min(52,h*0.5),'#fff','left','400');vrTx(x,label,px+18+Math.min(64,h*0.6),py+h/2,o.size||26,o.off?'rgba(255,255,255,.4)':'#fff','left','600');}
+  else vrTx(x,label,px+w/2,py+h/2+(o.dy||0),o.size||28,o.off?'rgba(255,255,255,.4)':'#fff','center','600');
+  p.hits.push({x:px,y:py,w:w,h:h,fn:fn,off:o.off,label:label});
+}
+function vrQmItems(){
+  let a=[];try{a=qmShown();}catch(e){}
+  return a.filter(function(it){return VR_HIDE.indexOf(it[0])<0;});
+}
+function vrDrawMenu(){
+  const p=VR.P.menu,x=p.x;p.hits=[];
+  x.clearRect(0,0,p.pw,p.ph);
+  vrRR(x,0,0,p.pw,p.ph,36,'rgba(9,13,22,.94)','rgba(255,255,255,.35)');
+  const M=VR.menu;
+  /* the voting page takes over while a Gloomwatch meeting is on */
+  if(gw&&gw.meetOpen&&gw.meet){vrDrawVote(p);p.tex.needsUpdate=true;return;}
+  if(M.page==='vote')M.page='actions';
+  const tabs=[['actions','🧭 Actions'],['blocks','🧱 Blocks'],['arcade','🕹️ Arcade'],['settings','⚙️ Settings']];
+  tabs.forEach(function(t,k){vrBtn(p,24+k*250,20,236,76,t[1],function(){M.page=t[0];M.pg=0;M.sub=null;},{on:M.page===t[0],size:28});});
+  vrBtn(p,1360-24-170,20,170,76,'✕ Close',vrMenuClose,{size:26});
+  vrBtn(p,1360-24-170-200,20,190,76,'🥽 Exit',function(){try{VR.sess&&VR.sess.end();}catch(e){}},{size:26});
+  if(M.page==='actions')vrDrawActions(p);
+  else if(M.page==='blocks')vrDrawBlocks(p);
+  else if(M.page==='arcade')vrDrawArcade(p);
+  else vrDrawSettings(p);
+  p.tex.needsUpdate=true;
+}
+function vrPager(p,total,per,y){
+  const pages=Math.max(1,Math.ceil(total/per));if(VR.menu.pg>=pages)VR.menu.pg=pages-1;
+  vrBtn(p,24,y,150,64,'◀',function(){vrMenuPage(-1);},{off:VR.menu.pg<=0});
+  vrTx(p.x,'Page '+(VR.menu.pg+1)+' of '+pages,680,y+32,26,'rgba(255,255,255,.8)','center','600');
+  vrBtn(p,1360-24-150,y,150,64,'▶',function(){vrMenuPage(1);},{off:VR.menu.pg>=pages-1});
+}
+function vrDrawActions(p){
+  const items=vrQmItems(),per=15;vrPager(p,items.length,per,712);
+  items.slice(VR.menu.pg*per,VR.menu.pg*per+per).forEach(function(it,k){
+    const cx=k%5,cy=Math.floor(k/5);
+    vrBtn(p,24+cx*267,124+cy*190,255,176,qmLabel(it),function(){qmDo(it[0]);vrMenuClose();},{dy:34,size:26});
+    vrTx(p.x,it[1],24+cx*267+127,124+cy*190+58,64,'#fff','center','400');
+  });
+  if(!items.length)vrTx(p.x,'Nothing here right now.',680,300,34,'#fff','center');
+}
+function vrDrawBlocks(p){
+  const x=p.x;
+  /* the hotbar */
+  for(let i=0;i<HOTBAR.length;i++){
+    const px=24+i*134,py=116;const on=i===sel;
+    vrBtn(p,px,py,124,100,'',function(){selectSlot(i);},{on:on});
+    if(i===ITEM_SLOT){let hi=null;try{hi=heldItem();}catch(e){}vrTx(x,hi?'🗡️':'·',px+62,py+50,50,'#fff','center','400');}
+    else if(HOTBAR[i])x.drawImage(vrIcon(HOTBAR[i]),px+30,py+18,64,64);
+    vrTx(x,String(i+1),px+10,py+14,18,'rgba(255,255,255,.7)','left','700');
+  }
+  let list=PICKS.slice();
+  if(survival())list=PICKS.filter(function(b){return invGet(String(b))>0;});
+  const per=30;vrPager(p,list.length,per,712);
+  list.slice(VR.menu.pg*per,VR.menu.pg*per+per).forEach(function(b,k){
+    const cx=k%10,cy=Math.floor(k/10),px=24+cx*134,py=232+cy*158;
+    vrBtn(p,px,py,124,148,'',function(){setSlot(sel,b);},{on:HOTBAR[sel]===b});
+    x.drawImage(vrIcon(b),px+30,py+12,64,64);
+    const nm=NAMES[b]||'';vrTx(x,nm.length>11?nm.slice(0,10)+'…':nm,px+62,py+104,19,'#fff','center','600');
+    if(survival())vrTx(x,String(invGet(String(b))),px+62,py+130,18,'#ffd45e','center','700');
+  });
+  if(!list.length)vrTx(x,'You have no blocks yet. Mine some!',680,420,34,'#fff','center');
+}
+function vrDrawArcade(p){
+  const x=p.x,M=VR.menu;
+  if(M.sub){
+    const g=ARC_GAMES.filter(function(q){return q.id===M.sub;})[0];
+    if(!g){M.sub=null;return vrDrawArcade(p);}
+    vrTx(x,g.icon+'  '+g.name,60,170,52,'#fff','left','800');
+    wrap(x,g.blurb,60,236,1240,34,'rgba(255,255,255,.88)');
+    const why=g.why&&g.why();
+    if(why)wrap(x,'⚠ '+why,60,396,1240,32,'#ffd27a');
+    vrBtn(p,24,712,300,64,'◀ All games',function(){M.sub=null;});
+    if(g.id==='gw'&&typeof gwPanelClick==='function'){
+      const inA=arcHere();
+      if(!inA)vrTx(x,'Gloomwatch is played inside the arcade: go in first (Actions → Arcade).',60,500,30,'#ffd27a','left','600');
+      vrBtn(p,60,540,380,100,'Practise with bots',function(){gwPanelClick({a:'gwpractice'});vrMenuClose();},{off:!inA||inRoom()});
+      vrBtn(p,470,540,380,100,'Join the lobby',function(){gwPanelClick({a:'gwjoin'});},{off:!inA||!inRoom()});
+      vrBtn(p,880,540,380,100,'Start (host)',function(){gwPanelClick({a:'gwstart'});vrMenuClose();},{off:!inA||!inRoom()||!net.host});
+    }else vrBtn(p,1360-24-300,712,300,64,'▶ Play',function(){vrMenuClose();arcPlay(g.id);},{off:!!why});
+    return;
+  }
+  vrTx(x,'Every game in the Island Arcade',60,160,34,'#fff','left','700');
+  ARC_GAMES.forEach(function(g,k){
+    const cx=k%2,cy=Math.floor(k/2),px=24+cx*660,py=190+cy*104;
+    const why=g.why&&g.why();
+    vrBtn(p,px,py,648,94,g.name+(g.inside?'  (in the arcade)':''),function(){M.sub=g.id;},{icon:g.icon,size:28,off:false});
+    if(why)vrTx(x,why.length>46?why.slice(0,45)+'…':why,px+98,py+78,17,'rgba(255,210,122,.9)','left','500');
+  });
+  vrBtn(p,24,712,420,64,'Go to the arcade',function(){vrMenuClose();arcGoTo();},{off:arcHere()});
+  function wrap(c,t,px,py,w,lh,col){const ws=String(t).split(' ');let line='';c.font='500 '+(lh-6)+'px system-ui,sans-serif';
+    ws.forEach(function(wd){const tt=line?line+' '+wd:wd;if(c.measureText(tt).width>w&&line){vrTx(c,line,px,py,lh-6,col,'left','500');py+=lh;line=wd;}else line=tt;});
+    if(line)vrTx(c,line,px,py,lh-6,col,'left','500');}
+}
+function vrDrawSettings(p){
+  const x=p.x,S=VR.set;
+  const row=function(k,label,val,fn,sub){
+    const py=124+k*96;
+    vrTx(x,label,60,py+38,30,'#fff','left','700');if(sub)vrTx(x,sub,60,py+72,19,'rgba(255,255,255,.65)','left','500');
+    vrBtn(p,780,py,520,80,val,fn,{size:28});
+  };
+  const qn=S.quality==='auto'?'Auto ('+VR_Q[vrQKey()].n+')':VR_Q[S.quality].n;
+  row(0,'Picture quality',qn,function(){const o=['auto','perf','balanced','sharp'],n=o[(o.indexOf(S.quality)+1)%4];S.quality=n;vrSaveSet();vrApplyQuality();},'Sharpness and how far you see. The picture scale applies next time you go in.');
+  row(1,'Turning',S.turn==='smooth'?'Smooth':(S.turn==='snap45'?'Snap 45°':'Snap 30°'),function(){const o=['snap30','snap45','smooth'];S.turn=o[(o.indexOf(S.turn)+1)%3];vrSaveSet();},'Right stick, left and right.');
+  row(2,'Controller hands',S.lefty?'Left-handed':'Right-handed',function(){S.lefty=!S.lefty;vrSaveSet();vrAttachHud();},'Left-handed swaps the sticks and the buttons.');
+  row(3,'Walk forward by itself',S.walk?'On':'Off',function(){S.walk=!S.walk;vrSaveSet();},'For hands and Vision Pro: you walk where you look.');
+  row(4,'Pinch (hands, Vision Pro) does',S.pinch==='place'?'Place a block':'Break a block',function(){S.pinch=S.pinch==='place'?'break':'place';vrSaveSet();});
+  vrTx(x,'Headset: '+VR_DEV[VR.dev]+'  ·  '+VR_Q[vrQKey()].n+' picture',60,640,26,'rgba(255,255,255,.75)','left','600');
+  vrBtn(p,24,712,420,64,'🥽 Exit VR',function(){try{VR.sess&&VR.sess.end();}catch(e){}});
+}
+function vrApplyQuality(){
+  if(!VR.on)return;const q=vrQuality();VIEW_R=q.view;FOG_AIR[0]=q.fog[0];FOG_AIR[1]=q.fog[1];
+  if(!underNow){scene.fog.near=q.fog[0];scene.fog.far=q.fog[1];}
+  try{VR.sess.renderState.baseLayer.fixedFoveation=q.fov;}catch(e){}
+}
+/* Gloomwatch's vote, which is HTML on the screen */
+function vrDrawVote(p){
+  const x=p.x,M=gw.meet,me=gwMe(),dead=gw.dead.has(me),vote=M.stage==='vote';
+  const left=Math.max(0,Math.ceil(((vote?GW_TUNE.discuss+GW_TUNE.vote:GW_TUNE.discuss)*1000-(performance.now()-M.t0))/1000));
+  vrTx(x,(vote?'🗳️ Vote':'💬 Talk')+'  '+left+'s',60,70,48,'#ffd45e','left','800');
+  vrTx(x,vote?(dead?'You’re a ghost: you can listen, but not vote.':'Who’s the Gloom? Pick one, or skip.'):'Talk it over out loud, then voting opens.',60,126,28,'rgba(255,255,255,.9)','left','500');
+  gw.players.forEach(function(i,k){
+    const out=gw.dead.has(i),px=24+(k%2)*660,py=170+Math.floor(k/2)*96,voted=M.voted&&M.voted[i];
+    vrBtn(p,px,py,648,84,(out?'👻 ':'🏮 ')+(i===me?'You':gwName(i))+(voted?'  ✔':''),function(){
+      if(!gw.meet||gw.meet.stage!=='vote'||gw.meet.mine||gw.dead.has(gwMe()))return;gw.meet.mine=i;gwReq({a:'vote',to:i});
+    },{on:M.mine===i,off:!vote||out||dead||!!M.mine,size:30});
+  });
+  vrBtn(p,24,660,420,84,'Skip',function(){if(!gw.meet||gw.meet.stage!=='vote'||gw.meet.mine||gw.dead.has(gwMe()))return;gw.meet.mine='skip';gwReq({a:'vote',to:'skip'});},{on:M.mine==='skip',off:!vote||dead||!!M.mine,size:30});
+}
+/* ----- the wrist panel and the message panel ----- */
+function vrDrawHud(){
+  const p=VR.P.hud,x=p.x;p.hits=[];x.clearRect(0,0,p.pw,p.ph);
+  vrRR(x,0,0,p.pw,p.ph,24,'rgba(9,13,22,.86)','rgba(255,255,255,.3)');
+  for(let i=0;i<HOTBAR.length;i++){
+    const px=14+i*57,py=16,on=i===sel;
+    vrRR(x,px,py,52,52,8,on?'rgba(255,212,94,.35)':'rgba(255,255,255,.1)',on?'#ffd45e':null);
+    if(i===ITEM_SLOT){let hi=null;try{hi=heldItem();}catch(e){}if(hi)vrTx(x,'🗡️',px+26,py+28,30,'#fff','center','400');}
+    else if(HOTBAR[i])x.drawImage(vrIcon(HOTBAR[i]),px+4,py+4,44,44);
+  }
+  let hs='';for(let i=0;i<HP_MAX;i++)hs+=(i+1<=hp?'❤️':(i+0.5<=hp?'💔':'🖤'));
+  vrTx(x,hs,16,100,30,'#fff','left','400');
+  const ce=$('coins');if(ce&&!ce.hidden)vrTx(x,ce.textContent,584,100,28,'#ffd45e','right','700');
+  vrTx(x,'X '+Math.floor(P.x)+'  Y '+Math.floor(P.y)+'  Z '+Math.floor(P.z)+'   '+mode,16,150,24,'rgba(255,255,255,.85)','left','600');
+  const bl=$('blockname');const nm=sel===ITEM_SLOT?'':(NAMES[HOTBAR[sel]]||'');
+  vrTx(x,nm,16,196,28,'#fff','left','700');
+  vrTx(x,'Y: menu   B/X: next / last block',16,246,21,'rgba(255,255,255,.55)','left','500');
+  p.tex.needsUpdate=true;
+}
+function vrMsgLines(){
+  const L=[];
+  if(dead)L.push(['You were knocked out. Press A (or pull the trigger) to respawn.','#ff9a80']);
+  else if(!playing)L.push(['Paused. Pull the trigger to carry on.','#ffd45e']);
+  const an=$('announce');if(an&&an.classList.contains('on'))L.push([(an.textContent||'').replace(/\s+/g,' ').trim(),'#ffd45e']);
+  const to=$('toast');if(to&&to.classList.contains('on')&&to.textContent)L.push([to.textContent,'#fff']);
+  const hn=$('jethint');if(hn&&hn.classList.contains('on')&&hn.textContent)L.push([hn.textContent,'#ffe9a0']);
+  const gh=$('gwhud');if(gh&&!gh.hidden&&gh.textContent)L.push([gh.textContent.replace(/\s+/g,' ').trim().slice(0,90),'#bfe3ff']);
+  const cl=$('chatlog');if(cl){const ls=cl.querySelectorAll('.line:not(.old)');for(let i=Math.max(0,ls.length-2);i<ls.length;i++)L.push([ls[i].textContent,'#cfe9ff']);}
+  return L.slice(0,4);
+}
+function vrDrawMsg(L){
+  const p=VR.P.msg,x=p.x;x.clearRect(0,0,p.pw,p.ph);
+  vrRR(x,0,0,p.pw,p.ph,28,'rgba(9,13,22,.8)',null);
+  const lh=Math.min(54,(p.ph-24)/Math.max(1,L.length));
+  L.forEach(function(l,k){
+    let t=l[0];if(t.length>62)t=t.slice(0,61)+'…';
+    vrTx(x,t,p.pw/2,22+lh*(k+0.5),Math.min(36,lh-10),l[1],'center','600');
+  });
+  p.tex.needsUpdate=true;
+}
+function vrDrawMb(){
+  const p=VR.P.mb,x=p.x;p.hits=[];x.clearRect(0,0,p.pw,p.ph);
+  vrRR(x,0,0,200,80,22,'rgba(9,13,22,.88)','#ffd45e');vrTx(x,'☰ Menu',100,42,32,'#fff','center','700');p.tex.needsUpdate=true;
+}
+/* ----- every frame, just before the picture is drawn ----- */
+function vrBeforeRender(dt){
+  const M=VR.menu;
+  /* aim() has just pointed cam at the controller: the head's own place is needed for the rig */
+  placeCamera(0);
+  /* the dolly: put the head where the player's eyes are */
+  const c=Math.cos(VR.yawOff),s=Math.sin(VR.yawOff);
+  VR.dolly.rotation.set(0,VR.yawOff,0);
+  VR.dolly.position.set(cam.x-(VR.head.x*c+VR.head.z*s),cam.y-EYE,cam.z-(-VR.head.x*s+VR.head.z*c));
+  VR.dolly.updateMatrixWorld(true);
+  /* Gloomwatch's vote takes the menu over */
+  const voting=!!(gw&&gw.meetOpen&&gw.meet);
+  if(voting&&!M.voteWas){M.voteWas=true;vrMenuOpen('vote');}
+  if(!voting&&M.voteWas){M.voteWas=false;vrMenuClose();}
+  /* the pointer lines, and what they're over */
+  let hov=null;
+  for(let i=0;i<2;i++){
+    const ln=VR.laser[i];if(!ln)continue;
+    const r=vrRay(i);let len=5;
+    if(r){
+      const r2={o:r.o.clone(),d:r.d.clone()},ai=vrIdx(vrActHand())>=0?vrIdx(vrActHand()):i;
+      [VR.P.menu,VR.P.mb].forEach(function(pp){const h=vrHit(pp,r2);if(h){len=Math.min(len,h.t);if(pp===VR.P.menu&&i===ai){hov={p:pp,b:vrFindHit(pp,h)};}}});
+    }
+    ln.scale.z=len;
+  }
+  const hk=hov&&hov.b?hov.b.x+','+hov.b.y:'';const ok=VR.hov&&VR.hov.b?VR.hov.b.x+','+VR.hov.b.y:'';
+  VR.hov=hov;if(hk!==ok)M.dirty=true;
+  /* the menu */
+  if(M.open){
+    VR.P.menu.m.visible=true;
+    VR.msgT+=dt;if(M.page==='vote'||voting){if(VR.msgT>0.5){VR.msgT=0;M.dirty=true;}}
+    if(M.dirty){M.dirty=false;vrDrawMenu();}
+  }else VR.P.menu.m.visible=false;
+  /* the wrist panel: redrawn when something on it changes */
+  const ce=$('coins');
+  const hkey=[sel,hp,HOTBAR.join(','),ce&&!ce.hidden?ce.textContent:'',mode,Math.floor(P.x),Math.floor(P.y),Math.floor(P.z),survival()?1:0].join('|');
+  if(hkey!==VR.hudKey){VR.hudKey=hkey;vrDrawHud();}
+  if(!VR.hudOnHand){const hp0=VR.P.hud.m;hp0.rotation.set(0,VR.msgYaw,0);hp0.position.set(VR.head.x-Math.sin(VR.msgYaw)*0.9+Math.cos(VR.msgYaw)*0.35,VR.head.y-0.55,VR.head.z-Math.cos(VR.msgYaw)*0.9-Math.sin(VR.msgYaw)*0.35);}
+  /* the message panel follows your head gently: it only turns once you've looked well away from it */
+  let dy=VR.hyaw-VR.msgYaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
+  if(Math.abs(dy)>0.5)VR.msgYaw+=dy*Math.min(1,dt*3);
+  const L=M.open?[]:vrMsgLines();
+  const mk=L.map(function(l){return l[0];}).join('¦');
+  if(mk!==VR.msgKey){VR.msgKey=mk;if(L.length)vrDrawMsg(L);}
+  const pm=VR.P.msg.m;pm.visible=L.length>0&&!M.open;
+  if(pm.visible){pm.rotation.set(0,VR.msgYaw,0);pm.position.set(VR.head.x-Math.sin(VR.msgYaw)*1.4,VR.head.y-0.42,VR.head.z-Math.cos(VR.msgYaw)*1.4);}
+  /* a Menu button for headsets with no controllers (hands only, or gaze and pinch) */
+  const tracked=VR.src.some(function(sv){return sv&&sv.targetRayMode==='tracked-pointer'&&!sv.hand;});
+  const mb=VR.P.mb.m;mb.visible=!tracked&&!M.open;
+  if(mb.visible){if(!VR.mbDrawn){vrDrawMb();VR.mbDrawn=true;}mb.rotation.set(0,VR.msgYaw,0);mb.position.set(VR.head.x-Math.sin(VR.msgYaw)*1.0-Math.cos(VR.msgYaw)*0.0,VR.head.y-0.62,VR.head.z-Math.cos(VR.msgYaw)*1.0);}
+  /* hands (if the headset tracks them): a little cube on every joint */
+  for(let i=0;i<2;i++){const hd=VR.hand[i];if(!hd||!hd.joints)continue;
+    for(const k in hd.joints){const j=hd.joints[k];if(!j.userData.vrm){const m=new THREE.Mesh(new THREE.BoxGeometry(0.014,0.014,0.014),new THREE.MeshBasicMaterial({color:0xffd7a8}));m.layers.mask=3;j.add(m);j.userData.vrm=1;}}}
+  camera.parent=VR.dolly;
+}
+function vrAfterRender(){camera.parent=null;}
+/* the little bit of per-frame state for tests and the debug screen */
+function vrTest(){return{on:VR.on,sup:VR.sup,dev:VR.dev,quality:vrQKey(),frames:VR.frames,yawOff:VR.yawOff,view:VIEW_R,fogFar:FOG_AIR[1],menu:VR.menu.open,page:VR.menu.page,menuVisible:VR.P.menu&&VR.P.menu.m.visible,dolly:{x:VR.dolly.position.x,y:VR.dolly.position.y,z:VR.dolly.position.z},src:VR.src.map(function(s){return s?[s.handedness,s.targetRayMode,!!s.hand]:null;}),set:VR.set};}
+X2.cmd.vr=function(arg){
+  const a=String(arg||'').trim().toLowerCase();
+  if(a==='off'||a==='exit'){if(VR.on){VR.sess.end();return true;}sysChat('🥽 VR isn’t on.');return false;}
+  if(a==='help'||a==='controls'){sysChat('🥽 VR controls. Left stick: walk (where you look; click it to sprint). Right stick: turn (left/right), and up/down when flying. A: jump (twice to fly). Right trigger: break. Right grip: place. Left trigger: pick the block you point at. Left grip: use (E). B / X: next / last block. Y: the menu (actions, blocks, arcade, settings). Right stick click: fly. With hands: pinch with your right hand to break, squeeze to place; pinch with your left for the menu, squeeze it to walk. Vision Pro: pinch does what Settings says; use Walk forward.');return true;}
+  if(a==='info'||a==='status'){sysChat('🥽 VR: '+(VR.sup?'your browser can do VR':'not available here (it needs a headset, a WebXR browser such as the Quest Browser, and the page opened by itself, not inside another page)')+'. Headset: '+VR_DEV[vrDevice()]+'. Picture: '+VR_Q[(function(){const o=VR.dev;VR.dev=vrDevice();const k=vrQKey();VR.dev=o;return k;})()].n+'.');return true;}
+  if(a.indexOf('quality')===0){const q=a.split(/\s+/)[1];if(q==='auto'||VR_Q[q]){VR.set.quality=q;vrSaveSet();vrApplyQuality();sysChat('🥽 VR picture: '+(q==='auto'?'Auto':VR_Q[q].n)+'.');return true;}sysChat('🥽 /vr quality auto | perf | balanced | sharp');return false;}
+  if(VR.on){sysChat('🥽 VR is on. Y (left controller) opens the menu. /vr off leaves VR.');return true;}
+  if(!VR.sup){sysChat('🥽 VR isn’t available here. It needs a headset, a browser with WebXR (the Quest Browser on a Meta Quest 3 or 3S, say) and this page opened by itself. /vr info says more.');return false;}
+  return vrEnter();
+};
+ACH.push(['vrplay','Head in the game','Play ISLND in a VR headset.','The Arcade']);
+if(window.__isle)window.__isle.vr={state:vrTest,enter:function(){return vrEnter();},end:function(){if(VR.sess)VR.sess.end();},menu:function(p){vrMenuOpen(p);VR.menu.dirty=true;return true;},closeMenu:vrMenuClose,
+  press:function(label){vrDrawMenu();const b=VR.P.menu.hits.filter(function(h){return h.label===label&&!h.off;})[0];if(!b)return false;b.fn();VR.menu.dirty=true;return true;},labels:function(){vrDrawMenu();return VR.P.menu.hits.map(function(h){return h.label+(h.off?' (off)':'');});},
+  hits:function(){vrDrawMenu();return VR.P.menu.hits.length;},sel:vrSel,device:vrDevice,q:vrQKey,
+  simYaw:function(y){VR.simYaw=y;},panels:function(){return{hud:VR.P.hud.m.visible,msg:VR.P.msg.m.visible,menu:VR.P.menu.m.visible,mb:VR.P.mb.m.visible};},
+  aimRay:function(){const i=vrIdx(vrActHand());const r=i>=0&&vrRay(i);return r?{o:[r.o.x,r.o.y,r.o.z],d:[r.d.x,r.d.y,r.d.z]}:null;},
+  rayTest:function(label){vrDrawMenu();const p=VR.P.menu,b=p.hits.filter(function(h){return h.label===label;})[0];if(!b)return null;
+    const lx=((b.x+b.w/2)/p.pw-0.5)*p.w,ly=(0.5-(b.y+b.h/2)/p.ph)*p.h;p.m.updateWorldMatrix(true,false);
+    const pt=new THREE.Vector3(lx,ly,0).applyMatrix4(p.m.matrixWorld),n=new THREE.Vector3(0,0,1).transformDirection(p.m.matrixWorld);
+    const r={o:pt.clone().addScaledVector(n,1.2),d:n.clone().negate()};const h=vrHit(p,r),f=h&&vrFindHit(p,h);return!!f&&f.label===label;},
+  yaw:function(){return VR.yawOff;},set:VR.set,setSup:function(v){VR.sup=!!v;vrButtons();}};
+/* ============ end of VR mode ============ */
 /* how they look: a piston is a stone box with a wooden face (green and sticky on a sticky piston); pushed
    out, its face moves into the next block on a rod. An observer has a face with two eyes, and a red light on
    its back that flashes when it fires */

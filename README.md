@@ -163,6 +163,12 @@ A deep cave layer under the island. Ride the mine lift by the north-west woods d
 - The **Island Arcade** is the purple building on the island's west side. `/arcade` or `/tp arcade` goes there (the action menu on Q and the pause menu have it too). Press E at the door to go in, and E at a cabinet to read about a game and press Play. Every game is there: Bedwars, the PvP arena, Capture the Flag, Build Battle, Hide and Seek, Tag, the Campsite Race, the Speedboat Race and the Pet Race. The old commands still work.
 - **Gloomwatch** is the big cabinet at the back. It's a hidden-traitor mystery for 3 to 10 players at Lampwick Manor. Keepers do chores to fill the Lantern meter; the secret Gloom snuffs Keepers. Press E on a snuffed lantern or the bell to call a meeting, then talk in chat and vote. `/gloom start` and `/gloom stop` are for the host, and `/gloom stats` shows your record. In the action menu, the Gloom gets "Lights out". Alone, you can practise with bots.
 
+## VR mode
+
+- **Enter VR** (under the Play button) or `/vr` starts it in a headset. It's made for the **Meta Quest 3 and 3S** (Quest Browser) and uses WebXR, so other headsets can use it too: Quest 2 and Pro, Pico, SteamVR headsets in Chrome or Edge, and Apple Vision Pro in Safari. The page has to be open by itself over https (or on localhost).
+- Look with your head. **Left stick** walks (click to sprint), **right stick** turns, **A** jumps (twice to fly), **right trigger** breaks, **right grip** places, **left trigger** picks a block, **left grip** uses (E), **B / X** change block, and **Y** opens the menu (actions, blocks, the arcade and its games, settings). `/vr help` lists everything, including hands and Vision Pro.
+- `/vr quality auto|perf|balanced|sharp` sets the picture. Auto uses Balanced on a Quest 3 or 3S.
+
 ## Dolphins
 
 - **Dolphin Cove** is out in the eastern sea (`/tp cove`). Swim up to one of the pod and press E (the board button on a phone) to ride it. W swims fast, A and D steer, Space leaps, Shift dives and E lets go.
@@ -224,4 +230,4 @@ Open the pause menu, go to **Account**, and pick a username and password. Your s
 npm test
 ```
 
-`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep`, `h/inventory`, `h/museum`, `h/ocean`, `h/keys`, `h/fireworks`, `h/dolphins`, `h/arcade`, `h/gloomwatch` and `h/gloomwatch-room`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.
+`npm test` runs the tests in `h/` in turn and stops at the first failure. The 2.0 tests are `h/perf`, `h/seas`, `h/kraken`, `h/spark`, `h/life`, `h/story`, `h/polish`, `h/update`, `h/underdeep`, `h/inventory`, `h/museum`, `h/ocean`, `h/keys`, `h/fireworks`, `h/dolphins`, `h/arcade`, `h/gloomwatch`, `h/gloomwatch-room` and `h/vr`. To run one, use `node h/<name>.e2e.js`, for example `node h/jet.e2e.js`. The browser tests use headless Chromium through Playwright. Each game tab uses about 3 GB of memory, so on a small machine run them one at a time. Some older tests already failed before 2.0; CHANGELOG.md lists them under Phase 7.

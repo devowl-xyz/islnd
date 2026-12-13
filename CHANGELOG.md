@@ -1141,3 +1141,26 @@ heart off a 2-heart hit.
 
 **Tests:** `h/arcade.e2e.js` (door, ten cabinets, panels, Play, the pause menu, commands), `h/gloomwatch.e2e.js` (practice mode: chores, the bell, votes, snuffing, bodies, lights out, both ways to win, badges) and `h/gloomwatch-room.e2e.js` (host and guest: secret roles, the shared meter, a snuff). With 2 test players the Gloom is level with the Keepers, so the first ruling ends the game; a real game needs 3 or more. `h/bedwars.e2e.js`'s "bots from different teams fight each other" is random and failed once in four runs; it passes on a rerun.
 
+### VR mode
+
+**What's new**
+- **Play in a headset.** Made for the **Meta Quest 3 and 3S** (in the Quest Browser), and it uses plain WebXR, so it also works with the Quest 2 and Pro, Pico, SteamVR headsets in Chrome or Edge, and Apple Vision Pro in Safari. Press **Enter VR** under the Play button, or type `/vr`. `/vr off` leaves, `/vr help` lists the controls, `/vr info` says what your browser can do.
+- **You look with your head.** The game's own yaw and pitch follow the headset, so walking, flying, swimming and vehicles all work as before. Turning your body is a snap turn (30° or 45°) or a smooth turn on the right stick.
+- **Controllers.** Left stick walks (click to sprint). Right stick turns, and goes up and down while flying. A jumps (twice to fly); B and X change block; right trigger breaks; right grip places; left trigger picks the block you point at; left grip is E (use); right stick click is fly. Y opens the menu. A line from the right hand shows where you're pointing, and it aims the game's own block target.
+- **Hands and Vision Pro.** With hand tracking, pinch with the right hand to break, squeeze to place; pinch with the left for the menu, squeeze to walk. With gaze-and-pinch (Vision Pro) a pinch breaks or places (a setting), the menu has a floating Menu button, and "Walk forward by itself" is a setting.
+- **The screen's HTML, drawn again in VR.** A wrist panel on the left controller (hotbar, hearts, coins, position), a message panel that follows your head gently (toasts, hints, announcements, chat, the Gloomwatch status), and one menu: **Actions** (every action-menu tile that makes sense in VR), **Blocks** (the hotbar and every block), **Arcade** (every game with its blurb and a Play button; Gloomwatch has its practice, join and start buttons), and **Settings**. Gloomwatch's meeting and vote appear in the menu by themselves, because the vote is HTML on the screen.
+- **Picture quality for the headset.** Presets: *Performance* (0.7 scale, 90 blocks), *Balanced* (0.85, 130) and *Sharp* (1.0, 196), with more or less edge-blurring (foveation). Auto picks *Balanced* for a Quest 3, 3S or Pro, *Performance* for a Quest 2 or Pico, and *Sharp* for anything else. The world's own settings come back when you leave VR.
+
+**Decisions I made**
+- Nothing on the screen version changed. VR is its own mode: no old key, control or save was touched. Old saves load as before, and nothing about VR is saved except its own settings (`voxel-isle-vr` in local storage).
+- Head-directed movement and aiming from the right hand. Bows, spears, fishing casts and a few other aimed things still go where your head points (they use the game's camera direction).
+- Some windows are still HTML only and can't be seen in VR yet: the shop, crafting and inventory, the map, photo mode, the emote bar, the quest log and the chat box (you can read chat, not type). They are left out of the VR menu. If one opens by accident, the Menu's Close or Y gets you out.
+- Rooms work (the game's own networking is unchanged), and other players see you as usual.
+- No comfort vignette yet. Snap turning, a seated height of whatever your headset reports, and a "walk forward" option are the comfort features for now.
+
+**What I couldn't check**
+- I have no headset here. The test uses a pretend headset (a fake `navigator.xr`) that three.js's real WebXR code runs against: a head you can move and turn, two controllers with sticks, buttons, trigger and grip events, and a ray that presses menu buttons. That shows the logic, the rig, the controls, the menu and the quality choices work. It does not show frame rate or comfort on a real Quest 3 or 3S, whether the Quest Browser names a 3S as "Quest 3S" in its user agent (if not, it's treated as a generic Quest and gets *Performance*; change it in Settings), or how the wrist panel sits on a real controller. Please try it on a headset and tell me what feels off.
+- The page must be opened by itself over https (or localhost). Inside the Claude artifact viewer, VR is not offered, because WebXR isn't allowed inside a frame.
+
+**Tests:** `h/vr.e2e.js`.
+
