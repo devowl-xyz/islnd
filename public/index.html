@@ -30347,7 +30347,7 @@ const VR_KEY='voxel-isle-vr';
 const VR={sup:false,on:false,inXr:false,sess:null,dev:'other',dolly:new THREE.Group(),yawOff:0,lastYaw:0,
   hm:new THREE.Matrix4(),head:new THREE.Vector3(),hq:new THREE.Quaternion(),hs:new THREE.Vector3(),hyaw:0,hpitch:0,
   src:[null,null],ctl:[null,null],grip:[null,null],hand:[null,null],laser:[null,null],
-  pb:{l:{},r:{}},snapLock:false,lastJump:0,hov:null,hovT:0,held:{brk:false,plc:false,walk:false},
+  pb:{l:{},r:{}},snapLock:false,lastJump:0,hov:null,held:{brk:false,plc:false,walk:false},
   set:{quality:'auto',turn:'snap30',lefty:false,pinch:'break',walk:false},
   menu:{open:false,page:'actions',pg:0,sub:null,dirty:true,yaw:0,voteWas:false},P:{},saved:null,hudKey:'',msgKey:'',msgYaw:0,frames:0,msgT:0,icons:new Map(),simYaw:null};
 try{Object.assign(VR.set,JSON.parse(localStorage.getItem(VR_KEY)||'{}'));}catch(e){}
@@ -30473,7 +30473,7 @@ function vrBegin(sess){
   started=true;if(!playing)setPlaying(true);
   VR.menu.open=false;VR.menu.dirty=true;
   try{achieve('vrplay');}catch(e){}
-  toast('🥽 VR on: look with your head. Y (left) opens the menu. /vr help lists the controls.',5000);
+  toast('🥽 VR on. Y opens the menu; /vr help lists the controls.',4000);
 }
 function vrEnd(){
   if(!VR.on)return;
@@ -30520,8 +30520,6 @@ function vrInput(dt){
   P.yaw=VR.yawOff+VR.hyaw;P.pitch=Math.max(-1.55,Math.min(1.55,VR.hpitch));VR.lastYaw=P.yaw;
   const mh=vrMoveHand(),ah=vrActHand();
   const pads={l:vrPad(vrIdx('l')>=0?vrIdx('l'):-1),r:vrPad(vrIdx('r')>=0?vrIdx('r'):-1)};
-  /* a headset with one unnamed controller counts as the action hand */
-  if(!pads.l.on&&!pads.r.on){const o=vrPad(VR.src[0]?0:1);pads[ah]=o;}
   const M=pads[mh],A=pads[ah];
   const menuOpen=VR.menu.open;
   /* the menu button (Y, or X on the other hand layout) works whatever else is going on */
@@ -30548,7 +30546,6 @@ function vrInput(dt){
   if(vrEdge(ah,'b4',A.b4)){const n=performance.now();if(n-VR.lastJump<300&&!onTramp(P.x,P.z))toggleFly();VR.lastJump=n;}
   touchJump=jump;
   touchDown=(M.stick&&!fly)||(fly&&A.ay>0.5);
-  if(vrEdge(ah,'stick',A.stick))qmPress('KeyF');
   if(vrEdge(ah,'b5',A.b5))selectSlot(sel+1);
   if(vrEdge(mh,'b4',M.b4))selectSlot(sel-1);
 }
@@ -30582,12 +30579,12 @@ function vrSel(i,type,down){
   }
 }
 /* ----- the pointer ----- */
-const _vm=new THREE.Matrix4(),_vo=new THREE.Vector3(),_vd=new THREE.Vector3();
+const _vm=new THREE.Matrix4(),_vray=[{o:new THREE.Vector3(),d:new THREE.Vector3()},{o:new THREE.Vector3(),d:new THREE.Vector3()}];
 function vrRay(i){
   const c=VR.ctl[i];if(!c||!VR.src[i]||!c.visible)return null;
-  _vm.multiplyMatrices(VR.dolly.matrixWorld,c.matrix);
-  _vo.setFromMatrixPosition(_vm);_vd.set(0,0,-1).transformDirection(_vm);
-  return{o:_vo,d:_vd};
+  const r=_vray[i];_vm.multiplyMatrices(VR.dolly.matrixWorld,c.matrix);
+  r.o.setFromMatrixPosition(_vm);r.d.set(0,0,-1).transformDirection(_vm);
+  return r;
 }
 /* the game's own aim, from the right hand instead of the eyes */
 function vrAim(){
@@ -30612,13 +30609,12 @@ function vrHit(p,r){
 function vrFindHit(p,h){for(let k=p.hits.length-1;k>=0;k--){const b=p.hits[k];if(h.x>=b.x&&h.x<=b.x+b.w&&h.y>=b.y&&h.y<=b.y+b.h)return b;}return null;}
 function vrUiClick(i){
   const r=vrRay(i);if(!r)return false;
-  const r2={o:r.o.clone(),d:r.d.clone()};
   if(VR.menu.open){
-    const h=vrHit(VR.P.menu,r2);
+    const h=vrHit(VR.P.menu,r);
     if(h){const b=vrFindHit(VR.P.menu,h);if(b&&!b.off&&b.fn){try{b.fn();}catch(e){console.error(e);}VR.menu.dirty=true;}}
     return true;
   }
-  if(VR.P.mb.m.visible){const h=vrHit(VR.P.mb,r2);if(h){vrMenuOpen();return true;}}
+  if(VR.P.mb.m.visible){const h=vrHit(VR.P.mb,r);if(h){vrMenuOpen();return true;}}
   return false;
 }
 /* ----- the menu ----- */
@@ -30754,7 +30750,6 @@ function vrDrawSettings(p){
   row(3,'Walk forward by itself',S.walk?'On':'Off',function(){S.walk=!S.walk;vrSaveSet();},'For hands and Vision Pro: you walk where you look.');
   row(4,'Pinch (hands, Vision Pro) does',S.pinch==='place'?'Place a block':'Break a block',function(){S.pinch=S.pinch==='place'?'break':'place';vrSaveSet();});
   vrTx(x,'Headset: '+VR_DEV[VR.dev]+'  ·  '+VR_Q[vrQKey()].n+' picture',60,640,26,'rgba(255,255,255,.75)','left','600');
-  vrBtn(p,24,712,420,64,'🥽 Exit VR',function(){try{VR.sess&&VR.sess.end();}catch(e){}});
 }
 function vrApplyQuality(){
   if(!VR.on)return;const q=vrQuality();VIEW_R=q.view;FOG_AIR[0]=q.fog[0];FOG_AIR[1]=q.fog[1];
@@ -30789,7 +30784,7 @@ function vrDrawHud(){
   vrTx(x,hs,16,100,30,'#fff','left','400');
   const ce=$('coins');if(ce&&!ce.hidden)vrTx(x,ce.textContent,584,100,28,'#ffd45e','right','700');
   vrTx(x,'X '+Math.floor(P.x)+'  Y '+Math.floor(P.y)+'  Z '+Math.floor(P.z)+'   '+mode,16,150,24,'rgba(255,255,255,.85)','left','600');
-  const bl=$('blockname');const nm=sel===ITEM_SLOT?'':(NAMES[HOTBAR[sel]]||'');
+  const nm=sel===ITEM_SLOT?'':(NAMES[HOTBAR[sel]]||'');
   vrTx(x,nm,16,196,28,'#fff','left','700');
   vrTx(x,'Y: menu   B/X: next / last block',16,246,21,'rgba(255,255,255,.55)','left','500');
   p.tex.needsUpdate=true;
@@ -30839,8 +30834,8 @@ function vrBeforeRender(dt){
     const ln=VR.laser[i];if(!ln)continue;
     const r=vrRay(i);let len=5;
     if(r){
-      const r2={o:r.o.clone(),d:r.d.clone()},ai=vrIdx(vrActHand())>=0?vrIdx(vrActHand()):i;
-      [VR.P.menu,VR.P.mb].forEach(function(pp){const h=vrHit(pp,r2);if(h){len=Math.min(len,h.t);if(pp===VR.P.menu&&i===ai){hov={p:pp,b:vrFindHit(pp,h)};}}});
+      const ai=vrIdx(vrActHand())>=0?vrIdx(vrActHand()):i;
+      [VR.P.menu,VR.P.mb].forEach(function(pp){const h=vrHit(pp,r);if(h){len=Math.min(len,h.t);if(pp===VR.P.menu&&i===ai){hov={p:pp,b:vrFindHit(pp,h)};}}});
     }
     ln.scale.z=len;
   }
@@ -30860,7 +30855,8 @@ function vrBeforeRender(dt){
   /* the message panel follows your head gently: it only turns once you've looked well away from it */
   let dy=VR.hyaw-VR.msgYaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
   if(Math.abs(dy)>0.5)VR.msgYaw+=dy*Math.min(1,dt*3);
-  const L=M.open?[]:vrMsgLines();
+  if(!VR.msgL||(VR.msgPoll=(VR.msgPoll||0)+dt)>0.2){VR.msgPoll=0;VR.msgL=vrMsgLines();}
+  const L=M.open?[]:VR.msgL;
   const mk=L.map(function(l){return l[0];}).join('¦');
   if(mk!==VR.msgKey){VR.msgKey=mk;if(L.length)vrDrawMsg(L);}
   const pm=VR.P.msg.m;pm.visible=L.length>0&&!M.open;
@@ -30870,7 +30866,7 @@ function vrBeforeRender(dt){
   const mb=VR.P.mb.m;mb.visible=!tracked&&!M.open;
   if(mb.visible){if(!VR.mbDrawn){vrDrawMb();VR.mbDrawn=true;}mb.rotation.set(0,VR.msgYaw,0);mb.position.set(VR.head.x-Math.sin(VR.msgYaw)*1.0-Math.cos(VR.msgYaw)*0.0,VR.head.y-0.62,VR.head.z-Math.cos(VR.msgYaw)*1.0);}
   /* hands (if the headset tracks them): a little cube on every joint */
-  for(let i=0;i<2;i++){const hd=VR.hand[i];if(!hd||!hd.joints)continue;
+  for(let i=0;i<2;i++){const hd=VR.hand[i];if(!hd||!hd.joints||!VR.src[i]||!VR.src[i].hand)continue;
     for(const k in hd.joints){const j=hd.joints[k];if(!j.userData.vrm){const m=new THREE.Mesh(new THREE.BoxGeometry(0.014,0.014,0.014),new THREE.MeshBasicMaterial({color:0xffd7a8}));m.layers.mask=3;j.add(m);j.userData.vrm=1;}}}
   camera.parent=VR.dolly;
 }
@@ -30880,7 +30876,7 @@ function vrTest(){return{on:VR.on,sup:VR.sup,dev:VR.dev,quality:vrQKey(),frames:
 X2.cmd.vr=function(arg){
   const a=String(arg||'').trim().toLowerCase();
   if(a==='off'||a==='exit'){if(VR.on){VR.sess.end();return true;}sysChat('🥽 VR isn’t on.');return false;}
-  if(a==='help'||a==='controls'){sysChat('🥽 VR controls. Left stick: walk (where you look; click it to sprint). Right stick: turn (left/right), and up/down when flying. A: jump (twice to fly). Right trigger: break. Right grip: place. Left trigger: pick the block you point at. Left grip: use (E). B / X: next / last block. Y: the menu (actions, blocks, arcade, settings). Right stick click: fly. With hands: pinch with your right hand to break, squeeze to place; pinch with your left for the menu, squeeze it to walk. Vision Pro: pinch does what Settings says; use Walk forward.');return true;}
+  if(a==='help'||a==='controls'){sysChat('🥽 VR controls. Left stick: walk (where you look; click it to sprint). Right stick: turn (left/right), and up/down when flying. A: jump (twice to fly). Right trigger: break. Right grip: place. Left trigger: pick the block you point at. Left grip: use (E). B / X: next / last block. Y: the menu (actions, blocks, arcade, settings). With hands: pinch with your right hand to break, squeeze to place; pinch with your left for the menu, squeeze it to walk. Vision Pro: pinch does what Settings says; use Walk forward.');return true;}
   if(a==='info'||a==='status'){sysChat('🥽 VR: '+(VR.sup?'your browser can do VR':'not available here (it needs a headset, a WebXR browser such as the Quest Browser, and the page opened by itself, not inside another page)')+'. Headset: '+VR_DEV[vrDevice()]+'. Picture: '+VR_Q[(function(){const o=VR.dev;VR.dev=vrDevice();const k=vrQKey();VR.dev=o;return k;})()].n+'.');return true;}
   if(a.indexOf('quality')===0){const q=a.split(/\s+/)[1];if(q==='auto'||VR_Q[q]){VR.set.quality=q;vrSaveSet();vrApplyQuality();sysChat('🥽 VR picture: '+(q==='auto'?'Auto':VR_Q[q].n)+'.');return true;}sysChat('🥽 /vr quality auto | perf | balanced | sharp');return false;}
   if(VR.on){sysChat('🥽 VR is on. Y (left controller) opens the menu. /vr off leaves VR.');return true;}
@@ -30890,7 +30886,7 @@ X2.cmd.vr=function(arg){
 ACH.push(['vrplay','Head in the game','Play ISLND in a VR headset.','The Arcade']);
 if(window.__isle)window.__isle.vr={state:vrTest,enter:function(){return vrEnter();},end:function(){if(VR.sess)VR.sess.end();},menu:function(p){vrMenuOpen(p);VR.menu.dirty=true;return true;},closeMenu:vrMenuClose,
   press:function(label){vrDrawMenu();const b=VR.P.menu.hits.filter(function(h){return h.label===label&&!h.off;})[0];if(!b)return false;b.fn();VR.menu.dirty=true;return true;},labels:function(){vrDrawMenu();return VR.P.menu.hits.map(function(h){return h.label+(h.off?' (off)':'');});},
-  hits:function(){vrDrawMenu();return VR.P.menu.hits.length;},sel:vrSel,device:vrDevice,q:vrQKey,
+  device:vrDevice,q:vrQKey,
   simYaw:function(y){VR.simYaw=y;},panels:function(){return{hud:VR.P.hud.m.visible,msg:VR.P.msg.m.visible,menu:VR.P.menu.m.visible,mb:VR.P.mb.m.visible};},
   aimRay:function(){const i=vrIdx(vrActHand());const r=i>=0&&vrRay(i);return r?{o:[r.o.x,r.o.y,r.o.z],d:[r.d.x,r.d.y,r.d.z]}:null;},
   rayTest:function(label){vrDrawMenu();const p=VR.P.menu,b=p.hits.filter(function(h){return h.label===label;})[0];if(!b)return null;

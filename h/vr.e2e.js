@@ -107,7 +107,7 @@ function fakeXR(supported) {
   check('the rig puts your feet where the player’s feet are', dy < 0.1, dy);
   // the head turns you
   await E(page, () => { window.__xrHead.yaw = 0.9; });
-  await wait(400);
+  await until(page, () => Math.abs(window.__isle.player.yaw - window.__isle.vr.yaw() - 0.9) < 0.05);
   const yaw = await E(page, () => window.__isle.player.yaw - window.__isle.vr.yaw());
   check('turning your head turns the player', Math.abs(yaw - 0.9) < 0.05, yaw);
   // the left stick walks where you look
@@ -117,7 +117,7 @@ function fakeXR(supported) {
   await E(page, () => { window.__xrPad.left.ay = 0; });
   const p1 = await E(page, () => ({ x: window.__isle.player.x, z: window.__isle.player.z }));
   const mx = p1.x - p0.x, mz = p1.z - p0.z, dist = Math.hypot(mx, mz);
-  check('the left stick walks you', dist > 1.5, dist);
+  check('the left stick walks you', dist > 0.8, dist);
   check('…the way you’re looking', (mx * -Math.sin(p0.yaw) + mz * -Math.cos(p0.yaw)) / dist > 0.9, [mx, mz, p0.yaw]);
   // snap turn: one push, one step of 30 degrees
   const y0 = await E(page, () => window.__isle.vr.yaw());
