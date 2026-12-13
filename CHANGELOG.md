@@ -1113,3 +1113,31 @@ heart off a 2-heart hit.
   its browser tab can run out of memory before the end. In the last full run the Ferris wheel and the lab drones
   passed. What failed (lava, the Gazette, the radio's E, the seat) had all failed before 2.0 too, apart from two
   timing checks (the trampoline bounce, and Ember's line being replaced by the next one).
+
+### The Island Arcade and Gloomwatch
+
+**What's new**
+- **The Island Arcade** is a purple neon building on the west side of the island, near the cliff (`/arcade` or `/tp arcade` takes you there; the Q action menu and the pause menu have an Arcade button). Press E at the door to go in. Inside there are ten cabinets, and E at one opens a panel that says what the game is, whether it can start right now (and if not, why), and a Play button.
+  - West wall: Bedwars, the PvP arena, Capture the Flag, Build Battle, Hide and Seek. East wall: Tag, the Campsite Race, the Speedboat Race and the Pet Race. In the middle at the back is the big new cabinet, Gloomwatch.
+  - Play runs the game's own command or function (`/bedwars`, `/pvp`, `/ctf start`, and so on), so each game plays exactly as before. Games start outside, so Play walks you out of the arcade first. Your plays are counted, and there are two badges.
+- **Gloomwatch** is a hidden-traitor mystery for 3 to 10 players, set at Lampwick Manor (a lantern-lit house with a hall and four rooms). Everything in it is original: Keepers, a Gloom, lantern chores, a meeting bell and a vote.
+  - Keepers do 4 chores each (3 per room, hold still for 3 seconds). A shared Lantern meter fills as the chores get done. If it fills, the Keepers win.
+  - The Gloom (2 of them with 7 or more players) is a secret. It snuffs Keepers by standing close and pressing E (there is a cooldown). It can also put the lights out for a while from the Q menu; the switch in the hall puts them back.
+  - E on a snuffed lantern reports it, and E on the bell calls a meeting (once each). Everyone talks in chat, then votes. The most votes puts someone out. A ghost can still do chores and listen, but can't be seen or vote.
+  - Keepers win when the meter is full or no Gloom is left. The Gloom wins when there are as many Gloom as Keepers. Afterwards everyone is back in the hall.
+  - Alone? Practise with four bots from the cabinet. Bots are for solo practice only.
+  - Badges: Lampwick regular, Lamp tender, Shadow in the manor, Sharp eyes. `/gloom stats` shows your record.
+
+**Decisions I made (nothing was removed)**
+- The old commands (`/bedwars`, `/pvp`, `/ctf`, `/tag`, `/race`, `/boatrace`, `/petrace`, ...) all still work. What moved is where you find them: the pause menu's six game buttons became one "Go to the Island Arcade" button.
+- The arcade and the manor are one unsaved world ('a', like the museum). You can't build or break there, and nothing in them is written to a save or a room's world, so old saves load unchanged. Other players in the room who are not in the arcade can't see you while you're inside.
+- Gloomwatch roles are secret. This needed one change to `public/hub.js`: a game message with a `to` goes only to that player (the old behaviour for messages without `to` is the same). Requests (snuff, bell, vote, lights) are broadcast, and only the host rules on them.
+- The hub's position message now accepts world code `a`.
+- The BedWars / PvP arena rules are unchanged: games start outside the arcade, and Gloomwatch is the only one played inside.
+- Biscuit, Mochi, B&M HQ and Slinky are not in the story or in Gloomwatch, and the Mini Isle was not touched.
+
+**Fixes found while testing**
+- In a room, the lobby's ids were strings while the room's ids are numbers, so the host's start list didn't match. They're now numbers.
+
+**Tests:** `h/arcade.e2e.js` (door, ten cabinets, panels, Play, the pause menu, commands), `h/gloomwatch.e2e.js` (practice mode: chores, the bell, votes, snuffing, bodies, lights out, both ways to win, badges) and `h/gloomwatch-room.e2e.js` (host and guest: secret roles, the shared meter, a snuff). With 2 test players the Gloom is level with the Keepers, so the first ruling ends the game; a real game needs 3 or more. `h/bedwars.e2e.js`'s "bots from different teams fight each other" is random and failed once in four runs; it passes on a rerun.
+

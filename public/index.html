@@ -29644,7 +29644,7 @@ function arcCabNear(){
   '#arcp .row{display:flex;gap:8px;margin-top:10px}#arcp .row button{flex:1;padding:12px;border-radius:12px;border:0;font:800 15px var(--display,system-ui);cursor:pointer}'+
   '#arcp .go{background:#ffdf5a;color:#000}#arcp .ghost{background:rgba(255,255,255,.14);color:#fff}#arcp button:disabled{opacity:.4;cursor:default}#arcp[hidden]{display:none}'+
   '#arcp .lst{margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08);font-size:14px;line-height:1.5}';
-  document.head.appendChild(s);})();
+  if(document.head)document.head.appendChild(s);})();
 function arcOpen(c){
   let el=$('arcp');
   if(!el){el=document.createElement('div');el.id='arcp';el.setAttribute('role','dialog');$('app').appendChild(el);
@@ -30280,7 +30280,7 @@ function gwTick(dt){
   '#gwmeet{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:9;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 80px);overflow:auto;box-sizing:border-box;padding:14px;border-radius:18px;background:rgba(22,14,40,.95);color:#fff;font-family:var(--body,system-ui)}'+
   '#gwmeet h3{margin:0 0 4px;font:900 20px var(--display,system-ui)}#gwmeet .tm{float:right;opacity:.8}#gwmeet .sub{margin:4px 0 8px;font-size:13px;opacity:.85}#gwmeet .vl{display:flex;flex-direction:column;gap:6px}'+
   '#gwmeet button{padding:9px 12px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;font:700 14px var(--display,system-ui);text-align:left;cursor:pointer}#gwmeet button.on{background:#ffdf5a;color:#000}#gwmeet button:disabled{opacity:.55;cursor:default}#gwmeet[hidden]{display:none}';
-  document.head.appendChild(s);})();
+  if(document.head)document.head.appendChild(s);})();
 function gwHudHide(){const el=$('gwhud');if(el)el.hidden=true;}
 function gwHudDraw(){
   let el=$('gwhud');if(!el){el=document.createElement('div');el.id='gwhud';$('app').appendChild(el);}
