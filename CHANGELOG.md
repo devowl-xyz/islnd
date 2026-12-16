@@ -1190,3 +1190,8 @@ heart off a 2-heart hit.
 - **Rooms:** the owner's client shares each trap (and repeats them every 12 seconds for people who join); each player's own client decides whether they're caught, so effects are always local. The owner hears who set one off. Traps vanish when their owner leaves, and aren't kept across reloads (the bag, your designs and the targeting are).
 - Badges: Trapper, Trap maker, Gotcha. `/help`, the What's new card and `h/traps.e2e.js` cover it.
 
+### Phone controls: just our five keys
+- With the simple keys (the default), the phone shows only **Space, LMB, RMB and Shift** (moving and building) and our five keys: **E** (use or board), **C** (hook), **Q** (the action menu; the button used to be ☰), **I** (inventory, a new button, since it only had a key before) and **M** (map). The rest (Fly, View, Fish, Chat, Emote, Trick, Zoom, Rope, Let go, Bridge) are in the Q menu, which gets a new 💬 **Chat** tile (hidden in VR). Fly is the Q menu's Fly tile, or tap Space twice.
+- Classic keys (Settings or `/keys classic`) bring every old button back and ☰ for the menu. Decision: Space, LMB, RMB and Shift stay on the phone because they're moving and building, not keys.
+- `h/touch-keys.e2e.js` checks both layouts; `h/mobile` and `h/fireworks` now run with classic keys, since they tap the old buttons (`h/mobile`'s helicopter-button checks already failed before this).
+

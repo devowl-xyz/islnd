@@ -32,7 +32,7 @@ Five keys do everything besides moving and building:
 | Enter | Chat (type `/` for commands) |
 | Esc | Pause menu: settings, pets, fish book, badges, account, and what's new in 2.0 |
 
-The action menu (Q, or the ☰ button on a phone) holds the rest, each under its old letter, so Q then T is your pet's power and Q then O is photo mode: fish (on a dock; Q twice), pet powers (T, G) and tricks (Y), emotes (X), all the blocks (B), first or third person (V), the spyglass (Z), photo mode (O), pigeon seed (N), the Sky Palace (P), fly (F), the trident (U), the quest log (L), call the car (K), back to the start (R) and the debug screen (F3). A vehicle's own keys (the helicopter's H, J and K, the bomber's N, V and H, torpedoes and autopilot) still work while you're in it.
+On a phone, the buttons are just Space, LMB, RMB and Shift for moving and building, plus our five keys: **E, C, Q, I and M** (Q opens the action menu, which now also has Chat). Classic keys bring the old buttons back. The action menu (Q, or the Q button on a phone) holds the rest, each under its old letter, so Q then T is your pet's power and Q then O is photo mode: fish (on a dock; Q twice), pet powers (T, G) and tricks (Y), emotes (X), all the blocks (B), first or third person (V), the spyglass (Z), photo mode (O), pigeon seed (N), the Sky Palace (P), fly (F), the trident (U), the quest log (L), call the car (K), back to the start (R) and the debug screen (F3). A vehicle's own keys (the helicopter's H, J and K, the bomber's N, V and H, torpedoes and autopilot) still work while you're in it.
 
 **Classic keys.** Settings has "Classic keys", which brings back every old one-letter key (B blocks, V view, T and G pet powers, Q fish, L quest log, and the rest); Tab then opens the action menu. `/keys classic` and `/keys simple` switch too, and `?keys=classic` in the address turns them on for one visit.
 
@@ -149,7 +149,7 @@ A deep cave layer under the island. Ride the mine lift by the north-west woods d
 
 ## Inventory and enchanting
 
-- **The inventory** (I, or + then 🎒 Inventory on a phone) is laid out the Minecraft way: four armour slots, the 2×2 crafting grid, 27 storage slots in stacks of 64, and the hotbar row. Click a slot to pick it up, then click where it goes.
+- **The inventory** (I, or the I button on a phone) is laid out the Minecraft way: four armour slots, the 2×2 crafting grid, 27 storage slots in stacks of 64, and the hotbar row. Click a slot to pick it up, then click where it goes.
 - **Armour is four pieces**: helmet, chestplate, leggings and boots, for every tier from wood to spark. A full set protects you as much as the old suits did, and old suits became all four pieces.
 - **Enchanting tables** (moonstone over two diamonds and four obsidian, or the one by the Moonwell) spend moonstone: Sharpness, Efficiency, Power, Flame, Protection, Feather Falling and Respiration. Enchanted things shimmer.
 

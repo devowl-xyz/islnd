@@ -5,7 +5,7 @@
 const { chromium, devices } = require('playwright');
 const { server } = require('../server.js');
 
-const PORT = 18310, URL = 'http://localhost:' + PORT + '/?layout=classic';
+const PORT = 18310, URL = 'http://localhost:' + PORT + '/?layout=classic&keys=classic';
 let fails = 0;
 function check(name, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok || extra === undefined ? '' : '  got ' + JSON.stringify(extra))); if (!ok) fails++; }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -26,7 +26,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await p.waitForFunction(() => document.getElementById('overlay').classList.contains('hidden'), null, { timeout: 10000 }).catch(() => {});
     // the visible touch buttons are all on screen and don't cover each other
     const lay = await p.evaluate(() => {
-      const r = [...document.querySelectorAll('#touch .tb')].filter((b) => !b.hidden).map((b) => { const q = b.getBoundingClientRect(); return { id: b.id, x0: q.left, y0: q.top, x1: q.right, y1: q.bottom }; });
+      const r = [...document.querySelectorAll('#touch .tb')].filter((b) => !b.hidden && getComputedStyle(b).display !== 'none').map((b) => { const q = b.getBoundingClientRect(); return { id: b.id, x0: q.left, y0: q.top, x1: q.right, y1: q.bottom }; });
       const off = r.filter((q) => q.x0 < 0 || q.y0 < 0 || q.x1 > innerWidth || q.y1 > innerHeight).map((q) => q.id);
       const lap = [];
       for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i], b = r[j]; if (a.x0 < b.x1 - 1 && b.x0 < a.x1 - 1 && a.y0 < b.y1 - 1 && b.y0 < a.y1 - 1) lap.push(a.id + '/' + b.id); }
