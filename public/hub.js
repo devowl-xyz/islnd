@@ -126,7 +126,8 @@ for (const name in SHIFTS) {
 const LAB = { x0: 207, x1: 265, z0: 256, z1: 290, y0: 1, y1: 13, hx: 253.5, hz: 269.5, R: 5.6,
   inside: [{ x0: 243, x1: 263, y0: 2, y1: 12, z0: 258, z1: 276 }, { x0: 221, x1: 238, y0: 2, y1: 9, z0: 259, z1: 271 }, { x0: 239, x1: 242, y0: 2, y1: 5, z0: 263, z1: 265 },
   { x0: 209, x1: 217, y0: 2, y1: 6, z0: 260, z1: 270 }, { x0: 218, x1: 220, y0: 2, y1: 3, z0: 263, z1: 264 },
-  { x0: 248, x1: 258, y0: 2, y1: 8, z0: 280, z1: 289 }, { x0: 252, x1: 254, y0: 2, y1: 4, z0: 277, z1: 279 }] };
+  { x0: 248, x1: 258, y0: 2, y1: 8, z0: 280, z1: 289 }, { x0: 252, x1: 254, y0: 2, y1: 4, z0: 277, z1: 279 },
+  { x0: 223, x1: 236, y0: 2, y1: 7, z0: 276, z1: 287 }, { x0: 228, x1: 230, y0: 2, y1: 4, z0: 272, z1: 275 }] };
 // the lab has moved under the Mini Isle (the same shift as public/index.html)
 const LAB_SHIFT = [-192, -49];
 (function shiftLab(o) { for (const k in o) { const v = o[k]; if (v && typeof v === 'object') { shiftLab(v); continue; } if (typeof v !== 'number') continue; if (/^(x|ix|cx|hx|bx|dx)/.test(k)) o[k] = v + LAB_SHIFT[0]; else if (/^(z|iz|cz|hz|dz)/.test(k)) o[k] = v + LAB_SHIFT[1]; } })(LAB);

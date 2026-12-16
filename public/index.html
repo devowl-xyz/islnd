@@ -3421,6 +3421,7 @@ function generate(){
   buildLab();
   buildSecret();
   buildVault();
+  buildTrapRoom();
   buildMiniFalls();
   buildMiniDecor();
   buildBMB();
@@ -4583,6 +4584,7 @@ function update(dt){
   if(nau.ride){nauDrive(dt);return;}
   /* frozen by the host: stuck fast, wherever you are */
   if(iceMe){P.vx=P.vy=P.vz=0;P.grap=null;mode='Frozen';return;}
+  if(performance.now()<trp.stun){P.vx=P.vy=P.vz=0;P.grap=null;mode='Frozen in a trap';return;}
   if(P.grap){const jp=keys.has('Space')||touchJump;if(P.grap.phase==='pull'&&jp&&!jumpWas)P.grap=null;else if(grapTick(dt)){jumpWas=jp;thTick();return;}}
   if(P.sleep){sleepTick(dt);return;}
   if(SKYB.ride){skybRideTick(dt);return;}
@@ -4621,6 +4623,7 @@ function update(dt){
   if(inSewage(P.x,P.y,P.z))speed*=0.55;
   if(performance.now()<butler.zoomT)speed*=1.45;
   if(performance.now()<labState.speed)speed*=2.2;
+  if(performance.now()<trp.slow)speed*=0.35;
   if(potOn('speed'))speed*=1.5;
   if(gowlOn())speed*=3;
   try{if(blocking())speed*=0.45;}catch(e){}
@@ -5436,7 +5439,7 @@ document.addEventListener('pointerlockchange',function(){
   if(locked){everLocked=true;qm.freed=false;setPlaying(true);}
   /* the action menu let go of the mouse: that isn't a pause, even if the menu has shut again before this arrives */
   else if(qm.freed){qm.freed=false;}
-  else if(everLocked&&!vrActive&&!pickerOpen&&!chatOpen&&!photo&&!shop.open&&!butler.menu&&!dead&&!gear.open&&!fr.open&&!car.menu&&!skybPanOn()&&!qm.open&&!musFx.open&&!ARC.open&&!gw.meetOpen){setPlaying(false);}
+  else if(everLocked&&!vrActive&&!pickerOpen&&!chatOpen&&!photo&&!shop.open&&!butler.menu&&!dead&&!gear.open&&!fr.open&&!car.menu&&!skybPanOn()&&!qm.open&&!musFx.open&&!ARC.open&&!trp.open&&!gw.meetOpen){setPlaying(false);}
 });
 let resetArmed=0;
 const resetBtn=$('reset');
@@ -8151,7 +8154,8 @@ const HELI_PAD={x0:289,x1:302,z0:28,z1:41,y:11};
 const LAB={x0:241,x1:265,z0:256,z1:278,y0:1,y1:13,ix0:243,ix1:263,iz0:258,iz1:276,iy0:2,iy1:12,cx:253,cy:7,hx:253.5,hz:269.5,R:5.6,hs:18,bx0:207,
   anx:{x0:219,x1:240,z0:257,z1:273,ix0:221,ix1:238,iz0:259,iz1:271,iy0:2,iy1:9,cx:230},cor:{x0:239,x1:242,z0:263,z1:265,y0:2,y1:5},pad:{x:249.3,z:271},
   sec:{ix0:209,ix1:217,iz0:260,iz1:270,iy0:2,iy1:6,dx0:218,dx1:220,dz0:263,dz1:264},
-  vault:{ix0:248,ix1:258,iz0:280,iz1:289,iy0:2,iy1:8,dx0:252,dx1:254,dz0:277,dz1:279}};
+  vault:{ix0:248,ix1:258,iz0:280,iz1:289,iy0:2,iy1:8,dx0:252,dx1:254,dz0:277,dz1:279},
+  trap:{ix0:223,ix1:236,iz0:276,iz1:287,iy0:2,iy1:7,dx0:228,dx1:230,dz0:272,dz1:275}};
 /* the lab now lies under the Mini Isle, its hatch in the grotto behind the Great Falls: every number above moves
    by the same amount (hub.js moves its copy the same way) */
 const LAB_SHIFT=[-192,-49];
@@ -9748,6 +9752,7 @@ const COMMANDS=[
   ['gloom','[start | stop | dark | stats]','Gloomwatch, the hidden-traitor mystery at Lampwick Manor (3 to 10 players, in the arcade): do chores, find the Gloom, vote'],
   ['vr','[off | help | info | quality auto|perf|balanced|sharp]','play in a VR headset (made for the Meta Quest 3 and 3S, and works with other WebXR headsets): /vr goes in, /vr off comes out'],
   ['arcade','[go | in | leave]','the Island Arcade: every game is in there, one cabinet each (Bedwars, PvP, tag, races, capture the flag and Gloomwatch)'],
+  ['trap','[set N | list | fire | target all|only a,b|me | clear]','owl traps (Hoot’s and Snowy’s owners): make or take them in the Owl Trap Workshop off lab level 2, set them anywhere, and choose who they catch'],
   ['nautilus','[call | pearls | leave]','ride a giant nautilus: E by one at Nautilus Reef (/tp reef), dive to the sea bed, find the pearls, then call one in any open sea'],
   ['dolphin','[call | race | times | leave]','ride a dolphin: E by one at Dolphin Cove (/tp cove), then call one in any open sea; race the Dolphin Dash'],
   ['museum','[go | leave | donate | book]','the Island Museum: where it is and how full each hall is; go in (creative), come out, give Quill everything you can, or read the Fish Book'],
@@ -9809,7 +9814,7 @@ function runCommand(t){
       sysChat('Things: /spawn, /despawn, /clear, /pet, /block, /fireworks');
       sysChat('Building: /lock, /unlock, /locks, /pos1, /pos2, /copy, /rotate, /paste, /undo, /save, /load, /builds, /forget');
       sysChat('Host and admins: /time, /weather, /announce, /freeze, /unfreeze, /give');
-      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /arcade, /gloom, /vr, /keys, /actions, /fireworkblock, /dolphin, /nautilus, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
+      sysChat('2.0: /chart, /compass, /kraken, /sparktest, /farm, /seed, /cook, /stall, /jobs, /house, /visit, /story, /answer, /deep, /enchant, /inventory, /museum, /arcade, /gloom, /vr, /keys, /actions, /fireworkblock, /dolphin, /nautilus, /trap, /whatsnew, /update. Sail past the edge of the map to reach the Uncharted Seas.');
       sysChat('Emotes: /wave, /dance, /sit, /cheer, /clap, /react. Photos: /photo. Pigeons: /seeds. Type /help and a command (like /help tp) to see how it works.');
       return true;
     case'hollow':return holTryPassword(arg);
@@ -14865,9 +14870,9 @@ function mailTick(){
 function inLabMain(x,y,z){return x>=LAB.ix0&&x<=LAB.ix1&&y>=LAB.iy0&&y<=LAB.iy1&&z>=LAB.iz0&&z<=LAB.iz1;}
 function inLabAnx(x,y,z){const a=LAB.anx;return x>=a.ix0&&x<=a.ix1&&y>=a.iy0&&y<=a.iy1&&z>=a.iz0&&z<=a.iz1;}
 function inLabHall(x,y,z){const c=LAB.cor;return x>=c.x0&&x<=c.x1&&y>=c.y0&&y<=c.y1&&z>=c.z0&&z<=c.z1;}
-function inLabInside(x,y,z){return inLabMain(x,y,z)||inLabAnx(x,y,z)||inLabHall(x,y,z)||inSecInside(x,y,z)||secDoorCell(x,y,z)||inVaultInside(x,y,z)||vaultDoorCell(x,y,z);}
+function inLabInside(x,y,z){return inLabMain(x,y,z)||inLabAnx(x,y,z)||inLabHall(x,y,z)||inSecInside(x,y,z)||secDoorCell(x,y,z)||inTrapInside(x,y,z)||trapDoorCell(x,y,z)||inVaultInside(x,y,z)||vaultDoorCell(x,y,z);}
 function labShaftCell(x,y,z){return y>=LAB.y1&&y<LAB.hs+2&&Math.hypot(x+0.5-LAB.hx,z+0.5-LAB.hz)<LAB.R+1;}
-function inLabBox(x,y,z){return inVaultBox(x,y,z)||(x>=LAB.bx0&&x<=LAB.x1&&y>=LAB.y0&&y<=LAB.y1&&z>=LAB.z0&&z<=LAB.z1)||labShaftCell(x,y,z);}
+function inLabBox(x,y,z){return inVaultBox(x,y,z)||inTrapBox(x,y,z)||(x>=LAB.bx0&&x<=LAB.x1&&y>=LAB.y0&&y<=LAB.y1&&z>=LAB.z0&&z<=LAB.z1)||labShaftCell(x,y,z);}
 /* the shaft up through the ground to the hatch */
 function labDoorCell(x,y,z){return y>=LAB.y1&&y<LAB.hs&&Math.hypot(x+0.5-LAB.hx,z+0.5-LAB.hz)<LAB.R;}
 /* the private part: inside, the corridor, level 2 and the shaft, for owl owners only */
@@ -14878,6 +14883,7 @@ function inLabZone(x,y,z){
   const e=LAB.sec;
   if(box(a.ix0,a.ix1,a.iy0,a.iy1,a.iz0,a.iz1)||box(c.x0,c.x1,c.y0,c.y1,c.z0,c.z1)||box(e.ix0,e.ix1,e.iy0,e.iy1,e.iz0,e.iz1)||box(e.dx0,e.dx1,e.iy0,e.iy0+1,e.dz0,e.dz1))return true;
   const v=LAB.vault;if(box(v.ix0,v.ix1,v.iy0,v.iy1,v.iz0,v.iz1)||box(v.dx0,v.dx1,v.iy0,v.iy0+2,v.dz0,v.dz1))return true;
+  const tp=LAB.trap;if(box(tp.ix0,tp.ix1,tp.iy0,tp.iy1,tp.iz0,tp.iz1)||box(tp.dx0,tp.dx1,tp.iy0,tp.iy0+2,tp.dz0,tp.dz1))return true;
   return y+PH>LAB.y1&&y<LAB.hs-0.02&&Math.hypot(x-LAB.hx,z-LAB.hz)<LAB.R+0.3;
 }
 function labHere(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);return inLabInside(X,Y,Z)||labDoorCell(X,Y,Z);}
@@ -27585,6 +27591,7 @@ const WN_LOG=[
   ['VR mode',['Play in a headset: Enter VR on the start screen, or /vr. Made for the Meta Quest 3 and 3S, and it works with other WebXR headsets too.','Left stick walks, right stick turns, right trigger breaks, right grip places, Y opens the menu with every action, block and game.']],
   ['Dolphins',['A pod plays at Dolphin Cove in the new sea (/tp cove): E to ride one, Space to leap, Shift to dive.','Then call one in any open sea, and race the Dolphin Dash: ten rings, leap through the gold ones.']],
   ['Nautilus',['Three giant nautiluses drift round Nautilus Reef in the deep south sea (/tp reef): E to ride one, Space to rise, Shift to dive all the way to the sea bed. You can breathe inside the shell.','Find the eight glowing pearls on the sea bed, and call a nautilus in any open sea (/nautilus).']],
+  ['Owl traps',['A new room in the owls’ lab, off level 2: the Owl Trap Workshop. Take premade traps from the cabinet, or make your own at the workbench: a trigger (plate, tripwire, motion sensor, remote) and an effect (freeze, launch, goo, ink, spin, confetti, alarm).','Set them anywhere on the island from the Q menu or /trap. Each works on anyone, or only the players you pick (/trap target only bo,cy).']],
   ['Simpler keys',['E use, C hook, Q the action menu, I inventory, M map. Everything else is in the Q menu, under its old letter (Q then T is your pet’s power).','Settings has “Classic keys” to bring back every old key (/keys classic). Phones have a ☰ button for the menu.']],
   ['Polish',['This page, and the What’s new card.','Particles setting (high, medium or low), and the render distance.','Badges for Spark 2.0, and The Deep & Beyond for a badge in every part of 2.0.']]
 ];
@@ -29079,7 +29086,7 @@ function qmVehicleKey(c){
   return false;
 }
 /* a panel or game of its own is open: it uses its own keys (photo mode's O, the French quiz's R, and so on) */
-function qmBusy(){return!!(ARC.open||gw.meetOpen||chatOpen||pickerOpen||mapOpen||shop.open||gear.open||fr.open||car.menu||butler.menu||photo||cut.on||wnOn||musFx.open||atcOn||skinOpen||skybPanOn()||emoteBar);}
+function qmBusy(){return!!(ARC.open||trp.open||gw.meetOpen||chatOpen||pickerOpen||mapOpen||shop.open||gear.open||fr.open||car.menu||butler.menu||photo||cut.on||wnOn||musFx.open||atcOn||skinOpen||skybPanOn()||emoteBar);}
 window.addEventListener('keydown',function(e){
   if(qm.pass)return;
   const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;
@@ -29684,6 +29691,455 @@ if(window.__isle)window.__isle.nau={state:function(){const r=nau.ride;return{rid
   put:function(x,y,z,h){const r=nau.ride;if(!r)return false;r.x=x;r.z=z;if(y!==undefined&&y!==null)r.y=y;if(h!==undefined)r.h=h;return true;},
   open:function(x,y,z){return nauOpen(x,y,z);},floor:function(x,z){return nauFloor(x,z);},forget:function(){nau.save={};nau.got={};nauSave();return true;}};
 /* ============ end of nautilus ============ */
+/* ============ (2.0) the Owl Trap Workshop ============
+   A new room in the owls' lab, off the south wall of level 2 (Hoot's and Snowy's owners; Slinky's can look). It has
+   three stations: the cabinet (E) of premade traps, the workbench where you make your own (a trigger, an effect and
+   how many times it fires; it costs coins), and the console, which sets who a trap works on and lists the ones you've set.
+   A trap is a trigger (pressure plate, tripwire, motion sensor, or a remote button) and an effect (freeze, launch, goo,
+   ink, spin, confetti, alarm): nothing hurts, it just gets you. You carry them in a trap bag and set one where you
+   stand (the action menu's Traps, or /trap). Each trap works on anyone but you, or only on the players you pick (or
+   includes you, to test). Traps are set in the open island, never in the lab, and last until you leave.
+   In a room, the owner's client tells everyone about each trap (and repeats it every few seconds for people who join);
+   each player's own client decides whether they're caught, so effects are always local, and tells the owner. */
+const TRP={KEY:'voxel-isle-traps',MAXOWN:10,MAXALL:60,CRAFT:{1:15,3:25,0:40}};
+const TRP_TRIGGERS={
+  plate:{icon:'🟨',name:'Pressure plate',desc:'Goes off when someone steps on it.'},
+  wire:{icon:'〰️',name:'Tripwire',desc:'A wire across the path: jump over it, or trip it.'},
+  sensor:{icon:'📡',name:'Motion sensor',desc:'Spots anyone within 5 blocks, even in the air.'},
+  remote:{icon:'🔘',name:'Remote button',desc:'Goes off when you fire your remotes (/trap fire), for anyone within 7 blocks.'}};
+const TRP_EFFECTS={
+  freeze:{icon:'❄️',name:'Freeze',col:0x7fd8ff,desc:'Frozen solid for 3½ seconds.'},
+  launch:{icon:'🚀',name:'Launch',col:0xffb43a,desc:'Boing! Flung into the air.'},
+  goo:{icon:'🟢',name:'Goo',col:0x6fdc4a,desc:'Slowed to a crawl for 8 seconds.'},
+  ink:{icon:'🦑',name:'Ink burst',col:0x303040,desc:'The screen goes dark for 6 seconds.'},
+  spin:{icon:'🌀',name:'Spin',col:0xe070ff,desc:'Spun round and round for 3 seconds.'},
+  confetti:{icon:'🎉',name:'Confetti',col:0xff5fa0,desc:'Harmless: a big surprise party.'},
+  alarm:{icon:'🔔',name:'Alarm',col:0xff3030,desc:'A loud bell, and a red beam marks them for 8 seconds.'}};
+const TRP_PREMADE=[
+  {id:'frost',name:'Frost Snare',tr:'plate',ef:'freeze'},{id:'spring',name:'Springboard Surprise',tr:'plate',ef:'launch'},
+  {id:'goo',name:'Goo Puddle',tr:'plate',ef:'goo'},{id:'ink',name:'Ink Tripwire',tr:'wire',ef:'ink'},
+  {id:'whirl',name:'Whirligig',tr:'sensor',ef:'spin'},{id:'bell',name:'Owl Alarm',tr:'sensor',ef:'alarm'},
+  {id:'pop',name:'Confetti Pop',tr:'wire',ef:'confetti'},{id:'boing',name:'Button Boing',tr:'remote',ef:'launch'}];
+const trp={open:null,tab:'bag',list:new Map(),objs:new Map(),n:0,stun:0,slow:0,ink:0,spin:0,marks:[],syncT:0,seeT:0,hits:0,
+  wb:{tr:'plate',ef:'freeze',uses:1},fx:null,
+  save:(function(){let s=null;try{s=JSON.parse(localStorage.getItem('voxel-isle-traps')||'null');}catch(e){}
+    s=s&&typeof s==='object'?s:{};
+    s.bag=s.bag&&typeof s.bag==='object'?s.bag:{};s.custom=Array.isArray(s.custom)?s.custom.filter(function(c){return c&&TRP_TRIGGERS[c.tr]&&TRP_EFFECTS[c.ef];}).slice(0,40):[];
+    s.target=s.target&&typeof s.target==='object'?s.target:{};
+    s.target={mode:s.target.mode==='only'?'only':'all',names:Array.isArray(s.target.names)?s.target.names.filter(function(n){return typeof n==='string';}).slice(0,12):[],me:!!s.target.me};
+    return s;})()};
+function trpStore(){try{localStorage.setItem(TRP.KEY,JSON.stringify(trp.save));}catch(e){}}
+function trpMay(){return isOwlOwner()&&mySkin.pet!=='slinky';}
+/* ----- the room: beside level 2, behind its south wall ----- */
+function inTrapInside(x,y,z){const o=LAB.trap;return x>=o.ix0&&x<=o.ix1&&y>=o.iy0&&y<=o.iy1&&z>=o.iz0&&z<=o.iz1;}
+function trapDoorCell(x,y,z){const o=LAB.trap;return x>=o.dx0&&x<=o.dx1&&z>=o.dz0&&z<=o.dz1&&y>=o.iy0&&y<o.iy0+3;}
+function inTrapBox(x,y,z){const o=LAB.trap;return x>=o.ix0-1&&x<=o.ix1+1&&y>=o.iy0-1&&y<=o.iy1+1&&z>=o.iz0-1&&z<=o.iz1+1;}
+function trapHere(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);return inTrapInside(X,Y,Z);}
+function buildTrapRoom(){
+  const o=LAB.trap,S=function(x,y,z,b){if(x<0||z<0||x>=W||z>=D||y<0||y>=H)return;const i=(y*D+z)*W+x;vox[i]=b;wl[i]=0;};
+  for(let y=o.iy0-1;y<=o.iy1+1;y++)for(let z=o.iz0-1;z<=o.iz1+1;z++)for(let x=o.ix0-1;x<=o.ix1+1;x++){
+    if(inTrapInside(x,y,z)){S(x,y,z,0);continue;}
+    if(y===o.iy0-1)S(x,y,z,Math.floor((x+z)/2)%2?B.BLACK:B.YELLOW);
+    else if(y===o.iy1+1)S(x,y,z,(x-o.ix0)%3===1&&(z-o.iz0)%3===1?B.LAMP:B.BASALT);
+    else S(x,y,z,y===o.iy0+2?B.CYAN:B.BASALT);
+  }
+  /* the doorway through level 2's south wall, lit along its floor */
+  for(let x=o.dx0;x<=o.dx1;x++)for(let z=o.dz0;z<=o.dz1;z++){for(let y=o.iy0;y<o.iy0+3;y++)S(x,y,z,0);S(x,o.iy0-1,z,B.CYAN);S(x,o.iy0+3,z,B.BASALT);}
+}
+/* the three stations */
+function trpStations(){
+  const o=LAB.trap,mz=(o.iz0+o.iz1+1)/2;
+  return[{id:'cabinet',tab:'cabinet',icon:'🪤',name:'Premade traps',x:o.ix0+1.4,z:mz},{id:'bench',tab:'bench',icon:'🔧',name:'Trap workbench',x:o.ix1+1-1.4,z:mz},
+    {id:'console',tab:'targets',icon:'🖥️',name:'Trap console',x:(o.ix0+o.ix1+1)/2,z:o.iz1+1-1.4}];
+}
+function trpStationNear(){
+  if(!trapHere(P.x,P.y+0.5,P.z))return null;
+  let best=null,bd=2.6;trpStations().forEach(function(s){const d=Math.hypot(P.x-s.x,P.z-s.z);if(d<bd){bd=d;best=s;}});return best;
+}
+function trpRoomTick(){
+  if(!ready)return;
+  const o=LAB.trap,near=Math.hypot(cam.x-(o.ix0+o.ix1)/2,cam.z-(o.iz0+o.iz1)/2)<50&&!dim.on;
+  if(!trp.room&&near){
+    const g=new THREE.Group(),L=function(c,e){return new THREE.MeshLambertMaterial({color:c,emissive:e||0});};
+    const box=function(w,h,d,m,x,y,z){const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q);return q;};
+    const y0=o.iy0;
+    trpStations().forEach(function(s){
+      const lb=makeLabel(s.icon+' '+s.name);lb.position.set(s.x,y0+3.4,s.z);lb.scale.set(2.6,0.55,1);g.add(lb);
+    });
+    const st=trpStations();
+    /* the cabinet: a tall dark case with a glass front, a trap in each shelf slot */
+    box(0.9,2.4,3.2,L(0x2a2a38),st[0].x-0.35,y0+1.2,st[0].z);
+    TRP_PREMADE.forEach(function(p,k){const ef=TRP_EFFECTS[p.ef];box(0.14,0.14,0.14,new THREE.MeshBasicMaterial({color:ef.col}),st[0].x+0.15,y0+0.4+Math.floor(k/4)*1.1+0.3,st[0].z-1.2+(k%4)*0.8);});
+    box(0.05,2.2,3.0,new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:0.18}),st[0].x+0.12,y0+1.2,st[0].z);
+    /* the workbench: a table with a vice, an anvil and a pile of springs */
+    box(1.2,0.12,3,L(0x8a6a3c),st[1].x+0.2,y0+1,st[1].z);for(const dz of[-1.3,1.3])box(0.12,1,0.12,L(0x5a4026),st[1].x+0.2,y0+0.5,st[1].z+dz);
+    box(0.5,0.35,0.5,L(0x555a66),st[1].x+0.2,y0+1.25,st[1].z-0.7);box(0.3,0.12,0.3,L(0xb8c4d4),st[1].x+0.2,y0+1.14+0.12,st[1].z+0.8);
+    /* the console: a slanted screen of blinking lights */
+    box(3,0.9,0.9,L(0x2a2a38),st[2].x,y0+0.45,st[2].z+0.2);
+    const scr=box(2.8,0.08,0.8,new THREE.MeshBasicMaterial({color:0x40ffd0}),st[2].x,y0+0.95,st[2].z+0.2);scr.rotation.x=-0.35;trp.scr=scr;
+    box(3.2,1.4,0.12,L(0x1e1e2a,0x061a18),st[2].x,y0+2,o.iz1+0.5);
+    const sg=makeLabel('🪤 Owl Trap Workshop');sg.position.set((o.dx0+o.dx1+1)/2,o.iy0+3.4,o.iz0+1.5);sg.scale.set(3,0.65,1);g.add(sg);
+    scene.add(g);trp.room=g;
+  }
+  if(trp.room){trp.room.visible=near;if(trp.scr)trp.scr.material.color.setHex(Math.floor(performance.now()/500)%2?0x40ffd0:0x2a9a88);}
+  const ins=trapHere(P.x,P.y+0.5,P.z);
+  if(ins&&!trp.inside&&trpMay())toast('🪤 The Owl Trap Workshop. Premade traps on the left, the workbench on the right, the console at the back.');
+  trp.inside=ins;
+}
+/* ----- what a trap is, and what's in the bag ----- */
+function trpInfo(key){
+  if(key.indexOf('p:')===0){const p=TRP_PREMADE.filter(function(q){return q.id===key.slice(2);})[0];return p?{key:key,name:p.name,tr:p.tr,ef:p.ef,uses:1}:null;}
+  if(key.indexOf('c:')===0){const c=trp.save.custom.filter(function(q){return 'c:'+q.id===key;})[0];return c?{key:key,name:c.name,tr:c.tr,ef:c.ef,uses:c.uses}:null;}
+  return null;
+}
+function trpBagList(){return Object.keys(trp.save.bag).filter(function(k){return trp.save.bag[k]>0&&trpInfo(k);}).map(function(k){return{info:trpInfo(k),n:trp.save.bag[k]};});}
+function trpBagTotal(){return trpBagList().reduce(function(a,b){return a+b.n;},0);}
+function trpUsesText(u){return u===0?'re-arms':(u===1?'one-shot':u+' uses');}
+function trpMine(){const a=[];trp.list.forEach(function(t){if(t.mine)a.push(t);});return a;}
+function trpTargetText(tg,me){
+  if(tg&&tg.length)return'only '+tg.join(', ')+(me?' (and you)':'');
+  return me?'everyone, you too':'anyone but you';
+}
+function trpSelfName(){return(myName()||'you').slice(0,24);}
+/* ----- setting one ----- */
+function trpPlace(key){
+  if(!trpMay()){toast('🔒 Traps are for Hoot’s and Snowy’s owners.');return false;}
+  if(dim.on){toast('🪤 Set traps out on the island, not in here.');return false;}
+  if(labHere(P.x,P.y+0.5,P.z)){toast('🪤 Not in the lab: the owls keep it trap-free.');return false;}
+  if(P.fly||!P.onGround||moveNow()!=='walk'){toast('🪤 Stand on the ground to set a trap.');return false;}
+  const info=trpInfo(key);if(!info||!(trp.save.bag[key]>0)){toast('🪤 You haven’t got one of those. The workshop has more.');return false;}
+  if(trpMine().length>=TRP.MAXOWN){toast('🪤 You have '+TRP.MAXOWN+' traps out already. Pick one up with /trap clear (or on the console).');return false;}
+  const x=Math.floor(P.x)+0.5,z=Math.floor(P.z)+0.5;
+  let clash=false;trp.list.forEach(function(t){if(Math.abs(t.x-x)<0.9&&Math.abs(t.z-z)<0.9&&Math.abs(t.y-P.y)<1.5)clash=true;});
+  if(clash){toast('🪤 There’s a trap right here already.');return false;}
+  trp.save.bag[key]--;trpStore();
+  const tg=trp.save.target.mode==='only'?trp.save.target.names.slice():null;
+  const t={id:(net.you||0)+'-'+(++trp.n)+'-'+Math.floor(Math.random()*1e4),mine:true,o:net.you||0,on:trpSelfName(),x:x,y:P.y,z:z,yaw:P.yaw,tr:info.tr,ef:info.ef,uses:info.uses,left:info.uses,tg:tg,me:trp.save.target.me,name:info.name,cd:0,key:key};
+  trp.list.set(t.id,t);trp.placed=(trp.placed||0)+1;
+  lifeSend('trap',{a:'set',t:trpWire(t)});
+  rsTone(520,0.08,'square',0.04);splash(x,P.y,z,6,0.3);
+  toast('🪤 '+info.name+' set ('+trpTargetText(t.tg,t.me)+'). It’ll go off '+(info.tr==='remote'?'when you fire your remotes: /trap fire.':'when someone '+(info.tr==='plate'?'steps on it.':(info.tr==='wire'?'trips the wire.':'comes close.'))));
+  achieve('trapset');
+  return true;
+}
+function trpWire(t){return{id:t.id,x:t.x,y:t.y,z:t.z,yaw:t.yaw,tr:t.tr,ef:t.ef,left:t.left,uses:t.uses,tg:t.tg,me:t.me,name:t.name,on:t.on};}
+function trpRemove(id,quiet){
+  const t=trp.list.get(id);if(!t)return false;
+  trp.list.delete(id);const o=trp.objs.get(id);if(o){scene.remove(o);trp.objs.delete(id);}
+  if(t.mine){lifeSend('trap',{a:'del',id:id});}
+  return true;
+}
+function trpClear(){const n=trpMine().length;trpMine().forEach(function(t){trpRemove(t.id);});return n;}
+function trpTake(key){
+  /* pick one up: back into the bag */
+  const t=trp.list.get(key);if(!t||!t.mine)return false;
+  const k=t.key;trpRemove(key);if(k){trp.save.bag[k]=(trp.save.bag[k]|0)+1;trpStore();}return true;
+}
+/* ----- someone else's trap, from a message ----- */
+function trpFromWire(by,w){
+  if(!w||typeof w!=='object'||by===net.you)return;
+  const x=+w.x,y=+w.y,z=+w.z;if(!isFinite(x)||!isFinite(y)||!isFinite(z)||!TRP_TRIGGERS[w.tr]||!TRP_EFFECTS[w.ef]||typeof w.id!=='string')return;
+  const id=String(w.id).slice(0,40);
+  let own=0,all=0;trp.list.forEach(function(t){all++;if(t.o===by&&!t.mine)own++;});
+  if(!trp.list.has(id)&&(own>=TRP.MAXOWN||all>=TRP.MAXALL))return;
+  const old=trp.list.get(id);
+  trp.list.set(id,{id:id,mine:false,o:by,on:String(w.on||heliName(by)).slice(0,24),x:x,y:y,z:z,yaw:+w.yaw||0,tr:w.tr,ef:w.ef,uses:w.uses|0,left:w.left|0,
+    tg:Array.isArray(w.tg)?w.tg.filter(function(n){return typeof n==='string';}).slice(0,12).map(function(n){return n.slice(0,24).toLowerCase();}):null,me:false,name:String(w.name||'a trap').slice(0,32),cd:old?old.cd:0});
+}
+/* ----- being caught: is this trap for me, and am I in its trigger? ----- */
+function trpForMe(t){
+  if(t.mine){return!!t.me;}
+  if(!t.tg||!t.tg.length)return true;
+  return t.tg.indexOf(trpSelfName().toLowerCase())>=0;
+}
+function trpHit(t){
+  const tr=t.tr,dy=P.y-t.y;
+  if(tr==='plate')return Math.abs(P.x-t.x)<1&&Math.abs(P.z-t.z)<1&&dy>-1&&dy<0.7;
+  if(tr==='wire'){
+    const ux=Math.cos(t.yaw),uz=Math.sin(t.yaw),px=P.x-t.x,pz=P.z-t.z,a=Math.max(-1.6,Math.min(1.6,px*ux+pz*uz));
+    return Math.hypot(px-ux*a,pz-uz*a)<0.55&&dy>-1&&dy<0.75;
+  }
+  if(tr==='sensor')return Math.hypot(P.x-t.x,P.z-t.z)<5&&dy>-3&&dy<3;
+  return false;
+}
+function trpCanTrip(){return playing&&!dead&&!dim.on&&!P.sleep&&!labHere(P.x,P.y+0.5,P.z)&&!heliCaptive();}
+function trpFire(t,by){
+  const now=performance.now();
+  t.cd=now+6000;
+  trpApply(t.ef,t.on,t);
+  trp.hits++;
+  if(t.mine){trpUsed(t,trpSelfName());}
+  else{
+    trpBurst(t);if(t.uses!==0){t.left--;if(t.left<=0)trpRemove(t.id);}
+    lifeSend('trap',{a:'hit',id:t.id,v:trpSelfName(),x:Math.round(P.x),z:Math.round(P.z)});
+  }
+}
+/* the owner's side: it went off, count it */
+function trpUsed(t,who,x,z){
+  trpBurst(t);
+  if(who)toast('🪤 '+(who===trpSelfName()?'You':who)+' set off your '+t.name+(x!==undefined?' near '+x+', '+z:'')+'!');
+  trp.caught=(trp.caught||0)+1;achieve('trapcaught');
+  if(t.uses===0){t.cd=performance.now()+6000;return;}
+  t.left--;
+  if(t.left<=0)trpRemove(t.id);
+}
+function trpBurst(t){
+  const ef=TRP_EFFECTS[t.ef];if(!ef||!(typeof fwInit==='function'))return;
+  try{if(!fwPts)fwInit();const c=[(ef.col>>16&255)/255,(ef.col>>8&255)/255,(ef.col&255)/255];for(let i=0;i<26;i++){const a=Math.random()*6.28,v=1+Math.random()*3;fwSpark(t.x,t.y+0.4,t.z,Math.cos(a)*v,1+Math.random()*3,Math.sin(a)*v,c,0.5+Math.random()*0.4,1.5);}}catch(e){}
+}
+/* the effects, on me */
+function trpOverlay(){
+  let el=$('trpink');
+  if(!el){el=document.createElement('div');el.id='trpink';
+    el.style.cssText='position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;'+
+      'background:radial-gradient(circle at 24% 38%,#000 0 14%,transparent 15%),radial-gradient(circle at 70% 30%,#000 0 18%,transparent 19%),radial-gradient(circle at 52% 74%,#000 0 22%,transparent 23%),rgba(5,5,12,.7)';
+    $('app').appendChild(el);}
+  return el;
+}
+function trpApply(ef,who,t){
+  const now=performance.now(),by=who&&who!==trpSelfName()?who+'’s ':'your ';
+  if(ef==='freeze'){trp.stun=now+3500;P.vx=P.vy=P.vz=0;const el=$('owlfx');if(el){el.className='frost';el.hidden=false;}toast('❄️ Frozen solid by '+by+'trap!');rsTone(1200,0.3,'triangle',0.05);}
+  else if(ef==='launch'){if(P.chute)P.chute=null;P.fly=false;P.onGround=false;P.vy=13.5;P.vx+=(Math.random()-0.5)*4;P.vz+=(Math.random()-0.5)*4;toast('🚀 BOING! '+by.replace(/^./,function(c){return c.toUpperCase();})+'trap flings you into the air.');rsTone(300,0.25,'sine',0.06);setTimeout(function(){rsTone(700,0.2,'sine',0.05);},120);}
+  else if(ef==='goo'){trp.slow=now+8000;toast('🟢 Splat! You’re stuck in goo from '+by+'trap. Everything is slow.');rsTone(140,0.35,'sawtooth',0.04);}
+  else if(ef==='ink'){trp.ink=now+6000;toast('🦑 Ink burst from '+by+'trap! You can’t see a thing.');rsTone(220,0.2,'square',0.04);}
+  else if(ef==='spin'){if(typeof vrActive!=='undefined'&&vrActive){trp.slow=now+3000;toast('🌀 Whirligig! (You’re slowed down instead, in VR.)');}else{trp.spin=now+3000;toast('🌀 Whirligig! '+by.replace(/^./,function(c){return c.toUpperCase();})+'trap spins you round and round.');}}
+  else if(ef==='confetti'){
+    try{if(!fwPts)fwInit();for(let i=0;i<110;i++){const a=Math.random()*6.28,v=1+Math.random()*5;fwSpark(P.x,P.y+1.4,P.z,Math.cos(a)*v,1+Math.random()*5,Math.sin(a)*v,[Math.random(),Math.random(),Math.random()],0.9+Math.random()*0.8,1.4);}}catch(e){}
+    toast('🎉 SURPRISE! It’s a party from '+by+'trap.');rsTone(660,0.1,'triangle',0.05);setTimeout(function(){rsTone(880,0.15,'triangle',0.05);},110);
+  }
+  else if(ef==='alarm'){
+    toast('🔔 An alarm from '+by+'trap rings out! You’re marked for everyone to see.');
+    for(let i=0;i<4;i++)setTimeout(function(){rsTone(i%2?740:980,0.16,'square',0.05);},i*190);
+  }
+}
+/* ----- messages in a room ----- */
+X2.game.trap=function(by,d){
+  if(!d||typeof d!=='object'||by===net.you)return;
+  if(d.a==='set')trpFromWire(by,d.t);
+  else if(d.a==='sync'){if(Array.isArray(d.ts))d.ts.slice(0,TRP.MAXOWN).forEach(function(w){trpFromWire(by,w);});}
+  else if(d.a==='del'){const t=trp.list.get(String(d.id));if(t&&!t.mine&&t.o===by)trpRemove(t.id);}
+  else if(d.a==='hit'){
+    const t=trp.list.get(String(d.id));if(!t)return;
+    if(t.mine){trpUsed(t,String(d.v||'someone').slice(0,24),d.x|0,d.z|0);}
+    else{trpBurst(t);if(t.uses!==0){t.left--;if(t.left<=0)trpRemove(t.id);}}
+    if(t.ef==='alarm'){trp.marks=trp.marks.filter(function(m){return m.name!==d.v;});trp.marks.push({name:String(d.v||'').slice(0,24),until:performance.now()+8000});if(!t.mine)sysChat('🔔 '+String(d.v||'someone').slice(0,24)+' set off an owl alarm!');}
+  }
+  else if(d.a==='fire'){
+    trp.list.forEach(function(t){if(t.o!==by||t.mine||t.tr!=='remote'||!trpForMe(t)||!trpCanTrip())return;
+      if(Math.hypot(P.x-t.x,P.z-t.z)<7&&Math.abs(P.y-t.y)<4&&performance.now()>t.cd)trpFire(t,by);});
+  }
+};
+function trpFireRemotes(){
+  const mine=trpMine().filter(function(t){return t.tr==='remote';});
+  if(!mine.length){toast('🔘 You haven’t set any remote traps.');return false;}
+  lifeSend('trap',{a:'fire'});
+  /* and for me, if I've asked for them to catch me too */
+  mine.forEach(function(t){if(t.me&&trpCanTrip()&&Math.hypot(P.x-t.x,P.z-t.z)<7&&Math.abs(P.y-t.y)<4&&performance.now()>t.cd)trpFire(t,net.you);});
+  toast('🔘 Click! Remote traps fired.');rsTone(500,0.08,'square',0.04);
+  return true;
+}
+/* ----- every frame ----- */
+function trpTick(dt){
+  trpRoomTick();
+  const now=performance.now();
+  /* clean up traps whose owner has gone */
+  if(now>trp.seeT){trp.seeT=now+1500;trp.list.forEach(function(t){if(!t.mine&&!net.peers.has(t.o))trpRemove(t.id);});}
+  if(trp.list.size&&trpCanTrip()){
+    trp.list.forEach(function(t){
+      if(now<t.cd||t.tr==='remote'||!trpForMe(t))return;
+      if(Math.hypot(P.x-t.x,P.z-t.z)>6)return;
+      if(trpHit(t))trpFire(t,t.o);
+    });
+  }
+  /* the owner repeats them every so often, for anyone who joined since */
+  if(inRoom()&&now>trp.syncT){trp.syncT=now+12000;const m=trpMine();if(m.length)lifeSend('trap',{a:'sync',ts:m.map(trpWire)});}
+  /* effects on me */
+  const ink=$('trpink');
+  if(now<trp.ink){const el=trpOverlay();el.style.opacity=String(Math.min(1,(trp.ink-now)/1200));}else if(ink)ink.style.opacity='0';
+  if(now<trp.spin&&!dead)P.yaw+=dt*8;
+  if(trp.stun&&now>=trp.stun){trp.stun=0;const el=$('owlfx');if(el&&el.className==='frost'&&!(typeof owlEyes!=='undefined'&&(owlEyes||frost))){el.hidden=true;el.className='';}toast('You’ve thawed out.');}
+  if(now<trp.stun){const el=$('owlfx');if(el&&el.hidden){el.className='frost';el.hidden=false;}}
+  /* the models: only near, a clear glowing mark for owl owners, a faint smudge for everyone else */
+  const see=isOwlOwner();
+  trp.list.forEach(function(t){
+    let o=trp.objs.get(t.id);
+    const near=!dim.on&&Math.hypot(cam.x-t.x,cam.z-t.z)<70;
+    if(!o){if(!near)return;o=trpModel(t);scene.add(o);trp.objs.set(t.id,o);}
+    o.visible=near;if(!near)return;
+    const a=see?0.9:0.1;o.userData.mats.forEach(function(m){m.opacity=a*(m.userData.k||1);});
+    o.userData.pulse.scale.setScalar(1+Math.sin(now/300)*0.06);
+    o.userData.ring.visible=see&&t.tr==='sensor';
+  });
+  /* alarm marks: a red beam above a marked player */
+  trp.marks=trp.marks.filter(function(m){return m.until>now;});
+  trp.marks.forEach(function(m,i){
+    let pos=null;net.peers.forEach(function(p){if(p.name===m.name&&p.cur)pos=p.cur;});
+    if(!m.beam){m.beam=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,40,8),new THREE.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:0.5}));scene.add(m.beam);}
+    m.beam.visible=!!pos;if(pos)m.beam.position.set(pos.x,pos.y+20,pos.z);
+  });
+}
+function trpModel(t){
+  const g=new THREE.Group(),ef=TRP_EFFECTS[t.ef],mats=[];
+  const M=function(c,k){const m=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.9,depthWrite:false});m.userData={k:k||1};mats.push(m);return m;};
+  const box=function(w,h,d,m,x,y,z){const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q);return q;};
+  const pulse=new THREE.Group();g.add(pulse);
+  let ring=new THREE.Group();g.add(ring);
+  if(t.tr==='plate'){box(1.7,0.04,1.7,M(0x222233,0.8),0,0.02,0);box(1.5,0.06,1.5,M(ef.col),0,0.05,0);pulse.add(box(0.7,0.08,0.7,M(0xffffff,0.8),0,0.1,0));}
+  else if(t.tr==='wire'){box(0.12,0.7,0.12,M(0x555566),-1.6,0.35,0);box(0.12,0.7,0.12,M(0x555566),1.6,0.35,0);const w=box(3.2,0.04,0.04,M(ef.col),0,0.3,0);pulse.add(w);g.rotation.y=-t.yaw;}
+  else if(t.tr==='sensor'){box(0.12,0.9,0.12,M(0x555566),0,0.45,0);const s=new THREE.Mesh(new THREE.SphereGeometry(0.22,10,8),M(ef.col));s.position.y=1;pulse.add(s);
+    const r=new THREE.Mesh(new THREE.RingGeometry(4.85,5,40),M(ef.col,0.5));r.rotation.x=-Math.PI/2;r.position.y=0.05;ring.add(r);}
+  else{box(0.7,0.12,0.7,M(0x333344),0,0.06,0);const b=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.14,12),M(0xff3030));b.position.y=0.18;pulse.add(b);}
+  g.position.set(t.x,t.y,t.z);
+  g.userData={mats:mats,pulse:pulse,ring:ring};
+  return g;
+}
+/* ----- the panel ----- */
+(function(){const s=document.createElement('style');s.textContent=
+  '#trpp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;box-sizing:border-box;padding:16px;border-radius:20px;background:rgba(14,22,30,.97);color:#fff;font-family:var(--body,system-ui)}'+
+  '#trpp h3{margin:0 0 4px;font:900 21px var(--display,system-ui)}#trpp .sub{margin:4px 0 8px;opacity:.85;font-size:13.5px;line-height:1.4}'+
+  '#trpp .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#trpp .tabs button,#trpp .chip{padding:8px 11px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font:800 13px var(--display,system-ui);cursor:pointer}'+
+  '#trpp .tabs button.on,#trpp .chip.on{background:#ffdf5a;color:#000}'+
+  '#trpp .it{display:flex;gap:10px;align-items:center;margin:6px 0;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13.5px}'+
+  '#trpp .it .nm{flex:1;min-width:0}#trpp .it .nm small{display:block;opacity:.75;font-size:12px}#trpp .it button{padding:9px 12px;border-radius:10px;border:0;background:#4fe0b0;color:#000;font:800 13px var(--display,system-ui);cursor:pointer}'+
+  '#trpp .it button.red{background:#ff7a7a}#trpp button:disabled{opacity:.4;cursor:default}#trpp .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}'+
+  '#trpp .row{display:flex;gap:8px;margin-top:12px}#trpp .row button{flex:1;padding:12px;border-radius:12px;border:0;font:800 15px var(--display,system-ui);cursor:pointer;background:rgba(255,255,255,.14);color:#fff}#trpp .row button.go{background:#ffdf5a;color:#000}'+
+  '#trpp .why{color:#ffd27a;font-size:13px;margin:6px 0}#trpp[hidden]{display:none}';
+  if(document.head)document.head.appendChild(s);})();
+function trpOpen(tab,room){
+  if(!trpMay()){toast(mySkin.pet==='slinky'?'🐍 Slinky can look, but the traps are for Hoot’s and Snowy’s owners.':'🔒 Owl owners only.');return false;}
+  if(typeof vrActive!=='undefined'&&vrActive&&!room){
+    const b=trpBagList()[0];if(!b){toast('🪤 Your trap bag is empty. Fetch some from the workshop.');return false;}
+    return trpPlace(b.info.key);
+  }
+  let el=$('trpp');
+  if(!el){el=document.createElement('div');el.id='trpp';el.setAttribute('role','dialog');$('app').appendChild(el);
+    el.addEventListener('click',function(ev){const b=ev.target.closest('button');if(!b||b.disabled)return;trpClick(b.dataset);});}
+  trp.open={room:!!room};trp.tab=tab||'bag';
+  el.hidden=false;keys.clear();stopHold();
+  if(locked)try{document.exitPointerLock();}catch(e){}
+  trpDraw();return true;
+}
+function trpClose(relock){const el=$('trpp');if(el)el.hidden=true;if(!trp.open)return;trp.open=null;if(relock&&everLocked&&!touch&&!noLock)try{canvas.requestPointerLock();}catch(e){}}
+function trpPeerNames(){const a=[];net.peers.forEach(function(p){if(p.name&&a.indexOf(p.name)<0)a.push(p.name);});return a;}
+function trpDraw(){
+  const el=$('trpp');if(!el||!trp.open)return;
+  const room=trp.open.room,tabs=room?[['bag','🎒 Bag'],['cabinet','🪤 Premade'],['bench','🔧 Workbench'],['targets','🎯 Targets'],['active','📍 Set']]:[['bag','🎒 Bag'],['targets','🎯 Targets'],['active','📍 Set']];
+  if(!tabs.some(function(t){return t[0]===trp.tab;}))trp.tab='bag';
+  const tg=trp.save.target;
+  let h='<h3>🪤 Owl traps</h3><p class="sub">Coins: 🪤 '+shopSave.coins+' · in your bag: '+trpBagTotal()+' · out on the island: '+trpMine().length+'/'+TRP.MAXOWN+'. Working on: <b>'+esc(trpTargetText(tg.mode==='only'?tg.names:null,tg.me))+'</b>.</p>';
+  h+='<div class="tabs">'+tabs.map(function(t){return'<button type="button" data-a="tab" data-t="'+t[0]+'"'+(trp.tab===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join('')+'</div>';
+  const desc=function(i){return TRP_TRIGGERS[i.tr].icon+' '+TRP_TRIGGERS[i.tr].name+' → '+TRP_EFFECTS[i.ef].icon+' '+TRP_EFFECTS[i.ef].name+' · '+trpUsesText(i.uses);};
+  if(trp.tab==='bag'){
+    const l=trpBagList();
+    h+=l.length?l.map(function(b){return'<div class="it"><div class="nm"><b>'+TRP_EFFECTS[b.info.ef].icon+' '+esc(b.info.name)+'</b> ×'+b.n+'<small>'+esc(desc(b.info))+'</small></div><button type="button" data-a="place" data-k="'+esc(b.info.key)+'">Set here</button></div>';}).join(''):
+      '<p class="sub">Your bag is empty. '+(room?'Take some from the premade cabinet, or make your own at the workbench.':'The Owl Trap Workshop (off lab level 2) has a cabinet of premade traps and a workbench.')+'</p>';
+  }
+  else if(trp.tab==='cabinet'){
+    h+='<p class="sub">Free, as many as you like (up to 5 of each in your bag).</p>'+TRP_PREMADE.map(function(p){const k='p:'+p.id,n=trp.save.bag[k]|0;
+      return'<div class="it"><div class="nm"><b>'+TRP_EFFECTS[p.ef].icon+' '+esc(p.name)+'</b> (you have '+n+')<small>'+esc(desc({tr:p.tr,ef:p.ef,uses:1}))+'. '+esc(TRP_EFFECTS[p.ef].desc)+'</small></div><button type="button" data-a="take" data-k="'+k+'"'+(n>=5?' disabled':'')+'>Take</button></div>';}).join('');
+  }
+  else if(trp.tab==='bench'){
+    const w=trp.wb,cost=TRP.CRAFT[w.uses];
+    h+='<p class="sub">Make your own: pick a trigger, an effect, and how often it goes off.</p><b>Trigger</b><div class="chips">'+Object.keys(TRP_TRIGGERS).map(function(k){return'<button type="button" class="chip'+(w.tr===k?' on':'')+'" data-a="wb" data-f="tr" data-v="'+k+'">'+TRP_TRIGGERS[k].icon+' '+TRP_TRIGGERS[k].name+'</button>';}).join('')+'</div><p class="sub">'+esc(TRP_TRIGGERS[w.tr].desc)+'</p>'+
+      '<b>Effect</b><div class="chips">'+Object.keys(TRP_EFFECTS).map(function(k){return'<button type="button" class="chip'+(w.ef===k?' on':'')+'" data-a="wb" data-f="ef" data-v="'+k+'">'+TRP_EFFECTS[k].icon+' '+TRP_EFFECTS[k].name+'</button>';}).join('')+'</div><p class="sub">'+esc(TRP_EFFECTS[w.ef].desc)+'</p>'+
+      '<b>Fires</b><div class="chips">'+[[1,'Once'],[3,'3 times'],[0,'Every time']].map(function(u){return'<button type="button" class="chip'+(w.uses===u[0]?' on':'')+'" data-a="wb" data-f="uses" data-v="'+u[0]+'">'+u[1]+'</button>';}).join('')+'</div>'+
+      '<div class="row"><button type="button" class="go" data-a="craft"'+(shopSave.coins<cost?' disabled':'')+'>Make it · 🪙 '+cost+'</button></div>'+(shopSave.coins<cost?'<p class="why">You need '+cost+' coins.</p>':'');
+  }
+  else if(trp.tab==='targets'){
+    const names=trpPeerNames(),all=Array.from(new Set(names.concat(tg.names.map(function(n){return n;}))));
+    h+='<p class="sub">Who your traps work on. It’s set on each trap when you set it, and you can change the ones already out below.</p>'+
+      '<div class="chips"><button type="button" class="chip'+(tg.mode==='all'?' on':'')+'" data-a="mode" data-v="all">Anyone</button><button type="button" class="chip'+(tg.mode==='only'?' on':'')+'" data-a="mode" data-v="only">Only some players</button><button type="button" class="chip'+(tg.me?' on':'')+'" data-a="me">Include me (to test)</button></div>';
+    if(tg.mode==='only'){
+      h+=all.length?'<p class="sub">Tick the players it works on:</p><div class="chips">'+all.map(function(n){const on=tg.names.map(function(x){return x.toLowerCase();}).indexOf(n.toLowerCase())>=0;return'<button type="button" class="chip'+(on?' on':'')+'" data-a="who" data-n="'+esc(n)+'">'+(on?'✓ ':'')+esc(n)+'</button>';}).join('')+'</div>':
+        '<p class="sub">Nobody else is here. In a room, the players show up to pick. (Or: /trap target only name1,name2)</p>';
+    }
+    h+='<div class="row"><button type="button" class="go" data-a="apply">Use this on my traps already out</button></div>';
+  }
+  else if(trp.tab==='active'){
+    const m=trpMine();
+    h+=m.length?m.map(function(t){return'<div class="it"><div class="nm"><b>'+TRP_EFFECTS[t.ef].icon+' '+esc(t.name)+'</b><small>'+esc(TRP_TRIGGERS[t.tr].name+' · '+trpUsesText(t.uses)+' · '+trpTargetText(t.tg,t.me))+'</small></div><button type="button" class="red" data-a="pick" data-id="'+esc(t.id)+'">Pick up</button></div>';}).join(''):'<p class="sub">No traps set. Set one from your bag, where you stand.</p>';
+    h+='<div class="row"><button type="button" data-a="fire">🔘 Fire remotes</button><button type="button" data-a="clear">Pick all up</button></div>';
+  }
+  h+='<div class="row"><button type="button" data-a="close">Close</button></div>';
+  el.innerHTML=h;
+}
+function trpClick(d){
+  const a=d.a,tg=trp.save.target;
+  if(a==='close'){trpClose(true);return;}
+  if(a==='tab'){trp.tab=d.t;}
+  else if(a==='place'){if(trpPlace(d.k)){trpClose(true);return;}}
+  else if(a==='take'){const n=trp.save.bag[d.k]|0;if(n<5&&trpInfo(d.k)){trp.save.bag[d.k]=n+1;trpStore();rsTone(600,0.06,'square',0.03);}}
+  else if(a==='wb'){trp.wb[d.f]=d.f==='uses'?(+d.v):d.v;}
+  else if(a==='craft'){trpCraft();}
+  else if(a==='mode'){tg.mode=d.v;trpStore();}
+  else if(a==='me'){tg.me=!tg.me;trpStore();}
+  else if(a==='who'){const i=tg.names.map(function(n){return n.toLowerCase();}).indexOf(String(d.n).toLowerCase());if(i>=0)tg.names.splice(i,1);else if(tg.names.length<12)tg.names.push(String(d.n).slice(0,24));trpStore();}
+  else if(a==='apply'){trpApplyTargets();}
+  else if(a==='pick'){trpTake(d.id);}
+  else if(a==='clear'){trpMine().forEach(function(t){trpTake(t.id);});}
+  else if(a==='fire'){trpFireRemotes();}
+  trpDraw();
+}
+function trpApplyTargets(){
+  const tg=trp.save.target,m=trpMine();
+  m.forEach(function(t){t.tg=tg.mode==='only'?tg.names.slice().map(function(n){return n.toLowerCase();}):null;t.me=tg.me;lifeSend('trap',{a:'set',t:trpWire(t)});});
+  toast('🎯 '+m.length+' trap'+(m.length===1?'':'s')+' now work on '+trpTargetText(tg.mode==='only'?tg.names:null,tg.me)+'.');
+}
+function trpCraft(){
+  const w=trp.wb,cost=TRP.CRAFT[w.uses];
+  if(shopSave.coins<cost){toast('🔧 You need '+cost+' coins.');return false;}
+  if(trp.save.custom.length>=40){toast('🔧 The workbench is full of designs.');return false;}
+  const id=(trp.save.custom.reduce(function(a,c){return Math.max(a,c.id);},0))+1;
+  const name=TRP_EFFECTS[w.ef].name+' '+TRP_TRIGGERS[w.tr].name.toLowerCase();
+  /* the same design again just adds one to the bag */
+  const same=trp.save.custom.filter(function(c){return c.tr===w.tr&&c.ef===w.ef&&c.uses===w.uses;})[0];
+  addCoins(-cost);
+  let key;
+  if(same)key='c:'+same.id;else{trp.save.custom.push({id:id,name:name,tr:w.tr,ef:w.ef,uses:w.uses});key='c:'+id;}
+  trp.save.bag[key]=(trp.save.bag[key]|0)+1;trpStore();
+  toast('🔧 Made a '+name+' ('+trpUsesText(w.uses)+'). It’s in your bag.');achieve('trapmade');rsTone(800,0.12,'triangle',0.05);
+  return true;
+}
+window.addEventListener('keydown',function(e){if(!trp.open)return;e.stopImmediatePropagation();if(e.code==='Escape'||e.code==='KeyE'){e.preventDefault();trpClose(true);}},true);
+X2.tick.push(trpTick);
+X2.e.push(function(){
+  if(trp.open){trpClose(true);return true;}
+  const s=trpStationNear();if(!s)return false;
+  if(!trpMay()){toast(mySkin.pet==='slinky'?'🐍 Slinky can look, but the traps are for Hoot’s and Snowy’s owners.':'🔒 Access denied. Owl owners only.');return true;}
+  return trpOpen(s.tab,true);
+});
+X2.hint.push(function(){const s=trpStationNear();return s?{t:'<b>E</b> '+s.icon+' '+s.name}:null;});
+QM_ITEMS.splice(QM_ITEMS.length-1,0,['Traps','🪤','Owl traps',function(){return trpMay();},function(){trpOpen('bag',false);}]);
+respawn=(function(old){return function(){trp.stun=trp.slow=trp.ink=trp.spin=0;return old.apply(this,arguments);};})(respawn);
+X2.cmd.trap=function(arg){
+  const parts=String(arg||'').trim().split(/\s+/),a=(parts[0]||'').toLowerCase(),rest=parts.slice(1).join(' ');
+  if(!trpMay()){sysChat('🪤 Traps are for Hoot’s and Snowy’s owners. The Owl Trap Workshop is off lab level 2.');return true;}
+  if(a===''){return trpOpen('bag',false);}
+  if(a==='fire')return trpFireRemotes();
+  if(a==='clear'){const n=trpClear();sysChat('🪤 Picked up '+n+' trap'+(n===1?'':'s')+'.');return true;}
+  if(a==='list'){const m=trpMine();sysChat('🪤 Set: '+(m.length?m.map(function(t){return t.name+' ('+trpTargetText(t.tg,t.me)+')';}).join('; '):'none')+'. Bag: '+(trpBagList().map(function(b){return b.info.name+' ×'+b.n;}).join(', ')||'empty')+'.');return true;}
+  if(a==='set'){const l=trpBagList(),i=(parseInt(rest,10)||1)-1;if(!l[i]){sysChat('🪤 /trap set N: pick from your bag: '+(l.map(function(b,k){return(k+1)+'. '+b.info.name;}).join(', ')||'empty')+'.');return true;}return trpPlace(l[i].info.key);}
+  if(a==='target'||a==='targets'){
+    const w=rest.toLowerCase(),tg=trp.save.target;
+    if(w==='all'||w==='anyone'){tg.mode='all';}
+    else if(w==='me'||w==='me too'){tg.me=!tg.me;}
+    else if(w.indexOf('only')===0){tg.mode='only';tg.names=rest.slice(4).split(/[,\s]+/).map(function(n){return n.trim();}).filter(Boolean).slice(0,12);tg.me=false;}
+    else{sysChat('🎯 Traps work on '+trpTargetText(tg.mode==='only'?tg.names:null,tg.me)+'. /trap target all, /trap target only bo,cy, or /trap target me (include yourself).');return true;}
+    trpStore();trpApplyTargets();return true;
+  }
+  sysChat('🪤 /trap (open your bag), /trap set N, /trap list, /trap fire, /trap target all|only a,b|me, /trap clear.');return true;
+};
+ACH.push(['trapset','Trapper','Set an owl trap.','Owl traps'],['trapmade','Trap maker','Make your own trap at the workshop bench.','Owl traps'],['trapcaught','Gotcha','Catch someone in one of your traps.','Owl traps']);
+if(window.__isle)window.__isle.trap={state:function(){return{bag:Object.assign({},trp.save.bag),custom:trp.save.custom.slice(),target:JSON.parse(JSON.stringify(trp.save.target)),mine:trpMine().map(trpWire),all:Array.from(trp.list.values()).map(function(t){return{id:t.id,mine:t.mine,ef:t.ef,tr:t.tr,tg:t.tg,left:t.left,x:t.x,z:t.z};}),stun:trp.stun>performance.now(),slow:trp.slow>performance.now(),ink:trp.ink>performance.now(),spin:trp.spin>performance.now(),hits:trp.hits,caught:trp.caught||0,open:trp.open?trp.tab:null,marks:trp.marks.length};},
+  room:function(){const o=LAB.trap;return{x:(o.ix0+o.ix1+1)/2,y:o.iy0,z:o.iz0+2.5,st:trpStations()};},
+  inside:function(){return trapHere(P.x,P.y+0.5,P.z);},near:function(){const s=trpStationNear();return s?s.id:null;},
+  open:function(tab,room){return trpOpen(tab,room);},close:function(){trpClose(false);},
+  click:function(d){trpClick(d);return true;},place:function(k){return trpPlace(k);},craft:function(){return trpCraft();},
+  give:function(k,n){trp.save.bag[k]=(trp.save.bag[k]|0)+(n||1);trpStore();return true;},
+  fire:function(id){const t=trp.list.get(id);if(!t)return false;trpFire(t,t.o);return true;},
+  forget:function(){trp.save.bag={};trp.save.custom=[];trp.save.target={mode:'all',names:[],me:false};trpStore();trpClear();return true;},
+  cell:function(x,y,z){return get(x,y,z);},solid:function(x,y,z){return inLabZone(x,y,z);},door:function(){const o=LAB.trap;return{x:(o.dx0+o.dx1+1)/2,z:o.dz0+0.5,y:o.iy0};}};
+/* ============ end of the Owl Trap Workshop ============ */
 /* ============ (2.0) the Island Arcade ============
    Every game now lives in the arcade: a neon building on the island's west side, with a door you walk into (E), like
    the museum. Inside is a hall of cabinets, one per game: walk up, press E, read about it and press Play. The game
