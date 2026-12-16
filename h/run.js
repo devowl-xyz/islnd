@@ -74,7 +74,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await sleep(800);
     console.log('touch coords', stubs.coords.innerHTML);
     fire('bBreak:pointerdown', {}); await sleep(300); fire('bBreak:pointerup', {});
-    fire('bJump:pointerdown', {}); fire('bFly:pointerdown', {}); await sleep(500);
+    fire('bJump:pointerdown', {}); await sleep(80); fire('bJump:pointerdown', {}); await sleep(500);
     console.log('touch after jump/fly', stubs.coords.innerHTML);
     process.exit(0);
   }

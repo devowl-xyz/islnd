@@ -1195,3 +1195,6 @@ heart off a 2-heart hit.
 - Classic keys (Settings or `/keys classic`) bring every old button back and ☰ for the menu. Decision: Space, LMB, RMB and Shift stay on the phone because they're moving and building, not keys.
 - `h/touch-keys.e2e.js` checks both layouts; `h/mobile` and `h/fireworks` now run with classic keys, since they tap the old buttons (`h/mobile`'s helicopter-button checks already failed before this).
 
+### One Space button on the phone
+- The separate **2× Space** (Fly) button is gone. The phone's **Space** button does both: tap to jump, tap twice quickly to start or stop flying, exactly like the key (it lights up while you fly, and a trampoline still just bounces). Fly is also in the Q menu. Classic keys no longer have a Fly button either.
+

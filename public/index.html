@@ -342,7 +342,7 @@ body.atcmode #overlay,body.atcmode #bottom{display:none}
 #touch{position:absolute;inset:0;pointer-events:none;display:none;z-index:3}
 body.touch #touch{display:block}
 /* simple keys: the phone shows just Space, LMB, RMB and Shift for moving and building, and our five keys, E, C, Q, I and M: everything else is in the Q menu */
-body.simplekeys #bFly,body.simplekeys #bView,body.simplekeys #bFish,body.simplekeys #bChat,body.simplekeys #bEmote,body.simplekeys #bTrick,body.simplekeys #bSpy,body.simplekeys #bRope,body.simplekeys #bLetGo,body.simplekeys #bBridge,body:not(.simplekeys) #bInv{display:none}
+body.simplekeys #bView,body.simplekeys #bFish,body.simplekeys #bChat,body.simplekeys #bEmote,body.simplekeys #bTrick,body.simplekeys #bSpy,body.simplekeys #bRope,body.simplekeys #bLetGo,body.simplekeys #bBridge,body:not(.simplekeys) #bInv{display:none}
 body.touch #cross{opacity:.8}
 #stick{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px solid rgba(255,255,255,.35);border-radius:50%;display:none}
 #stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.4)}
@@ -668,10 +668,9 @@ body{font:400 14px/1.45 var(--body);letter-spacing:-.01em}
   <div id="touch">
     <div id="stick"><i id="knob"></i></div>
     <div class="tbtns">
-      <button class="tb long" id="bJump" type="button" title="Jump" aria-label="Jump (Space)">Space</button>
+      <button class="tb long" id="bJump" type="button" title="Jump (tap twice to fly)" aria-label="Jump (Space; twice to fly)">Space</button>
       <button class="tb" id="bBreak" type="button" title="Break" aria-label="Break (LMB)">LMB</button>
       <button class="tb" id="bPlace" type="button" title="Place" aria-label="Place (RMB)">RMB</button>
-      <button class="tb long" id="bFly" type="button" title="Fly" aria-label="Fly (2× Space)">2× Space</button>
       <button class="tb long" id="bDown" type="button" title="Down" aria-label="Down (Shift)">Shift</button>
       <button class="tb" id="bView" type="button" title="View" aria-label="View (V)">V</button>
       <button class="tb" id="bFish" type="button" title="Fish" aria-label="Fish (Q)">Q</button>
@@ -3162,7 +3161,7 @@ function startCloud(up,say){
   if(up&&!palMay()){toast('Only Hoot\u2019s and Snowy\u2019s owners and the guests they invite can go up to the Sky Palace.');return false;}
   moveEnter('cloud');
   P.dash=null;P.emote=null;
-  if(P.fly){P.fly=false;$('bFly').classList.toggle('on',false);}
+  if(P.fly){P.fly=false;$('bJump').classList.toggle('on',false);}
   const b=up?palArrive():palLand(),a={x:P.x,y:P.y,z:P.z};
   /* swing out to the south of the palace on the way, so the cloud clears the towers and the railing */
   const end=up?b:a,w={x:end.x,y:end.y+8,z:end.z+10};
@@ -4739,7 +4738,7 @@ function updateSplash(dt){
   if(live||splPts.visible)splGeo.attributes.position.needsUpdate=true;
   splPts.visible=live;
 }
-function toggleFly(){if(survival()&&!P.fly){toast('🪶 No flying in survival. (/gamemode creative to fly.)');return;}P.fly=!P.fly;P.vy=0;$('bFly').classList.toggle('on',P.fly);}
+function toggleFly(){if(survival()&&!P.fly){toast('🪶 No flying in survival. (/gamemode creative to fly.)');return;}P.fly=!P.fly;P.vy=0;$('bJump').classList.toggle('on',P.fly);}
 
 /* ---------- picking and editing ---------- */
 /* water is see-through for aiming, except full water blocks while you hold water (to scoop them) */
@@ -5058,7 +5057,7 @@ function fallTick(){
 function setGameMode(m,quiet){
   m=m==='survival'?'survival':'creative';
   gameMode=m;try{localStorage.setItem(MODE_KEY,m);}catch(e){}
-  if(m==='survival'&&P.fly){P.fly=false;const bf=$('bFly');if(bf)bf.classList.remove('on');}
+  if(m==='survival'&&P.fly){P.fly=false;const bf=$('bJump');if(bf)bf.classList.remove('on');}
   if(pickerEl){pickerEl.innerHTML='';pickerEl.dataset.mode='';}
   updateHotbarCounts();modeBadge();renderHunger();
   if(!quiet)toast(m==='survival'?'⛏️ Survival mode: you only have what you mine, breaking takes time, falls hurt and there’s no flying.':'✨ Creative mode: every block, as many as you like, flying, and instant breaking.');
@@ -5606,7 +5605,8 @@ if(touch){
     b.addEventListener('pointerdown',function(e){e.preventDefault();if(playing)down();});
     ['pointerup','pointercancel','pointerleave'].forEach(function(n){b.addEventListener(n,function(){if(up)up();});});
   };
-  hold('bJump',function(){touchJump=true;},function(){touchJump=false;});
+  /* one Space button: a tap jumps, two quick taps toggle flying, just like the key (not on a trampoline) */
+  hold('bJump',function(){touchJump=true;const n=performance.now();if(n-lastSpace<300&&!onTramp(P.x,P.z))toggleFly();lastSpace=n;},function(){touchJump=false;});
   hold('bDown',function(){touchDown=true;},function(){touchDown=false;});
   hold('bView',toggleView,null);
   hold('bBoard',toggleBoard,null);
@@ -5619,7 +5619,6 @@ if(touch){
   hold('bMap',function(){toggleMap();},null);hold('bSpy',function(){setSpy(!spy);},null);hold('bHook',fireGrapple,null);hold('bRope',heliRopeKey,null);hold('bLetGo',heliRelease,null);hold('bBridge',function(){if(heli.seat)setHeliBridge(!heli.bridge);},null);hold('bEmote',function(){toggleEmotes();},null);hold('bTrick',petTrick,null);
   hold('bBreak',function(){startHold(0);},stopHold);
   hold('bPlace',function(){act(2);},null);
-  hold('bFly',toggleFly,null);
 }
 document.addEventListener('visibilitychange',function(){if(document.hidden)saveNow();});
 window.addEventListener('pagehide',saveNow);
@@ -10832,7 +10831,7 @@ function startLift(){
   if(!isOwlOwner()){toast('Only Hoot\u2019s and Snowy\u2019s owners can be lifted.');return false;}
   if(jet.seat||P.sleep){toast('Not now.');return false;}
   moveEnter('lift');
-  P.fly=false;$('bFly')&&$('bFly').classList.remove('on');
+  P.fly=false;$('bJump')&&$('bJump').classList.remove('on');
   P.lift={t0:performance.now(),phase:'up',kind:'owl'};P.vy=Math.max(P.vy,5);P.onGround=false;
   toast(PETS[mySkin.pet].name+' lifts you into the sky! Space and Shift to climb and dive, T to let go.');
   return true;
@@ -10938,7 +10937,7 @@ function startDash(){
 function startDragon(){
   if(jet.seat||P.sleep){toast('Not now.');return false;}
   moveEnter('lift');
-  P.fly=false;$('bFly')&&$('bFly').classList.remove('on');
+  P.fly=false;$('bJump')&&$('bJump').classList.remove('on');
   P.lift={t0:performance.now(),phase:'up',kind:'dragon'};P.vy=Math.max(P.vy,6);P.onGround=false;
   toast('You climb on Cinder\u2019s back and take off! Space and Shift to climb and dive, T to land.');
   return true;

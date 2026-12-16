@@ -8,7 +8,7 @@ const PORT = 18218, URL = 'http://localhost:' + PORT + '/?layout=classic';
 let fails = 0;
 function check(name, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok || extra === undefined ? '' : '  got ' + JSON.stringify(extra))); if (!ok) fails++; }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const EXPECT = { bJump: 'Space', bBreak: 'LMB', bPlace: 'RMB', bFly: '2× Space', bDown: 'Shift', bView: 'V', bFish: 'Q', bMap: 'M',
+const EXPECT = { bJump: 'Space', bBreak: 'LMB', bPlace: 'RMB', bDown: 'Shift', bView: 'V', bFish: 'Q', bMap: 'M',
   bChat: 'Enter', bEmote: 'X', bTrick: 'Y', bBoard: 'E', bSpy: 'Z', bHook: 'C', bRope: 'H', bLetGo: 'J', bBridge: 'B', bInv: 'I', bAct: 'Q' };
 const SIMPLE = ['bJump', 'bBreak', 'bPlace', 'bDown', 'bBoard', 'bHook', 'bAct', 'bInv', 'bMap'];
 
